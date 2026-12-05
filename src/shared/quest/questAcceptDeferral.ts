@@ -9,8 +9,7 @@
  * functions plus the QuestDialogState-typed helpers that need UI layer types.
  */
 
-/** Quests granted silently during the apartment prologue — no accept popup in-room. */
-const SILENT_APARTMENT_QUESTS = new Set(['first_reading', 'morning_sync']);
+/** Apartment quests are introduced by a concrete story choice or interaction. */
 
 /** Quest accept dialogs that should wait until the player reaches a specific scene. */
 const QUEST_ACCEPT_SCENE_GATES: Record<string, string> = {
