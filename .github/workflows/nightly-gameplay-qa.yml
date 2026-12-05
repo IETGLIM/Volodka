@@ -50,10 +50,10 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Browser smoke tests
-        run: npm run test:e2e:smoke
+        run: npm run test:e2e:smoke -- --reporter=github,html
 
       - name: First playable vertical slice
-        run: npm run test:e2e:vertical-slice
+        run: npm run test:e2e:vertical-slice -- --reporter=github,html
 
       - name: Upload browser evidence on failure
         if: failure()
