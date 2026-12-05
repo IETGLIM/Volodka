@@ -28,13 +28,10 @@ import { hapticLight } from '@/shared/utils/hapticFeedback';
 
 /* ─── Constants ─── */
 
-/** Outer ring diameter (px) — visual + touch surface */
+/** Default dimensions; the live component scales them to the viewport. */
 const OUTER_SIZE = 140;
-/** Inner thumb diameter (px) */
 const INNER_SIZE = 56;
-/** Max displacement of thumb center from ring center (px) */
-const MAX_DISPLACEMENT = (OUTER_SIZE - INNER_SIZE) / 2;
-/** Dead-zone radius: tiny movements below this are clamped to 0 */
+/** Dead-zone radius: tiny movements below this are clamped to 0. */
 const DEAD_ZONE_PX = 4;
 
 /* ─── Styles ─── */
@@ -53,12 +50,12 @@ const outerRingBaseStyle: React.CSSProperties = {
   WebkitTapHighlightColor: 'transparent',
 };
 
-function getThumbStyle(offsetX: number, offsetY: number, active: boolean): React.CSSProperties {
+function getThumbStyle(offsetX: number, offsetY: number, active: boolean, thumbSize: number): React.CSSProperties {
   const glowIntensity = active ? 0.5 : 0.2;
   return {
     position: 'absolute',
-    width: INNER_SIZE,
-    height: INNER_SIZE,
+    width: thumbSize,
+    height: thumbSize,
     borderRadius: '50%',
     left: '50%',
     top: '50%',
@@ -91,6 +88,27 @@ export interface VirtualJoystickProps {
 export function VirtualJoystick({ floating = true }: VirtualJoystickProps) {
   const isTouchDevice = useTouchDevice();
   const isFloating = floating;
+  const [controlSize, setControlSize] = useState({ outer: OUTER_SIZE, inner: INNER_SIZE });
+  const maxDisplacementRef = useRef((OUTER_SIZE - INNER_SIZE) / 2);
+
+  // Scale the movement pad for compact phones and landscape layouts while
+  // preserving a 44px+ thumb target. Re-evaluate on rotation and resize.
+  useEffect(() => {
+    const updateSize = () => {
+      const shortSide = Math.min(window.innerWidth, window.innerHeight);
+      const outer = Math.round(Math.max(108, Math.min(OUTER_SIZE, shortSide * 0.24)));
+      const inner = Math.round(Math.max(44, outer * (INNER_SIZE / OUTER_SIZE)));
+      setControlSize({ outer, inner });
+      maxDisplacementRef.current = (outer - inner) / 2;
+    };
+    updateSize();
+    window.addEventListener('resize', updateSize);
+    window.addEventListener('orientationchange', updateSize);
+    return () => {
+      window.removeEventListener('resize', updateSize);
+      window.removeEventListener('orientationchange', updateSize);
+    };
+  }, []);
 
   // Refs for pointer tracking
   const containerRef = useRef<HTMLDivElement>(null);
@@ -145,8 +163,9 @@ export function VirtualJoystick({ floating = true }: VirtualJoystickProps) {
 
     // Clamp to circular boundary
     const dist = Math.hypot(dx, dy);
-    if (dist > MAX_DISPLACEMENT) {
-      const scale = MAX_DISPLACEMENT / dist;
+    const maxDisplacement = maxDisplacementRef.current;
+    if (dist > maxDisplacement) {
+      const scale = maxDisplacement / dist;
       dx *= scale;
       dy *= scale;
     }
@@ -158,8 +177,8 @@ export function VirtualJoystick({ floating = true }: VirtualJoystickProps) {
     }
 
     // Normalize to -1..1 range
-    const nx = dx / MAX_DISPLACEMENT;
-    const ny = -dy / MAX_DISPLACEMENT; // invert Y: screen-down → negative (backward)
+    const nx = dx / maxDisplacement;
+    const ny = -dy / maxDisplacement; // invert Y: screen-down → negative (backward)
 
     // Direct DOM update for zero-lag (no transition during drag)
     if (thumbRef.current) {
@@ -382,14 +401,16 @@ export function VirtualJoystick({ floating = true }: VirtualJoystickProps) {
         // Floating: position: fixed (viewport-relative, bypasses the
         // wrapper's safe-area padding). Base is hidden until a touch lands.
         position: 'fixed',
-        left: basePos.x - OUTER_SIZE / 2,
-        top: basePos.y - OUTER_SIZE / 2,
+        left: basePos.x - controlSize.outer / 2,
+        top: basePos.y - controlSize.outer / 2,
         pointerEvents: 'none', // visual only — floating layer handles events
         opacity: basePos.visible ? 1 : 0,
         transition: 'opacity 0.12s ease',
         touchAction: 'none',
         animation: 'none',
         ...outerRingBaseStyle,
+        width: controlSize.outer,
+        height: controlSize.outer,
       }
     : {
         // Fixed (legacy): anchored bottom-left of wrapper.
@@ -401,6 +422,8 @@ export function VirtualJoystick({ floating = true }: VirtualJoystickProps) {
         animation: active ? 'none' : 'vj-pulse 3s ease-in-out infinite',
         boxShadow: `0 0 20px rgba(${CYBER_CYAN_RGB}, 0.12), inset 0 0 24px rgba(${CYBER_CYAN_RGB}, 0.05)`,
         ...outerRingBaseStyle,
+        width: controlSize.outer,
+        height: controlSize.outer,
       };
 
   // Thumb always renders from React state; during drag the DOM is
@@ -470,7 +493,7 @@ export function VirtualJoystick({ floating = true }: VirtualJoystickProps) {
         {/* Inner thumb */}
         <div
           ref={thumbRef}
-          style={getThumbStyle(thumbOffset.x, thumbOffset.y, active)}
+          style={getThumbStyle(thumbOffset.x, thumbOffset.y, active, controlSize.inner)}
           aria-hidden="true"
         />
 
@@ -480,28 +503,28 @@ export function VirtualJoystick({ floating = true }: VirtualJoystickProps) {
         {!isFloating && !active && (
           <svg
             className="absolute inset-0 pointer-events-none"
-            viewBox={`0 0 ${OUTER_SIZE} ${OUTER_SIZE}`}
+            viewBox={`0 0 ${controlSize.outer} ${controlSize.outer}`}
             fill="none"
             aria-hidden="true"
           >
             {/* Forward (up) */}
             <path
-              d={`M ${OUTER_SIZE / 2} 14 L ${OUTER_SIZE / 2 - 6} 24 L ${OUTER_SIZE / 2 + 6} 24 Z`}
+              d={`M ${controlSize.outer / 2} 14 L ${controlSize.outer / 2 - 6} 24 L ${controlSize.outer / 2 + 6} 24 Z`}
               fill={`rgba(${CYBER_CYAN_RGB}, 0.25)`}
             />
             {/* Backward (down) */}
             <path
-              d={`M ${OUTER_SIZE / 2} ${OUTER_SIZE - 14} L ${OUTER_SIZE / 2 - 6} ${OUTER_SIZE - 24} L ${OUTER_SIZE / 2 + 6} ${OUTER_SIZE - 24} Z`}
+              d={`M ${controlSize.outer / 2} ${controlSize.outer - 14} L ${controlSize.outer / 2 - 6} ${controlSize.outer - 24} L ${controlSize.outer / 2 + 6} ${controlSize.outer - 24} Z`}
               fill={`rgba(${CYBER_CYAN_RGB}, 0.15)`}
             />
             {/* Left */}
             <path
-              d={`M 14 ${OUTER_SIZE / 2} L 24 ${OUTER_SIZE / 2 - 6} L 24 ${OUTER_SIZE / 2 + 6} Z`}
+              d={`M 14 ${controlSize.outer / 2} L 24 ${controlSize.outer / 2 - 6} L 24 ${controlSize.outer / 2 + 6} Z`}
               fill={`rgba(${CYBER_CYAN_RGB}, 0.15)`}
             />
             {/* Right */}
             <path
-              d={`M ${OUTER_SIZE - 14} ${OUTER_SIZE / 2} L ${OUTER_SIZE - 24} ${OUTER_SIZE / 2 - 6} L ${OUTER_SIZE - 24} ${OUTER_SIZE / 2 + 6} Z`}
+              d={`M ${controlSize.outer - 14} ${controlSize.outer / 2} L ${controlSize.outer - 24} ${controlSize.outer / 2 - 6} L ${controlSize.outer - 24} ${controlSize.outer / 2 + 6} Z`}
               fill={`rgba(${CYBER_CYAN_RGB}, 0.15)`}
             />
           </svg>
