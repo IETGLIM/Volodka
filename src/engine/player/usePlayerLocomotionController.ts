@@ -18,7 +18,7 @@ import {
 // Exponential damping: newWeight = prevWeight + (targetWeight - prevWeight) * (1 - exp(-blendSpeed * delta))
 const BLEND_ACCEL = 5.2;     // Idle→Walk: slightly softer acceleration (less kit hitch)
 const BLEND_WALK_RUN = 3.6;  // Walk→Run: natural weight transfer
-const BLEND_DECEL = 2.8;     // Walk→Idle / Run→Walk: longer settle into idle
+const BLEND_DECEL = 4.2;     // Walk→Idle / Run→Walk: responsive stop without a pose snap
 const BLEND_CINEMATIC = 6.5; // Cinematic entry/exit: filmic hand-off
 
 const CINEMATIC_CROSSFADE_SEC = 0.48;
