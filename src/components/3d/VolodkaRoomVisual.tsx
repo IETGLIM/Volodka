@@ -313,7 +313,7 @@ function AuthoredRoomProp({
   url: string;
   position: [number, number, number];
   rotationY?: number;
-  scale?: number;
+  scale?: number | [number, number, number];
   castShadow: boolean;
   /** Optional albedo multiply for painted furniture (e.g. yellow wardrobe). */
   colorTint?: string;
