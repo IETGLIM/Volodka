@@ -63,16 +63,16 @@ interface VolodkaRoomVisualProps {
   livePlayerPositionRef?: MutableRefObject<Vector3>;
 }
 
-/** Procedural 3D room for Volodka's apartment (5×7m) */
+/** Procedural 3D room for Volodka's apartment (6×8.4m; 3m ceiling). */
 /* ─── Shared geometries (module-level, reused across renders) ─── */
 
-const geo_pln_1 = new PlaneGeometry(5, 7);
-const geo_pln_2 = new PlaneGeometry(5, 3);
-const geo_pln_3 = new PlaneGeometry(7, 3);
-const geo_box_4 = new BoxGeometry(1, 2.2, 0.06);
+const geo_pln_1 = new PlaneGeometry(6, 8.4);
+const geo_pln_2 = new PlaneGeometry(6, 3);
+const geo_pln_3 = new PlaneGeometry(8.4, 3);
+const geo_box_4 = new BoxGeometry(1.2, 2.2, 0.06);
 const geo_box_5 = new BoxGeometry(0.05, 2.2, 0.08);
-const geo_box_6 = new BoxGeometry(1, 0.05, 0.08);
-const geo_box_7 = new BoxGeometry(1.0, 2.2, 0.04);
+const geo_box_6 = new BoxGeometry(1.2, 0.05, 0.08);
+const geo_box_7 = new BoxGeometry(1.2, 2.2, 0.04);
 const geo_cyl_8 = new CylinderGeometry(0.012, 0.012, 0.1, 6);
 const geo_box_9 = new BoxGeometry(0.5, 0.6, 0.005);
 const geo_box_10 = new BoxGeometry(0.8, 2, 0.55);
@@ -111,7 +111,7 @@ const geo_box_41 = new BoxGeometry(0.9, 0.05, 1.2);
 // (z 1.334 × y 1.2, центр y=1.5) с утопленными в четверти краями.
 const geo_pln_42 = new PlaneGeometry(VOLKODA_ROOM_WINDOW_PANE.widthZ, VOLKODA_ROOM_WINDOW_PANE.heightY);
 // Корпусная рамка (Low-only, процедурная стена без проёма): кайма ~4 см вокруг панели.
-const geo_box_43 = new BoxGeometry(0.05, 1.26, 1.42);
+const geo_box_43 = new BoxGeometry(0.05, 1.26, 1.68);
 // FIX v4.48.15: city-бэкдроп ЗА стеной (виден сквозь проём) вместо 5×3
 // плоскости внутри комнаты. geo_pln_44 / geo_box_45 (второе окно) удалены —
 // окно за непрозрачной шторой вырезано по принципу «что-то можно вырезать».
@@ -349,7 +349,7 @@ function AuthoredHingedDoorLeaf({ castShadow }: { castShadow: boolean }) {
   });
   // Ровно в проём: ширина/глубина — как в нативном аспекте (фит по высоте 2.1),
   // высота — доводится до 2.2 лёгким растяжением по Y.
-  const DOOR_OPENING_W = 1.0;
+  const DOOR_OPENING_W = 1.2;
   const DOOR_OPENING_H = 2.2;
   const nativeH = def!.targetSizeM?.[1] ?? 2.1;
   const yStretch = DOOR_OPENING_H / nativeH;
@@ -448,7 +448,7 @@ function AuthoredVolodkaRoomDressing({ castShadow }: { castShadow: boolean }) {
       <Suspense fallback={null}>
         <AuthoredRoomProp
           url={POLYHAVEN_MODELS.hangingPictureFrame}
-          position={[2.35, 1.5, 1.55]}
+          position={[2.85, 1.5, 1.55]}
           rotationY={-Math.PI / 2}
           scale={0.42}
           castShadow={castShadow}
@@ -481,12 +481,10 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
   const { preset } = useGraphicsQuality();
   const roomAssetsShipped = isAssetEffectiveShipped('interior_room_bedroom');
   const useGltfFurniture = allowsGlbAssetRendering(preset.environmentRenderMode) && roomAssetsShipped;
-  // FIX S13-6: desk surface height. Poly Haven paintedWoodenTable GLB has its
-  // tabletop at Y=0.958 (verified from the .gltf accessor max). At scale 1.02
-  // → 0.977m. The procedural CraftedDeskShell fallback top is at 0.78. Keep
-  // the accessory mounting height tied to the resolved furniture source so
-  // keyboard/monitors/lamp never sink into the authored tabletop.
-  const deskSurfaceY = useGltfFurniture ? 0.98 : 0.78;
+  // Normalize the oversized table GLB to the registry's metre-scale footprint.
+  // Its measured tabletop Y=0.958 × 0.82 ≈ 0.786m, matching the procedural
+  // CraftedDeskShell fallback (0.78m), so monitors and accessories share anchors.
+  const deskSurfaceY = 0.79;
   // Metre-scale apartment_envelope.glb — shared by every preset when shipped, not a Kenney exterior.
   const useAuthoredShell =
     useGltfFurniture && isWalkableInteriorShellAllowed('volodkaBedroom');
@@ -569,8 +567,8 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
   const roomDoorRef = useRef<Group>(null);
   const roomWardrobeDoorRef = useRef<Group>(null);
 
-  const W = 5; // width (x)
-  const D = 7; // depth (z)
+  const W = 6; // width (x) — widened to give furniture and interaction lanes room
+  const D = 8.4; // depth (z) — longer approach to the workstation and bed
   const H = 3; // height (y)
 
   // terminalTexRef now initialized directly above — no useEffect needed.
@@ -749,7 +747,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         ) : null}
         {/* FIX v4.46: шарнир ровно на левой стойке проёма (x=-0.5) — раньше
             стоял на -0.45 и полотно съезжало на +5 см от центра проёма. */}
-        <group position={[-0.5, 0, D / 2 - 0.06]} ref={roomDoorRef}>
+        <group position={[-0.6, 0, D / 2 - 0.06]} ref={roomDoorRef}>
           {useGltfFurniture ? (
             <Suspense
               fallback={
@@ -810,7 +808,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
               url={POLYHAVEN_MODELS.paintedWoodenTable}
               position={[0, 0, 0]}
               rotationY={0}
-              scale={1.02}
+              scale={0.82}
               castShadow={preset.shadows}
             />
           </Suspense>
@@ -1106,7 +1104,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           куда ведут промпты. Зеркало — овальное в алюминевой раме (текст
           examine_mirror), постер — палimpsest: советский плакат под
           полупрозрачной голограммой «НейроСинтез» (текст examine_poster). */}
-      <group position={[2.44, 1.5, 0.5]} rotation={[0, -Math.PI / 2, 0]}>
+      <group position={[2.94, 1.5, 0.5]} rotation={[0, -Math.PI / 2, 0]}>
         {/* алюминиевая овальная рама */}
         <mesh position={[0, 0, -0.012]} castShadow={preset.shadows}>
           <cylinderGeometry args={[0.22, 0.22, 0.024, 24]} />
@@ -1123,7 +1121,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           <meshBasicMaterial color="#b8c4c8" transparent opacity={0.5} />
         </mesh>
       </group>
-      <group position={[2.44, 1.5, -0.3]} rotation={[0, -Math.PI / 2, 0]}>
+      <group position={[2.94, 1.5, -0.3]} rotation={[0, -Math.PI / 2, 0]}>
         {/* нижний слой: выцветший советский плакат */}
         <mesh position={[0, -0.02, -0.002]} castShadow={preset.shadows}>
           <planeGeometry args={[0.52, 0.72]} />
