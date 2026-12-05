@@ -306,6 +306,9 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     },
     effects: [
       { type: 'setFlag', flag: 'interacted_terminal', flagValue: true },
+      // This is the physical terminal interaction used by morning_ritual's
+      // "check terminal" objective on the normal wake-up path.
+      { type: 'setFlag', flag: 'morning_ritual_terminal', flagValue: true },
     ],
   },
 
