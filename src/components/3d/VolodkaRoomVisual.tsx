@@ -410,16 +410,10 @@ function AuthoredVolodkaRoomDressing({ castShadow }: { castShadow: boolean }) {
           castShadow={castShadow}
         />
       </Suspense>
-      {/* FIX S13-5: Nightstand + lamp removed — was at [2.08, 0, 2.1] which is
-          INSIDE the gothicBed (bed center [1.78, 0, 2.05], half-width ~0.74 →
-          bed spans x=[1.04, 2.52]). The nightstand (same paintedWoodenTable
-          model, scale 0.66) rendered inside the bed mesh → looked like a
-          "third table on the bed" with the lamp appearing as a "red barrel"
-          and the lampshade as a "helmet". No room to relocate (bed fills the
-          right wall to x=2.52, room edge at x=2.5) — removed entirely.
-          Bedside lighting is now handled by the accent light at [1.98, 1.6, 2.16]
-          (fixed in S12-C6) + the window spill. */}
-      {/* Nightstand + desk lamp removed — was overlapping the bed geometry. */}
+      {/* The former nightstand used a full-size painted table model and intersected
+          the bed. The expanded room now has clearance, but the old asset is still
+          too large for bedside use; restore this dressing only with a dedicated,
+          correctly scaled bedside model and its matching collision proxy. */}
       {/* FIX v4.48.15: картины с задней стены перевешены — раньше висели на
           z=-3.48, что ПОГРЕБЕНО внутри authored-шелла (грань -3.218). Теперь:
           одна на левой стене, другая на задней стене ПЕРЕД реальной гранью,
@@ -797,7 +791,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           Left: yellow wardrobe + top cabinet. Right: book shelf. Behind: curtain. ── */}
       <group position={[0, 0, -2.5]}>
         {/* PH table long axis along X (rotationY=0). Prior PI/2 + scale 0.78 made a narrow short top → floating side monitors. */}
-        {/* deskSurfaceY (0.98 GLB / 0.78 fallback) is declared in the component body. */}
+        {/* deskSurfaceY=0.79 is shared by the normalized GLB and procedural fallback. */}
         {useGltfFurniture ? (
           <Suspense fallback={<CraftedDeskShell matFallback={mat_11} topY={deskSurfaceY} />}>
             <AuthoredRoomProp
@@ -1007,7 +1001,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
             <mesh position={[0, 0, 0.013]} geometry={geo_posterBack} material={mat_posterTeal} />
             <mesh position={[0, 0.12, 0.018]} geometry={geo_posterLogo} material={mat_posterLogo} />
           </group>
-          <group position={[2.35, 1.5, 1.5]} rotation-y={-Math.PI / 2}>
+          <group position={[2.85, 1.5, 1.5]} rotation-y={-Math.PI / 2}>
             <mesh geometry={geo_photoFrame} material={mat_1} />
             <mesh position={[0, 0, 0.013]} geometry={geo_photoBack} material={mat_photoWarm} />
           </group>
@@ -1022,7 +1016,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           authored-шелла (1.4×1.2 @ y=1.5, центр z=-1.904 после z-фита 0.952).
           Было (репорт: «яркие квадраты, окно не пойми какое»): панель на y=1.15
           светилась по стене ПОД проёмом; «city view» — 5×3 м плоскость ВНУТРИ
-          комнаты (x=2.10), камера прошивала её при орбите; рама GLB 0.88×0.78
+          комнаты (x=2.10), камера прошивала её при орбите; рама GLB не накрывала панель
           тонула в стене, кайма панели торчала вокруг неё.
           Стало: шелл → прозрачное мокрое стекло + рама GLB 1.39×1.22 +
           текстурный ночной город СНАРУЖИ (виден сквозь настоящий проём —
@@ -1265,7 +1259,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         </group>
       ) : null}
 
-      {/* ── Nightstand beside bed — Low kit only; Medium+ uses paintedWoodenTable dressing ── */}
+      {/* ── Nightstand — Low kit only for now; GLB replacement awaits a correctly scaled bedside asset. ── */}
       {!useGltfFurniture ? (
         <group position={[2.2, 0, 2.0]}>
           <mesh position={[0, 0.25, 0]} castShadow geometry={geo_box_68} material={mat_6} />
