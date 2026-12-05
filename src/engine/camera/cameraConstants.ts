@@ -64,7 +64,7 @@ export const DIALOGUE_EXIT_LERP_SPEED = 4.85;
 export const BREATHING_BOB_AMPLITUDE = 0.005;
 export const BREATHING_BOB_SPEED = Math.PI;
 /** FIX v4.48.15: 0.38 → 0.30 — взгляд всё меньше «уплывает» по ходу движения
- *  (look-ahead в тесной комнате 5×7 читался как камера, живущая своей жизнью). */
+ *  (look-ahead в тесной комнате читался как камера, живущая своей жизнью). */
 export const LOOK_AHEAD_STRENGTH = 0.30;
 export const LOOK_AHEAD_LERP_SPEED = 5.15;
 /** Crouch camera height offset (m) — camera lowers when crouching. */
