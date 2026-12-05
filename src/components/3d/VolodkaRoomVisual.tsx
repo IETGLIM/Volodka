@@ -415,7 +415,7 @@ function AuthoredVolodkaRoomDressing({ castShadow }: { castShadow: boolean }) {
           too large for bedside use; restore this dressing only with a dedicated,
           correctly scaled bedside model and its matching collision proxy. */}
       {/* FIX v4.48.15: картины с задней стены перевешены — раньше висели на
-          z=-3.48, что ПОГРЕБЕНО внутри authored-шелла (грань -3.218). Теперь:
+          z=-3.48, что ПОГРЕБЕНО внутри старого authored-шелла. Теперь:
           одна на левой стене, другая на задней стене ПЕРЕД реальной гранью,
           вне зоны шторы (штора занимает x∈[-1.3, 1.3]). */}
       <Suspense fallback={null}>
@@ -482,7 +482,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
   // FIX v4.48.15: usePhysicalGlass / nightWindowGlass удалены — transmission у
   // roomNightWindow и так 0 (black-square фикс), обе ветки панелей слиты в одну.
   // Заднестенная декорация (штора) привязывается к РЕАЛЬНОЙ грани задней стены:
-  // после z-фита шелла [1,1,0.952] интерьерная грань = -3.218, а не -3.49 —
+  // после расширения z-фит оболочки = 8.4/7.35; грань задней стены вычисляется в volodkaRoomWindow.ts —
   // раньше штора/картины/второе окно стояли на -3.35..-3.48 и были ПОГРЕБЕНЫ
   // в стене шелла (старый репорт «штора отсутствует»).
   const backDressingZ = useAuthoredShell
@@ -1013,7 +1013,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
       {!useGltfFurniture ? <BoxBed /> : null}
 
       {/* ── Window (right wall) — FIX v4.48.15: выровнено по РЕАЛЬНОМУ проёму
-          authored-шелла (1.4×1.2 @ y=1.5, центр z=-1.904 после z-фита 0.952).
+          authored-шелла (1.6×1.2 @ y=1.5, центр z≈-2.286 после z-фита).
           Было (репорт: «яркие квадраты, окно не пойми какое»): панель на y=1.15
           светилась по стене ПОД проёмом; «city view» — 5×3 м плоскость ВНУТРИ
           комнаты (x=2.10), камера прошивала её при орбите; рама GLB не накрывала панель
@@ -1030,7 +1030,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
       >
         {useAuthoredShell ? (
           <>
-            {/* Night city backdrop — СНАРУЖИ стены (x=2.85 > грани 2.50), виден
+            {/* Night city backdrop — СНАРУЖИ стены (x=3.35 > грани 3.0), виден
                 только сквозь проём; opaque → рендерится в opaque-проходе. */}
             <mesh
               rotation-y={-Math.PI / 2}
@@ -1089,8 +1089,8 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
       {/* FIX v4.48.19 «комната обещала — комната показывает» (общая секция,
           все пресеты): раньше зоны осмотра висели на пустых местах —
-          room_mirror_zone [2.5,1.5,0.5] без зеркала, room_poster_zone
-          [2.5,1.5,1.5] без постера. Теперь визуалы существуют ровно там,
+          room_mirror_zone [3.0,1.5,0.5] без зеркала, room_poster_zone
+          [3.0,1.5,-0.3] без постера. Теперь визуалы существуют ровно там,
           куда ведут промпты. Зеркало — овальное в алюминевой раме (текст
           examine_mirror), постер — палimpsest: советский плакат под
           полупрозрачной голограммой «НейроСинтез» (текст examine_poster). */}
