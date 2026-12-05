@@ -17,6 +17,32 @@ describe('cinematicTimelineController', () => {
     expect(getCinematicTimelineTotalDuration(INTRO_WAKE_TIMELINE)).toBeGreaterThan(10);
   });
 
+  it('interpolates head pose independently during a cinematic phase', () => {
+    const state = createCinematicTimelineState({
+      id: 'head-pose-test',
+      phases: [{
+        id: 'look',
+        duration: 1,
+        actor: {
+          mode: 'in_place',
+          clip: 'idle',
+          keyframes: [
+            { t: 0, position: [0, 0, 0], headRotation: [0, 0, 0] },
+            { t: 1, position: [0, 0, 0], headRotation: [0.3, -0.2, 0.1] },
+          ],
+        },
+        camera: { mode: 'hold', at: { position: [0, 1, 3], lookAt: [0, 1, 0], fov: 54, duration: 1 } },
+      }],
+    });
+    startCinematicTimelineState(state);
+    const camera = new THREE.PerspectiveCamera();
+    let result = null;
+    for (let i = 0; i < 10; i++) result = updateCinematicTimelineState(state, 0.05, camera);
+    expect(result?.actor?.headRotation.x).toBeCloseTo(0.15, 5);
+    expect(result?.actor?.headRotation.y).toBeCloseTo(-0.1, 5);
+    expect(result?.actor?.headRotation.z).toBeCloseTo(0.05, 5);
+  });
+
   it('plays splash timeline to completion', () => {
     const def = splashPresetToTimeline(SPLASH_NPC_ORBIT);
     const state = createCinematicTimelineState(def);
