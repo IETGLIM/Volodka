@@ -372,7 +372,7 @@ function AuthoredHingedDoorLeaf({ castShadow }: { castShadow: boolean }) {
 const PAINTED_CABINET_TOP_Y = 1.12;
 
 /** Процедурная кровать (рама + матрас + подушка + одеяло) — Low-пресет и
- *  Suspense-fallback для Poly Haven GothicBed в GLB-пресете.
+ *  Suspense-fallback для Poly Haven GothicBed; X-scale 1.48 совпадает с GLB footprint.
  *  FIX v4.15: раньше в GLB-пресете fallback был null — пока GothicBed стримился
  *  (или при отказе загрузки) кровати НЕ БЫЛО ВООБЩЕ, а спавн-зона у кровати
  *  читалась как «Володька висит в воздухе» (репорт игрока v4.15). Теперь кровать
@@ -400,9 +400,7 @@ function AuthoredVolodkaRoomDressing({ castShadow, backDressingZ }: { castShadow
           castShadow={castShadow}
         />
       </Suspense>
-      {/* FIX S13-12 + S15-CHAIR-CLIP: armChair moved from [0.35,0,2.55] to [0,0,-1.7]
-          -1.7 дает 55см зазора от CHAIR_POSITION -1.15, чтобы не проходить сквозь
-          спинку кресла. Ранее -1.5 было слишком близко (20см) -> клип. */}
+      {/* GLB chair shares the Low chair's center and metre-scale footprint at [0,0,-1.7]. */}
       <Suspense fallback={null}>
         <AuthoredRoomProp
           url={POLYHAVEN_MODELS.armChair}
@@ -758,7 +756,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         </group>
       </>
 
-      {/* ── Wardrobe — Low kit mirrors Medium desk-left yellow cabinet position ── */}
+      {/* ── Wardrobe — Low geometry widened to the same 1.14 m footprint as the GLB cabinet. ── */}
       {!useGltfFurniture ? (
       <group position={[-1.9, 0, -2.45]} scale={[1.425, 1, 1]}>
         {/* Wardrobe body */}
