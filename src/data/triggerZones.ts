@@ -110,7 +110,9 @@ export function isTriggerZoneAvailable(
   flags: Record<string, boolean | undefined>,
   currentAct: number,
   activeTTLFlags?: ActiveTTLFlagMap,
+  interactiveObjectStates?: Record<string, boolean | undefined>,
 ): boolean {
+  if (zone.isOneTime && interactiveObjectStates?.[zone.id]) return false;
   if (zone.requiredAct && currentAct < zone.requiredAct) return false;
   if (zone.requiredFlag && !flags[zone.requiredFlag]) return false;
   if (zone.hiddenWhenFlag && flags[zone.hiddenWhenFlag]) return false;
