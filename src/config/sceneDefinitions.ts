@@ -66,9 +66,6 @@ export const volodka_room_def: SceneDefinition = {
     // Bed — matches the room-facing side and mattress height of the gothicBed.
     // Its wall-facing visual edge intersects the thick structural boundary wall,
     // so the inaccessible side of the proxy is trimmed to avoid collider overlap.
-    // The bed's wall-side visual edge overlaps the thick structural wall.
-    // Keep the walkable-side face aligned while trimming only the inaccessible
-    // wall-side overlap so the KCC does not meet intersecting static colliders.
     { type: 'cuboidObstacle', size: [0.585, 0.3, 1.0], position: [1.665, 0.3, 2.05], footstepMaterial: 'wood' },
     // Nightstand removed — only 45cm between bed (Z=3.05) and wall (Z=3.5),
     // nightstand (depth 50cm) cannot fit without overlapping bed or wall.
@@ -76,8 +73,6 @@ export const volodka_room_def: SceneDefinition = {
     // Bedside lighting handled by accent light at [1.98, 1.6, 2.16] + window spill.
     // Armchair visual remains at [0, 0, -1.7]. Its desk-facing proxy edge is
     // trimmed while the room-facing edge stays fixed, leaving no collider overlap.
-    // Keep the room-facing edge fixed while removing the 13 cm overlap
-    // with the desk collider; this avoids a snagging seam in the narrow aisle.
     { type: 'cuboidObstacle', size: [0.35, 0.4, 0.285], position: [0, 0.4, -1.635], footstepMaterial: 'wood' },
   ],
   ceilings: [
