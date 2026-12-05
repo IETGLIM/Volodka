@@ -238,6 +238,10 @@ function resolveActorFrame(
         rotation: new Euler(),
         facingY: 0,
         headRotation: new Euler(),
+        torsoRotation: new Euler(),
+        leftArmRotation: new Euler(),
+        rightArmRotation: new Euler(),
+        hasBodyPose: false,
       };
       sampleActorKeyframes(motion, localT, anchor, frame);
       return frame;
