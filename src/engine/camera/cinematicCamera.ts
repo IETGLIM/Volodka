@@ -244,15 +244,11 @@ export function resolveCameraCollision(
   for (const hit of hits) {
     if (!isCameraCollisionHit(hit.object)) continue;
     if (hit.distance < fullDistance - margin) {
-      // Клэмп: камера никогда не размещается ЗА стеной. Ранее Math.max(minDistance, …)
-      // выталкивал камеру за препятствие в тесных коридорах (стена ближе
-      // minDistance + margin ⇒ safeDistance > дистанции до стены).
-      // minDistance сохраняется только когда до стены ещё есть запас.
-      // Never let a minimum camera offset exceed the actual wall distance.
-      // Keep at most half the available segment when the requested margin
-      // cannot fit (e.g. a door frame almost touching the look target).
+      // Keep the camera on the near side of the hit. If the requested margin
+      // cannot fit, use at most half the remaining segment rather than forcing
+      // a minimum distance that could cross a close wall.
       const safeDistance = Math.max(
-        0.001,
+        0,
         Math.min(minDistance, hit.distance - margin, hit.distance * 0.5),
       );
       out.copy(lookTarget).addScaledVector(_camDir, safeDistance);
@@ -273,11 +269,11 @@ export function resolveCameraCollision(
     if (hit.distance < fullDistance) {
       // Camera is inside or very close to a wall — pull it toward the lookTarget.
       // Стена находится на (fullDistance - hit.distance) от lookTarget; камера
-      // обязана остаться МЕЖДУ lookTarget и стеной (с запасом margin),
-      // иначе Math.max(minDistance, …) снова отбрасывал бы её за стену.
+      // must remain between lookTarget and the wall. The same half-segment
+      // clamp below handles cases where the requested margin cannot fit.
       const wallDistance = fullDistance - hit.distance;
       const safeDistance = Math.max(
-        0.001,
+        0,
         Math.min(minDistance, wallDistance - margin, wallDistance * 0.5),
       );
       out.copy(lookTarget).addScaledVector(_camDir, safeDistance);
