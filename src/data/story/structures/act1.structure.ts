@@ -17,7 +17,8 @@ export const ACT1_STRUCTURE: Record<string, StoryNodeStructure> = {
         "goldenPath": true,
         "effects": [
           { "type": "setFlag", "flag": "woke_up", "flagValue": true },
-          { "type": "setFlag", "flag": "skip_prologue_seen", "flagValue": true }
+          { "type": "setFlag", "flag": "skip_prologue_seen", "flagValue": true },
+          { "type": "triggerQuest", "questId": "first_reading" }
         ]
       },
       {
@@ -25,7 +26,8 @@ export const ACT1_STRUCTURE: Record<string, StoryNodeStructure> = {
         "next": "room_terminal_wake",
         "effects": [
           { "type": "setFlag", "flag": "skip_prologue_seen", "flagValue": true },
-          { "type": "setFlag", "flag": "morning_ritual_terminal", "flagValue": true }
+          { "type": "setFlag", "flag": "morning_ritual_terminal", "flagValue": true },
+          { "type": "triggerQuest", "questId": "first_reading" }
         ]
       }
     ]
