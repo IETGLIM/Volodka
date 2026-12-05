@@ -178,6 +178,7 @@ function sampleActorKeyframes(
       from[2] + (to[2] - from[2]) * segT,
     );
   };
+  out.hasBodyPose = Boolean(a.torsoRotation || b.torsoRotation || a.leftArmRotation || b.leftArmRotation || a.rightArmRotation || b.rightArmRotation);
   blendPose(a.torsoRotation, b.torsoRotation, out.torsoRotation);
   blendPose(a.leftArmRotation, b.leftArmRotation, out.leftArmRotation);
   blendPose(a.rightArmRotation, b.rightArmRotation, out.rightArmRotation);
@@ -207,6 +208,7 @@ function applyActorKeyframe(
   out.torsoRotation.set(torso[0], torso[1], torso[2]);
   out.leftArmRotation.set(leftArm[0], leftArm[1], leftArm[2]);
   out.rightArmRotation.set(rightArm[0], rightArm[1], rightArm[2]);
+  out.hasBodyPose = Boolean(key.torsoRotation || key.leftArmRotation || key.rightArmRotation);
 }
 
 function resolveActorFrame(
@@ -227,6 +229,7 @@ function resolveActorFrame(
         torsoRotation: new Euler(),
         leftArmRotation: new Euler(),
         rightArmRotation: new Euler(),
+        hasBodyPose: false,
       };
     case 'in_place': {
       const frame: CinematicTimelineActorFrame = {
