@@ -15,6 +15,7 @@ import {
   FIRST_PERSON_FOV_MAX,
   CAMERA_INERTIA_GAIN,
   CAMERA_INERTIA_DECAY,
+  getTouchCameraSensitivityScale,
 } from '@/engine/camera/cameraConstants';
 import { getInteractionState } from '@/components/3d/InteractionSystemBridge';
 import { InteractionState } from '@/engine/interaction/interactionMachine';
@@ -374,6 +375,7 @@ export function useCameraOrbitInput(
         && isCanvasAreaTarget(e.touches[0].target)
         && isCanvasAreaTarget(e.touches[1].target)
       ) {
+        e.preventDefault();
         isDraggingRef.current = false; // орбит одиночным пальцем отключается
         _isPinching = true;
         _pinchLastDist = Math.hypot(
@@ -384,6 +386,7 @@ export function useCameraOrbitInput(
       }
 
       if (e.touches.length === 1 && isCanvasAreaTarget(e.target)) {
+        e.preventDefault();
         isDraggingRef.current = true;
         lastMouseRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       }
@@ -392,6 +395,8 @@ export function useCameraOrbitInput(
     const onTouchMove = (e: TouchEvent) => {
       // ── Pinch: инкрементальный зум как у колеса (exp-фактор) ──
       if (_isPinching && e.touches.length === 2) {
+        if (shouldBlockZoom()) return;
+        e.preventDefault();
         const dist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY,
@@ -421,6 +426,9 @@ export function useCameraOrbitInput(
       }
 
       if (!isDraggingRef.current || e.touches.length !== 1) return;
+      // Prevent the browser from scrolling/zooming the page while the player
+      // is actively using the right-side touch surface to orbit the camera.
+      e.preventDefault();
       // FIX: одиночный палец продолжал вращать камеру во время диалога/
       // кат-сцены, если касание началось до блокировки — гейт на мутацию.
       if (shouldBlockOrbit()) return;
@@ -429,7 +437,7 @@ export function useCameraOrbitInput(
       lastMouseRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
 
       const { mouseSensitivity, invertY } = getVisualSettings();
-      const sens = ORBIT_SENSITIVITY * 1.5 * mouseSensitivity;
+      const sens = ORBIT_SENSITIVITY * getTouchCameraSensitivityScale() * mouseSensitivity;
       yawRef.current -= dx * sens;
       pitchRef.current = Math.max(
         PITCH_MIN,
@@ -481,8 +489,10 @@ export function useCameraOrbitInput(
       canvasEl.addEventListener('wheel', onWheel, { passive: false, capture: true });
     }
     window.addEventListener('contextmenu', onContextMenu);
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    // Camera gestures must be non-passive so accepted drags/pinches can
+    // prevent browser page gestures from fighting the in-game camera.
+    window.addEventListener('touchstart', onTouchStart, { passive: false });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
     window.addEventListener('touchend', onTouchEnd);
     window.addEventListener('keydown', onKeyDown);
 

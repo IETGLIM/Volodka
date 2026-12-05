@@ -104,16 +104,45 @@ const INDOOR_SCENES: Set<SceneId> = new Set([
   'solnysh_room',
 ]);
 
+function getViewportCameraProfile(): { isTouch: boolean; isPortrait: boolean; isCompact: boolean } {
+  if (typeof window === 'undefined') {
+    return { isTouch: false, isPortrait: false, isCompact: false };
+  }
+  const width = Math.max(1, window.innerWidth);
+  const height = Math.max(1, window.innerHeight);
+  const isTouch = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  return {
+    isTouch,
+    isPortrait: width / height < 0.82,
+    isCompact: Math.min(width, height) < 520,
+  };
+}
+
+/** Scene-size-aware follow distance, with a modest portrait/touch framing allowance. */
 export function getSceneDefaultDistance(sceneId: SceneId): number {
   const config = getSceneConfig(sceneId);
   const [width, depth] = config.size;
   const area = width * depth;
-  if (area <= 16) return 3.0;
-  if (area <= 36) return 2.8;
-  if (area <= 64) return 4.2;
-  return 5.5;
+  const baseDistance = area <= 16 ? 3.0 : area <= 36 ? 2.8 : area <= 64 ? 4.2 : 5.5;
+  const viewport = getViewportCameraProfile();
+  const framingScale = viewport.isTouch
+    ? (viewport.isPortrait ? 1.1 : viewport.isCompact ? 1.04 : 1.0)
+    : 1.0;
+  return Math.max(MIN_DISTANCE, Math.min(MAX_DISTANCE, baseDistance * framingScale));
 }
 
+/** Scene FOV adapts to portrait touch screens without changing desktop framing. */
 export function getSceneSpecificFov(sceneId: SceneId): number {
-  return INDOOR_SCENES.has(sceneId) ? INDOOR_FOV : OUTDOOR_FOV;
+  const baseFov = INDOOR_SCENES.has(sceneId) ? INDOOR_FOV : OUTDOOR_FOV;
+  const viewport = getViewportCameraProfile();
+  if (!viewport.isTouch) return baseFov;
+  return Math.min(82, baseFov + (viewport.isPortrait ? 7 : viewport.isCompact ? 3 : 1.5));
+}
+
+/** Camera drag sensitivity tuned for touch screens, especially compact portrait phones. */
+export function getTouchCameraSensitivityScale(): number {
+  const viewport = getViewportCameraProfile();
+  if (!viewport.isTouch) return 1.5;
+  if (viewport.isPortrait && viewport.isCompact) return 1.8;
+  return viewport.isPortrait ? 1.65 : 1.5;
 }
