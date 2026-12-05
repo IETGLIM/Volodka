@@ -70,6 +70,7 @@ interface Fit {
 }
 
 interface CesiumPlayerModelInnerProps extends ProceduralPlayerModelProps {
+  headRotationRef?: MutableRefObject<[number, number, number]>;
   onReadyChange?: (ready: boolean) => void;
 }
 
@@ -79,6 +80,7 @@ function CesiumPlayerModelInner({
   currentHSpeedRef,
   rotationRef,
   onReadyChange,
+  headRotationRef,
 }: CesiumPlayerModelInnerProps) {
   const { preset } = useGraphicsQuality();
   const gltf = useGLTF(PLAYER_MODEL_URL, true, true, extendLoader);
@@ -207,7 +209,15 @@ function CesiumPlayerModelInner({
         // Session 13 (ramp-tame): head forward lean ~5° (was 0.31rad / 17.8°).
         const headLean = -0.09 * leanT;
         const headBob = Math.sin(swingPhase * 1.8) * 0.055 * leanT;
-        head.rotation.x = MathUtils.lerp(head.rotation.x || 0, headLean + headBob, 0.32);
+        const cinematicHead = headRotationRef?.current;
+        head.rotation.x = MathUtils.lerp(head.rotation.x || 0, cinematicHead?.[0] ?? (headLean + headBob), cinematicHead ? 0.24 : 0.32);
+        if (cinematicHead) {
+          head.rotation.y = MathUtils.lerp(head.rotation.y || 0, cinematicHead[1], 0.24);
+          head.rotation.z = MathUtils.lerp(head.rotation.z || 0, cinematicHead[2], 0.24);
+        } else {
+          head.rotation.y = MathUtils.lerp(head.rotation.y || 0, 0, 0.2);
+          head.rotation.z = MathUtils.lerp(head.rotation.z || 0, 0, 0.2);
+        }
       }
 
       // AAA Phase B: knee / hip drive — the body "drives" the legs forward on sprint
@@ -340,7 +350,7 @@ function CesiumPlayerModelInner({
  *  don't ship the models/ directory. An ErrorBoundary is still wrapped around
  *  the GLB path so any runtime GLB failure degrades gracefully to procedural.
  */
-export function CesiumPlayerModel(props: ProceduralPlayerModelProps) {
+export function CesiumPlayerModel(props: ProceduralPlayerModelProps & { headRotationRef?: MutableRefObject<[number, number, number]> }) {
   const [glbReady, setGlbReady] = useState(false);
 
   if (!PLAYER_MODEL_SHIPPED) {
