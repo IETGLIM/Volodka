@@ -263,7 +263,7 @@ describe('resolveLocomotionClipState — continuous walk↔run blend', () => {
   it('timeScales are gait-matched: they scale with hSpeed (v4.33.0)', () => {
     // v4.33.0 fix: the old contract (constant 1.05/1.45× at any speed) made
     // the hero skate — the Walk clip naturally covers 0.66 m/s, so walking at
-    // 4 m/s slid ~8×. Now each clip's timeScale = hSpeed ÷ natural clip speed,
+    // WALK_SPEED slid ~8×. Now each clip's timeScale = hSpeed ÷ natural clip speed,
     // so feet stay phase-locked to the ground across the whole band.
     const walkSlow = resolveLocomotionClipState('walk', 0.9);
     const walkNearStop = resolveLocomotionClipState('walk', 0.1);
