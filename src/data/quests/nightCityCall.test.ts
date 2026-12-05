@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { GOLDEN_PATH_QUEST_SPINE, ACT_TRANSITIONS } from '@/data/goldenPath';
 import { QUESTS_ACT1 } from './act1';
+import { ACT1_STRUCTURE } from '@/data/story/structures/act1.structure';
+import { TRIGGER_ZONES } from '@/data/triggerZones';
 
 describe('night_city_call quest arc', () => {
   const quest = QUESTS_ACT1.find((q) => q.id === 'night_city_call');
@@ -15,12 +17,25 @@ describe('night_city_call quest arc', () => {
   it('has readable location + pulse objectives', () => {
     const ids = quest?.objectives.map((o) => o.id) ?? [];
     expect(ids).toEqual(['leave_home', 'reach_street', 'enter_cafe', 'feel_city_pulse']);
-    expect(quest?.objectives.find((o) => o.id === 'leave_home')?.target).toBe('volodka_corridor');
+    expect(quest?.objectives.find((o) => o.id === 'leave_home')?.type).toBe('flag_set');
+    expect(quest?.objectives.find((o) => o.id === 'leave_home')?.target).toBe('entered_volodka_corridor');
     expect(quest?.objectives.find((o) => o.id === 'reach_street')?.target).toBe('street_night');
     expect(quest?.objectives.find((o) => o.id === 'enter_cafe')?.target).toBe('cafe_evening');
     expect(quest?.objectives.find((o) => o.id === 'feel_city_pulse')?.target).toBe(
       'night_city_pulse_felt',
     );
+  });
+
+  it('records leaving the apartment before the street quest can activate', () => {
+    const roomDoor = TRIGGER_ZONES.find((zone) => zone.id === 'room_door');
+    expect(roomDoor?.linkedStoryNodeId).toBe('corridor_door');
+
+    const corridorDoorEffects = ACT1_STRUCTURE.corridor_door.effects ?? [];
+    expect(corridorDoorEffects).toContainEqual({
+      type: 'setFlag',
+      flag: 'entered_volodka_corridor',
+      flagValue: true,
+    });
   });
 
   it('sits on golden path between first_reading and maria_connection', () => {
