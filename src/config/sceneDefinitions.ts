@@ -60,14 +60,12 @@ export const volodka_room_def: SceneDefinition = {
     // Bookshelf — matches visual geo_box_36 (0.8×2×0.35) at [1.65, 1.0, -2.55].
     // Was [0.28, 1.0, 0.45] — X too narrow (12cm gap each side), Z too deep.
     { type: 'cuboidObstacle', size: [0.4, 1.0, 0.2], position: [1.65, 1.0, -2.55], footstepMaterial: 'wood' },
-    // Wardrobe — matches visual (scale 0.95, X span [-2.27, -1.13] → half-width 0.57).
-    // Was [0.35, 1.05, 0.4] — 22cm gap each side let player walk through the cabinet.
-    // Preserve the wall- and desk-facing edges without overlapping either proxy.
+    // Wardrobe — preserve the wall-facing edge and trim the desk-facing side
+    // to avoid a 10 cm overlap between static colliders in the narrow aisle.
     { type: 'cuboidObstacle', size: [0.51, 1.05, 0.4], position: [-1.74, 1.05, -2.45], footstepMaterial: 'wood' },
-    // Bed — matches gothicBed visual [1.78, 0, 2.05] scale 0.92 (half-width ~0.74).
-    // Was [0.5, 0.175, 1.0] at [1.8, 0.175, 2.0] — 32% too narrow (24cm gap each
-    // side) and Y too low (collider [0, 0.35] vs mattress top ~0.55). Now matches
-    // visual position exactly with full width and proper height.
+    // Bed — matches the room-facing side and mattress height of the gothicBed.
+    // Its wall-facing visual edge intersects the thick structural boundary wall,
+    // so the inaccessible side of the proxy is trimmed to avoid collider overlap.
     // The bed's wall-side visual edge overlaps the thick structural wall.
     // Keep the walkable-side face aligned while trimming only the inaccessible
     // wall-side overlap so the KCC does not meet intersecting static colliders.
@@ -76,9 +74,8 @@ export const volodka_room_def: SceneDefinition = {
     // nightstand (depth 50cm) cannot fit without overlapping bed or wall.
     // Visual nightstand was already removed (FIX S13-5 comment in VolodkaRoomVisual).
     // Bedside lighting handled by accent light at [1.98, 1.6, 2.16] + window spill.
-    // Armchair — collider moved to match visual (FIX S15-CHAIR-CLIP moved
-    // visual to [0, 0, -1.7], but collider stayed at [0.35, 0.4, 2.55]).
-    // Now both at [0, 0.4, -1.7] — player collides where the chair actually is.
+    // Armchair visual remains at [0, 0, -1.7]. Its desk-facing proxy edge is
+    // trimmed while the room-facing edge stays fixed, leaving no collider overlap.
     // Keep the room-facing edge fixed while removing the 13 cm overlap
     // with the desk collider; this avoids a snagging seam in the narrow aisle.
     { type: 'cuboidObstacle', size: [0.35, 0.4, 0.285], position: [0, 0.4, -1.635], footstepMaterial: 'wood' },
