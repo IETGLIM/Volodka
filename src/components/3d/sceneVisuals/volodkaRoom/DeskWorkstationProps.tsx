@@ -1,7 +1,7 @@
 /* Wake-room desk surface props — keyboard RGB + mouse sit on the tabletop. */
 
 import { useMemo, type RefObject } from 'react';
-import { CanvasTexture, DoubleSide, Group, SRGBColorSpace } from 'three';
+import { CanvasTexture, DoubleSide, SRGBColorSpace, type Group } from 'three';
 import {
   getSharedBoxGeometry,
   getSharedCylinderGeometry,
