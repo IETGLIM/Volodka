@@ -88,6 +88,7 @@ export function CinematicTimelineRunner() {
   const playerGroupRef = useRef<Group>(null);
   const currentAnimRef = useRef('idle');
   const modelRotationRef = useRef(0);
+  const headRotationRef = useRef<[number, number, number]>([0, 0, 0]);
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
 
   const clearFallback = (): void => {
@@ -735,6 +736,7 @@ export function CinematicTimelineRunner() {
     if (result.actor && playerGroupRef.current) {
       currentAnimRef.current = result.actor.clip;
       modelRotationRef.current = result.actor.facingY;
+      headRotationRef.current = result.actor.headRotation.toArray() as [number, number, number];
       const group = playerGroupRef.current;
       group.position.copy(result.actor.position);
       if (result.actor.rotation) {
@@ -775,6 +777,7 @@ export function CinematicTimelineRunner() {
       groupRef={playerGroupRef}
       currentAnimRef={currentAnimRef}
       rotationRef={modelRotationRef}
+      headRotationRef={headRotationRef}
     />
   );
 }
