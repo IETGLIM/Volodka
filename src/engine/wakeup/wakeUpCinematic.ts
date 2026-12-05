@@ -6,21 +6,20 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { PLAYER_METRIC } from '@/config/metricScaleCoherence';
 
 export const WAKEUP_PHASE = {
-  // FIX v4.46 (протестировано игроком: «пролог длинный, скучный»):
-  // суммарно было 31.7с ДО первого управления. Сокращено до ~21с —
-  // ритм сохранён (терминал→подъём→стойка→шаг→стул→монитор→передача),
-  // каждый бит ужат на ~30%. Скип по Esc по-прежнему работает.
+  // Wake-up pacing leaves room for the actor to wake, stretch, look toward
+  // the workstation, dismount, walk and settle before control is handed over.
+  // Skip by Esc remains available throughout.
   // FIX v4.48.14 («стоит в ботинках на кровати»): добавлена фаза dismount —
   // слезание с матраса В ПОЗЕ СИДЯ. Раньше standing (2.0с) начинался прямо на
   // матрасе с клипом idle — Володька ~0.8с стоял в ботинках на кровати. 0.8с
   // передали dismount, standing ужат до 1.2с — WAKEUP_TOTAL не изменился.
   terminal: 3.4,
-  rise: 3.0,
-  dismount: 0.8,
-  standing: 1.2,
+  rise: 4.4,
+  dismount: 1.1,
+  standing: 1.6,
   walking: 3.6,
-  sitting: 2.4,
-  settle: 1.6,
+  sitting: 2.8,
+  settle: 2.0,
   monitor: 4.0,
   handoff: 2.6,
 } as const;
