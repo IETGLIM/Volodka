@@ -4,6 +4,9 @@ import { GOLDEN_PATH_BRANCH_HINTS } from '@/data/goldenPath';
 
 describe('Act 1 extended story nodes', () => {
   it('morning prologue transitions to evening through a schedule-aware world-clock effect', () => {
+    const wakeMessage = STORY_NODES_ACT1_EXTENDED.room_terminal_wake;
+    expect(wakeMessage.text).toContain('Не время пробуждения');
+
     const complete = STORY_NODES_ACT1_EXTENDED.morning_ritual_complete;
     expect(complete.choices.every((choice) => choice.next === 'evening_transition')).toBe(true);
 
