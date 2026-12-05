@@ -45,8 +45,8 @@ describe('volodkaRoomWindow contract — FIX v4.48.15', () => {
   });
 
   it('рама GLB после скейла накрывает панель со всех сторон', () => {
-    const frameW = ROLLERSHUTTER_NATIVE.w * VOLKODA_ROOM_WINDOW_FRAME.scale;
-    const frameH = ROLLERSHUTTER_NATIVE.h * VOLKODA_ROOM_WINDOW_FRAME.scale;
+    const frameW = ROLLERSHUTTER_NATIVE.w * VOLKODA_ROOM_WINDOW_FRAME.scale[0];
+    const frameH = ROLLERSHUTTER_NATIVE.h * VOLKODA_ROOM_WINDOW_FRAME.scale[1];
     expect(frameW).toBeGreaterThanOrEqual(VOLKODA_ROOM_WINDOW_PANE.widthZ);
     expect(frameH).toBeGreaterThanOrEqual(VOLKODA_ROOM_WINDOW_PANE.heightY);
     // Рама стоит в плоскости стены (X в канале проёма), а не на y=1.15/z=-2.0.
@@ -83,7 +83,7 @@ describe('volodkaRoomWindow contract — FIX v4.48.15', () => {
     expect(VOLKODA_ROOM_WINDOW_FORBIDDEN.cityPlaneX).toBe(2.1);
     // Ни один действующий параметр не равен запрещённым.
     expect(VOLKODA_ROOM_WINDOW_SHELL_OPENING.yCenter).not.toBe(VOLKODA_ROOM_WINDOW_FORBIDDEN.paneCenterY);
-    expect(VOLKODA_ROOM_WINDOW_FRAME.scale).not.toBe(VOLKODA_ROOM_WINDOW_FORBIDDEN.frameScale);
+    expect(VOLKODA_ROOM_WINDOW_FRAME.scale[0]).not.toBe(VOLKODA_ROOM_WINDOW_FORBIDDEN.frameScale);
     expect(VOLKODA_ROOM_WINDOW_CITY_BACKDROP.x).not.toBe(VOLKODA_ROOM_WINDOW_FORBIDDEN.cityPlaneX);
     for (const buriedZ of VOLKODA_ROOM_WINDOW_FORBIDDEN.backWallBuriedZ) {
       expect(dressingZNotEqual(buriedZ)).toBe(true);
