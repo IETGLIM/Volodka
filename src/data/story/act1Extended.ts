@@ -596,12 +596,9 @@ export const STORY_NODES_ACT1_EXTENDED: Record<string, StoryNode> = {
     speaker: 'narrator',
     sceneId: 'volodka_room',
     musicCue: 'mystery',
-    effects: [
-      { type: 'setTimeOfDay', hour: 21 },
-      // The evening beat is staged from Volodka's actual room/window geometry.
-      // Return home first if the morning ritual ended in the corridor or kitchen.
-      { type: 'transitionScene', sceneId: 'volodka_room' },
-    ],
+    // StoryRenderer first synchronizes this node's sceneId (volodka_room),
+    // then advances the clock. The cutscene controller waits for that scene.
+    effects: [{ type: 'setTimeOfDay', hour: 21 }],
     choices: [
       {
         text: 'Выйти — посмотреть, что скрывает ночной город',
