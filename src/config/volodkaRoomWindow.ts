@@ -26,13 +26,13 @@
  */
 
 /** Центр проёма окна шелла по Z (после z-фита 0.952: -2.0 × 0.952). */
-const SHELL_Z_FIT = 7 / 7.35;
+const SHELL_Z_FIT = 8.4 / 7.35;
 
 export const VOLKODA_ROOM_WINDOW_SHELL_OPENING = {
   /** Интерьерная/экстерьерная грань правой стены (X). */
-  wallXInner: 2.38,
-  wallXOuter: 2.5,
-  /** Проём по Z (ширина 1.4 × 0.952, центр -2.0 × 0.952). */
+  wallXInner: 2.856,
+  wallXOuter: 3.0,
+  /** Проём по Z (ширина 1.4 м, растянутая вместе с оболочкой по Z). */
   zMin: (-2.0 - 0.7) * SHELL_Z_FIT,
   zMax: (-2.0 + 0.7) * SHELL_Z_FIT,
   zCenter: -2.0 * SHELL_Z_FIT,
@@ -45,25 +45,25 @@ export const VOLKODA_ROOM_WINDOW_SHELL_OPENING = {
 /** Светящаяся панель / стекло procedural-окна (заполняет проём с нахлёстом). */
 export const VOLKODA_ROOM_WINDOW_PANE = {
   /** Ширина по Z ≥ проёма (1.334) — края утоплены в четверти проёма. */
-  widthZ: 1.34,
+  widthZ: 1.62,
   /** Высота по Y — ровно проём. */
   heightY: 1.2,
   /** X панели: внутри канала проёма [2.38, 2.50]. */
-  x: 2.45,
+  x: 2.95,
 } as const;
 
 /** Рама Poly Haven rollershutter_window_01 (натив 2.1×1.85×0.3). */
 export const VOLKODA_ROOM_WINDOW_FRAME = {
   /** scale 0.66 → 1.386×1.221 — накрывает панель 1.34×1.20 со швом 2-3 мм. */
-  scale: 0.66,
-  position: [2.48, 1.5, -2.0 * SHELL_Z_FIT] as [number, number, number],
+  scale: 0.77,
+  position: [2.98, 1.5, -2.0 * SHELL_Z_FIT] as [number, number, number],
 } as const;
 
 /** City-бэкдроп СНАРУЖИ стены — виден сквозь настоящий проём (глубина вида). */
 export const VOLKODA_ROOM_WINDOW_CITY_BACKDROP = {
   /** x = 2.85 > wallXOuter 2.50 — гарантированно за стеной. */
-  x: 2.85,
-  widthZ: 2.2,
+  x: 3.35,
+  widthZ: 2.4,
   heightY: 1.8,
 } as const;
 
@@ -72,8 +72,8 @@ export const VOLKODA_ROOM_WINDOW_CITY_BACKDROP = {
  * стена (Low) → -3.49. Всё, что висит на задней стене (штора, картины),
  * обязано быть БЛИЖЕ к центру комнаты, чем эта грань.
  */
-export const VOLKODA_ROOM_BACK_WALL_INTERIOR_Z = -3.218;
-export const VOLKODA_ROOM_BACK_WALL_FALLBACK_INTERIOR_Z = -3.49;
+export const VOLKODA_ROOM_BACK_WALL_INTERIOR_Z = -3.38 * SHELL_Z_FIT;
+export const VOLKODA_ROOM_BACK_WALL_FALLBACK_INTERIOR_Z = -4.19;
 
 /** Старые сломанные значения — запрещены контрактом (регресс-сторожа). */
 export const VOLKODA_ROOM_WINDOW_FORBIDDEN = {
@@ -83,6 +83,6 @@ export const VOLKODA_ROOM_WINDOW_FORBIDDEN = {
   frameScale: 0.42,
   /** «City view» больше не 5×3 плоскость внутри комнаты (x=2.10). */
   cityPlaneX: 2.1,
-  /** Заднестенная декорация больше не на z=-3.35/-3.45/-3.48 (в стене шелла). */
+  /** Старые координаты задней стены до расширения оболочки. */
   backWallBuriedZ: [-3.35, -3.45, -3.48],
 } as const;
