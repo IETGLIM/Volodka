@@ -26,6 +26,8 @@ export interface ActScheduleOverride {
   npcId: string;
   /** Minimum act (1-5) required for this override to activate */
   minAct: number;
+  /** Optional last act in which this override may apply. */
+  maxAct?: number;
   /** Quest IDs that must be completed for this override to activate */
   requiredCompletedQuests?: string[];
   /** Story flags that must be set for this override to activate */
@@ -948,6 +950,32 @@ export const ACT_SCHEDULE_OVERRIDES: ActScheduleOverride[] = [
       { startHour: 18, endHour: 20, sceneId: 'home_evening', position: [1.5, 0, 2.0], activity: 'work' },
       { startHour: 20, endHour: 23, sceneId: 'street_night', position: [-1.5, 0, 0.5], activity: 'walk' },
       { startHour: 23, endHour: 24, sceneId: 'zarema_albert_room', position: [1.5, 0, 1.0], activity: 'rest' },
+    ],
+  },
+
+  /* ── Act 1: colleague stays at the guild lobby for the incident briefing ──
+   * The night-city route reaches the guild after 21:00. Keep the colleague
+   * at the office turnstile for that story beat instead of sending him home.
+   */
+  {
+    id: 'override_colleague_act1_guild_summons',
+    npcId: 'office_colleague',
+    minAct: 1,
+    maxAct: 1,
+    requiredFlags: ['guild_summons_received'],
+    entries: [
+      { startHour: 0, endHour: 7, sceneId: 'volodka_corridor', position: [-0.8, 0, 0.5], activity: 'sleep' },
+      { startHour: 7, endHour: 8, sceneId: 'volodka_corridor', position: [-0.6, 0, -2.0], activity: 'walk' },
+      { startHour: 8, endHour: 10, sceneId: 'office_day', position: [1.1, 0, 1.0], activity: 'work' },
+      { startHour: 10, endHour: 11, sceneId: 'street_night', position: [-1.0, 0, 0.0], activity: 'walk' },
+      { startHour: 11, endHour: 12, sceneId: 'office_day', position: [1.1, 0, 1.0], activity: 'work' },
+      { startHour: 12, endHour: 13, sceneId: 'cafe_evening', position: [0.3, 0, 0.9], activity: 'rest' },
+      { startHour: 13, endHour: 16, sceneId: 'office_day', position: [1.1, 0, 1.0], activity: 'work' },
+      { startHour: 16, endHour: 18, sceneId: 'library_day', position: [-1.0, 0, 1.0], activity: 'read' },
+      { startHour: 18, endHour: 19, sceneId: 'cafe_evening', position: [0.3, 0, 0.9], activity: 'talk' },
+      { startHour: 19, endHour: 21, sceneId: 'street_night', position: [-1.5, 0, -1.0], activity: 'walk' },
+      { startHour: 21, endHour: 23, sceneId: 'office_day', position: [1.1, 0, 1.0], activity: 'talk' },
+      { startHour: 23, endHour: 24, sceneId: 'volodka_corridor', position: [-0.8, 0, -1.0], activity: 'rest' },
     ],
   },
 

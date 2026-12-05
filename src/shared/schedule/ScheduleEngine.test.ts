@@ -42,6 +42,31 @@ describe('ScheduleEngine scene variant integration', () => {
     ).toContain('guild_defector');
   });
 
+  it('keeps the Act 1 colleague at the guild lobby after the summons without leaking into Act 2', () => {
+    const act1Base: ScheduleContext = {
+      ...BASE_CTX,
+      currentAct: 1,
+    };
+    const summonedAct1: ScheduleContext = {
+      ...act1Base,
+      playerFlags: { guild_summons_received: true },
+    };
+
+    expect(getNPCsInScene('volodka_corridor', 21, act1Base)).toContain('office_colleague');
+    expect(getNPCsInScene('office_day', 21, summonedAct1)).toContain('office_colleague');
+    expect(getNPCsInScene('volodka_corridor', 21, summonedAct1)).not.toContain('office_colleague');
+
+    const act2Relay: ScheduleContext = {
+      ...summonedAct1,
+      currentAct: 2,
+      playerFlags: {
+        guild_summons_received: true,
+        cafe_relay_envelope_taken: true,
+      },
+    };
+    expect(getNPCsInScene('cafe_evening', 21, act2Relay)).toContain('office_colleague');
+  });
+
   it('places Zeka on factory_roof during act 6 lookout', () => {
     const act6Ctx: ScheduleContext = {
       ...BASE_CTX,

@@ -67,6 +67,7 @@ export function resolveEffectiveSchedule(
   for (const override of ACT_SCHEDULE_OVERRIDES) {
     if (override.npcId !== npcId) continue;
     if (currentAct < override.minAct) continue;
+    if (override.maxAct !== undefined && currentAct > override.maxAct) continue;
 
     if (override.requiredCompletedQuests) {
       const allCompleted = override.requiredCompletedQuests.every((qId) =>
