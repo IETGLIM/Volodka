@@ -15,10 +15,10 @@ interface CinematicPlayerAvatarProps {
   /** Drives the continuous walk↔run blend. Optional for non-physics mounts. */
   currentHSpeedRef?: MutableRefObject<number>;
   rotationRef: MutableRefObject<number>;
-  headRotationRef: MutableRefObject<[number, number, number]>;
-  torsoRotationRef: MutableRefObject<[number, number, number]>;
-  leftArmRotationRef: MutableRefObject<[number, number, number]>;
-  rightArmRotationRef: MutableRefObject<[number, number, number]>;
+  headRotationRef: MutableRefObject<[number, number, number] | null>;
+  torsoRotationRef: MutableRefObject<[number, number, number] | null>;
+  leftArmRotationRef: MutableRefObject<[number, number, number] | null>;
+  rightArmRotationRef: MutableRefObject<[number, number, number] | null>;
 }
 
 function karmaGlowFromValue(karma: number): string {
