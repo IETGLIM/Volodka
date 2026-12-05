@@ -3,6 +3,7 @@ import {
   resolveCameraCollision,
 } from '../cinematicCamera';
 import { Vector3 } from 'three';
+import type { SceneId } from '@/shared/types/game';
 import {
   LOOK_HEIGHT,
   MIN_DISTANCE,
@@ -305,7 +306,12 @@ export const explorationStrategy: CameraModeStrategy = {
 
     // Max Payne OTS — lateral bias before wall collision so the spring arm
     // still collapses cleanly in tight rooms.
-    applyShoulderOffset(targetPos, targetLook, yaw, getSceneShoulderOffset(ctx.sceneId as import('@/shared/types/game').SceneId));
+    applyShoulderOffset(
+      targetPos,
+      targetLook,
+      yaw,
+      getSceneShoulderOffset(ctx.sceneId as SceneId),
+    );
 
     // Breathing bob removed here — applyEnhancedBreathingIdle in applyCameraFrame
     // already adds a breathing oscillation (up to 2mm Y + 0.5mm X/Z after 3s
