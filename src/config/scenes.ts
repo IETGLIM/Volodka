@@ -77,8 +77,10 @@ export interface ExplorationMovementTuning {
 const DEFAULT_MOVEMENT_TUNING: ExplorationMovementTuning = { accel: 22, damping: 11 };
 
 const SCENE_MOVEMENT_TUNING: Partial<Record<SceneId, ExplorationMovementTuning>> = {
-  volodka_room: { accel: 28, damping: 13 },
-  volodka_corridor: { accel: 26, damping: 12 },
+  // Compact living spaces need a measured launch for furniture clearance,
+  // while retaining firm damping so releasing the stick stops the hero promptly.
+  volodka_room: { accel: 16, damping: 14 },
+  volodka_corridor: { accel: 18, damping: 14 },
   home_evening: { accel: 24, damping: 12 },
   cafe_evening: { accel: 24, damping: 11.5 },
   office_day: { accel: 25, damping: 12 },
