@@ -25,7 +25,7 @@
  *   проём z шириной 1.4×1.2=1.68, центр -2.0×1.2=-2.4, y∈[0.9,2.1].
  */
 
-/** Центр проёма окна после z-фита оболочки: -2.0 × (8.4 / 7.35). */
+/** Центр проёма окна после структурного z-фита оболочки: -2.0 × (8.4 / 7). */
 const SHELL_Z_FIT = 8.4 / 7;
 
 export const VOLKODA_ROOM_WINDOW_SHELL_OPENING = {
@@ -54,8 +54,8 @@ export const VOLKODA_ROOM_WINDOW_PANE = {
 
 /** Рама Poly Haven rollershutter_window_01 (натив 2.1×1.85×0.3). */
 export const VOLKODA_ROOM_WINDOW_FRAME = {
-  /** scale 0.81 → 1.701×1.499 — накрывает окно 1.70×1.20 с небольшим нахлёстом. */
-  scale: 0.81,
+  /** Non-uniform fit: width 2.1×0.81=1.701 m, height 1.85×0.67≈1.24 m. */
+  scale: [0.81, 0.67, 0.81] as [number, number, number],
   position: [2.98, 1.5, -2.0 * SHELL_Z_FIT] as [number, number, number],
 } as const;
 
