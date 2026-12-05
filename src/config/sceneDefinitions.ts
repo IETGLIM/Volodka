@@ -60,9 +60,10 @@ export const volodka_room_def: SceneDefinition = {
     // Bookshelf — matches visual geo_box_36 (0.8×2×0.35) at [1.65, 1.0, -2.55].
     // Was [0.28, 1.0, 0.45] — X too narrow (12cm gap each side), Z too deep.
     { type: 'cuboidObstacle', size: [0.4, 1.0, 0.2], position: [1.65, 1.0, -2.55], footstepMaterial: 'wood' },
-    // Wardrobe — preserve the wall-facing edge and trim the desk-facing side
-    // to avoid a 10 cm overlap between static colliders in the narrow aisle.
-    { type: 'cuboidObstacle', size: [0.51, 1.05, 0.4], position: [-1.74, 1.05, -2.45], footstepMaterial: 'wood' },
+    // Wardrobe GLB is placed at [-1.9, 0, -2.45], rotated 90° and scaled 0.95.
+    // Its measured X span is [-2.47, -1.33]; keep the proxy centered on that model
+    // and leave the documented 10 cm gap to the desk collider (which ends at X=-1.23).
+    { type: 'cuboidObstacle', size: [0.57, 1.05, 0.4], position: [-1.9, 1.05, -2.45], footstepMaterial: 'wood' },
     // Bed — matches the room-facing side and mattress height of the gothicBed.
     // Its wall-facing visual edge intersects the thick structural boundary wall,
     // so the inaccessible side of the proxy is trimmed to avoid collider overlap.
