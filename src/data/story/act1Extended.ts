@@ -47,6 +47,7 @@ export const STORY_NODES_ACT1_EXTENDED: Record<string, StoryNode> = {
           { type: 'addSkill', skill: 'writing', value: 1 },
           { type: 'addKarma', value: 3 },
           { type: 'setFlag', flag: 'monitor_poem_accepted', flagValue: true },
+          { type: 'setFlag', flag: 'terminal_poem_read', flagValue: true },
         ],
       },
       {
@@ -55,6 +56,7 @@ export const STORY_NODES_ACT1_EXTENDED: Record<string, StoryNode> = {
         effects: [
           { type: 'addStat', stat: 'stress', value: 2 },
           { type: 'setFlag', flag: 'monitor_poem_dismissed', flagValue: true },
+          { type: 'setFlag', flag: 'terminal_poem_read', flagValue: true },
         ],
       },
     ],
