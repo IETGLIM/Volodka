@@ -22,7 +22,6 @@ import {
   CROUCH_SPEED,
   BLOCK_SPEED,
   MAX_HORIZONTAL_SPEED,
-  VELOCITY_LERP_LAMBDA,
   JUMP_FORCE,
   GRAVITY,
   ROTATION_SPEED,
@@ -321,8 +320,12 @@ export function runMainPlayerMovement(deps: PlayerMovementDeps): boolean {
     * weatherSpeedMult,
     MAX_HORIZONTAL_SPEED,
   );
-  const moveAccel = keyboardDrivesMove ? VELOCITY_LERP_LAMBDA : deps.movementTuning.accel;
-  const stopDamping = keyboardDrivesMove ? VELOCITY_LERP_LAMBDA : deps.movementTuning.damping;
+  // Keyboard, gamepad and touch now share the same scene-aware response curve.
+  // Previously keyboard used a fixed, much lower damping constant (7.67) while
+  // analog input used per-scene tuning (up to 28), making keyboard movement feel
+  // sluggish and coasty in small rooms despite identical intended directions.
+  const moveAccel = deps.movementTuning.accel;
+  const stopDamping = deps.movementTuning.damping;
 
   scratch.isMoving = isMoving || rolling;
   // Effective sprint flag (stamina-gated) — drives the run animation and the
@@ -368,10 +371,13 @@ export function runMainPlayerMovement(deps: PlayerMovementDeps): boolean {
       deps.livePlayerRotationRef.current, targetYaw, rollRotT,
     );
   } else if (isMoving) {
-    // Max Payne OTS: while locomoting, body yaw follows camera look (aim),
-    // including strafe — backpedal / sidestep without spinning to face-move.
-    // Idle: leave facing alone so freelook doesn't fidget the model.
-    const targetYaw = Math.atan2(camFwd.x, camFwd.z);
+    // Action-adventure locomotion: the body turns toward the actual travel
+    // vector, not merely the camera's aim direction. This removes permanent
+    // sideways skating when the player steers left/right and makes keyboard,
+    // gamepad and touch movement share the same readable facing behaviour.
+    // Camera orbit remains independent; its soft follow recentres behind the
+    // moving body after the player releases the look input.
+    const targetYaw = Math.atan2(moveDir.x, moveDir.z);
     let yawDiff = targetYaw - deps.livePlayerRotationRef.current;
     while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
     while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
