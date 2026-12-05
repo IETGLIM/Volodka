@@ -77,6 +77,7 @@ export function InteractiveTriggers({
     timeOfDay: exitTimeOfDay,
   } = useSceneExitState();
   const activeTTLFlags = useGameStore((s) => s.activeTTLFlags);
+  const interactiveObjectStates = useGameStore((s) => s.interactiveObjectStates);
   const timeOfDay = useTimeOfDay();
   const scheduleCtx = useScheduleContext();
   const zones = useMemo(
@@ -84,9 +85,9 @@ export function InteractiveTriggers({
       TRIGGER_ZONES.filter(
         (z) =>
           z.sceneId === sceneId &&
-          isTriggerZoneAvailable(z, playerFlags, currentAct, activeTTLFlags),
+          isTriggerZoneAvailable(z, playerFlags, currentAct, activeTTLFlags, interactiveObjectStates),
       ),
-    [sceneId, playerFlags, currentAct, activeTTLFlags],
+    [sceneId, playerFlags, currentAct, activeTTLFlags, interactiveObjectStates],
   );
 
   const sceneExits = useMemo(
