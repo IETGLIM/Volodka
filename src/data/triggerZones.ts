@@ -365,6 +365,9 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     effects: [
       { type: 'setFlag', flag: 'sync_terminal_approached', flagValue: true },
       { type: 'setFlag', flag: 'sync_connected', flagValue: true },
+      // The meeting quest and its timer begin only when the player chooses
+      // to connect, never automatically during the wake-up cinematic.
+      { type: 'triggerQuest', questId: 'morning_sync' },
     ],
   },
   {
