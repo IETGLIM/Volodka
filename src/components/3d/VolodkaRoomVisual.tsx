@@ -331,13 +331,10 @@ function AuthoredRoomProp({
 
 /** Kenney door.glb leaf under roomDoorRef hinge — Medium+ replaces box geo_box_7.
  *  FIX v4.46 («размер текстуры двери не совпадает с масштабом проёма»):
- *  проём в комнате Володьки — 1.0 м × 2.2 м (см. geo_box_4/jambs geo_box_5,
- *  header geo_box_6). Kenney-дверь нативно 1.0×2.1 — при равномерном фите по
- *  высоте оставался 10 см зазор под перекладиной, а шарнир стоял на -0.45
- *  (полотно съезжало на +5 см вправо от центра проёма). Теперь полотно
- *  масштабируется в проём точно: X/Z — по ширине 1.0 м (шарнир на левой
- *  стойке -0.5), Y — мягкая неравномерная доводка 2.1→2.2 (4.8% — на глаз
- *  неотличимо), закрывающая верхний зазор. */
+ *  проём в расширенной комнате Володьки — 1.2 м × 2.2 м (geo_box_4/5/6).
+ *  Полотно и шарнир центрированы относительно нового проёма: hinge X=-0.6,
+ *  leaf center X=+0.6. Высота по-прежнему доводится до 2.2 м без растяжения
+ *  по горизонтали сверх заданной ширины. */
 function AuthoredHingedDoorLeaf({ castShadow }: { castShadow: boolean }) {
   const def = getPropModelDefinition('kenney_door');
   const gltf = useGLTF(def!.url, true, true, extendLoader);
@@ -363,9 +360,9 @@ function AuthoredHingedDoorLeaf({ castShadow }: { castShadow: boolean }) {
   );
 }
 
-// FIX v4.48.15: ROOM_DRESSING_D/W удалены — заднестенные координаты теперь
-// в volodkaRoomWindow.ts (грань стены шелла -3.218), рама окна — в
-// VOLKODA_ROOM_WINDOW_FRAME. Старые значения сажали декорацию ВНУТРЬ стены.
+// FIX v4.48.15: заднестенные координаты привязаны к текущей оболочке
+// в volodkaRoomWindow.ts; при расширении глубины шелла грань рассчитывается
+// от актуального коэффициента fit, а не от прежней комнаты 5×3×7.
 
 /** Верх нижнего жёлтого кабинета: painted_wooden_cabinet GLB 1.18 м × scale 0.95
  *  = 1.121 м (замер accessor'ов GLB, v4.15). Верхний кабинет (scale 0.55) ставится
@@ -734,10 +731,10 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         <mesh position={[0, 1.1, D / 2 - 0.04]} rotation-y={Math.PI} geometry={geo_box_4}>
             <primitive object={mat_1} attach="material" />
         </mesh>
-        <mesh position={[-0.5, 1.1, D / 2 - 0.045]} rotation-y={Math.PI} geometry={geo_box_5}>
+        <mesh position={[-0.6, 1.1, D / 2 - 0.045]} rotation-y={Math.PI} geometry={geo_box_5}>
             <primitive object={mat_2} attach="material" />
         </mesh>
-        <mesh position={[0.5, 1.1, D / 2 - 0.045]} rotation-y={Math.PI} geometry={geo_box_5}>
+        <mesh position={[0.6, 1.1, D / 2 - 0.045]} rotation-y={Math.PI} geometry={geo_box_5}>
             <primitive object={mat_2} attach="material" />
         </mesh>
         <mesh position={[0, 2.2, D / 2 - 0.045]} rotation-y={Math.PI} geometry={geo_box_6}>
@@ -745,13 +742,12 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         </mesh>
           </>
         ) : null}
-        {/* FIX v4.46: шарнир ровно на левой стойке проёма (x=-0.5) — раньше
-            стоял на -0.45 и полотно съезжало на +5 см от центра проёма. */}
+        {/* Door hinge sits on the widened opening's left jamb at X=-0.6. */}
         <group position={[-0.6, 0, D / 2 - 0.06]} ref={roomDoorRef}>
           {useGltfFurniture ? (
             <Suspense
               fallback={
-                <mesh position={[0.5, 1.1, 0]} geometry={geo_box_7}>
+                <mesh position={[0.6, 1.1, 0]} geometry={geo_box_7}>
                   <primitive object={mat_3} attach="material" />
                 </mesh>
               }
@@ -760,12 +756,12 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
             </Suspense>
           ) : (
             <>
-              <mesh position={[0.5, 1.1, 0]} geometry={geo_box_7}>
+              <mesh position={[0.6, 1.1, 0]} geometry={geo_box_7}>
                 <primitive object={mat_3} attach="material" />
               </mesh>
-              <mesh position={[0.88, 1.05, 0.03]} rotation={[0, 0, Math.PI / 2]} geometry={geo_cyl_8} material={mat_4} />
-              <mesh position={[0.5, 1.4, 0.025]} geometry={geo_box_9} material={mat_5} />
-              <mesh position={[0.5, 0.7, 0.025]} geometry={geo_box_9} material={mat_5} />
+              <mesh position={[1.08, 1.05, 0.03]} rotation={[0, 0, Math.PI / 2]} geometry={geo_cyl_8} material={mat_4} />
+              <mesh position={[0.6, 1.4, 0.025]} geometry={geo_box_9} material={mat_5} />
+              <mesh position={[0.6, 0.7, 0.025]} geometry={geo_box_9} material={mat_5} />
             </>
           )}
         </group>
