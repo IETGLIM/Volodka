@@ -54,7 +54,7 @@ export const ACT1_STRUCTURE: Record<string, StoryNodeStructure> = {
           },
           {
             "type": "triggerQuest",
-            "questId": "morning_ritual"
+            "questId": "first_reading"
           }
         ]
       },
