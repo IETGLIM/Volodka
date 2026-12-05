@@ -760,6 +760,49 @@ export const NPC_SCHEDULES_MAP: Record<string, NPCSchedule> = Object.fromEntries
  * The ScheduleEngine checks these overrides before falling back to base. */
 
 export const ACT_SCHEDULE_OVERRIDES: ActScheduleOverride[] = [
+  /* ── Act 1: keep the cafe staffed while the player returns with Victoria's chip ──
+   * The main story reaches the cafe at 21:00, but exploration time continues to
+   * advance. Once the chip-return flag is set, the barista remains available
+   * through the late-night story window instead of leaving at 22:00.
+   */
+  {
+    id: 'override_barista_act1_chip_return',
+    npcId: 'cafe_barista',
+    minAct: 1,
+    maxAct: 1,
+    requiredFlags: ['chip_cafe_returned'],
+    entries: [
+      { startHour: 0, endHour: 7, sceneId: 'street_night', position: [-1.0, 0, -3.0], activity: 'sleep' },
+      { startHour: 7, endHour: 8, sceneId: 'street_night', position: [0, 0, -1.0], activity: 'walk' },
+      { startHour: 8, endHour: 13, sceneId: 'cafe_evening', position: [-2.95, 0, -4.0], activity: 'work' },
+      { startHour: 13, endHour: 14, sceneId: 'street_night', position: [2.0, 0, -1.0], activity: 'walk' },
+      { startHour: 14, endHour: 24, sceneId: 'cafe_evening', position: [-2.95, 0, -4.0], activity: 'work' },
+    ],
+  },
+
+  /* ── Act 1: Alexander stays for the summoned guild briefing ──
+   * The summons is the story gate, not a real-world closing time. Keep the
+   * main quest giver in the office until midnight if the player takes longer.
+   */
+  {
+    id: 'override_alexander_act1_guild_summons',
+    npcId: 'office_alexander',
+    minAct: 1,
+    maxAct: 1,
+    requiredFlags: ['guild_summons_received'],
+    entries: [
+      { startHour: 0, endHour: 6, sceneId: 'street_night', position: [2.0, 0, -1.0], activity: 'sleep' },
+      { startHour: 6, endHour: 7, sceneId: 'street_night', position: [1.0, 0, -2.0], activity: 'walk' },
+      { startHour: 7, endHour: 8, sceneId: 'home_evening', position: [-1.0, 0, 0.5], activity: 'rest' },
+      { startHour: 8, endHour: 13, sceneId: 'office_day', position: [3.0, 0, -2.0], activity: 'work' },
+      { startHour: 13, endHour: 14, sceneId: 'cafe_evening', position: [1.5, 0, -1.0], activity: 'rest' },
+      { startHour: 14, endHour: 17, sceneId: 'office_day', position: [3.5, 0, -1.0], activity: 'work' },
+      { startHour: 17, endHour: 18, sceneId: 'park_day', position: [0.0, 0, 1.0], activity: 'walk' },
+      { startHour: 18, endHour: 20, sceneId: 'office_day', position: [3.5, 0, -1.0], activity: 'work' },
+      { startHour: 20, endHour: 24, sceneId: 'office_day', position: [4.0, 0, -1.5], activity: 'talk' },
+    ],
+  },
+
   /* ── Act 3: Zarema arrested → held in guild detention (until rescued) ── */
   {
     id: 'override_zarema_act3_captured',
