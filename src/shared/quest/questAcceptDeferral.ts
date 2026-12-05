@@ -28,8 +28,8 @@ export function shouldDeferQuestAcceptDialog(
   return false;
 }
 
-export function shouldSuppressQuestAcceptEmit(questId: string): boolean {
-  return questId === 'first_reading' || questId === 'morning_sync';
+export function shouldSuppressQuestAcceptEmit(_questId: string): boolean {
+  return false;
 }
 
 /** Wait for the wake prologue overlay to close before celebrating in the apartment. */
