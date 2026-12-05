@@ -17,8 +17,7 @@ export const ACT1_STRUCTURE: Record<string, StoryNodeStructure> = {
         "goldenPath": true,
         "effects": [
           { "type": "setFlag", "flag": "woke_up", "flagValue": true },
-          { "type": "setFlag", "flag": "skip_prologue_seen", "flagValue": true },
-          { "type": "triggerQuest", "questId": "morning_ritual" }
+          { "type": "setFlag", "flag": "skip_prologue_seen", "flagValue": true }
         ]
       },
       {
