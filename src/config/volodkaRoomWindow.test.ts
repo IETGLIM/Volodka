@@ -54,6 +54,7 @@ describe('volodkaRoomWindow contract — FIX v4.48.15', () => {
     expect(VOLKODA_ROOM_WINDOW_FRAME.position[2]).toBeCloseTo(VOLKODA_ROOM_WINDOW_SHELL_OPENING.zCenter, 3);
     // Рама утоплена в канал стены, но не выпадает наружу за экстерьер.
     expect(VOLKODA_ROOM_WINDOW_FRAME.position[0]).toBeGreaterThan(VOLKODA_ROOM_WINDOW_SHELL_OPENING.wallXInner);
+    expect(VOLKODA_ROOM_WINDOW_FRAME.position[0]).toBeLessThan(VOLKODA_ROOM_WINDOW_SHELL_OPENING.wallXOuter);
   });
 
   it('city-бэкдроп стоит СНАРУЖИ стены (x > 3.0) — виден только сквозь проём', () => {
