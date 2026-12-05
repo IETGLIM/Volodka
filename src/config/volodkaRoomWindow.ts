@@ -54,8 +54,8 @@ export const VOLKODA_ROOM_WINDOW_PANE = {
 
 /** Рама Poly Haven rollershutter_window_01 (натив 2.1×1.85×0.3). */
 export const VOLKODA_ROOM_WINDOW_FRAME = {
-  /** scale 0.66 → 1.386×1.221 — накрывает панель 1.34×1.20 со швом 2-3 мм. */
-  scale: 0.77,
+  /** scale 0.78 → 1.638×1.443 — накрывает окно 1.62×1.20 с небольшим нахлёстом. */
+  scale: 0.78,
   position: [2.98, 1.5, -2.0 * SHELL_Z_FIT] as [number, number, number],
 } as const;
 
