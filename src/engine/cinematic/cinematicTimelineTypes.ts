@@ -27,6 +27,10 @@ export interface CinematicActorKeyframe {
   facingY?: number;
   /** Local head-bone rotation in radians, layered over the selected body clip. */
   headRotation?: [number, number, number];
+  /** Cinematic upper-body pose layered over the base animation clip. */
+  torsoRotation?: [number, number, number];
+  leftArmRotation?: [number, number, number];
+  rightArmRotation?: [number, number, number];
 }
 
 export type CinematicCameraMotion =
@@ -124,6 +128,9 @@ export interface CinematicTimelineActorFrame {
   rotation: import('three').Euler;
   facingY: number;
   headRotation: import('three').Euler;
+  torsoRotation: import('three').Euler;
+  leftArmRotation: import('three').Euler;
+  rightArmRotation: import('three').Euler;
 }
 
 export interface CinematicTimelineUpdateResult {
