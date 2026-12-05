@@ -76,7 +76,7 @@ export const QUESTS_ACT1: QuestDefinition[] = [
         id: 'enter_cafe',
         description: 'Найти путь к кафе «Синяя яма»',
         type: 'flag_set',
-        target: 'going_to_cafe'
+        target: 'going_to_cafe',
         completed: false,
       },
       {
