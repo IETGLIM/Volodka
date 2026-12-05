@@ -63,16 +63,16 @@ export const volodka_room_def: SceneDefinition = {
     // Its measured X span is [-2.47, -1.33]; the normalized desk now ends at X=-1.0,
     // leaving a 33 cm clearance between the static furniture proxies.
     { type: 'cuboidObstacle', size: [0.57, 1.05, 0.4], position: [-1.9, 1.05, -2.45], footstepMaterial: 'wood' },
-    // Bed — matches the room-facing side and mattress height of the gothicBed.
-    // Its wall-facing visual edge intersects the thick structural boundary wall,
-    // so the inaccessible side of the proxy is trimmed to avoid collider overlap.
-    { type: 'cuboidObstacle', size: [0.585, 0.3, 1.0], position: [1.665, 0.3, 2.05], footstepMaterial: 'wood' },
+    // Expanded room gives the gothicBed its full visual footprint (about 1.48×2.0 m).
+    // The old proxy was trimmed against the former 5 m wall and left visible bed area
+    // without collision. It now matches the complete model bounds.
+    { type: 'cuboidObstacle', size: [0.74, 0.3, 1.0], position: [1.78, 0.3, 2.05], footstepMaterial: 'wood' },
     // Bedside table intentionally remains out of this collision pass: the old GLB
     // was oversized and intersected the bed. The widened room now has physical
     // clearance; add a correctly scaled bedside asset and matching proxy together.
-    // Armchair visual remains at [0, 0, -1.7]. Its desk-facing proxy edge is
-    // trimmed while the room-facing edge stays fixed, leaving no collider overlap.
-    { type: 'cuboidObstacle', size: [0.35, 0.4, 0.285], position: [0, 0.4, -1.635], footstepMaterial: 'wood' },
+    // ArmChair GLB at [0, 0, -1.7], scale 0.7: proxy covers the full ~0.67 m
+    // footprint and meets the normalized desk collider without intersecting it.
+    { type: 'cuboidObstacle', size: [0.35, 0.4, 0.33], position: [0, 0.4, -1.7], footstepMaterial: 'wood' },
   ],
   ceilings: [
     { type: 'cuboid', size: [3, 0.1, 4.2], position: [0, 3.1, 0] }
