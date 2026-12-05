@@ -154,6 +154,11 @@ export function useCutsceneController() {
     setCinematicPresentationMode('third_person');
 
     const playbackSceneId = getLiveCurrentSceneId() as SceneId;
+    // An anchored cutscene must never play against a different scene's geometry.
+    // StoryRenderer requests the node's scene transition; currentSceneId is a
+    // dependency of this effect, so the beat retries as soon as that scene loads.
+    if (cutscene.anchorSceneId && playbackSceneId !== cutscene.anchorSceneId) return;
+
     // FIX v4.46: якорь spawn_offset-кат-сцен — живая позиция игрока, а не
     // defaultSpawn сцены (игрок входит через конкретный выход/проём).
     // Guard: позиция по умолчанию [0,0,0] означает «ещё не тикали» — фоллбек
