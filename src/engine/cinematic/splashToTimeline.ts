@@ -31,20 +31,18 @@ function actorMotionForPropBeat(
     };
   }
 
-  if (preset.kind === 'read_focus') {
-    return {
-      mode: 'in_place',
-      clip: 'sitting',
-      keyframes: [
-        { t: 0, position: [0, 0, 0.95], facingY: Math.PI },
-        { t: 1, position: [0, 0, 0.95], facingY: Math.PI },
-      ],
-    };
-  }
+  // Match the held pose to the action implied by the prop preset. These are
+  // existing hero clips; no new animation assets or parallel controller.
+  const clip =
+    preset.kind === 'read_focus'
+      ? 'sitting'
+      : preset.kind === 'prop_push_in'
+        ? 'working'
+        : 'idle';
 
   return {
     mode: 'in_place',
-    clip: 'idle',
+    clip,
     keyframes: [
       { t: 0, position: [0, 0, 0.95], facingY: Math.PI },
       { t: 1, position: [0, 0, 0.95], facingY: Math.PI },
@@ -56,6 +54,10 @@ function stagePropActor(
   phases: ReturnType<typeof waypointsToTimelinePhases>,
   preset: InteractionSplashPreset,
 ): ReturnType<typeof waypointsToTimelinePhases> {
+  // NPC introductions frame the NPC, not a second player avatar. Only prop
+  // interactions should stage the hero into the cinematic camera space.
+  if (preset.kind === 'npc_orbit') return phases;
+
   return phases.map((phase, index) => ({
     ...phase,
     actor: actorMotionForPropBeat(preset, index),
