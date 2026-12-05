@@ -135,6 +135,16 @@ export function getSceneDefaultDistance(sceneId: SceneId): number {
   return Math.max(MIN_DISTANCE, Math.min(MAX_DISTANCE, baseDistance * framingScale));
 }
 
+/** Shoulder framing adapts to available room: a wide OTS offset in open areas
+ * clips against nearby walls and hides usable floor space in compact interiors. */
+export function getSceneShoulderOffset(sceneId: SceneId): number {
+  const [width, , depth] = getSceneConfig(sceneId).size;
+  const area = width * depth;
+  if (area <= 36) return 0.18;
+  if (area <= 64) return 0.28;
+  return SHOULDER_OFFSET_X;
+}
+
 /** Scene FOV adapts to portrait touch screens without changing desktop framing. */
 export function getSceneSpecificFov(sceneId: SceneId): number {
   const baseFov = INDOOR_SCENES.has(sceneId) ? INDOOR_FOV : OUTDOOR_FOV;
