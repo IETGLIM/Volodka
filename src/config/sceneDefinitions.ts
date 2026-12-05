@@ -52,7 +52,6 @@ export const volodka_room_def: SceneDefinition = {
   obstacles: [
     // FIX AUDIT-R1..R4: obstacles were authored with FULL dimensions but Rapier
     // treats `size` as HALF-EXTENTS (documented in shared/types/sceneDefinition.ts:73-89).
-    // Desk: visual CraftedDeskShell / PH table ~1.85×0.75×0.82 → half [0.925, 0.375, 0.41]
     // Desk GLB is normalized to 0.82 scale (about 1.98×0.80×0.93 m), matching
     // the 1.85×0.82 m procedural fallback. Half-extents cover both variants.
     { type: 'cuboidObstacle', size: [1.0, 0.4, 0.47], position: [0, 0.4, -2.5], footstepMaterial: 'wood' },
@@ -93,7 +92,7 @@ export const volodka_room_def: SceneDefinition = {
   ambientIntensity: 1.05,
   groundColor: '#222238',
   fogEnabled: true,
-  // Pushed fog back so it no longer hides the desk/bed in a 5x3x7 room
+  // Pushed fog back so it no longer hides the desk/bed across the expanded room
   fog: { near: 8, far: 18 },
   entryText: 'Монитор мерцает. Тишина и код.',
 };
