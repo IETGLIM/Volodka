@@ -36,7 +36,7 @@ describe('cinematicTimelineController', () => {
     });
     startCinematicTimelineState(state);
     const camera = new THREE.PerspectiveCamera();
-    let result = null;
+    let result: ReturnType<typeof updateCinematicTimelineState> = null;
     for (let i = 0; i < 10; i++) result = updateCinematicTimelineState(state, 0.05, camera);
     expect(result?.actor?.headRotation.x).toBeCloseTo(0.15, 5);
     expect(result?.actor?.headRotation.y).toBeCloseTo(-0.1, 5);
