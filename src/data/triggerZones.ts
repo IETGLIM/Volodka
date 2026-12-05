@@ -142,7 +142,12 @@ export const TRIGGER_ZONES: TriggerZone[] = [
       icon: '🖥️',
       relatedLoreIds: ['lore_volodka_engineer'],
     },
-    effects: [{ type: 'setFlag', flag: 'interacted_desk', flagValue: true }],
+    effects: [
+      { type: 'setFlag', flag: 'interacted_desk', flagValue: true },
+      // The morning ritual explicitly accepts the desk as an alternative to
+      // the room terminal for its first objective.
+      { type: 'setFlag', flag: 'morning_ritual_terminal', flagValue: true },
+    ],
     propModelId: 'ai3dgen_encrypted_scroll',
     splashProfile: 'encrypted_scroll',
     propOffset: [0.42, 0.1, 0.12],
