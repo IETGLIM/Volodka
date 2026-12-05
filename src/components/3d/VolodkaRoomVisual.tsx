@@ -531,6 +531,8 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
   // ── Animated elements refs ──
   const fanGroupRef = useRef<Group>(null);
+  const keyboardGroupRef = useRef<Group>(null);
+  const mouseGroupRef = useRef<Group>(null);
   // ISSUE #3: Initialize refs directly to module-level materials instead of
   // setting them in useEffect([], []) — avoids 1-2 frames of null on mount.
   const ledRef = useRef<MeshStandardMaterial>(mat_led_power);
@@ -578,6 +580,8 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
     zabbixAlertRef,
     roomDoorRef,
     roomWardrobeDoorRef,
+    keyboardGroupRef,
+    mouseGroupRef,
   });
 
   // ── Ambient room effects ──
@@ -820,8 +824,15 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           />
         ))}
 
-        <DeskRgbKeyboard position={[0, deskSurfaceY + 0.01, 0.22]} />
-        <DeskMouse position={[0.28, deskSurfaceY + 0.01, 0.2]} rotationY={0.25} />
+        <DeskRgbKeyboard
+          position={[0, deskSurfaceY + 0.01, 0.22]}
+          groupRef={keyboardGroupRef}
+        />
+        <DeskMouse
+          position={[0.28, deskSurfaceY + 0.01, 0.2]}
+          rotationY={0.25}
+          groupRef={mouseGroupRef}
+        />
 
         {/* FIX v4.48.19: настольный вентилятор теперь виден и на Medium+ —
             раньше зона осмотра room_fan вела к невидимому объекту (визуал
