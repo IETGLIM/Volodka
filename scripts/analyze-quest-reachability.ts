@@ -28,8 +28,9 @@ const report = computeQuestReachability({
   npcDefinitions: ALL_NPC_DEFINITIONS,
   scheduledNpcIds: new Set(Object.keys(NPC_SCHEDULES_MAP)),
   prologueNodeId: 'start',
-  // CinematicTimelineRunner dispatches quest/activate directly:
-  cinematicQuestIds: ['first_reading', 'morning_sync'],
+  // Act I quests are introduced by story choices and physical trigger zones;
+  // the wake-up cinematic no longer activates quests directly.
+  cinematicQuestIds: [],
 });
 
 const reachable = QUEST_DEFINITIONS.length - report.unreachableIds.length;
