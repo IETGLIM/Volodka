@@ -11,6 +11,7 @@ export interface VolodkaRoomAnimationRefs {
   terminalTexRef: React.MutableRefObject<CanvasTexture | null>;
   zabbixAlertRef: React.RefObject<MeshStandardMaterial | null>;
   roomDoorRef: React.RefObject<Group | null>;
+  bedBlanketRef: React.RefObject<Group | null>;
   roomWardrobeDoorRef: React.RefObject<Group | null>;
   keyboardGroupRef: React.RefObject<Group | null>;
   mouseGroupRef: React.RefObject<Group | null>;
@@ -23,6 +24,8 @@ export function useVolodkaRoomAnimations(refs: VolodkaRoomAnimationRefs): void {
   const keyboardBaseYRef = useRef<number | null>(null);
   const mouseBasePositionRef = useRef<[number, number, number] | null>(null);
   const mouseBaseRotationZRef = useRef<number | null>(null);
+  const blanketProgressRef = useRef(0);
+  const blanketTargetRef = useRef(0);
 
   useEffect(() => {
     const unsub = eventBus.on('object:interact', (payload) => {
@@ -40,10 +43,56 @@ export function useVolodkaRoomAnimations(refs: VolodkaRoomAnimationRefs): void {
         deskActionElapsedRef.current = 0;
       }
     });
-    return unsub;
-  }, []);
+    const resetBlanket = () => {
+      blanketProgressRef.current = 0;
+      blanketTargetRef.current = 0;
+      const blanket = refs.bedBlanketRef.current;
+      if (blanket) {
+        blanket.position.set(1.78, 0.625, 2.05);
+        blanket.rotation.set(0, 0, 0);
+      }
+    };
+    const onTimelineStart = (payload: { def: { id: string } }) => {
+      if (payload.def.id === 'intro_wakeup') resetBlanket();
+    };
+    const onTimelinePhase = (payload: { timelineId: string; phaseId: string }) => {
+      if (payload.timelineId !== 'intro_wakeup') return;
+      if (payload.phaseId === 'rise') blanketTargetRef.current = 0.28;
+      if (payload.phaseId === 'dismount') blanketTargetRef.current = 1;
+      if (['standing', 'walking', 'sitting', 'settle', 'monitor', 'handoff'].includes(payload.phaseId)) {
+        blanketTargetRef.current = 1;
+      }
+    };
+    const onTimelineEnd = (payload: { timelineId: string }) => {
+      if (payload.timelineId === 'intro_wakeup') blanketTargetRef.current = 1;
+    };
+    const offStart = eventBus.on('cinematic:timeline_start', onTimelineStart);
+    const offPhase = eventBus.on('cinematic:timeline_phase', onTimelinePhase);
+    const offSkip = eventBus.on('cinematic:timeline_skip', onTimelineEnd);
+    const offComplete = eventBus.on('cinematic:timeline_complete', onTimelineEnd);
+    return () => {
+      unsub();
+      offStart();
+      offPhase();
+      offSkip();
+      offComplete();
+    };
+  }, [refs.bedBlanketRef]);
 
   useFrameTick('misc', ({ delta }) => {
+    const blanket = refs.bedBlanketRef.current;
+    if (blanket) {
+      const blend = 1 - Math.exp(-delta * 2.8);
+      blanketProgressRef.current = MathUtils.lerp(blanketProgressRef.current, blanketTargetRef.current, blend);
+      const progress = blanketProgressRef.current;
+      blanket.position.x = 1.78 - 0.52 * progress;
+      blanket.position.y = 0.625 + 0.075 * Math.sin(progress * Math.PI);
+      blanket.position.z = 2.05 + 0.16 * progress;
+      blanket.rotation.x = 0.10 * progress;
+      blanket.rotation.y = -0.035 * progress;
+      blanket.rotation.z = -0.18 * progress;
+    }
+
     const keyboard = refs.keyboardGroupRef.current;
     const mouse = refs.mouseGroupRef.current;
     if (keyboard && keyboardBaseYRef.current === null) keyboardBaseYRef.current = keyboard.position.y;
