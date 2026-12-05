@@ -368,13 +368,15 @@ export function runMainPlayerMovement(deps: PlayerMovementDeps): boolean {
       deps.livePlayerRotationRef.current, targetYaw, rollRotT,
     );
   } else if (isMoving) {
-    // Action-adventure locomotion: the body turns toward the actual travel
-    // vector, not merely the camera's aim direction. This removes permanent
-    // sideways skating when the player steers left/right and makes keyboard,
-    // gamepad and touch movement share the same readable facing behaviour.
-    // Camera orbit remains independent; its soft follow recentres behind the
-    // moving body after the player releases the look input.
-    const targetYaw = Math.atan2(moveDir.x, moveDir.z);
+    // Face the velocity vector after acceleration/damping, not the raw input
+    // intent. During a hard reversal the body must not turn before momentum
+    // has actually changed direction; otherwise the model appears to skate
+    // backwards while the KCC still carries it along the old vector.
+    // Camera orbit remains independent and can still be aimed freely.
+    const facingSpeed = Math.hypot(vel.x, vel.z);
+    const facingX = facingSpeed > 0.08 ? vel.x : moveDir.x;
+    const facingZ = facingSpeed > 0.08 ? vel.z : moveDir.z;
+    const targetYaw = Math.atan2(facingX, facingZ);
     let yawDiff = targetYaw - deps.livePlayerRotationRef.current;
     while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
     while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
