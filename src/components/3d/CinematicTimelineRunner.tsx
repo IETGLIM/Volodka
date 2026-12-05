@@ -220,12 +220,9 @@ export function CinematicTimelineRunner() {
       fromSceneId: 'volodka_room',
     });
 
-    // Activate the first quest after the wake-up cinematic so the player
-    // has a clear goal: explore the room, then head to the sync.
-    dispatchGameAction({ type: 'quest/activate', questId: 'first_reading' });
-    // Activate the morning sync quest — this is the main goal after wake-up.
-    // The 5-minute timer starts ticking; player must reach the terminal.
-    dispatchGameAction({ type: 'quest/activate', questId: 'morning_sync' });
+    // Quest activation is intentionally deferred until the player has read
+    // the opening story beat and chooses an action. The sync timer begins only
+    // when the player deliberately interacts with the sync terminal.
 
     // FIX v4.48.19: уведомление о синке — гарантированный канал. Фаза monitor
     // катсцены показывает письмо оверлеем, но QA (v4.48.19) выявила, что тексты
