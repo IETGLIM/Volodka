@@ -70,7 +70,7 @@ interface Fit {
 }
 
 interface CesiumPlayerModelInnerProps extends ProceduralPlayerModelProps {
-  headRotationRef?: MutableRefObject<[number, number, number] | null>;
+  headRotationRef?: MutableRefObject<[number, number, number]>;
   torsoRotationRef?: MutableRefObject<[number, number, number] | null>;
   leftArmRotationRef?: MutableRefObject<[number, number, number] | null>;
   rightArmRotationRef?: MutableRefObject<[number, number, number] | null>;
