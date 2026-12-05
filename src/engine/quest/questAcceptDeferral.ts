@@ -23,11 +23,15 @@ export function isQuestCompletionFlowBusy(input: {
   questCompleteActive: boolean;
   pendingQuestComplete: QuestDialogState;
   cinematicCelebrationActive?: boolean;
+  cinematicTimelineActive?: boolean;
+  storyOverlayActive?: boolean;
 }): boolean {
   return (
     input.matrixQuoteActive ||
     input.questCompleteActive ||
     input.pendingQuestComplete !== null ||
-    input.cinematicCelebrationActive === true
+    input.cinematicCelebrationActive === true ||
+    input.cinematicTimelineActive === true ||
+    input.storyOverlayActive === true
   );
 }
