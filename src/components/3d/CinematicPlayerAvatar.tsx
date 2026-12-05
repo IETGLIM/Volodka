@@ -15,6 +15,7 @@ interface CinematicPlayerAvatarProps {
   /** Drives the continuous walk↔run blend. Optional for non-physics mounts. */
   currentHSpeedRef?: MutableRefObject<number>;
   rotationRef: MutableRefObject<number>;
+  headRotationRef: MutableRefObject<[number, number, number]>;
 }
 
 function karmaGlowFromValue(karma: number): string {
@@ -28,6 +29,7 @@ export function CinematicPlayerAvatar({
   currentAnimRef,
   currentHSpeedRef,
   rotationRef,
+  headRotationRef,
 }: CinematicPlayerAvatarProps) {
   const sceneId = useCurrentSceneId();
   const karma = useGameStore((s) => s.playerState.karma);
@@ -41,6 +43,7 @@ export function CinematicPlayerAvatar({
         currentAnimRef={currentAnimRef}
         currentHSpeedRef={currentHSpeedRef}
         rotationRef={rotationRef}
+        headRotationRef={headRotationRef}
       />
     </group>
   );
