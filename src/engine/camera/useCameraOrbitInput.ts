@@ -464,6 +464,15 @@ export function useCameraOrbitInput(
       isDraggingRef.current = false;
     };
 
+    // The browser/OS may cancel a gesture without dispatching touchend
+    // (system edge gesture, app switch, interrupted multi-touch). Always
+    // release camera input ownership so follow-camera can resume normally.
+    const onTouchCancel = () => {
+      _isPinching = false;
+      _pinchLastDist = 0;
+      isDraggingRef.current = false;
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'KeyR' && e.shiftKey) {
         // FIX: гейт shouldBlockOrbit() — раньше Shift+R мутировал yaw/pitch
@@ -494,6 +503,7 @@ export function useCameraOrbitInput(
     window.addEventListener('touchstart', onTouchStart, { passive: false });
     window.addEventListener('touchmove', onTouchMove, { passive: false });
     window.addEventListener('touchend', onTouchEnd);
+    window.addEventListener('touchcancel', onTouchCancel);
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
@@ -512,6 +522,7 @@ export function useCameraOrbitInput(
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchCancel);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [
