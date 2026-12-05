@@ -55,6 +55,18 @@ export const INTERIOR_SHELL_SOURCE_BOUNDS_M: Record<
 };
 
 /**
+ * Structural fit bounds for walkable shells. The measured AABB can include
+ * decorative extrusions (for the apartment, the doorway trim extends beyond
+ * the 5×3×7 m wall envelope). Fit the room shell to its architectural footprint
+ * so doorways, wall colliders, and attached props share the same coordinates.
+ */
+const INTERIOR_SHELL_LAYOUT_BOUNDS_M: Partial<
+  Record<InteriorShellModelId, readonly [number, number, number]>
+> = {
+  volodkaBedroom: [5, 3, 7],
+};
+
+/**
  * Walkable-room mount policy.
  * `exterior_building` shells must NOT replace procedural floor/walls/ceiling.
  * `backdrop_dressing` shells are outdoor/industrial impostors for SceneBackdropShell only.
@@ -102,7 +114,8 @@ export function getInteriorShellScale(
   shellId: InteriorShellModelId,
   targetBoundsM: readonly [number, number, number],
 ): [number, number, number] {
-  const source = INTERIOR_SHELL_SOURCE_BOUNDS_M[shellId];
+  const source =
+    INTERIOR_SHELL_LAYOUT_BOUNDS_M[shellId] ?? INTERIOR_SHELL_SOURCE_BOUNDS_M[shellId];
   return [
     targetBoundsM[0] / source[0],
     targetBoundsM[1] / source[1],
