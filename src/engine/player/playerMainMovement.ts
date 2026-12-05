@@ -341,13 +341,10 @@ export function runMainPlayerMovement(deps: PlayerMovementDeps): boolean {
     moveDir.normalize();
     const targetVx = moveDir.x * speed;
     const targetVz = moveDir.z * speed;
-    if (keyboardDrivesMove) {
-      vel.x = MathUtils.damp(vel.x, targetVx, VELOCITY_LERP_LAMBDA, dt);
-      vel.z = MathUtils.damp(vel.z, targetVz, VELOCITY_LERP_LAMBDA, dt);
-    } else {
-      vel.x = MathUtils.damp(vel.x, targetVx, moveAccel, dt);
-      vel.z = MathUtils.damp(vel.z, targetVz, moveAccel, dt);
-    }
+    // One response curve for keyboard and analog controls. The input source
+    // changes intent and analog magnitude, never the character's acceleration.
+    vel.x = MathUtils.damp(vel.x, targetVx, moveAccel, dt);
+    vel.z = MathUtils.damp(vel.z, targetVz, moveAccel, dt);
   } else {
     vel.x = MathUtils.damp(vel.x, 0, stopDamping, dt);
     vel.z = MathUtils.damp(vel.z, 0, stopDamping, dt);
@@ -362,7 +359,7 @@ export function runMainPlayerMovement(deps: PlayerMovementDeps): boolean {
   }
 
   // Body facing: roll snaps the model to the roll vector (fast), locomotion
-  // keeps Max Payne OTS camera-follow (incl. strafe), idle leaves facing alone.
+  // turns toward its actual travel vector, idle leaves facing alone.
   if (rolling) {
     const rd = getRollDirection();
     const targetYaw = Math.atan2(rd.x, rd.z);
