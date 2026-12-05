@@ -12,9 +12,18 @@ const MOVEMENT_AXES: (keyof VirtualControls)[] = [
 
 const HOLD_SEC = 0.1;
 
-export type VirtualHoldTimes = Partial<Record<keyof VirtualControls, number>>;
+interface HeldInputSample {
+  time: number;
+  value: number;
+}
 
-/** Keep movement axes active briefly after release to absorb 1–2 frame touch drops. */
+/** Last non-zero analog samples, retained briefly across touch event gaps. */
+export type VirtualHoldTimes = Partial<Record<keyof VirtualControls, HeldInputSample>>;
+
+/**
+ * Keep the last actual analog values briefly after release to absorb 1–2 frame
+ * touch drops. Never promote a partial stick deflection to a full-strength 1.
+ */
 export function sampleHeldVirtualControls(
   virtual: VirtualControls | undefined,
   clockTime: number,
@@ -24,24 +33,48 @@ export function sampleHeldVirtualControls(
 
   const sampled = { ...virtual };
   let heldMove = false;
+
   for (const key of MOVEMENT_AXES) {
-    if (virtual[key] > 0) {
-      lastActive[key] = clockTime;
+    const value = virtual[key];
+    if (value > 0) {
+      lastActive[key] = { time: clockTime, value };
       if (key !== 'jump') heldMove = true;
-    } else {
-      const activeAt = lastActive[key] ?? 0;
-      sampled[key] = clockTime - activeAt < HOLD_SEC ? 1 : 0;
-      if (key !== 'jump' && sampled[key] > 0) heldMove = true;
+      continue;
+    }
+
+    const previous = lastActive[key];
+    const heldValue = previous && clockTime - previous.time < HOLD_SEC
+      ? previous.value
+      : 0;
+    sampled[key] = heldValue;
+    if (key !== 'jump' && heldValue > 0) heldMove = true;
+  }
+
+  if (virtual.moveMagnitude > 0) {
+    lastActive.moveMagnitude = { time: clockTime, value: virtual.moveMagnitude };
+  } else {
+    const previousMagnitude = lastActive.moveMagnitude;
+    sampled.moveMagnitude = previousMagnitude && clockTime - previousMagnitude.time < HOLD_SEC
+      ? previousMagnitude.value
+      : 0;
+  }
+
+  // Some touch providers report axis values but briefly drop the aggregate
+  // magnitude. Preserve the prior analog magnitude during that same hold.
+  if (heldMove && sampled.moveMagnitude <= 0) {
+    sampled.moveMagnitude = Math.min(1, Math.hypot(
+      sampled.forward - sampled.backward,
+      sampled.right - sampled.left,
+    ));
+    if (sampled.moveMagnitude <= 0) {
+      sampled.moveMagnitude = Math.max(
+        sampled.forward,
+        sampled.backward,
+        sampled.left,
+        sampled.right,
+      );
     }
   }
-  if (heldMove && sampled.moveMagnitude <= 0) {
-    sampled.moveMagnitude = Math.max(
-      sampled.forward,
-      sampled.backward,
-      sampled.left,
-      sampled.right,
-      virtual.moveMagnitude,
-    );
-  }
+
   return sampled;
 }
