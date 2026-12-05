@@ -9,8 +9,7 @@
  * functions plus the QuestDialogState-typed helpers that need UI layer types.
  */
 
-/** Quests granted silently during the apartment prologue — no accept popup in-room. */
-const SILENT_APARTMENT_QUESTS = new Set(['first_reading', 'morning_sync']);
+/** Apartment quests are introduced by a concrete story choice or interaction. */
 
 /** Quest accept dialogs that should wait until the player reaches a specific scene. */
 const QUEST_ACCEPT_SCENE_GATES: Record<string, string> = {
@@ -26,15 +25,11 @@ export function shouldDeferQuestAcceptDialog(
     return true;
   }
 
-  if (SILENT_APARTMENT_QUESTS.has(questId) && sceneId === 'volodka_room') {
-    return true;
-  }
-
   return false;
 }
 
-export function shouldSuppressQuestAcceptEmit(questId: string): boolean {
-  return questId === 'first_reading' || questId === 'morning_sync';
+export function shouldSuppressQuestAcceptEmit(_questId: string): boolean {
+  return false;
 }
 
 /** Wait for the wake prologue overlay to close before celebrating in the apartment. */

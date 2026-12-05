@@ -226,11 +226,9 @@ export const createWorldSlice: StateCreator<
 
     set({ quests });
     scheduleQuestAccepted(questId, definition.title);
-    // Suppress the 'Новое задание' toast for quests that are granted silently
-    // during the apartment prologue (first_reading, morning_sync). These quests
-    // are activated immediately after the wake-up cutscene — showing 2 toast
-    // popups simultaneously caused UI overload in the first 10 minutes.
-    // The quests still appear in the Quest journal [Q]; only the toast is hidden.
+    // Quest acceptance feedback is shown when a story choice or physical
+    // interaction introduces the quest. The opening no longer activates several
+    // apartment quests simultaneously, so each acceptance can be explained.
     if (!shouldSuppressQuestAcceptEmit(questId)) {
       pickWorldCrossActions().pushNotification('quest', `Новое задание: ${definition.title}`);
     }

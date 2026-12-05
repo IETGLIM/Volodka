@@ -29,7 +29,9 @@ function computeUnreachable(): readonly string[] {
     npcDefinitions: ALL_NPC_DEFINITIONS,
     scheduledNpcIds: new Set(Object.keys(NPC_SCHEDULES_MAP)),
     prologueNodeId: 'start',
-    cinematicQuestIds: ['first_reading', 'morning_sync'],
+    // Act I opening quests are now reached through the player's story
+    // choice and the physical bookshelf/sync-terminal interactions.
+    cinematicQuestIds: [],
   }).unreachableIds;
 }
 
