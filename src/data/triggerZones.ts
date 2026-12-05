@@ -193,10 +193,8 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     },
     effects: [
       { type: 'setFlag', flag: 'interacted_bookshelf', flagValue: true },
-      // Collecting poem_2 here (rather than on wake-up) gives the player
-      // agency: they must examine the desk first, then read the poem on
-      // the bookshelf to complete the first_reading quest.
-      { type: 'collectPoem', poemId: 'poem_2' },
+      // The poem is collected by the player's explicit choice in
+      // explore_room_bookshelf, not merely by opening the shelf examine panel.
       // The wider morning ritual is introduced after the player has reached
       // the bookshelf, not dumped into the journal at the start of the scene.
       { type: 'triggerQuest', questId: 'morning_ritual' },
