@@ -26,8 +26,8 @@ export const NARRATIVE_EXPANSION_TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'room_window_deep',
     sceneId: 'volodka_room',
-    position: [2.4, 1.5, -2.0],
-    size: [1.0, 2.0, 0.5],
+    position: [2.9, 1.5, -2.2857],
+    size: [1.0, 2.0, 1.8],
     enterToast: 'Окно — рама в умирающий город.',
     linkedStoryNodeId: 'examine_window',
     requiredFlag: 'room_free_explore_1',
@@ -52,8 +52,8 @@ export const NARRATIVE_EXPANSION_TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'room_door_deep',
     sceneId: 'volodka_room',
-    position: [0, 0, 3.5],
-    size: [1.2, 2.2, 0.5],
+    position: [0, 0, 4.2],
+    size: [1.4, 2.2, 0.5],
     enterToast: 'Дверь — граница между тобой и остальным миром.',
     linkedStoryNodeId: 'examine_door',
     requiredFlag: 'room_free_explore_1',
@@ -65,7 +65,7 @@ export const NARRATIVE_EXPANSION_TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'room_mirror_zone',
     sceneId: 'volodka_room',
-    position: [2.5, 1.5, 0.5],
+    position: [3.0, 1.5, 0.5],
     size: [0.6, 1.2, 0.3],
     enterToast: 'Зеркало на стене — треснутое, но честное.',
     linkedStoryNodeId: 'examine_mirror',
@@ -81,7 +81,7 @@ export const NARRATIVE_EXPANSION_TRIGGER_ZONES: TriggerZone[] = [
     // где нет ничего, кроме фото-рамки соседа-триггера.
     id: 'room_poster_zone',
     sceneId: 'volodka_room',
-    position: [2.5, 1.5, -0.3],
+    position: [3.0, 1.5, -0.3],
     size: [0.6, 0.9, 0.3],
     enterToast: 'Постер на стене — цветной в серой комнате.',
     linkedStoryNodeId: 'examine_poster',
