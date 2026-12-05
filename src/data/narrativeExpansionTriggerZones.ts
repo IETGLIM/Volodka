@@ -26,7 +26,7 @@ export const NARRATIVE_EXPANSION_TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'room_window_deep',
     sceneId: 'volodka_room',
-    position: [2.9, 1.5, -2.2857],
+    position: [2.9, 1.5, -2.4],
     size: [1.0, 2.0, 1.8],
     enterToast: 'Окно — рама в умирающий город.',
     linkedStoryNodeId: 'examine_window',
@@ -52,7 +52,7 @@ export const NARRATIVE_EXPANSION_TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'room_door_deep',
     sceneId: 'volodka_room',
-    position: [0, 0, 4.2],
+    position: [0, 0, 4.128],
     size: [1.4, 2.2, 0.5],
     enterToast: 'Дверь — граница между тобой и остальным миром.',
     linkedStoryNodeId: 'examine_door',
