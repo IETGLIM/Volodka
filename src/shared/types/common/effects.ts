@@ -21,7 +21,8 @@ export type StoryEffectType =
   | 'visitStoryNode'
   | 'showThought'
   | 'openDataTerminal'
-  | 'cameraShake';
+  | 'cameraShake'
+  | 'setTimeOfDay';
 
 export interface StoryEffect {
   type: StoryEffectType;
@@ -57,6 +58,8 @@ export interface StoryEffect {
   intensity?: number;
   /** Camera shake target duration in ms — converted to a decay rate on emit. */
   duration?: number;
+  /** Target in-game hour (0–24); updates NPC schedules through the world clock. */
+  hour?: number;
 }
 
 /** Side effects emitted by execute() functions that should be applied to the

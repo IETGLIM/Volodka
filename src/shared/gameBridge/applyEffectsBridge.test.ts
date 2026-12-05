@@ -102,6 +102,11 @@ describe('applyEffects via bridges', () => {
     expect(requestSceneTransition).toHaveBeenCalledWith('home_evening', undefined);
   });
 
+  it('advances the world clock to the requested hour through the exploration action', () => {
+    applyEffects([{ type: 'setTimeOfDay', hour: 21 }]);
+    expect(dispatch).toHaveBeenCalledWith({ type: 'exploration/advanceTime', hours: 9 });
+  });
+
   it('uses tryAddItem for addItem effects', () => {
     const tryAddItem = vi.fn(() => true);
     registerStateDispatcher({

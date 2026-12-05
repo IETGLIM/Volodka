@@ -3,6 +3,19 @@ import { STORY_NODES_ACT1_EXTENDED } from '@/data/story/act1Extended';
 import { GOLDEN_PATH_BRANCH_HINTS } from '@/data/goldenPath';
 
 describe('Act 1 extended story nodes', () => {
+  it('morning prologue transitions to evening through a schedule-aware world-clock effect', () => {
+    const wakeMessage = STORY_NODES_ACT1_EXTENDED.room_terminal_wake;
+    expect(wakeMessage.text).toContain('Не время пробуждения');
+
+    const complete = STORY_NODES_ACT1_EXTENDED.morning_ritual_complete;
+    expect(complete.choices.every((choice) => choice.next === 'evening_transition')).toBe(true);
+
+    const transition = STORY_NODES_ACT1_EXTENDED.evening_transition;
+    expect(transition.effects).toContainEqual({ type: 'setTimeOfDay', hour: 21 });
+    expect(transition.choices.find((choice) => choice.goldenPath)?.next).toBe('go_to_cafe');
+    expect(transition.choices.some((choice) => choice.next === 'night_city_call_start')).toBe(true);
+  });
+
   it('room_wardrobe_memory has accessibility metadata and stress on defer', () => {
     const node = STORY_NODES_ACT1_EXTENDED.room_wardrobe_memory;
     expect(node.contextNote).toBeTruthy();

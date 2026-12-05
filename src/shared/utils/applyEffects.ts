@@ -146,6 +146,19 @@ export function applyEffects(
           reward: fx.terminalReward,
         });
         break;
+      case 'setTimeOfDay': {
+        if (typeof fx.hour === 'number' && Number.isFinite(fx.hour)) {
+          // Advance to the requested hour via the exploration slice so NPC
+          // schedules and world:hour_changed subscribers stay synchronized.
+          try {
+            const currentHour = getGameSnapshot().exploration.timeOfDay;
+            const targetHour = ((fx.hour % 24) + 24) % 24;
+            const hours = (targetHour - currentHour + 24) % 24;
+            if (hours > 0) dispatchStateAction({ type: 'exploration/advanceTime', hours });
+          } catch { /* store may not be ready */ }
+        }
+        break;
+      }
       case 'cameraShake': {
         // Part 2C: Story-node camera shake for emotional beats (revelations,
         // confrontations). Intensity 0.01–0.04 is barely perceptible —
