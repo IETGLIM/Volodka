@@ -88,9 +88,9 @@ export const WALK_CLIP_NATURAL_MPS = 0.66;
 /** Measured natural ground speed of the hero Run clip (1.039 m per 0.8 s cycle → 1.30 m/s at 1×). */
 export const RUN_CLIP_NATURAL_MPS = 1.3;
 
-const WALK_GAIT_MIN_SCALE = 0.9;
+const WALK_GAIT_MIN_SCALE = 0;
 const WALK_GAIT_MAX_SCALE = 9.0;
-const RUN_GAIT_MIN_SCALE = 1.2;
+const RUN_GAIT_MIN_SCALE = 0;
 const RUN_GAIT_MAX_SCALE = 7.0;
 
 /**
@@ -98,8 +98,8 @@ const RUN_GAIT_MAX_SCALE = 7.0;
  * Playing each locomotion clip at (body speed ÷ clip's own natural ground
  * speed) keeps the feet phase-locked to the ground at ANY hSpeed — the
  * previous fixed scales (1.05/1.45) made the hero skate ~8× at walk speed
- * and ~3.7× at sprint. Clamp keeps degenerate inputs (hSpeed≈0 while the
- * hysteresis still reports 'walk') and perk-boosted sprints sane.
+ * and ~3.7× at sprint. The scale may reach zero while locomotion hysteresis
+ * is fading out, so the feet do not keep cycling after the body has stopped.
  */
 export function resolveGaitTimeScale(
   hSpeed: number,
@@ -193,10 +193,8 @@ export function resolveLockedLocomotionPresentation(
  *   - hSpeed ≥ RUN_SPEED (7) → runWeight = 1 (pure run)
  *   - WALK_SPEED < hSpeed < RUN_SPEED → smooth crossfade (only during accel)
  *
- * This ensures normal walking at WALK_SPEED is 100% walk clip (the previous
- * band `smoothstep(WALK*0.7, RUN*0.85, hSpeed)` started at 2.8 — below walk
- * speed — so walking was contaminated with ~32% run clip). Animation-side
- * only — KCC physics velocity stays binary.
+ * This ensures normal walking at WALK_SPEED is 100% walk clip. Animation-side
+ * only — KCC physics velocity remains independent of the visual blend.
  *
  * The hSpeed defaults to 0 so non-locomotion callers (cinematic rebinds,
  * procedural-lite fallback) get a safe walk-only weight without breaking.
