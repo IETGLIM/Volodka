@@ -50,6 +50,14 @@ export function sampleHeldVirtualControls(
     if (key !== 'jump' && heldValue > 0) heldMove = true;
   }
 
+  // A fresh input on the opposite side of an axis is an intentional
+  // direction change, not a dropped touch event. Do not let the 100 ms hold
+  // keep the previous direction active and cancel or dilute the new one.
+  if (virtual.forward > 0 && virtual.backward <= 0) sampled.backward = 0;
+  else if (virtual.backward > 0 && virtual.forward <= 0) sampled.forward = 0;
+  if (virtual.left > 0 && virtual.right <= 0) sampled.right = 0;
+  else if (virtual.right > 0 && virtual.left <= 0) sampled.left = 0;
+
   if (virtual.moveMagnitude > 0) {
     lastActive.moveMagnitude = { time: clockTime, value: virtual.moveMagnitude };
   } else {
