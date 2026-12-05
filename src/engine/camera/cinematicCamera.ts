@@ -48,13 +48,6 @@ const BREATHING_IDLE_DELAY = 3.0;     // seconds before breathing starts
 const BREATHING_INTENSITY_MAX = 1.0;  // full breathing intensity
 const BREATHING_FADE_IN_SPEED = 0.5;  // how fast breathing ramps in
 
-/**
- * Абсолютный минимум дистанции камеры от точки взгляда при коллизии со стеной.
- * Гарантирует, что камера никогда не уйдёт ЗА препятствие: раньше
- * Math.max(minDistance, hit − margin) размещал камеру за стеной, если та была
- * ближе, чем minDistance + margin (тесные коридоры, двери, интерьеры).
- */
-const CAMERA_COLLISION_MIN_CLEARANCE = 0.2;
 
 /* ── Combat camera ── */
 export const COMBAT_FOV = 85;
@@ -245,19 +238,18 @@ export function resolveCameraCollision(
   // Forward raycast: from lookTarget toward desiredPos
   raycaster.set(lookTarget, _camDir);
   raycaster.far = fullDistance + 0.01;
-  raycaster.near = 0.05; // low near distance to detect walls close to the player when zoomed in
+  raycaster.near = 0.01; // detect very close walls; collision placement stays before the hit
 
   const hits = raycaster.intersectObjects(raycastTargets, recursive);
   for (const hit of hits) {
     if (!isCameraCollisionHit(hit.object)) continue;
     if (hit.distance < fullDistance - margin) {
-      // Клэмп: камера никогда не размещается ЗА стеной. Ранее Math.max(minDistance, …)
-      // выталкивал камеру за препятствие в тесных коридорах (стена ближе
-      // minDistance + margin ⇒ safeDistance > дистанции до стены).
-      // minDistance сохраняется только когда до стены ещё есть запас.
+      // Keep the camera on the near side of the hit. If the requested margin
+      // cannot fit, use at most half the remaining segment rather than forcing
+      // a minimum distance that could cross a close wall.
       const safeDistance = Math.max(
-        Math.min(minDistance, hit.distance - margin),
-        CAMERA_COLLISION_MIN_CLEARANCE,
+        0,
+        Math.min(minDistance, hit.distance - margin, hit.distance * 0.5),
       );
       out.copy(lookTarget).addScaledVector(_camDir, safeDistance);
       return out;
@@ -277,12 +269,12 @@ export function resolveCameraCollision(
     if (hit.distance < fullDistance) {
       // Camera is inside or very close to a wall — pull it toward the lookTarget.
       // Стена находится на (fullDistance - hit.distance) от lookTarget; камера
-      // обязана остаться МЕЖДУ lookTarget и стеной (с запасом margin),
-      // иначе Math.max(minDistance, …) снова отбрасывал бы её за стену.
+      // must remain between lookTarget and the wall. The same half-segment
+      // clamp below handles cases where the requested margin cannot fit.
       const wallDistance = fullDistance - hit.distance;
       const safeDistance = Math.max(
-        Math.min(minDistance, wallDistance - margin),
-        CAMERA_COLLISION_MIN_CLEARANCE,
+        0,
+        Math.min(minDistance, wallDistance - margin, wallDistance * 0.5),
       );
       out.copy(lookTarget).addScaledVector(_camDir, safeDistance);
       return out;
