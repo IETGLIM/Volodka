@@ -162,6 +162,13 @@ function sampleActorKeyframes(
   const facingA = a.facingY ?? a.rotation?.[1] ?? 0;
   const facingB = b.facingY ?? b.rotation?.[1] ?? facingA;
   out.facingY = facingA + (facingB - facingA) * segT;
+  const headA = a.headRotation ?? [0, 0, 0];
+  const headB = b.headRotation ?? headA;
+  out.headRotation.set(
+    headA[0] + (headB[0] - headA[0]) * segT,
+    headA[1] + (headB[1] - headA[1]) * segT,
+    headA[2] + (headB[2] - headA[2]) * segT,
+  );
 }
 
 function applyActorKeyframe(
@@ -180,6 +187,8 @@ function applyActorKeyframe(
     out.rotation.set(0, 0, 0);
   }
   out.facingY = key.facingY ?? key.rotation?.[1] ?? 0;
+  const head = key.headRotation ?? [0, 0, 0];
+  out.headRotation.set(head[0], head[1], head[2]);
 }
 
 function resolveActorFrame(
@@ -196,6 +205,7 @@ function resolveActorFrame(
         position: anchor.clone(),
         rotation: new Euler(0, 0, 0),
         facingY: 0,
+        headRotation: new Euler(),
       };
     case 'in_place': {
       const frame: CinematicTimelineActorFrame = {
@@ -203,6 +213,7 @@ function resolveActorFrame(
         position: new Vector3(),
         rotation: new Euler(),
         facingY: 0,
+        headRotation: new Euler(),
       };
       sampleActorKeyframes(motion, localT, anchor, frame);
       return frame;
