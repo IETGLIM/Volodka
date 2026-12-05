@@ -379,9 +379,10 @@ export const volodka_corridor_def: SceneDefinition = {
     // Keep its physics proxy at the same position; the old Z=-2 collider blocked the doorway.
     { type: 'cuboidObstacle', size: [0.04, 0.4, 0.3], position: [2.88, 0.4, -5.5], footstepMaterial: 'wood' },
     // FIX S12-A5: visible props with no colliders — player walked through them.
-    // Mailboxes: visual group at [W/2-0.15, 0, 6.0]=[2.85, 0, 6.0], panel + 4 slots
-    // span Y=[0.6, 1.35], Z=[~5.4, 6.6] after -90° Y rotation. Generous half-extents.
-    { type: 'cuboidObstacle', size: [0.15, 0.6, 0.2], position: [2.85, 1.0, 6.0], footstepMaterial: 'wood' },
+    // Mailboxes: visual panel is BoxGeometry(0.8, 1.2, 0.15), rotated -90° around Y.
+    // Its world half-extents are [0.075, 0.6, 0.4]; include the shallow slot details
+    // in the wall-normal depth without making the collider twice as wide or half as long.
+    { type: 'cuboidObstacle', size: [0.08, 0.6, 0.4], position: [2.85, 1.0, 6.0], footstepMaterial: 'wood' },
     // Intercom: visual group at [-W/2+0.02, 1.5, 6.0]=[-2.98, 1.5, 6.0], small panel.
     { type: 'cuboidObstacle', size: [0.05, 0.25, 0.15], position: [-2.95, 1.5, 6.0], footstepMaterial: 'wood' },
     // Mirror: visual group at [W/2-0.02, 1.4, -4.0]=[2.98, 1.4, -4.0] (corrected Z
