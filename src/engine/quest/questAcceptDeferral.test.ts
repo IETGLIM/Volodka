@@ -52,6 +52,21 @@ describe('questAcceptDeferral', () => {
     ).toBe(true);
   });
 
+  it('treats cinematic timelines and story overlays as busy presentation flows', () => {
+    expect(isQuestCompletionFlowBusy({
+      matrixQuoteActive: false,
+      questCompleteActive: false,
+      pendingQuestComplete: null,
+      cinematicTimelineActive: true,
+    })).toBe(true);
+    expect(isQuestCompletionFlowBusy({
+      matrixQuoteActive: false,
+      questCompleteActive: false,
+      pendingQuestComplete: null,
+      storyOverlayActive: true,
+    })).toBe(true);
+  });
+
   it('treats matrix quote and pending completion as busy overlay flow', () => {
     expect(
       isQuestCompletionFlowBusy({

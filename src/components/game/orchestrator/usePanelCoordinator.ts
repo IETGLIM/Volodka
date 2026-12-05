@@ -11,6 +11,7 @@ import { useGameStore } from '@/store/gameStore';
 import { getLiveGamePhase } from '@/store/stores/uiStore';
 import { getLiveCurrentSceneId } from '@/store/stores/explorationStore';
 import { eventBus } from '@/engine/EventBus';
+import { getActiveCinematicTimelineId } from '@/engine/cinematic/cinematicTimelineOrchestrator';
 import { isPoemRevealBusy } from '@/engine/poemReveal/poemRevealOrchestrator';
 import { abortPoemReadingIfPending } from '@/engine/poemReading/poemReadingOrchestrator';
 import { withHmrCleanup } from '@/shared/dev/hmrDispose';
@@ -140,6 +141,8 @@ export function usePanelCoordinator({
       questCompleteActive: questCompleteActiveRef.current,
       pendingQuestComplete: pendingQuestCompleteRef.current,
       cinematicCelebrationActive: firstReadingCelebrationActiveRef.current,
+      cinematicTimelineActive: getActiveCinematicTimelineId() !== null,
+      storyOverlayActive: useGameStore.getState().showStoryOverlay,
     });
   }, []);
 
@@ -342,6 +345,7 @@ export function usePanelCoordinator({
   useEffect(() => {
     return useGameStore.subscribe((state, prevState) => {
       if (prevState.showStoryOverlay && !state.showStoryOverlay) {
+        flushPendingQuestAcceptRef.current();
         flushPendingQuestCompletionPresentationStableRef.current();
       }
 
@@ -355,9 +359,19 @@ export function usePanelCoordinator({
   }, []);
 
   useEffect(() => {
-    return eventBus.on('poem:discovery_reveal_end', () => {
+    const flushAfterCinematic = () => {
+      flushPendingQuestAcceptRef.current();
+    };
+    const completeUnsub = eventBus.on('cinematic:timeline_complete', flushAfterCinematic);
+    const stopUnsub = eventBus.on('cinematic:timeline_stop', flushAfterCinematic);
+    const poemUnsub = eventBus.on('poem:discovery_reveal_end', () => {
       flushPendingQuestCompletionPresentationStableRef.current();
     });
+    return () => {
+      completeUnsub();
+      stopUnsub();
+      poemUnsub();
+    };
   }, []);
 
   const dispatchStackAction = useCallback((action: PanelStackAction) => {
