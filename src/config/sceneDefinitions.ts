@@ -66,12 +66,12 @@ export const volodka_room_def: SceneDefinition = {
     // The old proxy was trimmed against the former 5 m wall and left visible bed area
     // without collision. It now matches the complete model bounds.
     { type: 'cuboidObstacle', size: [0.74, 0.3, 1.0], position: [1.78, 0.3, 2.05], footstepMaterial: 'wood' },
-    // Bedside table intentionally remains out of this collision pass: the old GLB
-    // was oversized and intersected the bed. The widened room now has physical
-    // clearance; add a correctly scaled bedside asset and matching proxy together.
-    // ArmChair GLB at [0, 0, -1.7], scale 0.7: proxy covers the full ~0.67 m
-    // footprint and meets the normalized desk collider without intersecting it.
-    { type: 'cuboidObstacle', size: [0.35, 0.4, 0.33], position: [0, 0.4, -1.7], footstepMaterial: 'wood' },
+    // Compact shared bedside table at [2.68, 0, 2.0], scale [0.8, 1, 0.8].
+    // Its 32×28 cm footprint sits between the bed edge and the right wall.
+    { type: 'cuboidObstacle', size: [0.16, 0.25, 0.14], position: [2.68, 0.25, 2.0], footstepMaterial: 'wood' },
+    // ArmChair GLB at [0, 0, -1.7], scale 0.7; the Low box chair is scaled to
+    // the same ~0.67×0.70×0.67 m footprint.
+    { type: 'cuboidObstacle', size: [0.35, 0.35, 0.33], position: [0, 0.35, -1.7], footstepMaterial: 'wood' },
   ],
   ceilings: [
     { type: 'cuboid', size: [3, 0.1, 4.2], position: [0, 3.1, 0] }
