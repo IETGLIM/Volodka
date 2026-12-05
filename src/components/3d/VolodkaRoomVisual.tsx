@@ -1,7 +1,7 @@
 
 /* ─── Volodka RPG – Volodka's room procedural 3D visual ─── */
 
-import { memo, useMemo, useRef, useEffect, Suspense, type MutableRefObject } from 'react';
+import { memo, useMemo, useRef, useEffect, useState, Suspense, type MutableRefObject } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { BoxGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DoubleSide, Group, Material, Mesh, MeshStandardMaterial, Object3D, PlaneGeometry, PointLight, RepeatWrapping, SRGBColorSpace, SphereGeometry, TorusGeometry, Vector3 } from 'three';
 import { isAssetEffectiveShipped } from '@/config/assetManifest';
@@ -49,6 +49,7 @@ import { weatherEnvironmentMaterials } from '@/engine/graphics/materials/weather
 import { POLYHAVEN_MODELS } from '@/config/polyhavenAssets';
 import { getPropModelDefinition } from '@/config/propModelRegistry';
 import { extendGltfLoader } from '@/engine/assets/gltfPipeline';
+import { createSourceSkipSet, disposeClonedScene } from '@/engine/three/disposeThreeResources';
 import { useGltfPropPlacement } from '@/hooks/useGltfPropPlacement';
 import {
   getInteriorShellScale,
@@ -258,6 +259,49 @@ function cloneRoomAsset(source: Object3D, castShadow: boolean): Object3D {
   return clone;
 }
 
+function useRoomAssetClone(
+  source: Object3D,
+  castShadow: boolean,
+  colorTint?: string,
+): Object3D | null {
+  const [scene, setScene] = useState<Object3D | null>(null);
+
+  useEffect(() => {
+    const clone = cloneRoomAsset(source, castShadow);
+    if (colorTint) {
+      const tint = new Color(colorTint);
+      const sourceMaterials = createSourceSkipSet(source).materials ?? new Set<Material>();
+      clone.traverse((node) => {
+        if (!(node as Mesh).isMesh) return;
+        const mesh = node as Mesh;
+        const applyTint = (material: Material) => {
+          // weatherEnvironmentMaterials already clones supported GLTF materials.
+          // Clone only materials that are still shared with the useGLTF cache.
+          const owned = sourceMaterials.has(material) ? material.clone() : material;
+          if ('color' in owned && (owned as MeshStandardMaterial).color) {
+            (owned as MeshStandardMaterial).color.multiply(tint);
+          }
+          return owned;
+        };
+        if (Array.isArray(mesh.material)) {
+          mesh.material = mesh.material.map(applyTint);
+        } else if (mesh.material) {
+          mesh.material = applyTint(mesh.material);
+        }
+      });
+    }
+
+    setScene(clone);
+    return () => {
+      // Object3D.clone(true) shares GLTF geometry and source textures.
+      // Dispose only the room-owned material clones and generated detail maps.
+      disposeClonedScene(clone, { skip: createSourceSkipSet(source) });
+    };
+  }, [source, castShadow, colorTint]);
+
+  return scene;
+}
+
 function AuthoredRoomProp({
   url,
   position,
@@ -275,29 +319,9 @@ function AuthoredRoomProp({
   colorTint?: string;
 }) {
   const gltf = useGLTF(url, true, true, extendLoader);
-  const scene = useMemo(() => {
-    const clone = cloneRoomAsset(gltf.scene, castShadow);
-    if (colorTint) {
-      const tint = new Color(colorTint);
-      clone.traverse((node) => {
-        if (!(node as Mesh).isMesh) return;
-        const mesh = node as Mesh;
-        const apply = (mat: Material) => {
-          const next = mat.clone();
-          if ('color' in next && (next as MeshStandardMaterial).color) {
-            (next as MeshStandardMaterial).color.multiply(tint);
-          }
-          return next;
-        };
-        if (Array.isArray(mesh.material)) {
-          mesh.material = mesh.material.map(apply);
-        } else if (mesh.material) {
-          mesh.material = apply(mesh.material);
-        }
-      });
-    }
-    return clone;
-  }, [gltf.scene, castShadow, colorTint]);
+  const scene = useRoomAssetClone(gltf.scene, castShadow, colorTint);
+  if (!scene) return null;
+
   return (
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <primitive object={scene} />
@@ -317,8 +341,9 @@ function AuthoredRoomProp({
 function AuthoredHingedDoorLeaf({ castShadow }: { castShadow: boolean }) {
   const def = getPropModelDefinition('kenney_door');
   const gltf = useGLTF(def!.url, true, true, extendLoader);
-  const scene = useMemo(() => cloneRoomAsset(gltf.scene, castShadow), [gltf.scene, castShadow]);
-  const { scale: fitScale, footY } = useGltfPropPlacement(scene, {
+  const scene = useRoomAssetClone(gltf.scene, castShadow);
+  const placementFallback = useMemo(() => new Object3D(), []);
+  const { scale: fitScale, footY } = useGltfPropPlacement(scene ?? placementFallback, {
     targetSizeM: def!.targetSizeM,
     fitAxis: def!.fitAxis,
   });
@@ -330,6 +355,7 @@ function AuthoredHingedDoorLeaf({ castShadow }: { castShadow: boolean }) {
   const yStretch = DOOR_OPENING_H / nativeH;
   // Hinge at group origin (left edge of the opening): shift by half opening width.
   const halfW = DOOR_OPENING_W * 0.5;
+  if (!scene) return null;
   return (
     <group position={[halfW, footY, 0]} scale={[fitScale, fitScale * yStretch, fitScale]} rotation={[0, Math.PI, 0]}>
       <primitive object={scene} />
