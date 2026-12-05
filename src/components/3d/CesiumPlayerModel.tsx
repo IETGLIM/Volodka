@@ -207,8 +207,8 @@ function CesiumPlayerModelInner({
       const shoulderRoll = Math.cos(swingPhase * 0.5) * swingAmp * 1.35;
 
       // Apply to left/right shoulders (common Mixamo bone names)
-      const leftShoulder = bodyGroup.getObjectByName?.('mixamorigLeftShoulder') || bodyGroup.getObjectByName?.('LeftShoulder');
-      const rightShoulder = bodyGroup.getObjectByName?.('mixamorigRightShoulder') || bodyGroup.getObjectByName?.('RightShoulder');
+      const leftShoulder = bodyGroup.getObjectByName?.('mixamorigLeftArm') || bodyGroup.getObjectByName?.('LeftArm') || bodyGroup.getObjectByName?.('mixamorigLeftShoulder') || bodyGroup.getObjectByName?.('LeftShoulder');
+      const rightShoulder = bodyGroup.getObjectByName?.('mixamorigRightArm') || bodyGroup.getObjectByName?.('RightArm') || bodyGroup.getObjectByName?.('mixamorigRightShoulder') || bodyGroup.getObjectByName?.('RightShoulder');
 
       // Session 13 (ramp-tame): shoulder rotation multiplier 1.1 (was 1.55 → 129°).
       if (leftShoulder) {
