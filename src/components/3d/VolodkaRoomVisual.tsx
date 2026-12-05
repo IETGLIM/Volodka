@@ -379,7 +379,7 @@ const PAINTED_CABINET_TOP_Y = 1.12;
  *  видна всегда: box-заглушка заменяется GLB по мере готовности. */
 function BoxBed() {
   return (
-    <group position={[1.8, 0, 2.0]}>
+    <group position={[1.78, 0, 2.05]} scale={[1.48, 1, 1]}>
       <mesh position={[0, 0.35, 0]} castShadow geometry={geo_box_38} material={mat_29} />
       <mesh position={[0, 0.6, -0.95]} castShadow geometry={geo_box_39} material={mat_30} />
       <mesh position={[0, 0.55, -0.7]} geometry={geo_box_40} material={mat_31} />
@@ -412,10 +412,8 @@ function AuthoredVolodkaRoomDressing({ castShadow, backDressingZ }: { castShadow
           castShadow={castShadow}
         />
       </Suspense>
-      {/* The former nightstand used a full-size painted table model and intersected
-          the bed. The expanded room now has clearance, but the old asset is still
-          too large for bedside use; restore this dressing only with a dedicated,
-          correctly scaled bedside model and its matching collision proxy. */}
+      {/* Compact procedural bedside table is shared across quality presets; its
+          0.8× scale keeps a 32×28 cm footprint beside the full-width bed. */}
       {/* FIX v4.48.15: картины с задней стены перевешены — раньше висели на
           z=-3.48, что ПОГРЕБЕНО внутри старого authored-шелла. Теперь:
           одна на левой стене, другая на задней стене ПЕРЕД реальной гранью,
@@ -762,7 +760,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
       {/* ── Wardrobe — Low kit mirrors Medium desk-left yellow cabinet position ── */}
       {!useGltfFurniture ? (
-      <group position={[-1.9, 0, -2.45]}>
+      <group position={[-1.9, 0, -2.45]} scale={[1.425, 1, 1]}>
         {/* Wardrobe body */}
         <mesh position={[0, 1.0, 0]} castShadow geometry={geo_box_10} material={mat_6} />
         {/* Wardrobe top */}
@@ -937,7 +935,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
       {/* ── Chair — Low-fallback box chair at desk; GLB presets use armChair above ── */}
       {!useGltfFurniture ? (
-      <group position={[0, 0, -1.7]}>
+      <group position={[0, 0, -1.7]} scale={[1.33, 0.7, 1.33]}>
         {/* Seat */}
         <mesh position={[0, 0.45, 0]} castShadow geometry={geo_box_33} material={mat_25} />
         {/* Backrest */}
@@ -1176,11 +1174,9 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         shadow-normalBias={CANONICAL_SHADOW_NORMAL_BIAS}
       />
 
-      {/* FIX AUDIT-R11: bedside deskLampArm GLB (at [1.98, 0.52, 2.16]) had no practical
-          light — appeared unlit/dark while the desk lamp (above) lit the desk area.
-          Added a low-intensity warm bedside light so the lamp reads as a real light source. */}
+      {/* Warm practical light for the compact bedside lamp, shared across presets. */}
       <pointLight
-        position={[1.98, 0.7, 2.16]}
+        position={[2.68, 0.7, 2.0]}
         color="#ffcc88"
         intensity={1.1}
         distance={4}
@@ -1258,9 +1254,8 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         </group>
       ) : null}
 
-      {/* ── Nightstand — Low kit only for now; GLB replacement awaits a correctly scaled bedside asset. ── */}
-      {!useGltfFurniture ? (
-        <group position={[2.2, 0, 2.0]}>
+      {/* ── Compact bedside table — shared by Low and GLB presets. ── */}
+      <group position={[2.68, 0, 2.0]} scale={[0.8, 1, 0.8]}>
           <mesh position={[0, 0.25, 0]} castShadow geometry={geo_box_68} material={mat_6} />
           <mesh position={[0, 0.3, 0.18]} geometry={geo_box_69} material={mat_55} />
           <mesh position={[0, 0.3, 0.2]} rotation={[0, 0, Math.PI / 2]} geometry={geo_cyl_70} material={mat_56} />
@@ -1268,8 +1263,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           <mesh position={[0, 0.533, 0.05]} rotation={[0, 0.2, 0]} geometry={geo_box_72} material={mat_58} />
           <mesh position={[0.05, 0.51, -0.05]} rotation={[0.8, 0.2, 0]} geometry={geo_cyl_64} material={mat_59} />
           <mesh renderOrder={2} position={[-0.1, 0.565, -0.05]} geometry={geo_cyl_73} material={mat_60} />
-        </group>
-      ) : null}
+      </group>
 
       {!useGltfFurniture ? (
         <>
