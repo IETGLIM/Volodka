@@ -12,6 +12,7 @@ describe('Act 1 extended story nodes', () => {
 
     const transition = STORY_NODES_ACT1_EXTENDED.evening_transition;
     expect(transition.effects).toContainEqual({ type: 'setTimeOfDay', hour: 21 });
+    expect(transition.effects).toContainEqual({ type: 'transitionScene', sceneId: 'volodka_room' });
     expect(transition.choices.find((choice) => choice.goldenPath)?.next).toBe('go_to_cafe');
     expect(transition.choices.some((choice) => choice.next === 'night_city_call_start')).toBe(true);
   });
