@@ -22,7 +22,7 @@ import { useMemo } from 'react';
 import type { QuestState } from '@/shared/types/game';
 import type { QuestDefinition } from '@/shared/types/definitions/quest';
 import type { StoryEffect } from '@/shared/types/common/effects';
-import { getQuestDefinitions, findNpcById } from '@/data/gameDataLoader';
+import { getQuestDefinitions, findNpcById, getItemDefinition } from '@/data/gameDataLoader';
 import { getQuestProgress, useActiveQuests } from '@/store/questStore';
 import type {
   QuestData,
@@ -86,10 +86,10 @@ function mapDifficulty(difficulty: QuestDefinition['difficulty']): CardQuestDiff
  *   - all other StoryEffect types are skipped (setFlag, transitionScene,
  *     triggerQuest, etc. — these are world-state mutations, not player
  *     rewards, so they don't belong on the reward card)
- * rewardItems are mapped to 'item' rewards with the itemId as name and a
- * 'common' rarity fallback. If no rewards are derivable, a default XP
- * reward of 50 is emitted so the card never renders an empty reward
- * section (matches the QuestObjectiveCard design intent).
+ * rewardItems are mapped to 'item' rewards with localized item names when
+ * available and a 'common' rarity fallback. Quests without configured rewards
+ * intentionally return an empty array: the UI hides the reward section rather
+ * than inventing an XP payout.
  */
 function mapRewards(
   rewards: readonly StoryEffect[] | undefined,
@@ -162,15 +162,10 @@ function mapRewards(
       out.push({
         type: 'item',
         value: item.itemId,
-        name: item.itemId,
+        name: `${getItemDefinition(item.itemId)?.name ?? item.itemId}${item.quantity > 1 ? ` ×${item.quantity}` : ''}`,
         rarity: 'common',
       });
     }
-  }
-
-  // Fallback per adapter spec — never return an empty rewards array.
-  if (out.length === 0) {
-    out.push({ type: 'xp', value: 50, name: 'Опыт' });
   }
 
   return out;
