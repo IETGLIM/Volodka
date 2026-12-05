@@ -20,10 +20,27 @@ describe('night_city_call quest arc', () => {
     expect(quest?.objectives.find((o) => o.id === 'leave_home')?.type).toBe('flag_set');
     expect(quest?.objectives.find((o) => o.id === 'leave_home')?.target).toBe('entered_volodka_corridor');
     expect(quest?.objectives.find((o) => o.id === 'reach_street')?.target).toBe('street_night');
-    expect(quest?.objectives.find((o) => o.id === 'enter_cafe')?.target).toBe('cafe_evening');
+    expect(quest?.objectives.find((o) => o.id === 'enter_cafe')?.type).toBe('flag_set');
+    expect(quest?.objectives.find((o) => o.id === 'enter_cafe')?.target).toBe('going_to_cafe');
     expect(quest?.objectives.find((o) => o.id === 'feel_city_pulse')?.target).toBe(
       'night_city_pulse_felt',
     );
+  });
+
+  it('completes the city pulse on the direct Maria route and records the cafe route first', () => {
+    const goToCafeEffects = ACT1_STRUCTURE.go_to_cafe.effects ?? [];
+    expect(goToCafeEffects).toContainEqual({
+      type: 'setFlag',
+      flag: 'going_to_cafe',
+      flagValue: true,
+    });
+
+    const mariaEffects = ACT1_STRUCTURE.maria_curious.effects ?? [];
+    expect(mariaEffects).toContainEqual({
+      type: 'setFlag',
+      flag: 'night_city_pulse_felt',
+      flagValue: true,
+    });
   });
 
   it('records leaving the apartment before the street quest can activate', () => {
