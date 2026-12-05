@@ -15,11 +15,11 @@ import type { SceneAmbienceConfig } from '@/shared/types/ambientSound';
 import { EXTENSION_SCENE_DEFINITIONS } from './sceneExtensionDefinitions';
 import type { SceneId } from './sceneIds';
 
-/** Volodka's room — small indoor room with desk, bookshelf, bed */
+/** Volodka's room — expanded 6×3×8.4 m apartment bedroom/workspace. */
 export const volodka_room_def: SceneDefinition = {
   id: 'volodka_room',
   name: 'Комната Володьки',
-  dimensions: [5, 3, 7],
+  dimensions: [6, 3, 8.4],
   type: 'indoor',
   hasCeiling: true,
   defaultSpawn: [0, 0, 2],
@@ -27,13 +27,13 @@ export const volodka_room_def: SceneDefinition = {
   characterModelScale: 1.0,
   locomotionScale: 0.88,
   doorways: [
-    { id: 'room_to_corridor', position: [0, 1, 3.5], width: 1.0, height: 2.2 },
+    { id: 'room_to_corridor', position: [0, 1, 4.2], width: 1.2, height: 2.2 },
   ],
   exits: [
     {
       id: 'room_to_corridor',
       targetScene: 'volodka_corridor',
-      position: [0, 1, 3.5],
+      position: [0, 1, 4.2],
       spawnPosition: [0, 0, 4],
       spawnRotation: 0,
       label: '→ Коридор',
@@ -41,28 +41,27 @@ export const volodka_room_def: SceneDefinition = {
     },
   ],
   floors: [
-    { type: 'cuboid', size: [2.5, 0.05, 3.5], position: [0, -0.05, 0], footstepMaterial: 'wood' },
+    { type: 'cuboid', size: [3, 0.05, 4.2], position: [0, -0.05, 0], footstepMaterial: 'wood' },
   ],
   walls: [
-    { type: 'cuboidObstacle', size: [2.5, 1.5, 0.1], position: [0, 1.5, -3.5], footstepMaterial: 'wood' },
-    { type: 'cuboidObstacle', size: [2.5, 1.5, 0.1], position: [0, 1.5, 3.5], footstepMaterial: 'wood' },
-    { type: 'cuboidObstacle', size: [3.5, 1.5, 0.1], position: [-2.5, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
-    { type: 'cuboidObstacle', size: [3.5, 1.5, 0.1], position: [2.5, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [3, 1.5, 0.1], position: [0, 1.5, -4.2], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [3, 1.5, 0.1], position: [0, 1.5, 4.2], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [4.2, 1.5, 0.1], position: [-3, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [4.2, 1.5, 0.1], position: [3, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
   ],
   obstacles: [
     // FIX AUDIT-R1..R4: obstacles were authored with FULL dimensions but Rapier
     // treats `size` as HALF-EXTENTS (documented in shared/types/sceneDefinition.ts:73-89).
     // Desk: visual CraftedDeskShell / PH table ~1.85×0.75×0.82 → half [0.925, 0.375, 0.41]
-    // FIX v4.14.0: PH paintedWoodenTable (scale 1.02) = 2.46×0.98×1.16 → коллайдер
-    // 1.85×0.82 позволял проваливаться в столешницу на ~0.3 м с каждой стороны.
-    // Новые полуразмеры [1.23, 0.49, 0.58] — точная посадка под GLB-стол в [0,0,-2.5].
-    { type: 'cuboidObstacle', size: [1.23, 0.49, 0.58], position: [0, 0.49, -2.5], footstepMaterial: 'wood' },
+    // Desk GLB is normalized to 0.82 scale (about 1.98×0.80×0.93 m), matching
+    // the 1.85×0.82 m procedural fallback. Half-extents cover both variants.
+    { type: 'cuboidObstacle', size: [1.0, 0.4, 0.47], position: [0, 0.4, -2.5], footstepMaterial: 'wood' },
     // Bookshelf — matches visual geo_box_36 (0.8×2×0.35) at [1.65, 1.0, -2.55].
     // Was [0.28, 1.0, 0.45] — X too narrow (12cm gap each side), Z too deep.
     { type: 'cuboidObstacle', size: [0.4, 1.0, 0.2], position: [1.65, 1.0, -2.55], footstepMaterial: 'wood' },
     // Wardrobe GLB is placed at [-1.9, 0, -2.45], rotated 90° and scaled 0.95.
-    // Its measured X span is [-2.47, -1.33]; keep the proxy centered on that model
-    // and leave the documented 10 cm gap to the desk collider (which ends at X=-1.23).
+    // Its measured X span is [-2.47, -1.33]; the normalized desk now ends at X=-1.0,
+    // leaving a 33 cm clearance between the static furniture proxies.
     { type: 'cuboidObstacle', size: [0.57, 1.05, 0.4], position: [-1.9, 1.05, -2.45], footstepMaterial: 'wood' },
     // Bed — matches the room-facing side and mattress height of the gothicBed.
     // Its wall-facing visual edge intersects the thick structural boundary wall,
@@ -77,7 +76,7 @@ export const volodka_room_def: SceneDefinition = {
     { type: 'cuboidObstacle', size: [0.35, 0.4, 0.285], position: [0, 0.4, -1.635], footstepMaterial: 'wood' },
   ],
   ceilings: [
-    { type: 'cuboid', size: [2.5, 0.1, 3.5], position: [0, 3.1, 0] },
+    { type: 'cuboid', size: [3, 0.1, 4.2], position: [0, 3.1, 0] }
   ],
   visualComponent: 'VolodkaRoomVisual',
   // FIX S12-A6: removed 3 duplicate scene-definition lights — VolodkaRoomVisual
