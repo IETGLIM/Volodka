@@ -23,6 +23,7 @@ import {
   BED_FLOOR_SPOT,
   BED_POSITION,
   BED_SIT_EDGE,
+  WAKEUP_CAMERA_START,
   WAKEUP_CAMERA_WAYPOINTS,
   WAKEUP_PHASE,
   WAKEUP_TOTAL,
@@ -94,6 +95,14 @@ describe('introWakeTimeline — v4.48.14 «не стоим на матрасе»
     expect(clipOf('rise')).toBe('sitting');
     expect(clipOf('dismount')).toBe('sitting');
     expect(clipOf('standing')).toBe('idle');
+  });
+
+  it('первый кадр показывает спящего Володьку, а не монитор', () => {
+    const openingShot = WAKEUP_CAMERA_WAYPOINTS[0];
+    expect(openingShot.lookAt.x).toBeCloseTo(BED_POSITION.x, 5);
+    expect(openingShot.lookAt.z).toBeCloseTo(BED_POSITION.z, 5);
+    expect(WAKEUP_CAMERA_START.lookAt.x).toBeCloseTo(BED_POSITION.x, 5);
+    expect(WAKEUP_CAMERA_START.lookAt.z).toBeCloseTo(BED_POSITION.z, 5);
   });
 
   it('bed-позиции каноничны: лежим на матрасе (BED_POSITION), сидим на краю (BED_SIT_EDGE)', () => {
