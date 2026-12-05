@@ -336,13 +336,10 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     ],
   },
 
-  /* ── Sync terminal — visible once morning_sync is active, hidden after completion.
-       Previously required `sync_done` flag which is only set BY completing the quest,
-       creating a deadlock: terminal never appears → quest never completes → terminal
-       never appears. Now we use `morning_sync_active` flag set during quest activation
-       (see QuestTracker / morning_sync wiring) and hide after `sync_done`. If the
-       active flag is not set, the terminal simply is not visible yet — but once the
-       quest activates (via CinematicTimelineRunner after wake-up), it appears.
+  /* ── Sync terminal — becomes available after the desk has been examined.
+       The quest and its timer are started by the terminal interaction effect,
+       so the player chooses when to accept the meeting rather than receiving it
+       automatically during the wake-up sequence.
        Position: moved to LEFT side of desk to avoid overlap with room_terminal
        (codebreaker minigame) which is at [0.72, 0.5, -2.62]. ── */
   {
