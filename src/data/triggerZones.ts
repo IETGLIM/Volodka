@@ -4294,12 +4294,10 @@ export const TRIGGER_ZONES: TriggerZone[] = [
 
   /* ── Room wardrobe — hidden stash (unlocked, act 1+) ── */
   {
-    // FIX S12-A2: was [2.2, 0.5, 0] (right side mid-room, no wardrobe there).
-    // Moved to [-1.7, 0.5, -2.45] to match the visual wardrobe at [-1.7, 0, -2.45]
-    // (same as room_wardrobe — stash is inside the wardrobe).
+    // Keep the hidden stash centered inside the wardrobe at [-1.9, 0, -2.45].
     id: 'room_wardrobe_stash',
     sceneId: 'volodka_room',
-    position: [-1.7, 0.5, -2.45],
+    position: [-1.9, 0.5, -2.45],
     size: [0.6, 2.0, 0.4],
     interactionType: 'open',
     interactionLabel: 'Обыскать шкаф',
