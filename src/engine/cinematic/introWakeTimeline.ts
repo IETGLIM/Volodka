@@ -43,9 +43,9 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
   id: 'intro_wakeup',
   fallbackMs: WAKEUP_FALLBACK_MS,
   phases: [
-    // ── Phase 1: Terminal reveal ──
-    // Camera starts far away (FAR_CORNER) and slowly drifts toward the terminal.
-    // easeInOutCubic keeps the camera lingering at the start for a dramatic reveal.
+    // ── Phase 1: Sleeping Volodka reveal ──
+    // The terminal beep is heard off-screen; the opening frame belongs to Volodka.
+    // The camera drifts in from the far corner and keeps the bed in frame.
     {
       id: 'terminal',
       duration: WAKEUP_PHASE.terminal,

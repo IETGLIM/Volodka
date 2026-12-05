@@ -78,11 +78,14 @@ export interface WakeCameraWaypoint {
 
 export const WAKEUP_CAMERA_WAYPOINTS: WakeCameraWaypoint[] = [
   {
-    position: new Vector3(0.15, 1.08, -2.15),
-    lookAt: new Vector3(0, 1.02, -2.48),
-    fov: 36,
+    // Opening establishing shot: keep sleeping Volodka in frame while the
+    // terminal notification sounds from off-screen. The next waypoint moves
+    // closer to the bed for the actual sit-up beat.
+    position: new Vector3(0.15, 1.55, 0.35),
+    lookAt: new Vector3(1.78, 0.85, 2.05),
+    fov: 42,
     duration: WAKEUP_PHASE.terminal,
-    controlPoint: new Vector3(-1.35, 2.35, -2.95),
+    controlPoint: new Vector3(-1.15, 2.35, -1.15),
   },
   {
     position: new Vector3(1.42, 1.22, 2.72),
