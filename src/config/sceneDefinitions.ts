@@ -375,8 +375,9 @@ export const volodka_corridor_def: SceneDefinition = {
     // `size` as HALF-EXTENTS. Converted to true half-extents matching visual geometry.
     // Shoe rack: visual geo_box_5 Box(0.5, 0.7, 0.4) → half [0.25, 0.35, 0.2], center Y=0.35
     { type: 'cuboidObstacle', size: [0.25, 0.35, 0.2], position: [-2.4, 0.35, 4.8], footstepMaterial: 'wood' },
-    // Radiator: visual geo_box_7 Box(0.08, 0.8, 0.6) → half [0.04, 0.4, 0.3], center Y=0.4
-    { type: 'cuboidObstacle', size: [0.04, 0.4, 0.3], position: [2.92, 0.4, -2.0], footstepMaterial: 'wood' },
+    // Radiator: visual group moved clear of the kitchen doorway to [W/2-0.12, 0, -5.5].
+    // Keep its physics proxy at the same position; the old Z=-2 collider blocked the doorway.
+    { type: 'cuboidObstacle', size: [0.04, 0.4, 0.3], position: [2.88, 0.4, -5.5], footstepMaterial: 'wood' },
     // FIX S12-A5: visible props with no colliders — player walked through them.
     // Mailboxes: visual group at [W/2-0.15, 0, 6.0]=[2.85, 0, 6.0], panel + 4 slots
     // span Y=[0.6, 1.35], Z=[~5.4, 6.6] after -90° Y rotation. Generous half-extents.
