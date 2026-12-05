@@ -78,9 +78,11 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
         // Поднимается с лежачего в сидячее на краю кровати — а не стоя внутри текстуры
         clip: 'sitting',
         keyframes: [
-          { t: 0, position: [BED_POSITION.x, 0.55, BED_POSITION.z], rotation: [1.2, 0, 0.3], facingY: 0 },
-          { t: 0.6, position: [BED_SIT_EDGE.x, 0.55, BED_SIT_EDGE.z], rotation: [0.25, 0, 0], facingY: Math.PI * 0.6 },
-          { t: 1, position: vec3(BED_SIT_EDGE), rotation: [0, Math.PI * 0.15, 0], facingY: Math.PI * 0.5 },
+          { t: 0, position: [BED_POSITION.x, 0.55, BED_POSITION.z], rotation: [1.2, 0, 0.3], facingY: 0, headRotation: [0.08, 0.04, 0] },
+          // Sit upright, stretch both arms, then let them fall naturally.
+          { t: 0.28, position: [BED_SIT_EDGE.x, 0.55, BED_SIT_EDGE.z], rotation: [0.25, 0, 0], facingY: Math.PI * 0.6, headRotation: [-0.08, 0.02, 0], torsoRotation: [-0.08, 0, 0], leftArmRotation: [-0.35, 0, -0.9], rightArmRotation: [-0.35, 0, 0.9] },
+          { t: 0.62, position: vec3(BED_SIT_EDGE), rotation: [0, Math.PI * 0.15, 0], facingY: Math.PI * 0.5, headRotation: [0.12, 0, 0], torsoRotation: [-0.12, 0, 0], leftArmRotation: [-0.5, 0, -1.18], rightArmRotation: [-0.5, 0, 1.18] },
+          { t: 1, position: vec3(BED_SIT_EDGE), rotation: [0, Math.PI * 0.15, 0], facingY: Math.PI * 0.5, headRotation: [0.02, -0.32, 0], torsoRotation: [0.02, 0, 0], leftArmRotation: [0.05, 0, -0.12], rightArmRotation: [0.05, 0, 0.12] },
         ],
       },
       camera: { mode: 'waypoint', to: wpToData(WAKEUP_CAMERA_WAYPOINTS[1]) },
@@ -98,9 +100,9 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
         mode: 'in_place',
         clip: 'sitting',
         keyframes: [
-          { t: 0, position: vec3(BED_SIT_EDGE), rotation: [0, Math.PI * 0.15, 0], facingY: Math.PI * 0.5 },
-          { t: 0.55, position: [(BED_SIT_EDGE.x + BED_FLOOR_SPOT.x) / 2, 0.3, (BED_SIT_EDGE.z + BED_FLOOR_SPOT.z) / 2], rotation: [0, Math.PI * 0.08, 0], facingY: Math.PI * 0.65 },
-          { t: 1, position: vec3(BED_FLOOR_SPOT), rotation: [0, 0, 0], facingY: Math.PI * 0.8 },
+          { t: 0, position: vec3(BED_SIT_EDGE), rotation: [0, Math.PI * 0.15, 0], facingY: Math.PI * 0.5, headRotation: [0.02, -0.32, 0], torsoRotation: [0.02, 0, 0] },
+          { t: 0.55, position: [(BED_SIT_EDGE.x + BED_FLOOR_SPOT.x) / 2, 0.3, (BED_SIT_EDGE.z + BED_FLOOR_SPOT.z) / 2], rotation: [0, Math.PI * 0.08, 0], facingY: Math.PI * 0.65, headRotation: [0.08, -0.2, 0], torsoRotation: [0.08, 0, 0], leftArmRotation: [-0.3, 0, -0.25], rightArmRotation: [-0.3, 0, 0.25] },
+          { t: 1, position: vec3(BED_FLOOR_SPOT), rotation: [0, 0, 0], facingY: Math.PI * 0.8, headRotation: [0, -0.35, 0] },
         ],
       },
       camera: { mode: 'waypoint', to: wpToData(WAKEUP_CAMERA_WAYPOINTS[2]) },
@@ -114,8 +116,8 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
         // FIX v4.48.14: стартуем с BED_FLOOR_SPOT (на полу, вне матраса),
         // а не с BED_SIT_EDGE (на кровати) — на матрасе больше не стоим.
         keyframes: [
-          { t: 0, position: vec3(BED_FLOOR_SPOT), facingY: Math.PI * 0.8, headRotation: [-0.06, 0.12, -0.04] },
-          { t: 0.4, position: [(BED_FLOOR_SPOT.x + STAND_POSITION.x) / 2, 0.01, (BED_FLOOR_SPOT.z + STAND_POSITION.z) / 2], facingY: (Math.PI * 0.8 + walkFacing) / 2, headRotation: [-0.02, -0.16, 0.02] },
+          { t: 0, position: vec3(BED_FLOOR_SPOT), facingY: Math.PI * 0.8, headRotation: [-0.06, -0.22, -0.04] },
+          { t: 0.4, position: [(BED_FLOOR_SPOT.x + STAND_POSITION.x) / 2, 0.01, (BED_FLOOR_SPOT.z + STAND_POSITION.z) / 2], facingY: (Math.PI * 0.8 + walkFacing) / 2, headRotation: [-0.02, -0.28, 0.02] },
           { t: 1, position: vec3(STAND_POSITION), facingY: walkFacing, headRotation: [0.04, 0, 0] },
         ],
       },
@@ -160,8 +162,9 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
         mode: 'in_place',
         clip: 'sitting',
         keyframes: [
-          { t: 0, position: vec3(CHAIR_POSITION), facingY: sitFacing },
-          { t: 1, position: vec3(CHAIR_POSITION), facingY: sitFacing },
+          { t: 0, position: vec3(CHAIR_POSITION), facingY: sitFacing, headRotation: [0.08, -0.18, 0] },
+          { t: 0.55, position: vec3(CHAIR_POSITION), facingY: sitFacing, headRotation: [-0.04, 0.12, 0] },
+          { t: 1, position: vec3(CHAIR_POSITION), facingY: sitFacing, headRotation: [0.02, 0, 0] },
         ],
       },
       camera: { mode: 'waypoint', to: wpToData(WAKEUP_CAMERA_WAYPOINTS[6]) },

@@ -14,7 +14,7 @@
  *     а не стоячие.
  *  4. Каждой waypoint-фазе доступен валидный вейпоинт камеры (wpToData
  *     бросил бы на undefined — модуль бы не загрузился, но проверяем явно).
- *  5. Суммарный хронометраж не деградировал (v4.46-контракт ~22.6с).
+ *  5. Хронометраж оставляет время на пробуждение и постановочные паузы.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -134,10 +134,19 @@ describe('introWakeTimeline — v4.48.14 «не стоим на матрасе»
     expect(usedWaypoints).toBeLessThanOrEqual(WAKEUP_CAMERA_WAYPOINTS.length);
   });
 
-  it('хронометраж не деградировал: WAKEUP_TOTAL ≈ 22.6с (контракт v4.46/v4.48.14)', () => {
-    expect(WAKEUP_TOTAL).toBeCloseTo(22.6, 5);
+  it('хронометраж даёт время на пробуждение и выразительную посадку', () => {
+    expect(WAKEUP_TOTAL).toBeCloseTo(25.5, 5);
+    expect(WAKEUP_PHASE.rise).toBeGreaterThanOrEqual(4.0);
     expect(WAKEUP_PHASE.dismount).toBeGreaterThan(0);
-    expect(WAKEUP_PHASE.dismount + WAKEUP_PHASE.standing).toBeCloseTo(2.0, 5);
+    expect(WAKEUP_PHASE.dismount + WAKEUP_PHASE.standing).toBeCloseTo(2.7, 5);
+  });
+
+  it('фаза подъёма содержит ключевые позы потягивания', () => {
+    const rise = INTRO_WAKE_TIMELINE.phases.find((p) => p.id === 'rise');
+    expect(rise?.actor.mode).toBe('in_place');
+    if (rise?.actor.mode !== 'in_place') return;
+    expect(rise.actor.keyframes.some((key) => key.leftArmRotation && key.rightArmRotation)).toBe(true);
+    expect(rise.actor.keyframes.some((key) => key.headRotation && key.headRotation[1] < -0.2)).toBe(true);
   });
 
   it('у таймлайна 9 фаз после вставки dismount', () => {

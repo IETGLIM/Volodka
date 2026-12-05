@@ -169,6 +169,19 @@ function sampleActorKeyframes(
     headA[1] + (headB[1] - headA[1]) * segT,
     headA[2] + (headB[2] - headA[2]) * segT,
   );
+  const blendPose = (aPose: [number, number, number] | undefined, bPose: [number, number, number] | undefined, target: Euler) => {
+    const from = aPose ?? [0, 0, 0];
+    const to = bPose ?? from;
+    target.set(
+      from[0] + (to[0] - from[0]) * segT,
+      from[1] + (to[1] - from[1]) * segT,
+      from[2] + (to[2] - from[2]) * segT,
+    );
+  };
+  out.hasBodyPose = Boolean(a.torsoRotation || b.torsoRotation || a.leftArmRotation || b.leftArmRotation || a.rightArmRotation || b.rightArmRotation);
+  blendPose(a.torsoRotation, b.torsoRotation, out.torsoRotation);
+  blendPose(a.leftArmRotation, b.leftArmRotation, out.leftArmRotation);
+  blendPose(a.rightArmRotation, b.rightArmRotation, out.rightArmRotation);
 }
 
 function applyActorKeyframe(
@@ -189,6 +202,13 @@ function applyActorKeyframe(
   out.facingY = key.facingY ?? key.rotation?.[1] ?? 0;
   const head = key.headRotation ?? [0, 0, 0];
   out.headRotation.set(head[0], head[1], head[2]);
+  const torso = key.torsoRotation ?? [0, 0, 0];
+  const leftArm = key.leftArmRotation ?? [0, 0, 0];
+  const rightArm = key.rightArmRotation ?? [0, 0, 0];
+  out.torsoRotation.set(torso[0], torso[1], torso[2]);
+  out.leftArmRotation.set(leftArm[0], leftArm[1], leftArm[2]);
+  out.rightArmRotation.set(rightArm[0], rightArm[1], rightArm[2]);
+  out.hasBodyPose = Boolean(key.torsoRotation || key.leftArmRotation || key.rightArmRotation);
 }
 
 function resolveActorFrame(
@@ -206,6 +226,10 @@ function resolveActorFrame(
         rotation: new Euler(0, 0, 0),
         facingY: 0,
         headRotation: new Euler(),
+        torsoRotation: new Euler(),
+        leftArmRotation: new Euler(),
+        rightArmRotation: new Euler(),
+        hasBodyPose: false,
       };
     case 'in_place': {
       const frame: CinematicTimelineActorFrame = {
@@ -214,6 +238,10 @@ function resolveActorFrame(
         rotation: new Euler(),
         facingY: 0,
         headRotation: new Euler(),
+        torsoRotation: new Euler(),
+        leftArmRotation: new Euler(),
+        rightArmRotation: new Euler(),
+        hasBodyPose: false,
       };
       sampleActorKeyframes(motion, localT, anchor, frame);
       return frame;
