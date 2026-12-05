@@ -1108,6 +1108,11 @@ export const ACT1_STRUCTURE: Record<string, StoryNodeStructure> = {
         "flagValue": true
       },
       {
+        "type": "setFlag",
+        "flag": "night_city_pulse_felt",
+        "flagValue": true
+      },
+      {
         "type": "triggerQuest",
         "questId": "maria_connection"
       }
