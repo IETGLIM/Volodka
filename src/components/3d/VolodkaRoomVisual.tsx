@@ -348,13 +348,15 @@ function AuthoredHingedDoorLeaf({ castShadow }: { castShadow: boolean }) {
   // высота — доводится до 2.2 лёгким растяжением по Y.
   const DOOR_OPENING_W = 1.2;
   const DOOR_OPENING_H = 2.2;
+  const nativeW = def!.targetSizeM?.[0] ?? 1.0;
   const nativeH = def!.targetSizeM?.[1] ?? 2.1;
+  const xStretch = DOOR_OPENING_W / nativeW;
   const yStretch = DOOR_OPENING_H / nativeH;
   // Hinge at group origin (left edge of the opening): shift by half opening width.
   const halfW = DOOR_OPENING_W * 0.5;
   if (!scene) return null;
   return (
-    <group position={[halfW, footY, 0]} scale={[fitScale, fitScale * yStretch, fitScale]} rotation={[0, Math.PI, 0]}>
+    <group position={[halfW, footY, 0]} scale={[fitScale * xStretch, fitScale * yStretch, fitScale]} rotation={[0, Math.PI, 0]}>
       <primitive object={scene} />
     </group>
   );
