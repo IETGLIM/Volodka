@@ -44,12 +44,12 @@ export const QUESTS_ACT1: QuestDefinition[] = [
     id: 'night_city_call',
     title: 'Вызов ночного города',
     description:
-      'Стих прочитан. За окном — неоновый пульс. Выйди из квартиры, пройди ночную улицу, зайди в «Синюю яму» и прислушайся к городу — кто-то уже ищет тебя на скамейке у подъезда.',
+      'Стих прочитан. За окном — неоновый пульс. Выйди из квартиры, найди путь к «Синей яме» и прислушайся к ночному городу. У скамейки или у башни гильдии он подскажет следующий шаг — а у подъезда уже ждёт незнакомка.',
     act: 1,
     faction: undefined,
     questType: 'main',
     difficulty: 'easy',
-    hint: 'Коридор → улица → кафе «Синяя яма». У скамейки или у башни гильдии город сам подскажет следующий шаг.',
+    hint: 'Коридор → ночная улица → путь к «Синей яме» → скамейка или башня гильдии → переулок у подъезда.',
     requiresQuests: ['first_reading'],
     spineOrder: 2,
     objectives: [
@@ -70,10 +70,13 @@ export const QUESTS_ACT1: QuestDefinition[] = [
         completed: false,
       },
       {
+        // Keep the persisted objective key `enter_cafe` stable for existing saves;
+        // the golden path reaches the cafe after meeting Victoria, so this marks
+        // the route toward the cafe rather than requiring an early interior visit.
         id: 'enter_cafe',
-        description: 'Зайти в кафе «Синяя яма»',
-        type: 'location_visited',
-        target: 'cafe_evening',
+        description: 'Найти путь к кафе «Синяя яма»',
+        type: 'flag_set',
+        target: 'going_to_cafe'
         completed: false,
       },
       {
@@ -91,7 +94,7 @@ export const QUESTS_ACT1: QuestDefinition[] = [
       { type: 'setFlag', flag: 'night_city_call_done', flagValue: true },
     ],
     linkedStoryNodeId: 'go_to_cafe',
-    linkedStoryNodeIds: ['go_to_cafe', 'street_bench', 'cafe_enter', 'street_guild_pulse'],
+    linkedStoryNodeIds: ['go_to_cafe', 'street_bench', 'cafe_enter', 'street_guild_pulse', 'maria_curious'],
     questGiverNpcId: undefined,
   },
 
