@@ -1,4 +1,5 @@
-import { useRef, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
+import { eventBus } from '@/engine/EventBus';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { Group } from 'three';
 
@@ -17,11 +18,35 @@ export function useMonitorGlitch(
   const glitchTimerRef = useRef(0);
   const glitchDurationRef = useRef(0.1 + Math.random() * 0.1); // 100–200ms
   const offsetXRef = useRef(0);
+  const interactionPulseRef = useRef(0);
+
+  useEffect(() => {
+    const unsubscribe = eventBus.on('object:interact', ({ objectId }) => {
+      if (
+        objectId === 'room_terminal' ||
+        objectId === 'room_sync_terminal' ||
+        objectId === 'room_password_crack'
+      ) {
+        interactionPulseRef.current = 0.45;
+      }
+    });
+    return unsubscribe;
+  }, []);
 
   useFrameTick('misc', ({ delta }) => {
     const group = monitorGroupRef.current;
     if (!group) return;
     timeRef.current += delta;
+
+    // A deliberate terminal interaction gets an immediate physical response:
+    // a short, damped monitor tilt, independent from the ambient glitch jitter.
+    if (interactionPulseRef.current > 0) {
+      interactionPulseRef.current = Math.max(0, interactionPulseRef.current - delta);
+      const strength = interactionPulseRef.current / 0.45;
+      group.rotation.z = Math.sin((1 - strength) * Math.PI * 5) * 0.018 * strength;
+    } else if (group.rotation.z !== 0) {
+      group.rotation.z = 0;
+    }
 
     const phase = glitchPhaseRef.current;
 
