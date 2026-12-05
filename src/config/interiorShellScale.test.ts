@@ -60,12 +60,14 @@ describe('interiorShellScale', () => {
     expect(INTERIOR_SHELL_SOURCE_BOUNDS_M.volodkaBedroom[2]).toBeCloseTo(7.35, 2);
   });
 
-  it('fits bedroom AABB to 5×3×7 with near-identity scale (no prop warping)', () => {
-    const scale = getInteriorShellScale('volodkaBedroom', [5, 3, 7]);
-    expect(scale[0]).toBeCloseTo(1, 5);
+  it('fits the bedroom shell to the expanded architectural footprint, not its trim-inflated AABB', () => {
+    // The source GLB AABB is 5×3×7.35 because of decorative extrusions;
+    // structural walls are 5×3×7 and must map to the 6×3×8.4 room.
+    const scale = getInteriorShellScale('volodkaBedroom', [6, 3, 8.4]);
+    expect(scale[0]).toBeCloseTo(1.2, 5);
     expect(scale[1]).toBeCloseTo(1, 5);
-    expect(scale[2]).toBeCloseTo(7 / 7.35, 3);
-    expect(getInteriorShellScaleAnisotropy(scale)).toBeLessThan(1.1);
+    expect(scale[2]).toBeCloseTo(1.2, 5);
+    expect(getInteriorShellScaleAnisotropy(scale)).toBeCloseTo(1.2, 5);
   });
 
   it('keeps corridor OFF the walkable-envelope path (driveway slab, not a corridor)', () => {

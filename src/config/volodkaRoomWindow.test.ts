@@ -15,10 +15,9 @@ import {
  * Репорт игрока: «яркие квадраты на стенах, окно не пойми какое, камера
  * работает странно». Причины, зафиксированные этим контрактом:
  *  - панель окна y=1.15 vs проём шелла y=0.9..2.1 (светилась по стене);
- *  - «city view» — плоскость 5×3 м на x=2.10 ВНУТРИ комнаты;
- *  - рама rollershutter scale 0.42 (0.88×0.78) меньше панели 1.2×1.0;
- *  - штора/картины/второе окно на z=-3.35..-3.48 — ПОГРЕБЕНЫ в стене шелла
- *    (интерьерная грань после z-фита 0.952 = -3.218).
+ *  - «city view» должен находиться за правой стеной, а не внутри комнаты;
+ *  - окно и рама должны покрывать проём после масштабирования оболочки;
+ *  - заднестенная декорация должна оставаться перед новой гранью шелла.
  */
 
 /** Нативные габариты Poly Haven rollershutter_window_01 (замер GLB accessors). */
@@ -34,20 +33,20 @@ describe('volodkaRoomWindow contract — FIX v4.48.15', () => {
     );
   });
 
-  it('центр панели/рамы совпадает с центром проёма (y=1.5, z=-1.904)', () => {
+  it('центр панели/рамы совпадает с центром проёма (y=1.5, z=-2.4)', () => {
     expect(VOLKODA_ROOM_WINDOW_SHELL_OPENING.yCenter).toBeCloseTo(1.5, 5);
-    // z-фит шелла: 7 / 7.35 = 0.952381; -2.0 × 0.952381 = -1.904762
-    expect(VOLKODA_ROOM_WINDOW_SHELL_OPENING.zCenter).toBeCloseTo(-2.0 * (7 / 7.35), 3);
+    // z-фит оболочки: 8.4 / 7; окно центрировано на исходной оси z=-2.0.
+    expect(VOLKODA_ROOM_WINDOW_SHELL_OPENING.zCenter).toBeCloseTo(-2.0 * (8.4 / 7), 3);
   });
 
-  it('панель X внутри канала проёма стены [2.38, 2.50]', () => {
+  it('панель X внутри канала проёма стены [2.856, 3.0]', () => {
     expect(VOLKODA_ROOM_WINDOW_PANE.x).toBeGreaterThan(VOLKODA_ROOM_WINDOW_SHELL_OPENING.wallXInner);
     expect(VOLKODA_ROOM_WINDOW_PANE.x).toBeLessThan(VOLKODA_ROOM_WINDOW_SHELL_OPENING.wallXOuter);
   });
 
   it('рама GLB после скейла накрывает панель со всех сторон', () => {
-    const frameW = ROLLERSHUTTER_NATIVE.w * VOLKODA_ROOM_WINDOW_FRAME.scale;
-    const frameH = ROLLERSHUTTER_NATIVE.h * VOLKODA_ROOM_WINDOW_FRAME.scale;
+    const frameW = ROLLERSHUTTER_NATIVE.w * VOLKODA_ROOM_WINDOW_FRAME.scale[0];
+    const frameH = ROLLERSHUTTER_NATIVE.h * VOLKODA_ROOM_WINDOW_FRAME.scale[1];
     expect(frameW).toBeGreaterThanOrEqual(VOLKODA_ROOM_WINDOW_PANE.widthZ);
     expect(frameH).toBeGreaterThanOrEqual(VOLKODA_ROOM_WINDOW_PANE.heightY);
     // Рама стоит в плоскости стены (X в канале проёма), а не на y=1.15/z=-2.0.
@@ -55,9 +54,10 @@ describe('volodkaRoomWindow contract — FIX v4.48.15', () => {
     expect(VOLKODA_ROOM_WINDOW_FRAME.position[2]).toBeCloseTo(VOLKODA_ROOM_WINDOW_SHELL_OPENING.zCenter, 3);
     // Рама утоплена в канал стены, но не выпадает наружу за экстерьер.
     expect(VOLKODA_ROOM_WINDOW_FRAME.position[0]).toBeGreaterThan(VOLKODA_ROOM_WINDOW_SHELL_OPENING.wallXInner);
+    expect(VOLKODA_ROOM_WINDOW_FRAME.position[0]).toBeLessThan(VOLKODA_ROOM_WINDOW_SHELL_OPENING.wallXOuter);
   });
 
-  it('city-бэкдроп стоит СНАРУЖИ стены (x > 2.5) — виден только сквозь проём', () => {
+  it('city-бэкдроп стоит СНАРУЖИ стены (x > 3.0) — виден только сквозь проём', () => {
     expect(VOLKODA_ROOM_WINDOW_CITY_BACKDROP.x).toBeGreaterThan(VOLKODA_ROOM_WINDOW_SHELL_OPENING.wallXOuter);
     // Бэкдроп больше проёма — покрывает весь вид сквозь него с запасом.
     expect(VOLKODA_ROOM_WINDOW_CITY_BACKDROP.widthZ).toBeGreaterThan(
@@ -72,10 +72,10 @@ describe('volodkaRoomWindow contract — FIX v4.48.15', () => {
     // backDressingZ в компоненте = грань + 0.02 — перед стеной, не внутри.
     const dressingZ = VOLKODA_ROOM_BACK_WALL_INTERIOR_Z + 0.02;
     expect(dressingZ).toBeGreaterThan(VOLKODA_ROOM_BACK_WALL_INTERIOR_Z);
-    // Грань шелла ближе к центру комнаты, чем старая процедурная -3.49.
-    expect(VOLKODA_ROOM_BACK_WALL_INTERIOR_Z).toBeGreaterThan(-3.35);
-    // Fallback (Low) остаётся у процедурной стены.
-    expect(VOLKODA_ROOM_BACK_WALL_FALLBACK_INTERIOR_Z).toBeCloseTo(-3.49, 5);
+    // Новая грань шелла отодвинута вместе с глубиной комнаты.
+    expect(VOLKODA_ROOM_BACK_WALL_INTERIOR_Z).toBeCloseTo(-3.38 * 1.2, 5);
+    // Fallback (Low) остаётся у новой процедурной стены.
+    expect(VOLKODA_ROOM_BACK_WALL_FALLBACK_INTERIOR_Z).toBeCloseTo(-4.19, 5);
   });
 
   it('старые сломанные значения запрещены (регресс-сторожа)', () => {
@@ -84,7 +84,7 @@ describe('volodkaRoomWindow contract — FIX v4.48.15', () => {
     expect(VOLKODA_ROOM_WINDOW_FORBIDDEN.cityPlaneX).toBe(2.1);
     // Ни один действующий параметр не равен запрещённым.
     expect(VOLKODA_ROOM_WINDOW_SHELL_OPENING.yCenter).not.toBe(VOLKODA_ROOM_WINDOW_FORBIDDEN.paneCenterY);
-    expect(VOLKODA_ROOM_WINDOW_FRAME.scale).not.toBe(VOLKODA_ROOM_WINDOW_FORBIDDEN.frameScale);
+    expect(VOLKODA_ROOM_WINDOW_FRAME.scale[0]).not.toBe(VOLKODA_ROOM_WINDOW_FORBIDDEN.frameScale);
     expect(VOLKODA_ROOM_WINDOW_CITY_BACKDROP.x).not.toBe(VOLKODA_ROOM_WINDOW_FORBIDDEN.cityPlaneX);
     for (const buriedZ of VOLKODA_ROOM_WINDOW_FORBIDDEN.backWallBuriedZ) {
       expect(dressingZNotEqual(buriedZ)).toBe(true);

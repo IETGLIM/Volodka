@@ -235,8 +235,8 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'room_window',
     sceneId: 'volodka_room',
-    position: [2.4, 1.5, -2.0],
-    size: [1.0, 2.0, 0.5],
+    position: [2.9, 1.5, -2.4],
+    size: [1.0, 2.0, 1.8],
     enterToast: 'За окном — серый город и дождь.',
     linkedDialogueNodeId: 'explore_room_window',
     isOneTime: true,
@@ -255,8 +255,8 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'room_door',
     sceneId: 'volodka_room',
-    position: [0, 0, 3.5],
-    size: [1.2, 2.2, 0.5],
+    position: [0, 0, 4.128],
+    size: [1.4, 2.2, 0.5],
     // requiredFlag removed — give the player freedom to explore.
     // The quest tracker guides them back to the desk if they leave early.
     // This is more Disco Elysium-like: player agency over gated progression.
@@ -271,13 +271,11 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     },
   },
   {
-    // FIX S12-A2: was [-2.2, 1.0, 2.5] (near bed area, no visual wardrobe
-    // there). Moved to [-1.7, 1.0, -2.45] to match the visual wardrobe
-    // (Medium+ AuthoredRoomProp paintedWoodenCabinet + Low procedural kit both
-    // at [-1.7, 0, -2.45]) and the sceneDefinitions obstacle at [-1.7, 1.05, -2.45].
+    // Keep the examine zone centered on the wardrobe model and collision proxy
+    // at [-1.9, 0, -2.45] in both GLB and procedural visual presets.
     id: 'room_wardrobe',
     sceneId: 'volodka_room',
-    position: [-1.7, 1.0, -2.45],
+    position: [-1.9, 1.0, -2.45],
     size: [0.8, 2.0, 0.6],
     enterToast: 'Старый платяной шкаф — двери скрипят.',
     interactionType: 'open',
@@ -424,7 +422,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     // у пустой стены рядом с кроватью.
     id: 'room_photo_frame',
     sceneId: 'volodka_room',
-    position: [2.3, 1.5, 1.55],
+    position: [2.8, 1.5, 1.55],
     size: [0.5, 0.7, 0.3],
     interactionType: 'examine',
     examineData: {
@@ -4296,12 +4294,10 @@ export const TRIGGER_ZONES: TriggerZone[] = [
 
   /* ── Room wardrobe — hidden stash (unlocked, act 1+) ── */
   {
-    // FIX S12-A2: was [2.2, 0.5, 0] (right side mid-room, no wardrobe there).
-    // Moved to [-1.7, 0.5, -2.45] to match the visual wardrobe at [-1.7, 0, -2.45]
-    // (same as room_wardrobe — stash is inside the wardrobe).
+    // Keep the hidden stash centered inside the wardrobe at [-1.9, 0, -2.45].
     id: 'room_wardrobe_stash',
     sceneId: 'volodka_room',
-    position: [-1.7, 0.5, -2.45],
+    position: [-1.9, 0.5, -2.45],
     size: [0.6, 2.0, 0.4],
     interactionType: 'open',
     interactionLabel: 'Обыскать шкаф',

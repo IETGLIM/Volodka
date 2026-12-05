@@ -63,16 +63,16 @@ interface VolodkaRoomVisualProps {
   livePlayerPositionRef?: MutableRefObject<Vector3>;
 }
 
-/** Procedural 3D room for Volodka's apartment (5×7m) */
+/** Procedural 3D room for Volodka's apartment (6×8.4m; 3m ceiling). */
 /* ─── Shared geometries (module-level, reused across renders) ─── */
 
-const geo_pln_1 = new PlaneGeometry(5, 7);
-const geo_pln_2 = new PlaneGeometry(5, 3);
-const geo_pln_3 = new PlaneGeometry(7, 3);
-const geo_box_4 = new BoxGeometry(1, 2.2, 0.06);
+const geo_pln_1 = new PlaneGeometry(6, 8.4);
+const geo_pln_2 = new PlaneGeometry(6, 3);
+const geo_pln_3 = new PlaneGeometry(8.4, 3);
+const geo_box_4 = new BoxGeometry(1.2, 2.2, 0.06);
 const geo_box_5 = new BoxGeometry(0.05, 2.2, 0.08);
-const geo_box_6 = new BoxGeometry(1, 0.05, 0.08);
-const geo_box_7 = new BoxGeometry(1.0, 2.2, 0.04);
+const geo_box_6 = new BoxGeometry(1.2, 0.05, 0.08);
+const geo_box_7 = new BoxGeometry(1.2, 2.2, 0.04);
 const geo_cyl_8 = new CylinderGeometry(0.012, 0.012, 0.1, 6);
 const geo_box_9 = new BoxGeometry(0.5, 0.6, 0.005);
 const geo_box_10 = new BoxGeometry(0.8, 2, 0.55);
@@ -111,7 +111,7 @@ const geo_box_41 = new BoxGeometry(0.9, 0.05, 1.2);
 // (z 1.334 × y 1.2, центр y=1.5) с утопленными в четверти краями.
 const geo_pln_42 = new PlaneGeometry(VOLKODA_ROOM_WINDOW_PANE.widthZ, VOLKODA_ROOM_WINDOW_PANE.heightY);
 // Корпусная рамка (Low-only, процедурная стена без проёма): кайма ~4 см вокруг панели.
-const geo_box_43 = new BoxGeometry(0.05, 1.26, 1.42);
+const geo_box_43 = new BoxGeometry(0.05, 1.26, 1.78);
 // FIX v4.48.15: city-бэкдроп ЗА стеной (виден сквозь проём) вместо 5×3
 // плоскости внутри комнаты. geo_pln_44 / geo_box_45 (второе окно) удалены —
 // окно за непрозрачной шторой вырезано по принципу «что-то можно вырезать».
@@ -313,7 +313,7 @@ function AuthoredRoomProp({
   url: string;
   position: [number, number, number];
   rotationY?: number;
-  scale?: number;
+  scale?: number | [number, number, number];
   castShadow: boolean;
   /** Optional albedo multiply for painted furniture (e.g. yellow wardrobe). */
   colorTint?: string;
@@ -331,13 +331,10 @@ function AuthoredRoomProp({
 
 /** Kenney door.glb leaf under roomDoorRef hinge — Medium+ replaces box geo_box_7.
  *  FIX v4.46 («размер текстуры двери не совпадает с масштабом проёма»):
- *  проём в комнате Володьки — 1.0 м × 2.2 м (см. geo_box_4/jambs geo_box_5,
- *  header geo_box_6). Kenney-дверь нативно 1.0×2.1 — при равномерном фите по
- *  высоте оставался 10 см зазор под перекладиной, а шарнир стоял на -0.45
- *  (полотно съезжало на +5 см вправо от центра проёма). Теперь полотно
- *  масштабируется в проём точно: X/Z — по ширине 1.0 м (шарнир на левой
- *  стойке -0.5), Y — мягкая неравномерная доводка 2.1→2.2 (4.8% — на глаз
- *  неотличимо), закрывающая верхний зазор. */
+ *  проём в расширенной комнате Володьки — 1.2 м × 2.2 м (geo_box_4/5/6).
+ *  Полотно и шарнир центрированы относительно нового проёма: hinge X=-0.6,
+ *  leaf center X=+0.6. Высота по-прежнему доводится до 2.2 м без растяжения
+ *  по горизонтали сверх заданной ширины. */
 function AuthoredHingedDoorLeaf({ castShadow }: { castShadow: boolean }) {
   const def = getPropModelDefinition('kenney_door');
   const gltf = useGLTF(def!.url, true, true, extendLoader);
@@ -349,23 +346,25 @@ function AuthoredHingedDoorLeaf({ castShadow }: { castShadow: boolean }) {
   });
   // Ровно в проём: ширина/глубина — как в нативном аспекте (фит по высоте 2.1),
   // высота — доводится до 2.2 лёгким растяжением по Y.
-  const DOOR_OPENING_W = 1.0;
+  const DOOR_OPENING_W = 1.2;
   const DOOR_OPENING_H = 2.2;
+  const nativeW = def!.targetSizeM?.[0] ?? 1.0;
   const nativeH = def!.targetSizeM?.[1] ?? 2.1;
+  const xStretch = DOOR_OPENING_W / nativeW;
   const yStretch = DOOR_OPENING_H / nativeH;
   // Hinge at group origin (left edge of the opening): shift by half opening width.
   const halfW = DOOR_OPENING_W * 0.5;
   if (!scene) return null;
   return (
-    <group position={[halfW, footY, 0]} scale={[fitScale, fitScale * yStretch, fitScale]} rotation={[0, Math.PI, 0]}>
+    <group position={[halfW, footY, 0]} scale={[fitScale * xStretch, fitScale * yStretch, fitScale]} rotation={[0, Math.PI, 0]}>
       <primitive object={scene} />
     </group>
   );
 }
 
-// FIX v4.48.15: ROOM_DRESSING_D/W удалены — заднестенные координаты теперь
-// в volodkaRoomWindow.ts (грань стены шелла -3.218), рама окна — в
-// VOLKODA_ROOM_WINDOW_FRAME. Старые значения сажали декорацию ВНУТРЬ стены.
+// FIX v4.48.15: заднестенные координаты привязаны к текущей оболочке
+// в volodkaRoomWindow.ts; при расширении глубины шелла грань рассчитывается
+// от актуального коэффициента fit, а не от прежней комнаты 5×3×7.
 
 /** Верх нижнего жёлтого кабинета: painted_wooden_cabinet GLB 1.18 м × scale 0.95
  *  = 1.121 м (замер accessor'ов GLB, v4.15). Верхний кабинет (scale 0.55) ставится
@@ -373,14 +372,14 @@ function AuthoredHingedDoorLeaf({ castShadow }: { castShadow: boolean }) {
 const PAINTED_CABINET_TOP_Y = 1.12;
 
 /** Процедурная кровать (рама + матрас + подушка + одеяло) — Low-пресет и
- *  Suspense-fallback для Poly Haven GothicBed в GLB-пресете.
+ *  Suspense-fallback для Poly Haven GothicBed; X-scale 1.48 совпадает с GLB footprint.
  *  FIX v4.15: раньше в GLB-пресете fallback был null — пока GothicBed стримился
  *  (или при отказе загрузки) кровати НЕ БЫЛО ВООБЩЕ, а спавн-зона у кровати
  *  читалась как «Володька висит в воздухе» (репорт игрока v4.15). Теперь кровать
  *  видна всегда: box-заглушка заменяется GLB по мере готовности. */
 function BoxBed() {
   return (
-    <group position={[1.8, 0, 2.0]}>
+    <group position={[1.78, 0, 2.05]} scale={[1.48, 1, 1]}>
       <mesh position={[0, 0.35, 0]} castShadow geometry={geo_box_38} material={mat_29} />
       <mesh position={[0, 0.6, -0.95]} castShadow geometry={geo_box_39} material={mat_30} />
       <mesh position={[0, 0.55, -0.7]} geometry={geo_box_40} material={mat_31} />
@@ -389,7 +388,7 @@ function BoxBed() {
   );
 }
 
-function AuthoredVolodkaRoomDressing({ castShadow }: { castShadow: boolean }) {
+function AuthoredVolodkaRoomDressing({ castShadow, backDressingZ }: { castShadow: boolean; backDressingZ: number }) {
   return (
     <group>
       <Suspense fallback={<BoxBed />}>
@@ -401,9 +400,7 @@ function AuthoredVolodkaRoomDressing({ castShadow }: { castShadow: boolean }) {
           castShadow={castShadow}
         />
       </Suspense>
-      {/* FIX S13-12 + S15-CHAIR-CLIP: armChair moved from [0.35,0,2.55] to [0,0,-1.7]
-          -1.7 дает 55см зазора от CHAIR_POSITION -1.15, чтобы не проходить сквозь
-          спинку кресла. Ранее -1.5 было слишком близко (20см) -> клип. */}
+      {/* GLB chair shares the Low chair's center and metre-scale footprint at [0,0,-1.7]. */}
       <Suspense fallback={null}>
         <AuthoredRoomProp
           url={POLYHAVEN_MODELS.armChair}
@@ -413,18 +410,10 @@ function AuthoredVolodkaRoomDressing({ castShadow }: { castShadow: boolean }) {
           castShadow={castShadow}
         />
       </Suspense>
-      {/* FIX S13-5: Nightstand + lamp removed — was at [2.08, 0, 2.1] which is
-          INSIDE the gothicBed (bed center [1.78, 0, 2.05], half-width ~0.74 →
-          bed spans x=[1.04, 2.52]). The nightstand (same paintedWoodenTable
-          model, scale 0.66) rendered inside the bed mesh → looked like a
-          "third table on the bed" with the lamp appearing as a "red barrel"
-          and the lampshade as a "helmet". No room to relocate (bed fills the
-          right wall to x=2.52, room edge at x=2.5) — removed entirely.
-          Bedside lighting is now handled by the accent light at [1.98, 1.6, 2.16]
-          (fixed in S12-C6) + the window spill. */}
-      {/* Nightstand + desk lamp removed — was overlapping the bed geometry. */}
+      {/* Compact procedural bedside table is shared across quality presets; its
+          0.8× scale keeps a 32×28 cm footprint beside the full-width bed. */}
       {/* FIX v4.48.15: картины с задней стены перевешены — раньше висели на
-          z=-3.48, что ПОГРЕБЕНО внутри authored-шелла (грань -3.218). Теперь:
+          z=-3.48, что ПОГРЕБЕНО внутри старого authored-шелла. Теперь:
           одна на левой стене, другая на задней стене ПЕРЕД реальной гранью,
           вне зоны шторы (штора занимает x∈[-1.3, 1.3]). */}
       <Suspense fallback={null}>
@@ -439,7 +428,7 @@ function AuthoredVolodkaRoomDressing({ castShadow }: { castShadow: boolean }) {
       <Suspense fallback={null}>
         <AuthoredRoomProp
           url={POLYHAVEN_MODELS.hangingPictureFrame}
-          position={[1.9, 1.55, -3.2]}
+          position={[1.9, 1.55, backDressingZ]}
           rotationY={0}
           scale={0.48}
           castShadow={castShadow}
@@ -448,16 +437,13 @@ function AuthoredVolodkaRoomDressing({ castShadow }: { castShadow: boolean }) {
       <Suspense fallback={null}>
         <AuthoredRoomProp
           url={POLYHAVEN_MODELS.hangingPictureFrame}
-          position={[2.35, 1.5, 1.55]}
+          position={[2.85, 1.5, 1.55]}
           rotationY={-Math.PI / 2}
           scale={0.42}
           castShadow={castShadow}
         />
       </Suspense>
-      {/* FIX v4.48.15: рама окна — в РЕАЛЬНЫЙ проём шелла: y 1.15→1.5,
-          z -2.0→-1.9 (центр проёма после z-фита), scale 0.42→0.66
-          (1.386×1.221 накрывает панель 1.34×1.20 — раньше светящаяся кайма
-          торчала вокруг рамы 0.88×0.78 со всех сторон). */}
+      {/* Window frame is fitted to the expanded shell opening by the shared window contract. */}
       <Suspense fallback={null}>
         <AuthoredRoomProp
           url={POLYHAVEN_MODELS.shutterWindow}
@@ -481,19 +467,17 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
   const { preset } = useGraphicsQuality();
   const roomAssetsShipped = isAssetEffectiveShipped('interior_room_bedroom');
   const useGltfFurniture = allowsGlbAssetRendering(preset.environmentRenderMode) && roomAssetsShipped;
-  // FIX S13-6: desk surface height. Poly Haven paintedWoodenTable GLB has its
-  // tabletop at Y=0.958 (verified from the .gltf accessor max). At scale 1.02
-  // → 0.977m. The procedural CraftedDeskShell fallback top is at 0.78. Keep
-  // the accessory mounting height tied to the resolved furniture source so
-  // keyboard/monitors/lamp never sink into the authored tabletop.
-  const deskSurfaceY = useGltfFurniture ? 0.98 : 0.78;
+  // Normalize the oversized table GLB to the registry's metre-scale footprint.
+  // Its measured tabletop Y=0.958 × 0.82 ≈ 0.786m, matching the procedural
+  // CraftedDeskShell fallback (0.78m), so monitors and accessories share anchors.
+  const deskSurfaceY = 0.79;
   // Metre-scale apartment_envelope.glb — shared by every preset when shipped, not a Kenney exterior.
   const useAuthoredShell =
     useGltfFurniture && isWalkableInteriorShellAllowed('volodkaBedroom');
   // FIX v4.48.15: usePhysicalGlass / nightWindowGlass удалены — transmission у
   // roomNightWindow и так 0 (black-square фикс), обе ветки панелей слиты в одну.
   // Заднестенная декорация (штора) привязывается к РЕАЛЬНОЙ грани задней стены:
-  // после z-фита шелла [1,1,0.952] интерьерная грань = -3.218, а не -3.49 —
+  // структурный z-fit оболочки = 8.4/7; грань задней стены вычисляется в volodkaRoomWindow.ts —
   // раньше штора/картины/второе окно стояли на -3.35..-3.48 и были ПОГРЕБЕНЫ
   // в стене шелла (старый репорт «штора отсутствует»).
   const backDressingZ = useAuthoredShell
@@ -569,8 +553,8 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
   const roomDoorRef = useRef<Group>(null);
   const roomWardrobeDoorRef = useRef<Group>(null);
 
-  const W = 5; // width (x)
-  const D = 7; // depth (z)
+  const W = 6; // width (x) — widened to give furniture and interaction lanes room
+  const D = 8.4; // depth (z) — longer approach to the workstation and bed
   const H = 3; // height (y)
 
   // terminalTexRef now initialized directly above — no useEffect needed.
@@ -736,10 +720,10 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         <mesh position={[0, 1.1, D / 2 - 0.04]} rotation-y={Math.PI} geometry={geo_box_4}>
             <primitive object={mat_1} attach="material" />
         </mesh>
-        <mesh position={[-0.5, 1.1, D / 2 - 0.045]} rotation-y={Math.PI} geometry={geo_box_5}>
+        <mesh position={[-0.6, 1.1, D / 2 - 0.045]} rotation-y={Math.PI} geometry={geo_box_5}>
             <primitive object={mat_2} attach="material" />
         </mesh>
-        <mesh position={[0.5, 1.1, D / 2 - 0.045]} rotation-y={Math.PI} geometry={geo_box_5}>
+        <mesh position={[0.6, 1.1, D / 2 - 0.045]} rotation-y={Math.PI} geometry={geo_box_5}>
             <primitive object={mat_2} attach="material" />
         </mesh>
         <mesh position={[0, 2.2, D / 2 - 0.045]} rotation-y={Math.PI} geometry={geo_box_6}>
@@ -747,13 +731,12 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         </mesh>
           </>
         ) : null}
-        {/* FIX v4.46: шарнир ровно на левой стойке проёма (x=-0.5) — раньше
-            стоял на -0.45 и полотно съезжало на +5 см от центра проёма. */}
-        <group position={[-0.5, 0, D / 2 - 0.06]} ref={roomDoorRef}>
+        {/* Door hinge sits on the widened opening's left jamb at X=-0.6. */}
+        <group position={[-0.6, 0, D / 2 - 0.06]} ref={roomDoorRef}>
           {useGltfFurniture ? (
             <Suspense
               fallback={
-                <mesh position={[0.5, 1.1, 0]} geometry={geo_box_7}>
+                <mesh position={[0.6, 1.1, 0]} geometry={geo_box_7}>
                   <primitive object={mat_3} attach="material" />
                 </mesh>
               }
@@ -762,20 +745,20 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
             </Suspense>
           ) : (
             <>
-              <mesh position={[0.5, 1.1, 0]} geometry={geo_box_7}>
+              <mesh position={[0.6, 1.1, 0]} geometry={geo_box_7}>
                 <primitive object={mat_3} attach="material" />
               </mesh>
-              <mesh position={[0.88, 1.05, 0.03]} rotation={[0, 0, Math.PI / 2]} geometry={geo_cyl_8} material={mat_4} />
-              <mesh position={[0.5, 1.4, 0.025]} geometry={geo_box_9} material={mat_5} />
-              <mesh position={[0.5, 0.7, 0.025]} geometry={geo_box_9} material={mat_5} />
+              <mesh position={[1.08, 1.05, 0.03]} rotation={[0, 0, Math.PI / 2]} geometry={geo_cyl_8} material={mat_4} />
+              <mesh position={[0.6, 1.4, 0.025]} geometry={geo_box_9} material={mat_5} />
+              <mesh position={[0.6, 0.7, 0.025]} geometry={geo_box_9} material={mat_5} />
             </>
           )}
         </group>
       </>
 
-      {/* ── Wardrobe — Low kit mirrors Medium desk-left yellow cabinet position ── */}
+      {/* ── Wardrobe — Low geometry widened to the same 1.14 m footprint as the GLB cabinet. ── */}
       {!useGltfFurniture ? (
-      <group position={[-1.9, 0, -2.45]}>
+      <group position={[-1.9, 0, -2.45]} scale={[1.425, 1, 1]}>
         {/* Wardrobe body */}
         <mesh position={[0, 1.0, 0]} castShadow geometry={geo_box_10} material={mat_6} />
         {/* Wardrobe top */}
@@ -803,19 +786,19 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           Left: yellow wardrobe + top cabinet. Right: book shelf. Behind: curtain. ── */}
       <group position={[0, 0, -2.5]}>
         {/* PH table long axis along X (rotationY=0). Prior PI/2 + scale 0.78 made a narrow short top → floating side monitors. */}
-        {/* deskSurfaceY (0.98 GLB / 0.78 fallback) is declared in the component body. */}
+        {/* deskSurfaceY=0.79 is shared by the normalized GLB and procedural fallback. */}
         {useGltfFurniture ? (
           <Suspense fallback={<CraftedDeskShell matFallback={mat_11} topY={deskSurfaceY} />}>
             <AuthoredRoomProp
               url={POLYHAVEN_MODELS.paintedWoodenTable}
               position={[0, 0, 0]}
               rotationY={0}
-              scale={1.02}
+              scale={0.82}
               castShadow={preset.shadows}
             />
           </Suspense>
         ) : (
-          <CraftedDeskShell matFallback={mat_11} />
+          <CraftedDeskShell matFallback={mat_11} topY={deskSurfaceY} />
         )}
         {useGltfFurniture ? (
           <Suspense fallback={null}>
@@ -950,7 +933,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
       {/* ── Chair — Low-fallback box chair at desk; GLB presets use armChair above ── */}
       {!useGltfFurniture ? (
-      <group position={[0, 0, -1.7]}>
+      <group position={[0, 0, -1.7]} scale={[1.33, 0.7, 1.33]}>
         {/* Seat */}
         <mesh position={[0, 0.45, 0]} castShadow geometry={geo_box_33} material={mat_25} />
         {/* Backrest */}
@@ -1013,7 +996,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
             <mesh position={[0, 0, 0.013]} geometry={geo_posterBack} material={mat_posterTeal} />
             <mesh position={[0, 0.12, 0.018]} geometry={geo_posterLogo} material={mat_posterLogo} />
           </group>
-          <group position={[2.35, 1.5, 1.5]} rotation-y={-Math.PI / 2}>
+          <group position={[2.85, 1.5, 1.5]} rotation-y={-Math.PI / 2}>
             <mesh geometry={geo_photoFrame} material={mat_1} />
             <mesh position={[0, 0, 0.013]} geometry={geo_photoBack} material={mat_photoWarm} />
           </group>
@@ -1025,12 +1008,12 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
       {!useGltfFurniture ? <BoxBed /> : null}
 
       {/* ── Window (right wall) — FIX v4.48.15: выровнено по РЕАЛЬНОМУ проёму
-          authored-шелла (1.4×1.2 @ y=1.5, центр z=-1.904 после z-фита 0.952).
+          authored-шелла (1.68×1.2 @ y=1.5, центр z=-2.4 после структурного z-фита).
           Было (репорт: «яркие квадраты, окно не пойми какое»): панель на y=1.15
           светилась по стене ПОД проёмом; «city view» — 5×3 м плоскость ВНУТРИ
-          комнаты (x=2.10), камера прошивала её при орбите; рама GLB 0.88×0.78
+          комнаты (x=2.10), камера прошивала её при орбите; рама GLB не накрывала панель
           тонула в стене, кайма панели торчала вокруг неё.
-          Стало: шелл → прозрачное мокрое стекло + рама GLB 1.39×1.22 +
+          Стало: шелл → прозрачное мокрое стекло + рама GLB 1.70×1.24 +
           текстурный ночной город СНАРУЖИ (виден сквозь настоящий проём —
           глубина вида); процедурная стена (Low) → светящаяся панель + корпус. */}
       <group
@@ -1042,7 +1025,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
       >
         {useAuthoredShell ? (
           <>
-            {/* Night city backdrop — СНАРУЖИ стены (x=2.85 > грани 2.50), виден
+            {/* Night city backdrop — СНАРУЖИ стены (x=3.35 > грани 3.0), виден
                 только сквозь проём; opaque → рендерится в opaque-проходе. */}
             <mesh
               rotation-y={-Math.PI / 2}
@@ -1097,16 +1080,16 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
       {/* ── ENVIRONMENTAL CLUTTER / STORYTELLING (lazy chunk) ── */}
       {!useGltfFurniture ? <VolodkaRoomClutter /> : null}
-      {useGltfFurniture ? <AuthoredVolodkaRoomDressing castShadow={preset.shadows} /> : null}
+      {useGltfFurniture ? <AuthoredVolodkaRoomDressing castShadow={preset.shadows} backDressingZ={backDressingZ} /> : null}
 
       {/* FIX v4.48.19 «комната обещала — комната показывает» (общая секция,
           все пресеты): раньше зоны осмотра висели на пустых местах —
-          room_mirror_zone [2.5,1.5,0.5] без зеркала, room_poster_zone
-          [2.5,1.5,1.5] без постера. Теперь визуалы существуют ровно там,
+          room_mirror_zone [3.0,1.5,0.5] без зеркала, room_poster_zone
+          [3.0,1.5,-0.3] без постера. Теперь визуалы существуют ровно там,
           куда ведут промпты. Зеркало — овальное в алюминевой раме (текст
           examine_mirror), постер — палimpsest: советский плакат под
           полупрозрачной голограммой «НейроСинтез» (текст examine_poster). */}
-      <group position={[2.44, 1.5, 0.5]} rotation={[0, -Math.PI / 2, 0]}>
+      <group position={[2.94, 1.5, 0.5]} rotation={[0, -Math.PI / 2, 0]}>
         {/* алюминиевая овальная рама */}
         <mesh position={[0, 0, -0.012]} castShadow={preset.shadows}>
           <cylinderGeometry args={[0.22, 0.22, 0.024, 24]} />
@@ -1123,7 +1106,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           <meshBasicMaterial color="#b8c4c8" transparent opacity={0.5} />
         </mesh>
       </group>
-      <group position={[2.44, 1.5, -0.3]} rotation={[0, -Math.PI / 2, 0]}>
+      <group position={[2.94, 1.5, -0.3]} rotation={[0, -Math.PI / 2, 0]}>
         {/* нижний слой: выцветший советский плакат */}
         <mesh position={[0, -0.02, -0.002]} castShadow={preset.shadows}>
           <planeGeometry args={[0.52, 0.72]} />
@@ -1189,11 +1172,9 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         shadow-normalBias={CANONICAL_SHADOW_NORMAL_BIAS}
       />
 
-      {/* FIX AUDIT-R11: bedside deskLampArm GLB (at [1.98, 0.52, 2.16]) had no practical
-          light — appeared unlit/dark while the desk lamp (above) lit the desk area.
-          Added a low-intensity warm bedside light so the lamp reads as a real light source. */}
+      {/* Warm practical light for the compact bedside lamp, shared across presets. */}
       <pointLight
-        position={[1.98, 0.7, 2.16]}
+        position={[2.68, 0.7, 2.0]}
         color="#ffcc88"
         intensity={1.1}
         distance={4}
@@ -1271,9 +1252,8 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         </group>
       ) : null}
 
-      {/* ── Nightstand beside bed — Low kit only; Medium+ uses paintedWoodenTable dressing ── */}
-      {!useGltfFurniture ? (
-        <group position={[2.2, 0, 2.0]}>
+      {/* ── Compact bedside table — shared by Low and GLB presets. ── */}
+      <group position={[2.68, 0, 2.0]} scale={[0.8, 1, 0.8]}>
           <mesh position={[0, 0.25, 0]} castShadow geometry={geo_box_68} material={mat_6} />
           <mesh position={[0, 0.3, 0.18]} geometry={geo_box_69} material={mat_55} />
           <mesh position={[0, 0.3, 0.2]} rotation={[0, 0, Math.PI / 2]} geometry={geo_cyl_70} material={mat_56} />
@@ -1281,8 +1261,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           <mesh position={[0, 0.533, 0.05]} rotation={[0, 0.2, 0]} geometry={geo_box_72} material={mat_58} />
           <mesh position={[0.05, 0.51, -0.05]} rotation={[0.8, 0.2, 0]} geometry={geo_cyl_64} material={mat_59} />
           <mesh renderOrder={2} position={[-0.1, 0.565, -0.05]} geometry={geo_cyl_73} material={mat_60} />
-        </group>
-      ) : null}
+      </group>
 
       {!useGltfFurniture ? (
         <>
