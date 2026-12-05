@@ -71,6 +71,9 @@ interface Fit {
 
 interface CesiumPlayerModelInnerProps extends ProceduralPlayerModelProps {
   headRotationRef?: MutableRefObject<[number, number, number]>;
+  torsoRotationRef?: MutableRefObject<[number, number, number]>;
+  leftArmRotationRef?: MutableRefObject<[number, number, number]>;
+  rightArmRotationRef?: MutableRefObject<[number, number, number]>;
   onReadyChange?: (ready: boolean) => void;
 }
 
@@ -81,6 +84,9 @@ function CesiumPlayerModelInner({
   rotationRef,
   onReadyChange,
   headRotationRef,
+  torsoRotationRef,
+  leftArmRotationRef,
+  rightArmRotationRef,
 }: CesiumPlayerModelInnerProps) {
   const { preset } = useGraphicsQuality();
   const gltf = useGLTF(PLAYER_MODEL_URL, true, true, extendLoader);
@@ -184,6 +190,14 @@ function CesiumPlayerModelInner({
       const breath = Math.sin(performance.now() / 420) * 0.013 * (1 + leanT * 0.9);
       bodyGroup.position.y = MathUtils.lerp(bodyGroup.position.y || 0, breath, 0.4);
 
+      // Cinematic upper-body pose overrides are blended over the active body clip.
+      const cinematicTorso = torsoRotationRef?.current;
+      if (cinematicTorso) {
+        bodyGroup.rotation.x = MathUtils.lerp(bodyGroup.rotation.x || 0, cinematicTorso[0], 0.22);
+        bodyGroup.rotation.y = MathUtils.lerp(bodyGroup.rotation.y || 0, cinematicTorso[1], 0.22);
+        bodyGroup.rotation.z = MathUtils.lerp(bodyGroup.rotation.z || 0, cinematicTorso[2], 0.22);
+      }
+
       // AAA Phase B: dynamic arm swing + shoulder roll + head lean (very visible cinematic weight)
       // Scales perfectly with speed + matches footstep cadence. HARDER
       const swingPhase = (performance.now() / 165) % (Math.PI * 2);
@@ -197,8 +211,22 @@ function CesiumPlayerModelInner({
       const rightShoulder = bodyGroup.getObjectByName?.('mixamorigRightShoulder') || bodyGroup.getObjectByName?.('RightShoulder');
 
       // Session 13 (ramp-tame): shoulder rotation multiplier 1.1 (was 1.55 → 129°).
-      if (leftShoulder) leftShoulder.rotation.z = MathUtils.lerp(leftShoulder.rotation.z || 0, armSwing * 1.1, 0.28);
-      if (rightShoulder) rightShoulder.rotation.z = MathUtils.lerp(rightShoulder.rotation.z || 0, -armSwing * 1.1, 0.28);
+      if (leftShoulder) {
+        const pose = leftArmRotationRef?.current;
+        leftShoulder.rotation.set(
+          MathUtils.lerp(leftShoulder.rotation.x || 0, pose?.[0] ?? 0, 0.22),
+          MathUtils.lerp(leftShoulder.rotation.y || 0, pose?.[1] ?? 0, 0.22),
+          MathUtils.lerp(leftShoulder.rotation.z || 0, pose?.[2] ?? armSwing * 1.1, 0.28),
+        );
+      }
+      if (rightShoulder) {
+        const pose = rightArmRotationRef?.current;
+        rightShoulder.rotation.set(
+          MathUtils.lerp(rightShoulder.rotation.x || 0, pose?.[0] ?? 0, 0.22),
+          MathUtils.lerp(rightShoulder.rotation.y || 0, pose?.[1] ?? 0, 0.22),
+          MathUtils.lerp(rightShoulder.rotation.z || 0, pose?.[2] ?? -armSwing * 1.1, 0.28),
+        );
+      }
 
       // Session 13 (ramp-tame): torso twist multiplier 0.35 (was 0.68 → 18° twist).
       bodyGroup.rotation.y = MathUtils.lerp(bodyGroup.rotation.y || 0, shoulderRoll * 0.35, 0.25);
