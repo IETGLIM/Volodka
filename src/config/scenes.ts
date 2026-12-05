@@ -77,7 +77,7 @@ export interface ExplorationMovementTuning {
 const DEFAULT_MOVEMENT_TUNING: ExplorationMovementTuning = { accel: 22, damping: 11 };
 
 const SCENE_MOVEMENT_TUNING: Partial<Record<SceneId, ExplorationMovementTuning>> = {
-  // First-person living spaces need a measured launch for furniture clearance,
+  // Compact living spaces need a measured launch for furniture clearance,
   // while retaining firm damping so releasing the stick stops the hero promptly.
   volodka_room: { accel: 16, damping: 14 },
   volodka_corridor: { accel: 18, damping: 14 },
