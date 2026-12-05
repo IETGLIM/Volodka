@@ -190,8 +190,8 @@ export function resolveLockedLocomotionPresentation(
  * driven by the actual horizontal speed. The blend band starts AT walk-speed
  * and tops out AT run-speed, so:
  *   - hSpeed ≤ WALK_SPEED (4) → runWeight = 0 (pure walk, no run contamination)
- *   - hSpeed ≥ RUN_SPEED (7) → runWeight = 1 (pure run)
- *   - WALK_SPEED < hSpeed < RUN_SPEED → smooth crossfade (only during accel)
+ *   - hSpeed ≥ RUN_SPEED → runWeight = 1 (pure run)
+ *   - WALK_SPEED < hSpeed < RUN_SPEED → smooth crossfade during speed changes
  *
  * This ensures normal walking at WALK_SPEED is 100% walk clip. Animation-side
  * only — KCC physics velocity remains independent of the visual blend.
