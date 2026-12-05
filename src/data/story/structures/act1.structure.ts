@@ -361,6 +361,9 @@ export const ACT1_STRUCTURE: Record<string, StoryNodeStructure> = {
     "speaker": "narrator",
     "sceneId": "volodka_corridor",
     "autoSave": true,
+    "effects": [
+      { "type": "setFlag", "flag": "entered_volodka_corridor", "flagValue": true }
+    ],
     "choices": [
       {
         "text": "",
