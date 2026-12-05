@@ -20,9 +20,11 @@ export const SHOULDER_OFFSET_X = 0.45;
 
 /**
  * Soft auto-follow (camera yaw lerps behind body while moving).
- * Off for Max Payne OTS — mouse/stick own look; body faces camera instead.
+ * Enabled for action-adventure locomotion: orbit remains player-controlled,
+ * then the camera eases behind the character's travel direction after look
+ * input ends. This avoids permanent side-on/back-facing traversal.
  */
-export const EXPLORATION_SOFT_AUTO_FOLLOW = false;
+export const EXPLORATION_SOFT_AUTO_FOLLOW = true;
 
 /** First-person exploration — disabled; third-person OTS is the default. */
 export const FIRST_PERSON_ENABLED = false;
@@ -123,7 +125,9 @@ export function getSceneDefaultDistance(sceneId: SceneId): number {
   const config = getSceneConfig(sceneId);
   const [width, depth] = config.size;
   const area = width * depth;
-  const baseDistance = area <= 16 ? 3.0 : area <= 36 ? 2.8 : area <= 64 ? 4.2 : 5.5;
+  // Keep the hero and nearby interactables legible in compact interiors;
+  // widen progressively only when the playable footprint can support it.
+  const baseDistance = area <= 16 ? 2.35 : area <= 36 ? 2.5 : area <= 64 ? 3.8 : 5.2;
   const viewport = getViewportCameraProfile();
   const framingScale = viewport.isTouch
     ? (viewport.isPortrait ? 1.1 : viewport.isCompact ? 1.04 : 1.0)
