@@ -103,6 +103,56 @@ export const CUTSCENES: Record<string, CutsceneDef> = {
     ],
   },
 
+  /* ── ACT I — Morning-to-evening passage
+     Returns to Volodka's room, then lets the camera travel from the lived-in
+     interior toward the real window opening. The world clock is advanced by
+     the story node before this beat, so the city backdrop and NPC schedules
+     already agree with the evening that the narration describes. */
+  act1_evening_transition: {
+    id: 'act1_evening_transition',
+    textOverlay: 'Город меняет лицо',
+    subtitle: 'Пока ты разбирал утренние следы, день растворился в окнах. Теперь город живёт по ночному времени.',
+    triggerStoryNode: 'evening_transition',
+    anchorSceneId: 'volodka_room',
+    waypointSpace: 'spawn_offset',
+    textDurationMs: 7200,
+    textAccentColor: '#9db3c8',
+    type: 'act_transition',
+    oneShot: true,
+    letterboxStyle: 'full',
+    showEmbers: false,
+    glitchIntensity: 0.02,
+    waypoints: [
+      {
+        position: [-1.8, 2.3, 1.4],
+        lookAt: [0, 1.4, 0.2],
+        fov: 52,
+        duration: 0,
+      },
+      {
+        position: [0.2, 2.1, -0.2],
+        lookAt: [2.4, 1.5, -4.4],
+        fov: 46,
+        duration: 3.2,
+        controlPoint: [-0.2, 2.5, -0.5],
+      },
+      {
+        position: [1.8, 1.7, -1.1],
+        lookAt: [3.0, 1.5, -4.4],
+        fov: 40,
+        duration: 2.0,
+        controlPoint: [1.3, 1.9, -0.7],
+      },
+      {
+        position: [2.2, 1.9, -2.0],
+        lookAt: [4.8, 1.5, -4.4],
+        fov: 48,
+        duration: 2.0,
+        controlPoint: [2.2, 2.0, -1.7],
+      },
+    ],
+  },
+
   act1_corridor_solnysh: {
     id: 'act1_corridor_solnysh',
     textOverlay: 'Алина · Солныш',

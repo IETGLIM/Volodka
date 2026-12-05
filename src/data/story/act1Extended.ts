@@ -596,6 +596,8 @@ export const STORY_NODES_ACT1_EXTENDED: Record<string, StoryNode> = {
     speaker: 'narrator',
     sceneId: 'volodka_room',
     musicCue: 'mystery',
+    // StoryRenderer first synchronizes this node's sceneId (volodka_room),
+    // then advances the clock. The cutscene controller waits for that scene.
     effects: [{ type: 'setTimeOfDay', hour: 21 }],
     choices: [
       {
