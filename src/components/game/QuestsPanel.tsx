@@ -391,6 +391,9 @@ export function QuestsPanel({ open, onClose }: QuestsPanelProps) {
   const completedQuests = quests.filter((q) => q.status === 'completed');
 
   /* ── Enhanced: Track recent objective completions for breadcrumb trail ── */
+  // Keep an independent snapshot: the flash effect above updates its own ref
+  // earlier in the same commit, so sharing that ref would erase every delta.
+  const prevBreadcrumbObjectivesRef = useRef<Record<string, Record<string, boolean>>>({});
   useEffect(() => {
     const currentMap: Record<string, Record<string, boolean>> = {};
     for (const qs of quests) {
@@ -398,7 +401,7 @@ export function QuestsPanel({ open, onClose }: QuestsPanelProps) {
         currentMap[qs.questId] = { ...qs.objectives };
       }
     }
-    const prevMap = prevObjectivesRef.current;
+    const prevMap = prevBreadcrumbObjectivesRef.current;
     const newCrumbs: Array<{ questId: string; questTitle: string; objectiveDesc: string; timestamp: number }> = [];
     for (const [questId, objectives] of Object.entries(currentMap)) {
       const prev = prevMap[questId];
@@ -419,6 +422,7 @@ export function QuestsPanel({ open, onClose }: QuestsPanelProps) {
         }
       }
     }
+    prevBreadcrumbObjectivesRef.current = currentMap;
     if (newCrumbs.length > 0) {
       setQuestBreadcrumbs(prev => {
         const updated = [...prev, ...newCrumbs].sort((a, b) => b.timestamp - a.timestamp);
