@@ -1,9 +1,9 @@
 /**
  * Interior shell scale audit.
  *
- * Convention: 1 Three.js unit = 1 metre. The authored shell GLBs are tiny,
- * normalized layouts, so scene visuals fit their measured bounds to the
- * real room footprint instead of repeating magic divisors inline.
+ * Convention: 1 Three.js unit = 1 metre. Keep measured source AABBs for asset
+ * audits, but fit walkable shells by their structural room footprint where an
+ * authored model includes decorative geometry beyond its actual walls.
  *
  * CRITICAL: Several shipped "interior" GLBs are Kenney *exterior* buildings
  * (building-type-a / building-c / skyscraper / building-b). Stretching those
