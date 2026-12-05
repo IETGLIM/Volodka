@@ -56,8 +56,10 @@ export const QUESTS_ACT1: QuestDefinition[] = [
       {
         id: 'leave_home',
         description: 'Выйти в коридор подъезда',
-        type: 'location_visited',
-        target: 'volodka_corridor',
+        // The quest activates on the street, after the corridor may already
+        // have been visited. A durable flag lets retroactiveCheck count it.
+        type: 'flag_set',
+        target: 'entered_volodka_corridor',
         completed: false,
       },
       {
