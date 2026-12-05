@@ -66,6 +66,10 @@ export const ACT1_STRUCTURE: Record<string, StoryNodeStructure> = {
             "type": "setFlag",
             "flag": "morning_ritual_terminal",
             "flagValue": true
+          },
+          {
+            "type": "triggerQuest",
+            "questId": "first_reading"
           }
         ]
       }
