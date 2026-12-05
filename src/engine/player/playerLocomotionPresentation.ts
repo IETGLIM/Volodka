@@ -189,7 +189,7 @@ export function resolveLockedLocomotionPresentation(
  * `runWeight` is now CONTINUOUS: a smoothstep over [WALK_SPEED, RUN_SPEED]
  * driven by the actual horizontal speed. The blend band starts AT walk-speed
  * and tops out AT run-speed, so:
- *   - hSpeed ≤ WALK_SPEED (4) → runWeight = 0 (pure walk, no run contamination)
+ *   - hSpeed ≤ WALK_SPEED → runWeight = 0 (pure walk, no run contamination)
  *   - hSpeed ≥ RUN_SPEED → runWeight = 1 (pure run)
  *   - WALK_SPEED < hSpeed < RUN_SPEED → smooth crossfade during speed changes
  *
