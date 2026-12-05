@@ -33,10 +33,10 @@ describe('volodkaRoomWindow contract — FIX v4.48.15', () => {
     );
   });
 
-  it('центр панели/рамы совпадает с центром проёма (y=1.5, z≈-2.286)', () => {
+  it('центр панели/рамы совпадает с центром проёма (y=1.5, z=-2.4)', () => {
     expect(VOLKODA_ROOM_WINDOW_SHELL_OPENING.yCenter).toBeCloseTo(1.5, 5);
-    // z-фит оболочки: 8.4 / 7.35; окно центрировано на исходной оси z=-2.0.
-    expect(VOLKODA_ROOM_WINDOW_SHELL_OPENING.zCenter).toBeCloseTo(-2.0 * (8.4 / 7.35), 3);
+    // z-фит оболочки: 8.4 / 7; окно центрировано на исходной оси z=-2.0.
+    expect(VOLKODA_ROOM_WINDOW_SHELL_OPENING.zCenter).toBeCloseTo(-2.0 * (8.4 / 7), 3);
   });
 
   it('панель X внутри канала проёма стены [2.856, 3.0]', () => {
@@ -72,7 +72,7 @@ describe('volodkaRoomWindow contract — FIX v4.48.15', () => {
     const dressingZ = VOLKODA_ROOM_BACK_WALL_INTERIOR_Z + 0.02;
     expect(dressingZ).toBeGreaterThan(VOLKODA_ROOM_BACK_WALL_INTERIOR_Z);
     // Новая грань шелла отодвинута вместе с глубиной комнаты.
-    expect(VOLKODA_ROOM_BACK_WALL_INTERIOR_Z).toBeCloseTo(-3.38 * (8.4 / 7.35), 5);
+    expect(VOLKODA_ROOM_BACK_WALL_INTERIOR_Z).toBeCloseTo(-3.38 * 1.2, 5);
     // Fallback (Low) остаётся у новой процедурной стены.
     expect(VOLKODA_ROOM_BACK_WALL_FALLBACK_INTERIOR_Z).toBeCloseTo(-4.19, 5);
   });
