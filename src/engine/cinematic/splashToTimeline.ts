@@ -36,7 +36,7 @@ function actorMotionForPropBeat(
   const clip =
     preset.kind === 'read_focus'
       ? 'sitting'
-      : preset.kind === 'prop_push_in'
+      : preset.kind === 'prop_push_in' || preset.kind === 'desk_work'
         ? 'working'
         : 'idle';
 
