@@ -67,10 +67,9 @@ export const volodka_room_def: SceneDefinition = {
     // Its wall-facing visual edge intersects the thick structural boundary wall,
     // so the inaccessible side of the proxy is trimmed to avoid collider overlap.
     { type: 'cuboidObstacle', size: [0.585, 0.3, 1.0], position: [1.665, 0.3, 2.05], footstepMaterial: 'wood' },
-    // Nightstand removed — only 45cm between bed (Z=3.05) and wall (Z=3.5),
-    // nightstand (depth 50cm) cannot fit without overlapping bed or wall.
-    // Visual nightstand was already removed (FIX S13-5 comment in VolodkaRoomVisual).
-    // Bedside lighting handled by accent light at [1.98, 1.6, 2.16] + window spill.
+    // Bedside table intentionally remains out of this collision pass: the old GLB
+    // was oversized and intersected the bed. The widened room now has physical
+    // clearance; add a correctly scaled bedside asset and matching proxy together.
     // Armchair visual remains at [0, 0, -1.7]. Its desk-facing proxy edge is
     // trimmed while the room-facing edge stays fixed, leaving no collider overlap.
     { type: 'cuboidObstacle', size: [0.35, 0.4, 0.285], position: [0, 0.4, -1.635], footstepMaterial: 'wood' },
