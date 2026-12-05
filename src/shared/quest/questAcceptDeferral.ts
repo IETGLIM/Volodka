@@ -25,10 +25,6 @@ export function shouldDeferQuestAcceptDialog(
     return true;
   }
 
-  if (SILENT_APARTMENT_QUESTS.has(questId) && sceneId === 'volodka_room') {
-    return true;
-  }
-
   return false;
 }
 
