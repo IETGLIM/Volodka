@@ -1,7 +1,7 @@
 /* Wake-room desk surface props — keyboard RGB + mouse sit on the tabletop. */
 
-import { useMemo } from 'react';
-import { CanvasTexture, DoubleSide, SRGBColorSpace } from 'three';
+import { useMemo, type RefObject } from 'react';
+import { CanvasTexture, DoubleSide, Group, SRGBColorSpace } from 'three';
 import {
   getSharedBoxGeometry,
   getSharedCylinderGeometry,
@@ -49,13 +49,15 @@ function createRgbKeyboardTexture(): CanvasTexture {
 export function DeskRgbKeyboard({
   position,
   rotationY = 0,
+  groupRef,
 }: {
   position: [number, number, number];
   rotationY?: number;
+  groupRef?: RefObject<Group | null>;
 }) {
   const map = useMemo(() => createRgbKeyboardTexture(), []);
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group ref={groupRef} position={position} rotation={[0, rotationY, 0]}>
       <mesh castShadow receiveShadow geometry={getSharedBoxGeometry(0.44, 0.016, 0.15)}>
         <meshStandardMaterial
           map={map}
@@ -75,12 +77,14 @@ export function DeskRgbKeyboard({
 export function DeskMouse({
   position,
   rotationY = 0.2,
+  groupRef,
 }: {
   position: [number, number, number];
   rotationY?: number;
+  groupRef?: RefObject<Group | null>;
 }) {
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group ref={groupRef} position={position} rotation={[0, rotationY, 0]}>
       <mesh castShadow geometry={getSharedBoxGeometry(0.055, 0.028, 0.09)}>
         <meshStandardMaterial color="#22262e" roughness={0.45} metalness={0.25} />
       </mesh>
