@@ -25,6 +25,8 @@ export interface CinematicActorKeyframe {
   rotation?: [number, number, number];
   /** Y-axis facing for humanoid models (overrides rotation.y when set). */
   facingY?: number;
+  /** Local head-bone rotation in radians, layered over the selected body clip. */
+  headRotation?: [number, number, number];
 }
 
 export type CinematicCameraMotion =
@@ -121,6 +123,7 @@ export interface CinematicTimelineActorFrame {
   position: import('three').Vector3;
   rotation: import('three').Euler;
   facingY: number;
+  headRotation: import('three').Euler;
 }
 
 export interface CinematicTimelineUpdateResult {
