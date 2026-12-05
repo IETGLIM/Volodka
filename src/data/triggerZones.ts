@@ -223,9 +223,9 @@ export const TRIGGER_ZONES: TriggerZone[] = [
       icon: '🖥️',
       relatedLoreIds: ['lore_volodka_engineer'],
     },
-    effects: [
-      { type: 'setFlag', flag: 'terminal_poem_read', flagValue: true },
-    ],
+    // The story choice owns terminal_poem_read. Setting it here would hide
+    // this direct-use zone before terminal_boot_poem can be read.
+    effects: [],
   },
   {
     id: 'room_window',
