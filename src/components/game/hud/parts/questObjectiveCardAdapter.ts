@@ -119,7 +119,7 @@ function mapRewards(
             out.push({
               type: 'item',
               value: effect.itemId,
-              name: effect.itemId,
+              name: getItemDefinition(effect.itemId)?.name ?? effect.itemId,
               rarity: 'common',
             });
           }
