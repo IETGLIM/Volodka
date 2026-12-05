@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { CanvasTexture, Group, MathUtils, MeshStandardMaterial } from 'three';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { useGameStore } from '@/store/gameStore';
@@ -12,20 +12,67 @@ export interface VolodkaRoomAnimationRefs {
   zabbixAlertRef: React.RefObject<MeshStandardMaterial | null>;
   roomDoorRef: React.RefObject<Group | null>;
   roomWardrobeDoorRef: React.RefObject<Group | null>;
+  keyboardGroupRef: React.RefObject<Group | null>;
+  mouseGroupRef: React.RefObject<Group | null>;
 }
 
 /** Interactive object toggles + desk/room animation tick for Volodka's room. */
 export function useVolodkaRoomAnimations(refs: VolodkaRoomAnimationRefs): void {
+  const deskActionRemainingRef = useRef(0);
+  const deskActionElapsedRef = useRef(0);
+  const keyboardBaseYRef = useRef<number | null>(null);
+  const mouseBasePositionRef = useRef<[number, number, number] | null>(null);
+  const mouseBaseRotationZRef = useRef<number | null>(null);
+
   useEffect(() => {
     const unsub = eventBus.on('object:interact', (payload) => {
       if (payload.objectId === 'room_door' || payload.objectId === 'room_wardrobe') {
         useGameStore.getState().toggleInteractiveObject(payload.objectId);
+      }
+
+      // Desk and terminal interactions trigger a short burst of physical input:
+      // key presses and a small mouse movement, rather than a static workstation.
+      if (
+        payload.sceneId === 'volodka_room' &&
+        ['room_desk', 'room_terminal', 'room_sync_terminal', 'room_password_crack'].includes(payload.objectId)
+      ) {
+        deskActionRemainingRef.current = 1.35;
+        deskActionElapsedRef.current = 0;
       }
     });
     return unsub;
   }, []);
 
   useFrameTick('misc', ({ delta }) => {
+    const keyboard = refs.keyboardGroupRef.current;
+    const mouse = refs.mouseGroupRef.current;
+    if (keyboard && keyboardBaseYRef.current === null) keyboardBaseYRef.current = keyboard.position.y;
+    if (mouse && mouseBasePositionRef.current === null) {
+      mouseBasePositionRef.current = [mouse.position.x, mouse.position.y, mouse.position.z];
+      mouseBaseRotationZRef.current = mouse.rotation.z;
+    }
+
+    if (deskActionRemainingRef.current > 0) {
+      deskActionRemainingRef.current = Math.max(0, deskActionRemainingRef.current - delta);
+      deskActionElapsedRef.current += delta;
+      const fade = Math.min(1, deskActionRemainingRef.current / 0.22);
+      const typingTap = Math.pow(Math.max(0, Math.sin(deskActionElapsedRef.current * 38)), 10) * fade;
+      if (keyboard && keyboardBaseYRef.current !== null) {
+        keyboard.position.y = keyboardBaseYRef.current - 0.005 * typingTap;
+      }
+      if (mouse && mouseBasePositionRef.current && mouseBaseRotationZRef.current !== null) {
+        const glide = Math.sin(deskActionElapsedRef.current * 7) * fade;
+        mouse.position.x = mouseBasePositionRef.current[0] + glide * 0.012;
+        mouse.rotation.z = mouseBaseRotationZRef.current + glide * 0.025;
+      }
+    } else {
+      if (keyboard && keyboardBaseYRef.current !== null) keyboard.position.y = keyboardBaseYRef.current;
+      if (mouse && mouseBasePositionRef.current && mouseBaseRotationZRef.current !== null) {
+        mouse.position.set(...mouseBasePositionRef.current);
+        mouse.rotation.z = mouseBaseRotationZRef.current;
+      }
+    }
+
     if (refs.fanGroupRef.current) {
       refs.fanGroupRef.current.rotation.y += delta * 4.0;
     }
