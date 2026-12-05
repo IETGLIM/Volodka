@@ -386,7 +386,7 @@ function BoxBed() {
   );
 }
 
-function AuthoredVolodkaRoomDressing({ castShadow }: { castShadow: boolean }) {
+function AuthoredVolodkaRoomDressing({ castShadow, backDressingZ }: { castShadow: boolean; backDressingZ: number }) {
   return (
     <group>
       <Suspense fallback={<BoxBed />}>
@@ -430,7 +430,7 @@ function AuthoredVolodkaRoomDressing({ castShadow }: { castShadow: boolean }) {
       <Suspense fallback={null}>
         <AuthoredRoomProp
           url={POLYHAVEN_MODELS.hangingPictureFrame}
-          position={[1.9, 1.55, -3.2]}
+          position={[1.9, 1.55, backDressingZ]}
           rotationY={0}
           scale={0.48}
           castShadow={castShadow}
@@ -445,10 +445,7 @@ function AuthoredVolodkaRoomDressing({ castShadow }: { castShadow: boolean }) {
           castShadow={castShadow}
         />
       </Suspense>
-      {/* FIX v4.48.15: рама окна — в РЕАЛЬНЫЙ проём шелла: y 1.15→1.5,
-          z -2.0→-1.9 (центр проёма после z-фита), scale 0.42→0.66
-          (1.386×1.221 накрывает панель 1.34×1.20 — раньше светящаяся кайма
-          торчала вокруг рамы 0.88×0.78 со всех сторон). */}
+      {/* Window frame is fitted to the expanded shell opening by the shared window contract. */}
       <Suspense fallback={null}>
         <AuthoredRoomProp
           url={POLYHAVEN_MODELS.shutterWindow}
@@ -482,7 +479,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
   // FIX v4.48.15: usePhysicalGlass / nightWindowGlass удалены — transmission у
   // roomNightWindow и так 0 (black-square фикс), обе ветки панелей слиты в одну.
   // Заднестенная декорация (штора) привязывается к РЕАЛЬНОЙ грани задней стены:
-  // после расширения z-фит оболочки = 8.4/7.35; грань задней стены вычисляется в volodkaRoomWindow.ts —
+  // структурный z-fit оболочки = 8.4/7; грань задней стены вычисляется в volodkaRoomWindow.ts —
   // раньше штора/картины/второе окно стояли на -3.35..-3.48 и были ПОГРЕБЕНЫ
   // в стене шелла (старый репорт «штора отсутствует»).
   const backDressingZ = useAuthoredShell
@@ -1085,7 +1082,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
       {/* ── ENVIRONMENTAL CLUTTER / STORYTELLING (lazy chunk) ── */}
       {!useGltfFurniture ? <VolodkaRoomClutter /> : null}
-      {useGltfFurniture ? <AuthoredVolodkaRoomDressing castShadow={preset.shadows} /> : null}
+      {useGltfFurniture ? <AuthoredVolodkaRoomDressing castShadow={preset.shadows} backDressingZ={backDressingZ} /> : null}
 
       {/* FIX v4.48.19 «комната обещала — комната показывает» (общая секция,
           все пресеты): раньше зоны осмотра висели на пустых местах —
