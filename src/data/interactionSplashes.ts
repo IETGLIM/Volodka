@@ -20,7 +20,8 @@ export type InteractionSplashKind =
   | 'prop_push_in'
   | 'examine_close_up'
   | 'door_hold'
-  | 'read_focus';
+  | 'read_focus'
+  | 'desk_work';
 
 export interface InteractionSplashPreset {
   id: string;
@@ -321,6 +322,29 @@ export const SPLASH_PRESETS: Record<string, InteractionSplashPreset> = {
     ],
   },
 
+  desk_workstation: {
+    id: 'desk_workstation',
+    kind: 'desk_work',
+    durationMs: 1550,
+    letterboxStyle: 'thin',
+    waypoints: [
+      { position: [0.35, 1.65, 2.45], lookAt: [0, 0.9, 0], fov: 50, duration: 0 },
+      {
+        position: [0.2, 1.35, 1.75],
+        lookAt: [0, 0.82, 0],
+        fov: 43,
+        duration: 0.8,
+        controlPoint: [0.28, 1.5, 2.05],
+      },
+      {
+        position: [0.08, 1.25, 1.55],
+        lookAt: [0, 0.78, 0],
+        fov: 39,
+        duration: 0.75,
+      },
+    ],
+  },
+
   encrypted_scroll: {
     id: 'encrypted_scroll',
     kind: 'read_focus',
@@ -496,7 +520,7 @@ export const SPLASH_BY_INTERACTION_TYPE: Record<InteractionType, string> = {
 
 /** Per trigger-zone overrides (zones with propModelId and key story beats) */
 export const ZONE_SPLASH_PROFILES: Record<string, string> = {
-  room_desk: 'encrypted_scroll',
+  room_desk: 'desk_workstation',
   office_server_room: 'server_fragment',
   factory_vault_neutral_fragment: 'digital_amulet',
   library_poetry_stash: 'encrypted_scroll',

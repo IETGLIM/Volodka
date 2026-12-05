@@ -23,6 +23,7 @@ export function useMonitorGlitch(
   useEffect(() => {
     const unsubscribe = eventBus.on('object:interact', ({ objectId }) => {
       if (
+        objectId === 'room_desk' ||
         objectId === 'room_terminal' ||
         objectId === 'room_sync_terminal' ||
         objectId === 'room_password_crack'
