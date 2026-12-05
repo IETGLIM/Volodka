@@ -116,6 +116,8 @@ const geo_box_43 = new BoxGeometry(0.05, 1.26, 1.78);
 // плоскости внутри комнаты. geo_pln_44 / geo_box_45 (второе окно) удалены —
 // окно за непрозрачной шторой вырезано по принципу «что-то можно вырезать».
 const geo_pln_79 = new PlaneGeometry(VOLKODA_ROOM_WINDOW_CITY_BACKDROP.widthZ, VOLKODA_ROOM_WINDOW_CITY_BACKDROP.heightY);
+// Lightweight controllable duvet overlay shared by Low and authored-bed presets.
+const geo_bedBlanket = new PlaneGeometry(1.34, 1.72, 12, 16);
 const geo_cyl_46 = new CylinderGeometry(0.04, 0.05, 0.08, 8);
 const geo_tor_47 = new TorusGeometry(0.08, 0.003, 4, 16);
 const geo_box_48 = new BoxGeometry(0.06, 0.015, 0.01);
@@ -167,7 +169,7 @@ function bookSpineGeo(w: number, h: number, d = 0.18): BoxGeometry {
   return getSharedBoxGeometry(w, h, d);
 }
 
-registerModuleGeometries([geo_pln_1, geo_pln_2, geo_pln_3, geo_box_4, geo_box_5, geo_box_6, geo_box_7, geo_cyl_8, geo_box_9, geo_box_10, geo_box_11, geo_box_12, geo_box_13, geo_sph_14, geo_box_15, geo_box_16, geo_box_17, geo_box_18, geo_pln_19, geo_cir_20, geo_box_21, geo_box_22, geo_box_23, geo_box_24, geo_box_25, geo_box_26, geo_cyl_27, geo_tor_28, geo_cyl_29, geo_box_30, geo_box_31, geo_box_32, geo_box_33, geo_box_34, geo_box_35, geo_box_36, geo_box_37, geo_box_38, geo_box_39, geo_box_40, geo_box_41, geo_pln_42, geo_box_43, geo_pln_79, geo_cyl_46, geo_tor_47, geo_box_48, geo_cyl_49, geo_box_50, geo_box_51, geo_sph_52, geo_sph_53, geo_box_54, geo_pln_55, geo_box_56, geo_box_57, geo_box_58, geo_box_59, geo_box_60, geo_box_61, geo_tor_62, geo_cyl_63, geo_cyl_64, geo_box_65, geo_box_66, geo_cyl_67, geo_box_68, geo_box_69, geo_cyl_70, geo_box_71, geo_box_72, geo_cyl_73, geo_box_74, geo_box_79, geo_box_80, geo_box_81, geo_box_82, geo_box_83, geo_posterFrame, geo_posterBack, geo_posterLogo, geo_photoFrame, geo_photoBack]);
+registerModuleGeometries([geo_pln_1, geo_pln_2, geo_pln_3, geo_box_4, geo_box_5, geo_box_6, geo_box_7, geo_cyl_8, geo_box_9, geo_box_10, geo_box_11, geo_box_12, geo_box_13, geo_sph_14, geo_box_15, geo_box_16, geo_box_17, geo_box_18, geo_pln_19, geo_cir_20, geo_box_21, geo_box_22, geo_box_23, geo_box_24, geo_box_25, geo_box_26, geo_cyl_27, geo_tor_28, geo_cyl_29, geo_box_30, geo_box_31, geo_box_32, geo_box_33, geo_box_34, geo_box_35, geo_box_36, geo_box_37, geo_box_38, geo_box_39, geo_box_40, geo_box_41, geo_pln_42, geo_box_43, geo_pln_79, geo_bedBlanket, geo_cyl_46, geo_tor_47, geo_box_48, geo_cyl_49, geo_box_50, geo_box_51, geo_sph_52, geo_sph_53, geo_box_54, geo_pln_55, geo_box_56, geo_box_57, geo_box_58, geo_box_59, geo_box_60, geo_box_61, geo_tor_62, geo_cyl_63, geo_cyl_64, geo_box_65, geo_box_66, geo_cyl_67, geo_box_68, geo_box_69, geo_cyl_70, geo_box_71, geo_box_72, geo_cyl_73, geo_box_74, geo_box_79, geo_box_80, geo_box_81, geo_box_82, geo_box_83, geo_posterFrame, geo_posterBack, geo_posterLogo, geo_photoFrame, geo_photoBack]);
 
 const mat_1 = getSharedStandardMaterial({ color: '#3a2820', roughness: 0.85 });
 const mat_2 = getSharedStandardMaterial({ color: '#5a4838', roughness: 0.8 });
@@ -191,6 +193,7 @@ const mat_29 = getSharedStandardMaterial({ color: '#2a3040', roughness: 0.9 });
 const mat_30 = getSharedStandardMaterial({ color: '#3a2a20', roughness: 0.8 });
 const mat_31 = getSharedStandardMaterial({ color: '#aaaacc', roughness: 0.95 });
 const mat_32 = getSharedStandardMaterial({ color: '#303050', roughness: 0.95 });
+const mat_bedBlanket = getSharedStandardMaterial({ color: '#657783', roughness: 0.98, side: DoubleSide });
 // FIX v4.48.15: mat_34 (второе окно) и mat_city_view (5×3 плоскость) удалены —
 // см. volodkaRoomWindow.ts. City-вид теперь текстурный бэкдроп за проёмом.
 const mat_35 = getSharedStandardMaterial({ color: '#333333', metalness: 0.5, roughness: 0.4 });
@@ -551,6 +554,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
   // ── Interactive object animation refs ──
   const roomDoorRef = useRef<Group>(null);
+  const bedBlanketRef = useRef<Group>(null);
   const roomWardrobeDoorRef = useRef<Group>(null);
 
   const W = 6; // width (x) — widened to give furniture and interaction lanes room
@@ -584,6 +588,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
     terminalTexRef,
     zabbixAlertRef,
     roomDoorRef,
+    bedBlanketRef,
     roomWardrobeDoorRef,
     keyboardGroupRef,
     mouseGroupRef,
@@ -1006,6 +1011,12 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
       {/* ── Bed — box kit on Low; Medium+ uses Poly Haven GothicBed (dressing,
           Suspense-fallback = тот же box-комплект, кровать не исчезает) ── */}
       {!useGltfFurniture ? <BoxBed /> : null}
+      {/* A separate, timeline-driven duvet overlay: it starts over the sleeper,
+          then slides and gathers toward the dismount side instead of vanishing. */}
+      <group ref={bedBlanketRef} position={[1.78, 0.625, 2.05]}>
+        <mesh rotation-x={-Math.PI / 2} castShadow receiveShadow geometry={geo_bedBlanket} material={mat_bedBlanket} />
+        <mesh position={[0, 0.018, 0.78]} rotation={[0, 0, 0.08]} castShadow geometry={geo_box_41} material={mat_bedBlanket} scale={[1.42, 0.35, 0.22]} />
+      </group>
 
       {/* ── Window (right wall) — FIX v4.48.15: выровнено по РЕАЛЬНОМУ проёму
           authored-шелла (1.68×1.2 @ y=1.5, центр z=-2.4 после структурного z-фита).
