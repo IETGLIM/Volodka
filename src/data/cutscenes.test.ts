@@ -24,9 +24,9 @@ function waypointSumMs(cutscene: (typeof CUTSCENE_LIST)[number]): number {
 }
 
 describe('CUTSCENES registry', () => {
-  it('содержит 17 кат-сцен с уникальными id', () => {
+  it('содержит 18 кат-сцен с уникальными id', () => {
     const ids = getAllCutsceneIds();
-    expect(ids).toHaveLength(17);
+    expect(ids).toHaveLength(18);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -46,6 +46,9 @@ describe('CUTSCENES registry', () => {
       expect(allowed).toContain(cutscene.type);
     }
     // Ключевые типы на месте после выравнивания данных.
+    expect(CUTSCENES.act1_evening_transition?.type).toBe('act_transition');
+    expect(CUTSCENES.act1_evening_transition?.anchorSceneId).toBe('volodka_room');
+    expect(CUTSCENES.act1_evening_transition?.triggerStoryNode).toBe('evening_transition');
     expect(CUTSCENES.act2_to_act3?.type).toBe('act_transition');
     expect(CUTSCENES.act3_to_act4?.type).toBe('act_transition');
     expect(CUTSCENES.act4_to_act5?.type).toBe('act_transition');
