@@ -49,12 +49,11 @@ const BREATHING_INTENSITY_MAX = 1.0;  // full breathing intensity
 const BREATHING_FADE_IN_SPEED = 0.5;  // how fast breathing ramps in
 
 /**
- * Абсолютный минимум дистанции камеры от точки взгляда при коллизии со стеной.
- * Гарантирует, что камера никогда не уйдёт ЗА препятствие: раньше
- * Math.max(minDistance, hit − margin) размещал камеру за стеной, если та была
- * ближе, чем minDistance + margin (тесные коридоры, двери, интерьеры).
+ * Keep a tiny separation from the look target when a wall is extremely close.
+ * This must remain smaller than the raycast near plane: enforcing a larger
+ * minimum can place the camera beyond a nearby wall in narrow interiors.
  */
-const CAMERA_COLLISION_MIN_CLEARANCE = 0.2;
+const CAMERA_COLLISION_MIN_CLEARANCE = 0.02;
 
 /* ── Combat camera ── */
 export const COMBAT_FOV = 85;
@@ -245,7 +244,7 @@ export function resolveCameraCollision(
   // Forward raycast: from lookTarget toward desiredPos
   raycaster.set(lookTarget, _camDir);
   raycaster.far = fullDistance + 0.01;
-  raycaster.near = 0.05; // low near distance to detect walls close to the player when zoomed in
+  raycaster.near = 0.01; // detect very close walls; collision placement stays before the hit
 
   const hits = raycaster.intersectObjects(raycastTargets, recursive);
   for (const hit of hits) {
