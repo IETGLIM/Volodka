@@ -48,12 +48,6 @@ const BREATHING_IDLE_DELAY = 3.0;     // seconds before breathing starts
 const BREATHING_INTENSITY_MAX = 1.0;  // full breathing intensity
 const BREATHING_FADE_IN_SPEED = 0.5;  // how fast breathing ramps in
 
-/**
- * Keep a tiny separation from the look target when a wall is extremely close.
- * This must remain smaller than the raycast near plane: enforcing a larger
- * minimum can place the camera beyond a nearby wall in narrow interiors.
- */
-const CAMERA_COLLISION_MIN_CLEARANCE = 0.02;
 
 /* ── Combat camera ── */
 export const COMBAT_FOV = 85;
@@ -254,9 +248,12 @@ export function resolveCameraCollision(
       // выталкивал камеру за препятствие в тесных коридорах (стена ближе
       // minDistance + margin ⇒ safeDistance > дистанции до стены).
       // minDistance сохраняется только когда до стены ещё есть запас.
+      // Never let a minimum camera offset exceed the actual wall distance.
+      // Keep at most half the available segment when the requested margin
+      // cannot fit (e.g. a door frame almost touching the look target).
       const safeDistance = Math.max(
-        Math.min(minDistance, hit.distance - margin),
-        CAMERA_COLLISION_MIN_CLEARANCE,
+        0.001,
+        Math.min(minDistance, hit.distance - margin, hit.distance * 0.5),
       );
       out.copy(lookTarget).addScaledVector(_camDir, safeDistance);
       return out;
@@ -280,8 +277,8 @@ export function resolveCameraCollision(
       // иначе Math.max(minDistance, …) снова отбрасывал бы её за стену.
       const wallDistance = fullDistance - hit.distance;
       const safeDistance = Math.max(
-        Math.min(minDistance, wallDistance - margin),
-        CAMERA_COLLISION_MIN_CLEARANCE,
+        0.001,
+        Math.min(minDistance, wallDistance - margin, wallDistance * 0.5),
       );
       out.copy(lookTarget).addScaledVector(_camDir, safeDistance);
       return out;
