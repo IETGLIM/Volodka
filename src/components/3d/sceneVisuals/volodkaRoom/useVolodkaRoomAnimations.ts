@@ -74,10 +74,16 @@ export function useVolodkaRoomAnimations(refs: VolodkaRoomAnimationRefs): void {
     }
 
     if (refs.fanGroupRef.current) {
-      refs.fanGroupRef.current.rotation.y += delta * 4.0;
+      // Keep the angle bounded during long sessions; an ever-growing Euler
+      // value eventually loses precision even though the fan is periodic.
+      refs.fanGroupRef.current.rotation.y =
+        (refs.fanGroupRef.current.rotation.y + delta * 4.0) % (Math.PI * 2);
     }
 
-    refs.ledTimeRef.current += delta;
+    // Both LED patterns repeat together every 2 seconds (0.5s and 2/3s
+    // periods). Wrapping the shared clock prevents unbounded growth without
+    // changing either animation's phase.
+    refs.ledTimeRef.current = (refs.ledTimeRef.current + delta) % 2;
     if (refs.ledRef.current) {
       const phase = (refs.ledTimeRef.current * 2) % 1;
       refs.ledRef.current.emissiveIntensity = phase < 0.15 ? 3.0 : 0.3;
