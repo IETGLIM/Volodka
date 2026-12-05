@@ -9,10 +9,8 @@ export const WAKEUP_PHASE = {
   // Wake-up pacing leaves room for the actor to wake, stretch, look toward
   // the workstation, dismount, walk and settle before control is handed over.
   // Skip by Esc remains available throughout.
-  // FIX v4.48.14 («стоит в ботинках на кровати»): добавлена фаза dismount —
-  // слезание с матраса В ПОЗЕ СИДЯ. Раньше standing (2.0с) начинался прямо на
-  // матрасе с клипом idle — Володька ~0.8с стоял в ботинках на кровати. 0.8с
-  // передали dismount, standing ужат до 1.2с — WAKEUP_TOTAL не изменился.
+  // The dismount phase keeps the actor seated until both feet reach the floor;
+  // standing begins only after leaving the mattress.
   terminal: 3.4,
   rise: 4.4,
   dismount: 1.1,
