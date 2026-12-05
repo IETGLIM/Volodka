@@ -197,6 +197,9 @@ export const TRIGGER_ZONES: TriggerZone[] = [
       // agency: they must examine the desk first, then read the poem on
       // the bookshelf to complete the first_reading quest.
       { type: 'collectPoem', poemId: 'poem_2' },
+      // The wider morning ritual is introduced after the player has reached
+      // the bookshelf, not dumped into the journal at the start of the scene.
+      { type: 'triggerQuest', questId: 'morning_ritual' },
     ],
   },
   /* ── Center monitor poem — visible after desk examined, one-time discovery ──
