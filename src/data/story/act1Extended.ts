@@ -569,7 +569,7 @@ export const STORY_NODES_ACT1_EXTENDED: Record<string, StoryNode> = {
     choices: [
       {
         text: 'Пора выходить — город ждёт',
-        next: 'go_to_cafe',
+        next: 'evening_transition',
         effects: [
           { type: 'addXp', value: 40 },
           { type: 'addKarma', value: 3 },
@@ -579,11 +579,33 @@ export const STORY_NODES_ACT1_EXTENDED: Record<string, StoryNode> = {
       },
       {
         text: 'Ещё миг — слушать, как город зовёт',
-        next: 'night_city_call_start',
+        next: 'evening_transition',
         effects: [
           { type: 'addKarma', value: 1 },
           { type: 'setFlag', flag: 'morning_ritual_complete', flagValue: true },
         ],
+      },
+    ],
+  },
+
+  evening_transition: {
+    id: 'evening_transition',
+    text: 'День постепенно отступает. Домашние дела остаются позади: свет на стене меняется, окна напротив загораются одно за другим, шум двора редеет. Когда ты снова смотришь на город, в мокром асфальте уже дрожат вывески. Это не внезапная смена декораций — прошло время, и город перешёл к своей ночной жизни.',
+    contextNote: 'За окном наступил вечер. Город зажигает огни.',
+    accessibilityAnnounce: 'Прошёл день. Наступил вечер.',
+    speaker: 'narrator',
+    sceneId: 'volodka_room',
+    musicCue: 'mystery',
+    effects: [{ type: 'setTimeOfDay', hour: 21 }],
+    choices: [
+      {
+        text: 'Выйти — посмотреть, что скрывает ночной город',
+        next: 'go_to_cafe',
+        goldenPath: true,
+      },
+      {
+        text: 'Сначала прислушаться к городу у окна',
+        next: 'night_city_call_start',
       },
     ],
   },
