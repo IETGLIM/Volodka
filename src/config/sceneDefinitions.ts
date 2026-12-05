@@ -27,13 +27,13 @@ export const volodka_room_def: SceneDefinition = {
   characterModelScale: 1.0,
   locomotionScale: 0.88,
   doorways: [
-    { id: 'room_to_corridor', position: [0, 1, 4.2], width: 1.2, height: 2.2 },
+    { id: 'room_to_corridor', position: [0, 1, 4.128], width: 1.2, height: 2.2 },
   ],
   exits: [
     {
       id: 'room_to_corridor',
       targetScene: 'volodka_corridor',
-      position: [0, 1, 4.2],
+      position: [0, 1, 4.128],
       spawnPosition: [0, 0, 4],
       spawnRotation: 0,
       label: '→ Коридор',
@@ -44,10 +44,10 @@ export const volodka_room_def: SceneDefinition = {
     { type: 'cuboid', size: [3, 0.05, 4.2], position: [0, -0.05, 0], footstepMaterial: 'wood' },
   ],
   walls: [
-    { type: 'cuboidObstacle', size: [3, 1.5, 0.1], position: [0, 1.5, -4.2], footstepMaterial: 'wood' },
-    { type: 'cuboidObstacle', size: [3, 1.5, 0.1], position: [0, 1.5, 4.2], footstepMaterial: 'wood' },
-    { type: 'cuboidObstacle', size: [4.2, 1.5, 0.1], position: [-3, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
-    { type: 'cuboidObstacle', size: [4.2, 1.5, 0.1], position: [3, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [3, 1.5, 0.072], position: [0, 1.5, -4.128], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [3, 1.5, 0.072], position: [0, 1.5, 4.128], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [4.128, 1.5, 0.072], position: [-2.928, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [4.128, 1.5, 0.072], position: [2.928, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
   ],
   obstacles: [
     // FIX AUDIT-R1..R4: obstacles were authored with FULL dimensions but Rapier
