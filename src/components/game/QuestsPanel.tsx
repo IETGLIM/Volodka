@@ -397,7 +397,9 @@ export function QuestsPanel({ open, onClose }: QuestsPanelProps) {
   useEffect(() => {
     const currentMap: Record<string, Record<string, boolean>> = {};
     for (const qs of quests) {
-      if (qs.status === 'active') {
+      // Keep the just-completed quest for this comparison so its final
+      // objective transition is not lost when status changes to completed.
+      if (qs.status === 'active' || qs.status === 'completed') {
         currentMap[qs.questId] = { ...qs.objectives };
       }
     }
