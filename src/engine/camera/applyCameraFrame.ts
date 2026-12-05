@@ -245,9 +245,13 @@ export function applyCameraFrame(
     if (_camFwd.lengthSq() > 1e-6) _camFwd.normalize();
     else _camFwd.set(0, 0, -1);
     const forwardVel = playerVelocity.dot(_camFwd);
-    const isMovingBackward = forwardVel < -0.3;
+    // Recenter only while advancing into the camera's forward direction.
+    // Following lateral/backward travel creates a feedback loop: the camera
+    // rotates behind the avatar, which rotates the camera-relative movement
+    // vector again, causing orbit drift during a strafe or backpedal.
+    const isMovingForward = forwardVel > 0.3;
 
-    if (!isMovingBackward) {
+    if (isMovingForward) {
       const followStrength = Math.min(playerSpeed / 1.0, 1.0);
       if (followStrength > 0.01 && Math.abs(yawDiff) > AUTO_FOLLOW_MIN_YAW_DELTA) {
         ctx.yaw += yawDiff * followStrength * (1 - Math.exp(-1.5 * delta));
