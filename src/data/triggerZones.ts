@@ -235,7 +235,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'room_window',
     sceneId: 'volodka_room',
-    position: [2.9, 1.5, -2.2857],
+    position: [2.9, 1.5, -2.4],
     size: [1.0, 2.0, 1.8],
     enterToast: 'За окном — серый город и дождь.',
     linkedDialogueNodeId: 'explore_room_window',
@@ -255,7 +255,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'room_door',
     sceneId: 'volodka_room',
-    position: [0, 0, 4.2],
+    position: [0, 0, 4.128],
     size: [1.4, 2.2, 0.5],
     // requiredFlag removed — give the player freedom to explore.
     // The quest tracker guides them back to the desk if they leave early.
