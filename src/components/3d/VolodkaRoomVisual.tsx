@@ -800,7 +800,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
             />
           </Suspense>
         ) : (
-          <CraftedDeskShell matFallback={mat_11} />
+          <CraftedDeskShell matFallback={mat_11} topY={deskSurfaceY} />
         )}
         {useGltfFurniture ? (
           <Suspense fallback={null}>
