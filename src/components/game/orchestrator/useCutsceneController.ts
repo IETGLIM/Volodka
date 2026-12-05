@@ -139,6 +139,13 @@ export function useCutsceneController() {
     // designed for the NEW scene. Defer until the target scene is loaded.
     if (isSceneTransitionInProgress()) return;
 
+    const playbackSceneId = getLiveCurrentSceneId() as SceneId;
+    // An anchored cutscene must never play against a different scene's geometry.
+    // StoryRenderer requests the node's scene transition; currentSceneId is a
+    // dependency of this effect, so the beat retries as soon as that scene loads.
+    // Keep this guard before closing the narrative overlay or opening a session.
+    if (cutscene.anchorSceneId && playbackSceneId !== cutscene.anchorSceneId) return;
+
     const beatNodeId = currentNodeId;
     const generation = cutsceneSessionRef.current.begin();
 
@@ -152,12 +159,6 @@ export function useCutsceneController() {
 
     clearGameplayPhaseFlags(store);
     setCinematicPresentationMode('third_person');
-
-    const playbackSceneId = getLiveCurrentSceneId() as SceneId;
-    // An anchored cutscene must never play against a different scene's geometry.
-    // StoryRenderer requests the node's scene transition; currentSceneId is a
-    // dependency of this effect, so the beat retries as soon as that scene loads.
-    if (cutscene.anchorSceneId && playbackSceneId !== cutscene.anchorSceneId) return;
 
     // FIX v4.46: якорь spawn_offset-кат-сцен — живая позиция игрока, а не
     // defaultSpawn сцены (игрок входит через конкретный выход/проём).
