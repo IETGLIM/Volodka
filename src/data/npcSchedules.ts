@@ -794,6 +794,22 @@ export const ACT_SCHEDULE_OVERRIDES: ActScheduleOverride[] = [
     ],
   },
 
+  /* ── Act 1: Albert waits at the cafe for the Friday-to-Network bridge ──
+   * Once the Friday poem is written, the cafe scene must remain reachable even
+   * if the player spends several in-game hours exploring first.
+   */
+  {
+    id: 'override_albert_act1_friday_bridge',
+    npcId: 'albert',
+    minAct: 1,
+    maxAct: 1,
+    requiredFlags: ['friday_spleen_written'],
+    excludedFlags: ['friday_albert_bridge_heard'],
+    entries: [
+      { startHour: 0, endHour: 24, sceneId: 'cafe_evening', position: [-3.5, 0, -3.15], activity: 'talk' },
+    ],
+  },
+
   /* ── Act 3: Zarema arrested → held in guild detention (until rescued) ── */
   {
     id: 'override_zarema_act3_captured',

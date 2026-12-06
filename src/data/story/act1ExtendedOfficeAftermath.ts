@@ -401,7 +401,6 @@ export const STORY_NODES_ACT1_OFFICE_AFTERMATH: Record<string, StoryNode> = {
     guidanceObjectiveType: 'visit_location',
     guidanceSceneLabel: 'Ночная улица',
     effects: [
-      { type: 'setFlag', flag: 'friday_albert_bridge_heard', flagValue: true },
       { type: 'setFlag', flag: 'friday_spleen_written', flagValue: true },
       { type: 'setFlag', flag: 'solved_albert_riddle', flagValue: true },
       { type: 'setFlag', flag: 'proved_poetry_code_link', flagValue: true },

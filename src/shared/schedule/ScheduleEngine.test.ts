@@ -88,6 +88,29 @@ describe('ScheduleEngine scene variant integration', () => {
     expect(getNPCsInScene('office_day', 2, guildSummoned)).toContain('office_colleague');
   });
 
+  it('keeps Albert at the cafe until the Friday bridge is actually heard', () => {
+    const act1Base: ScheduleContext = {
+      ...BASE_CTX,
+      currentAct: 1,
+    };
+    const bridgePending: ScheduleContext = {
+      ...act1Base,
+      playerFlags: { friday_spleen_written: true },
+    };
+    const bridgeHeard: ScheduleContext = {
+      ...act1Base,
+      playerFlags: {
+        friday_spleen_written: true,
+        friday_albert_bridge_heard: true,
+      },
+    };
+
+    expect(getNPCsInScene('cafe_evening', 23, act1Base)).not.toContain('albert');
+    expect(getNPCsInScene('cafe_evening', 23, bridgePending)).toContain('albert');
+    expect(getNPCsInScene('cafe_evening', 2, bridgePending)).toContain('albert');
+    expect(getNPCsInScene('cafe_evening', 23, bridgeHeard)).not.toContain('albert');
+  });
+
   it('places Zeka on factory_roof during act 6 lookout', () => {
     const act6Ctx: ScheduleContext = {
       ...BASE_CTX,
