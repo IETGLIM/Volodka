@@ -82,8 +82,8 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
         keyframes: [
           { t: 0, position: [BED_POSITION.x, 0.55, BED_POSITION.z], rotation: [0, 0, 0], facingY: 0, headRotation: [0.08, 0.04, 0] },
           // Sit upright, stretch both arms, then let them fall naturally.
-          { t: 0.28, position: [BED_SIT_EDGE.x, 0.55, BED_SIT_EDGE.z], rotation: [0.25, 0, 0], facingY: Math.PI * 0.6, headRotation: [-0.08, 0.02, 0], torsoRotation: [-0.08, 0, 0], leftArmRotation: [-0.35, 0, -0.9], rightArmRotation: [-0.35, 0, 0.9] },
-          { t: 0.62, position: vec3(BED_SIT_EDGE), rotation: [0, Math.PI * 0.15, 0], facingY: Math.PI * 0.5, headRotation: [0.12, 0, 0], torsoRotation: [-0.12, 0, 0], leftArmRotation: [-0.5, 0, -1.18], rightArmRotation: [-0.5, 0, 1.18] },
+          { t: 0.28, position: [BED_SIT_EDGE.x, 0.55, BED_SIT_EDGE.z], rotation: [0, 0, 0], facingY: Math.PI * 0.6, headRotation: [-0.08, 0.02, 0], torsoRotation: [-0.08, 0, 0], leftArmRotation: [-0.35, 0, -0.9], rightArmRotation: [-0.35, 0, 0.9] },
+          { t: 0.62, position: vec3(BED_SIT_EDGE), rotation: [0, 0, 0], facingY: Math.PI * 0.5, headRotation: [0.12, 0, 0], torsoRotation: [-0.12, 0, 0], leftArmRotation: [-0.5, 0, -1.18], rightArmRotation: [-0.5, 0, 1.18] },
           { t: 1, position: vec3(BED_SIT_EDGE), rotation: [0, Math.PI * 0.15, 0], facingY: Math.PI * 0.5, headRotation: [0.02, -0.32, 0], torsoRotation: [0.02, 0, 0], leftArmRotation: [0.05, 0, -0.12], rightArmRotation: [0.05, 0, 0.12] },
         ],
       },
