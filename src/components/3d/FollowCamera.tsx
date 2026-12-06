@@ -279,9 +279,10 @@ export function FollowCamera({
   // Perspective changes preserve the actor's current heading. In first person
   // the camera owns yaw; in third person it starts behind the actor.
   useEffect(() => eventBus.on('camera:perspective_changed', ({ mode }) => {
-    const playerYaw = livePlayerRotationRef.current;
-    yawRef.current = playerYaw + (mode === 'third_person' ? Math.PI : 0);
-    pitchRef.current = mode === 'first_person' ? 0 : 0.3;
+    // Third-person yaw is the camera's offset around the actor; first-person
+    // yaw is the view direction. A half-turn converts between those spaces.
+    yawRef.current += Math.PI;
+    pitchRef.current = Math.max(-0.5, Math.min(1.3, -pitchRef.current));
     const distance = mode === 'first_person' ? 0 : getSceneDefaultDistance(sceneId);
     distanceRef.current = distance;
     interactionDistanceRef.current = distance;
