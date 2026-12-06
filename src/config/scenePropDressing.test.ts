@@ -23,6 +23,7 @@ describe('scenePropDressing', () => {
   it('treats unspecified loadTier as critical', () => {
     const { critical, deferred } = splitScenePropDressing('volodka_corridor');
     expect(critical.map((p) => p.propModelId)).toEqual(['kenney_door']);
+    expect(critical[0].position).toEqual([0, 0, 8.3]);
     expect(deferred.map((p) => p.propModelId)).toEqual([
       'kenney_door',
       'polyhaven_cardboard_box',
