@@ -84,7 +84,9 @@ export function SceneTransitionHandler() {
 
       performSceneTransition({ targetScene, spawnAt, spawnRotation });
 
-      eventBus.emit('camera:recenter', {});
+      eventBus.emit('camera:recenter', {
+        ...(spawnRotation !== undefined && { playerRotation: spawnRotation }),
+      });
 
       const doorCloseTimer = setTimeout(() => {
         audioEngine.playDoorClose();
