@@ -119,6 +119,9 @@ export function applyGameAction(_state: GameStoreState, action: GameAction): voi
       player.autoRegenBetweenScenes();
       exploration.setExplorationScene(action.targetScene);
       exploration.setPlayerPosition(action.spawnAt);
+      if (action.spawnRotation !== undefined) {
+        exploration.setPlayerRotation(action.spawnRotation);
+      }
       exploration.discoverScene(action.targetScene);
       break;
     }
