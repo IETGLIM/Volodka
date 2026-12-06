@@ -286,7 +286,7 @@ export function CinematicTimelineRunner() {
       // actually reads the opening narration and makes their first choice.
       // Previously this immediately entered the explore hub, silently
       // skipping the start node text. The hub is now entered naturally
-      // when the player picks "Подняться и осмотреться" → explore_mode.
+      // when the player picks "Осмотреться по сторонам" → explore_mode.
       setCinematicHoldActive(false);
       forceEmitInteractionEnd();
       openDiegeticNarrative('start', 'story');
