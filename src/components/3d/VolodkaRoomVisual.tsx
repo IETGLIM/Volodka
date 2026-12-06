@@ -116,8 +116,27 @@ const geo_box_43 = new BoxGeometry(0.05, 1.26, 1.78);
 // плоскости внутри комнаты. geo_pln_44 / geo_box_45 (второе окно) удалены —
 // окно за непрозрачной шторой вырезано по принципу «что-то можно вырезать».
 const geo_pln_79 = new PlaneGeometry(VOLKODA_ROOM_WINDOW_CITY_BACKDROP.widthZ, VOLKODA_ROOM_WINDOW_CITY_BACKDROP.heightY);
-// Lightweight controllable duvet overlay shared by Low and authored-bed presets.
-const geo_bedBlanket = new PlaneGeometry(1.34, 1.72, 12, 16);
+// A subdivided cloth surface with a soft drape and shallow, irregular folds.
+// Local +Z becomes world +Y after the blanket mesh's -PI/2 X rotation.
+const geo_bedBlanket = (() => {
+  const geometry = new PlaneGeometry(1.34, 1.72, 24, 32);
+  const positions = geometry.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i);
+    const y = positions.getY(i);
+    const nx = Math.abs(x) / 0.67;
+    const ny = Math.abs(y) / 0.86;
+    const edge = Math.max(nx, ny);
+    const sideDrape = 0.105 * Math.pow(Math.max(0, (ny - 0.58) / 0.42), 1.7);
+    const widthDrape = 0.035 * Math.pow(nx, 2.2);
+    const folds = (0.012 * Math.sin(y * 13 + x * 4) + 0.007 * Math.sin(y * 23 - x * 7)) * (0.25 + edge * 0.75);
+    const centerSag = -0.018 * Math.exp(-((x * x) / 0.12 + (y * y) / 0.5));
+    positions.setZ(i, -sideDrape - widthDrape + folds + centerSag);
+  }
+  positions.needsUpdate = true;
+  geometry.computeVertexNormals();
+  return geometry;
+})();
 const geo_cyl_46 = new CylinderGeometry(0.04, 0.05, 0.08, 8);
 const geo_tor_47 = new TorusGeometry(0.08, 0.003, 4, 16);
 const geo_box_48 = new BoxGeometry(0.06, 0.015, 0.01);
@@ -1011,11 +1030,9 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
       {/* ── Bed — box kit on Low; Medium+ uses Poly Haven GothicBed (dressing,
           Suspense-fallback = тот же box-комплект, кровать не исчезает) ── */}
       {!useGltfFurniture ? <BoxBed /> : null}
-      {/* A separate, timeline-driven duvet overlay: it starts over the sleeper,
-          then slides and gathers toward the dismount side instead of vanishing. */}
+      {/* Soft cloth overlay: folded mesh only — no rigid box insert that reads as a slab. */}
       <group ref={bedBlanketRef} position={[1.78, 0.625, 2.05]}>
         <mesh rotation-x={-Math.PI / 2} castShadow receiveShadow geometry={geo_bedBlanket} material={mat_bedBlanket} />
-        <mesh position={[0, 0.018, 0.78]} rotation={[0, 0, 0.08]} castShadow geometry={geo_box_41} material={mat_bedBlanket} scale={[1.42, 0.35, 0.22]} />
       </group>
 
       {/* ── Window (right wall) — FIX v4.48.15: выровнено по РЕАЛЬНОМУ проёму
