@@ -126,6 +126,7 @@ export async function advancePastAct1WakePrologue(page: Page) {
   }
 
   await expect(hubDialog).not.toBeVisible({ timeout: 15_000 });
+  await expect(diegeticHud).not.toBeVisible({ timeout: 15_000 });
   await expect(gameHud).toBeVisible({ timeout: 15_000 });
 }
 
