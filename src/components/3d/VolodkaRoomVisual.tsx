@@ -106,7 +106,6 @@ const geo_box_37 = new BoxGeometry(0.78, 0.03, 0.33);
 const geo_box_38 = new BoxGeometry(1, 0.3, 2);
 const geo_box_39 = new BoxGeometry(1, 0.5, 0.08);
 const geo_box_40 = new BoxGeometry(0.5, 0.1, 0.3);
-const geo_box_41 = new BoxGeometry(0.9, 0.05, 1.2);
 // FIX v4.48.15: панель/стекло 1.34×1.20 — заполняет РЕАЛЬНЫЙ проём шелла
 // (z 1.334 × y 1.2, центр y=1.5) с утопленными в четверти краями.
 const geo_pln_42 = new PlaneGeometry(VOLKODA_ROOM_WINDOW_PANE.widthZ, VOLKODA_ROOM_WINDOW_PANE.heightY);
@@ -188,7 +187,7 @@ function bookSpineGeo(w: number, h: number, d = 0.18): BoxGeometry {
   return getSharedBoxGeometry(w, h, d);
 }
 
-registerModuleGeometries([geo_pln_1, geo_pln_2, geo_pln_3, geo_box_4, geo_box_5, geo_box_6, geo_box_7, geo_cyl_8, geo_box_9, geo_box_10, geo_box_11, geo_box_12, geo_box_13, geo_sph_14, geo_box_15, geo_box_16, geo_box_17, geo_box_18, geo_pln_19, geo_cir_20, geo_box_21, geo_box_22, geo_box_23, geo_box_24, geo_box_25, geo_box_26, geo_cyl_27, geo_tor_28, geo_cyl_29, geo_box_30, geo_box_31, geo_box_32, geo_box_33, geo_box_34, geo_box_35, geo_box_36, geo_box_37, geo_box_38, geo_box_39, geo_box_40, geo_box_41, geo_pln_42, geo_box_43, geo_pln_79, geo_bedBlanket, geo_cyl_46, geo_tor_47, geo_box_48, geo_cyl_49, geo_box_50, geo_box_51, geo_sph_52, geo_sph_53, geo_box_54, geo_pln_55, geo_box_56, geo_box_57, geo_box_58, geo_box_59, geo_box_60, geo_box_61, geo_tor_62, geo_cyl_63, geo_cyl_64, geo_box_65, geo_box_66, geo_cyl_67, geo_box_68, geo_box_69, geo_cyl_70, geo_box_71, geo_box_72, geo_cyl_73, geo_box_74, geo_box_79, geo_box_80, geo_box_81, geo_box_82, geo_box_83, geo_posterFrame, geo_posterBack, geo_posterLogo, geo_photoFrame, geo_photoBack]);
+registerModuleGeometries([geo_pln_1, geo_pln_2, geo_pln_3, geo_box_4, geo_box_5, geo_box_6, geo_box_7, geo_cyl_8, geo_box_9, geo_box_10, geo_box_11, geo_box_12, geo_box_13, geo_sph_14, geo_box_15, geo_box_16, geo_box_17, geo_box_18, geo_pln_19, geo_cir_20, geo_box_21, geo_box_22, geo_box_23, geo_box_24, geo_box_25, geo_box_26, geo_cyl_27, geo_tor_28, geo_cyl_29, geo_box_30, geo_box_31, geo_box_32, geo_box_33, geo_box_34, geo_box_35, geo_box_36, geo_box_37, geo_box_38, geo_box_39, geo_box_40, geo_pln_42, geo_box_43, geo_pln_79, geo_bedBlanket, geo_cyl_46, geo_tor_47, geo_box_48, geo_cyl_49, geo_box_50, geo_box_51, geo_sph_52, geo_sph_53, geo_box_54, geo_pln_55, geo_box_56, geo_box_57, geo_box_58, geo_box_59, geo_box_60, geo_box_61, geo_tor_62, geo_cyl_63, geo_cyl_64, geo_box_65, geo_box_66, geo_cyl_67, geo_box_68, geo_box_69, geo_cyl_70, geo_box_71, geo_box_72, geo_cyl_73, geo_box_74, geo_box_79, geo_box_80, geo_box_81, geo_box_82, geo_box_83, geo_posterFrame, geo_posterBack, geo_posterLogo, geo_photoFrame, geo_photoBack]);
 
 const mat_1 = getSharedStandardMaterial({ color: '#3a2820', roughness: 0.85 });
 const mat_2 = getSharedStandardMaterial({ color: '#5a4838', roughness: 0.8 });
@@ -211,7 +210,6 @@ const mat_28 = getSharedStandardMaterial({ color: '#4a3525' });
 const mat_29 = getSharedStandardMaterial({ color: '#2a3040', roughness: 0.9 });
 const mat_30 = getSharedStandardMaterial({ color: '#3a2a20', roughness: 0.8 });
 const mat_31 = getSharedStandardMaterial({ color: '#aaaacc', roughness: 0.95 });
-const mat_32 = getSharedStandardMaterial({ color: '#303050', roughness: 0.95 });
 const mat_bedBlanket = getSharedStandardMaterial({ color: '#657783', roughness: 0.98, side: DoubleSide });
 // FIX v4.48.15: mat_34 (второе окно) и mat_city_view (5×3 плоскость) удалены —
 // см. volodkaRoomWindow.ts. City-вид теперь текстурный бэкдроп за проёмом.
