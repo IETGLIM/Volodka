@@ -43,10 +43,11 @@ async function expectCorridorFreeExploration(page: import('@playwright/test').Pa
   await expect(gameHud).toBeVisible({ timeout: 60_000 });
   await expect(gameHud).toContainText(/Коридор коммуналки/i, { timeout: 60_000 });
 
-  // Let the arrival beat finish naturally. A passing smoke test must not
-  // dismiss or replace the cinematic with an E2E scene bootstrap.
-  await expect(page.getByText(/Доброе утро, Володька|Алина · Солныш/i).first())
-    .not.toBeVisible({ timeout: 15_000 });
+  // The authored Solnysh entry beat must actually play and finish.
+  // Merely landing in the corridor is not enough to pass this Act I check.
+  const solnyshBeat = page.getByText(/Алина · Солныш/i).first();
+  await expect(solnyshBeat).toBeVisible({ timeout: 20_000 });
+  await expect(solnyshBeat).not.toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('dialog', { name: /Голос/i })).not.toBeVisible({ timeout: 5000 });
   await expect(page.getByTestId('diegetic-dialogue-hud')).not.toBeVisible({ timeout: 5000 });
 }
@@ -61,9 +62,13 @@ async function dismissCutsceneIfPresent(page: import('@playwright/test').Page) {
   await dismissTitleCardIfPresent(page);
 }
 
-/** Kitchen hub — closed overlay + warm location toast after zarema cutscene. */
+/** Kitchen hub — verify the Zarema arrival beat before entering free exploration. */
 async function expectKitchenFreeExploration(page: import('@playwright/test').Page) {
-  await dismissCutsceneIfPresent(page);
+  const zaremaBeat = page.getByText(/Садись\. Я налью тебе суп/i).first();
+  await expect(zaremaBeat).toBeVisible({ timeout: 20_000 });
+  await page.keyboard.press('Escape');
+  await expect(zaremaBeat).not.toBeVisible({ timeout: 5000 });
+
   await expect(page.getByTestId('game-hud')).toBeVisible({ timeout: 45_000 });
   await expect(page.getByRole('dialog', { name: /Голос/i })).not.toBeVisible({ timeout: 5000 });
   await expect(
@@ -73,6 +78,10 @@ async function expectKitchenFreeExploration(page: import('@playwright/test').Pag
 
 /** Street hub — must be reached through the authored door/arrival flow, never a test bootstrap. */
 async function expectStreetFreeExploration(page: import('@playwright/test').Page) {
+  const arrivalBeat = page.getByText(/Ночной квартал\. Неон дышит — как и ты\./i).first();
+  await expect(arrivalBeat).toBeVisible({ timeout: 20_000 });
+  await expect(arrivalBeat).not.toBeVisible({ timeout: 20_000 });
+
   const gameHud = page.getByTestId('game-hud');
   await dismissCombatIfPresent(page);
   await expect(gameHud).toBeVisible({ timeout: 60_000 });
