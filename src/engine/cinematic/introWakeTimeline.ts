@@ -54,10 +54,10 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
         // Лежа на спине — глаза открываются, видим потолок
         clip: 'sleeping',
         keyframes: [
-          { t: 0, position: vec3(BED_POSITION), rotation: [1.35, 0, 0.35], facingY: -2.47, headRotation: [0.08, 0, 0] },
+          { t: 0, position: vec3(BED_POSITION), rotation: [0, 0, 0], facingY: -2.47, headRotation: [0.08, 0, 0] },
           // Turn toward the camera as it arcs around the bed; the opening shot
           // must reveal the character's face rather than the back of the head.
-          { t: 1, position: vec3(BED_POSITION), rotation: [1.25, 0, 0.25], facingY: facingYBetween(BED_POSITION, WAKEUP_CAMERA_WAYPOINTS[0].position), headRotation: [-0.04, 0.06, 0] },
+          { t: 1, position: vec3(BED_POSITION), rotation: [0, 0, 0], facingY: facingYBetween(BED_POSITION, WAKEUP_CAMERA_WAYPOINTS[0].position), headRotation: [-0.04, 0.06, 0] },
         ],
       },
       camera: {
@@ -80,7 +80,7 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
         // Поднимается с лежачего в сидячее на краю кровати — а не стоя внутри текстуры
         clip: 'sitting',
         keyframes: [
-          { t: 0, position: [BED_POSITION.x, 0.55, BED_POSITION.z], rotation: [1.2, 0, 0.3], facingY: 0, headRotation: [0.08, 0.04, 0] },
+          { t: 0, position: [BED_POSITION.x, 0.55, BED_POSITION.z], rotation: [0, 0, 0], facingY: 0, headRotation: [0.08, 0.04, 0] },
           // Sit upright, stretch both arms, then let them fall naturally.
           { t: 0.28, position: [BED_SIT_EDGE.x, 0.55, BED_SIT_EDGE.z], rotation: [0.25, 0, 0], facingY: Math.PI * 0.6, headRotation: [-0.08, 0.02, 0], torsoRotation: [-0.08, 0, 0], leftArmRotation: [-0.35, 0, -0.9], rightArmRotation: [-0.35, 0, 0.9] },
           { t: 0.62, position: vec3(BED_SIT_EDGE), rotation: [0, Math.PI * 0.15, 0], facingY: Math.PI * 0.5, headRotation: [0.12, 0, 0], torsoRotation: [-0.12, 0, 0], leftArmRotation: [-0.5, 0, -1.18], rightArmRotation: [-0.5, 0, 1.18] },
