@@ -287,7 +287,7 @@ export const cafe_evening_def: SceneDefinition = {
 export const volodka_corridor_def: SceneDefinition = {
   id: 'volodka_corridor',
   name: 'Коридор коммуналки',
-  dimensions: [6, 3, 16],
+  dimensions: [7, 3, 18],
   type: 'indoor',
   hasCeiling: true,
   defaultSpawn: [0, 0, 5],
@@ -295,11 +295,11 @@ export const volodka_corridor_def: SceneDefinition = {
   characterModelScale: 1.0,
   locomotionScale: 0.95,
   doorways: [
-    { id: 'corridor_to_room', position: [0, 1, 7.3], width: 1.0, height: 2.1 },
-    { id: 'corridor_to_kitchen', position: [2.7, 0.5, -2.0], width: 0.9, height: 2.0 },
-    { id: 'corridor_to_street', position: [-2.7, 0.5, -2.0], width: 1.0, height: 2.2 },
-    { id: 'corridor_to_solnysh_room', position: [2.7, 0.5, 4.0], width: 0.9, height: 2.0 },
-    { id: 'corridor_to_zarema_room', position: [-2.7, 0.5, 4.0], width: 0.9, height: 2.0 },
+    { id: 'corridor_to_room', position: [0, 1, 8.3], width: 1.0, height: 2.1 },
+    { id: 'corridor_to_kitchen', position: [3.2, 0.5, -2.0], width: 0.9, height: 2.0 },
+    { id: 'corridor_to_street', position: [-3.2, 0.5, -2.0], width: 1.0, height: 2.2 },
+    { id: 'corridor_to_solnysh_room', position: [3.2, 0.5, 4.0], width: 0.9, height: 2.0 },
+    { id: 'corridor_to_zarema_room', position: [-3.2, 0.5, 4.0], width: 0.9, height: 2.0 },
     // FIX S12-A5: bathroom doorway — cuts a hole in the right wall so the player
     // can approach the visible bathroom door (VolodkaCorridorVisual.tsx line 632
     // at [W/2-0.02, 0, 2.0]). No matching exit (no bathroom scene exists) — the
@@ -316,7 +316,7 @@ export const volodka_corridor_def: SceneDefinition = {
     {
       id: 'corridor_to_room',
       targetScene: 'volodka_room',
-      position: [0, 1, 7.3],
+      position: [0, 1, 8.3],
       spawnPosition: [0, 0, 2],
       spawnRotation: 0,
       label: '→ Комната',
@@ -325,7 +325,7 @@ export const volodka_corridor_def: SceneDefinition = {
     {
       id: 'corridor_to_kitchen',
       targetScene: 'home_evening',
-      position: [2.7, 0.5, -2.0],
+      position: [3.2, 0.5, -2.0],
       spawnPosition: [0, 0, 2],
       spawnRotation: Math.PI,
       label: '→ Кухня',
@@ -334,7 +334,7 @@ export const volodka_corridor_def: SceneDefinition = {
     {
       id: 'corridor_to_street',
       targetScene: 'street_night',
-      position: [-2.7, 0.5, -2.0],
+      position: [-3.2, 0.5, -2.0],
       spawnPosition: [0, 0, 0],
       spawnRotation: 0,
       label: '→ Улица',
@@ -343,7 +343,7 @@ export const volodka_corridor_def: SceneDefinition = {
     {
       id: 'corridor_to_solnysh_room',
       targetScene: 'solnysh_room',
-      position: [2.7, 0.5, 4.0],
+      position: [3.2, 0.5, 4.0],
       spawnPosition: [0, 0, 2],
       spawnRotation: Math.PI,
       label: '→ Солныш и Лёня',
@@ -352,7 +352,7 @@ export const volodka_corridor_def: SceneDefinition = {
     {
       id: 'corridor_to_zarema_room',
       targetScene: 'zarema_albert_room',
-      position: [-2.7, 0.5, 4.0],
+      position: [-3.2, 0.5, 4.0],
       spawnPosition: [0, 0, 2],
       spawnRotation: Math.PI,
       label: '→ Зарема и Альберт',
@@ -360,13 +360,13 @@ export const volodka_corridor_def: SceneDefinition = {
     },
   ],
   floors: [
-    { type: 'cuboid', size: [3, 0.05, 8], position: [0, -0.05, 0], footstepMaterial: 'wood' },
+    { type: 'cuboid', size: [3.5, 0.05, 9], position: [0, -0.05, 0], footstepMaterial: 'wood' },
   ],
   walls: [
-    { type: 'cuboidObstacle', size: [3, 1.5, 0.1], position: [0, 1.5, -8], footstepMaterial: 'wood' },
-    { type: 'cuboidObstacle', size: [3, 1.5, 0.1], position: [0, 1.5, 8], footstepMaterial: 'wood' },
-    { type: 'cuboidObstacle', size: [8, 1.5, 0.1], position: [-3, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
-    { type: 'cuboidObstacle', size: [8, 1.5, 0.1], position: [3, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [3.5, 1.5, 0.1], position: [0, 1.5, -9], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [3.5, 1.5, 0.1], position: [0, 1.5, 9], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [9, 1.5, 0.1], position: [-3.5, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [9, 1.5, 0.1], position: [3.5, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
   ],
   obstacles: [
     // FIX AUDIT-C4/C5: obstacles were authored with FULL dimensions but Rapier treats
@@ -375,24 +375,24 @@ export const volodka_corridor_def: SceneDefinition = {
     { type: 'cuboidObstacle', size: [0.25, 0.35, 0.2], position: [-2.4, 0.35, 4.8], footstepMaterial: 'wood' },
     // Radiator: visual group moved clear of the kitchen doorway to [W/2-0.12, 0, -5.5].
     // Keep its physics proxy at the same position; the old Z=-2 collider blocked the doorway.
-    { type: 'cuboidObstacle', size: [0.04, 0.4, 0.3], position: [2.88, 0.4, -5.5], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [0.04, 0.4, 0.3], position: [3.38, 0.4, -5.5], footstepMaterial: 'wood' },
     // FIX S12-A5: visible props with no colliders — player walked through them.
     // Mailboxes: visual panel is BoxGeometry(0.8, 1.2, 0.15), rotated -90° around Y.
     // Its world half-extents are [0.075, 0.6, 0.4]; include the shallow slot details
     // in the wall-normal depth without making the collider twice as wide or half as long.
-    { type: 'cuboidObstacle', size: [0.08, 0.6, 0.4], position: [2.85, 1.0, 6.0], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [0.08, 0.6, 0.4], position: [3.35, 1.0, 7.0], footstepMaterial: 'wood' },
     // Intercom: visual group at [-W/2+0.02, 1.5, 6.0]=[-2.98, 1.5, 6.0], small panel.
-    { type: 'cuboidObstacle', size: [0.05, 0.25, 0.15], position: [-2.95, 1.5, 6.0], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [0.05, 0.25, 0.15], position: [-3.45, 1.5, 7.0], footstepMaterial: 'wood' },
     // Mirror: visual group at [W/2-0.02, 1.4, -4.0]=[2.98, 1.4, -4.0] (corrected Z
     // per S12-A3 — was -5.5 in triggerZones). Narrow vertical frame.
-    { type: 'cuboidObstacle', size: [0.05, 0.35, 0.2], position: [2.95, 1.4, -4.0], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [0.05, 0.35, 0.2], position: [3.45, 1.4, -4.0], footstepMaterial: 'wood' },
     // Bathroom door panel (closed): visual group at [W/2-0.02, 0, 2.0]=[2.98, 0, 2.0],
     // door pivot at [0.02, 0, 0.35], panel mesh at [0, 1.0, -0.35] → world ~[3.0, 1.0, 2.0].
     // Thin tall collider for the closed door.
-    { type: 'cuboidObstacle', size: [0.05, 0.95, 0.4], position: [2.95, 1.0, 2.0], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [0.05, 0.95, 0.4], position: [3.45, 1.0, 2.0], footstepMaterial: 'wood' },
   ],
   ceilings: [
-    { type: 'cuboid', size: [3, 0.1, 8], position: [0, 3.1, 0] },
+    { type: 'cuboid', size: [3.5, 0.1, 9], position: [0, 3.1, 0] },
   ],
   visualComponent: 'VolodkaCorridorVisual',
   lights: [
@@ -410,7 +410,7 @@ export const volodka_corridor_def: SceneDefinition = {
   // УДУШАЛ сцену: с точка спавна (z=5) ВСЁ дальше 4 м тонуло в черноте.
   // Игрок видел чёрный экран с одинокой лампой. Теперь дымка
   // только на дальнем конце (12–26 м) — глубина без черноты.
-  fog: { near: 12, far: 26 },
+  fog: { near: 14, far: 29 },
   entryText: 'Пустой коридор. Эхо чужих шагов.',
 };
 
