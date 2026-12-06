@@ -118,6 +118,23 @@ describe('Act 1 cafe/office extended story nodes', () => {
     expect(resonance?.effects).not.toContainEqual({ type: 'triggerQuest', questId: 'chip_cafe_clearance' });
   });
 
+  it('special coffee preserves separate chip and no-chip office routes', () => {
+    const node = STORY_NODES_ACT1_CAFE_OFFICE.cafe_special_coffee;
+    const withChip = node.choices.find((choice) => choice.condition?.flag === 'accepted_maria_chip');
+    const withoutChip = node.choices.find((choice) => choice.condition?.missingFlag === 'accepted_maria_chip');
+
+    expect(withChip?.next).toBe('office_lobby_arrival');
+    expect(withChip?.effects).toContainEqual({ type: 'triggerQuest', questId: 'chip_cafe_clearance' });
+    expect(withoutChip?.next).toBe('office_lobby_arrival_without_chip');
+    expect(withoutChip?.effects).not.toContainEqual({ type: 'setFlag', flag: 'chip_cafe_returned', flagValue: true });
+  });
+
+  it('barista whisper office shortcut does not claim the player has a chip', () => {
+    const node = STORY_NODES_ACT1_CAFE_OFFICE.cafe_barista_victoria_whisper;
+    const officeChoice = node.choices.find((choice) => choice.text.includes('Пора в офис'));
+    expect(officeChoice?.next).toBe('office_lobby_arrival_without_chip');
+  });
+
   it('office_lobby_arrival auto-progresses clearance flags and side watch', () => {
     const node = STORY_NODES_ACT1_CAFE_OFFICE.office_lobby_arrival;
     expect(node.effects).toContainEqual({
