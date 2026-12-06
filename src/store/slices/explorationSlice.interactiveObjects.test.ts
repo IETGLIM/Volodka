@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useExplorationStore } from '../stores/explorationStore';
 import { clearAutoCloseTimers } from '@/shared/explorationAutoCloseTimers';
 import { getClosedVolodkaDoorColliders } from '@/config/corridorDoorColliders';
+import { TRIGGER_ZONES, isTriggerZoneAvailable } from '@/data/triggerZones';
 
 describe('explorationSlice interactive object lifecycle', () => {
   beforeEach(() => {
@@ -28,6 +29,17 @@ describe('explorationSlice interactive object lifecycle', () => {
         'volodka_corridor',
         useExplorationStore.getState().interactiveObjectStates,
       ).some((collider) => collider.objectId === 'corridor_kitchen_door'),
+    ).toBe(false);
+    const kitchenDoorZone = TRIGGER_ZONES.find((zone) => zone.id === 'corridor_kitchen_door');
+    expect(kitchenDoorZone).toBeDefined();
+    expect(
+      isTriggerZoneAvailable(
+        kitchenDoorZone!,
+        {},
+        1,
+        {},
+        useExplorationStore.getState().interactiveObjectStates,
+      ),
     ).toBe(false);
   });
 
