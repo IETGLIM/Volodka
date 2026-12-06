@@ -31,15 +31,15 @@ async function expectAct1FreeExploration(page: import('@playwright/test').Page) 
 
 /** The corridor must become playable through its authored entry beat — no hub promotion fallback. */
 async function expectCorridorFreeExploration(page: import('@playwright/test').Page) {
-  const gameHud = page.getByTestId('game-hud');
-  await expect(gameHud).toBeVisible({ timeout: 60_000 });
-  await expect(gameHud).toContainText(/Коридор коммуналки/i, { timeout: 60_000 });
-
   // The authored Solnysh entry beat must actually play and finish.
   // Merely landing in the corridor is not enough to pass this Act I check.
   const solnyshBeat = page.getByText(/Алина · Солныш/i).first();
   await expect(solnyshBeat).toBeVisible({ timeout: 20_000 });
   await expect(solnyshBeat).not.toBeVisible({ timeout: 15_000 });
+
+  const gameHud = page.getByTestId('game-hud');
+  await expect(gameHud).toBeVisible({ timeout: 60_000 });
+  await expect(gameHud).toContainText(/Коридор коммуналки/i, { timeout: 60_000 });
   await expect(page.getByRole('dialog', { name: /Голос/i })).not.toBeVisible({ timeout: 5000 });
   await expect(page.getByTestId('diegetic-dialogue-hud')).not.toBeVisible({ timeout: 5000 });
 }
