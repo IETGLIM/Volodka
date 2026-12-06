@@ -19,10 +19,10 @@ export const MAX_DISTANCE = 15.0;
 export const SHOULDER_OFFSET_X = 0.45;
 
 /**
- * Soft auto-follow (camera yaw lerps behind body while moving).
- * Enabled for action-adventure locomotion: orbit remains player-controlled,
- * then the camera eases behind the character's travel direction after look
- * input ends. This avoids permanent side-on/back-facing traversal.
+ * Exploration yaw is player-owned: the follow camera must not rotate itself
+ * behind the actor or toward idle points of interest. Those autonomous yaw
+ * writers fought camera-relative movement and manual touch/mouse/gamepad look.
+ * Cinematic camera changes remain explicit and are handled by camera ownership.
  */
 export const EXPLORATION_SOFT_AUTO_FOLLOW = false;
 
