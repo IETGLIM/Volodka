@@ -762,7 +762,7 @@ export const NPC_SCHEDULES_MAP: Record<string, NPCSchedule> = Object.fromEntries
 export const ACT_SCHEDULE_OVERRIDES: ActScheduleOverride[] = [
   /* ── Act 1: keep the cafe staffed while the player returns with Victoria's chip ──
    * The main story reaches the cafe at 21:00, but exploration time continues to
-   * advance. Once the chip-return flag is set, the barista remains available
+   * advance. Once Victoria has handed over the chip, the barista remains available
    * through the late-night story window instead of leaving at 22:00.
    */
   {
@@ -770,7 +770,7 @@ export const ACT_SCHEDULE_OVERRIDES: ActScheduleOverride[] = [
     npcId: 'cafe_barista',
     minAct: 1,
     maxAct: 1,
-    requiredFlags: ['chip_cafe_returned'],
+    requiredFlags: ['accepted_maria_chip'],
     entries: [
       { startHour: 0, endHour: 7, sceneId: 'street_night', position: [-1.0, 0, -3.0], activity: 'sleep' },
       { startHour: 7, endHour: 8, sceneId: 'street_night', position: [0, 0, -1.0], activity: 'walk' },
