@@ -16,7 +16,7 @@ export interface CameraEvents {
   'camera:dialogue_speaker': { speaker: 'npc' | 'player' | 'narrator' | 'unknown' };
   'camera:scene_flythrough': { targetPos: [number, number, number]; targetLookAt: [number, number, number] };
   'camera:cinematic_transition': { phase: 'fadeOut' | 'hold' | 'fadeIn'; sceneId: SceneId };
-  'camera:recenter': Record<string, never>;
+  'camera:recenter': { playerRotation?: number };
   /** Player-requested perspective switch during free exploration. */
   'camera:perspective_changed': { mode: 'first_person' | 'third_person' };
   /** Soft orbit yaw nudge toward a world point (stuck recovery / guidance). */
