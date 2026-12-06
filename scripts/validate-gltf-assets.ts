@@ -51,7 +51,13 @@ function hasGltfMagic(file: string): boolean {
   return head === 'glTF' || head.trimStart().startsWith('{');
 }
 
-function readGlbJson(file: string): Record<string, any> | null {
+interface GlbValidationJson {
+  animations?: Array<{ name?: string }>;
+  nodes?: Array<{ name?: string }>;
+  skins?: Array<{ joints?: unknown[] }>;
+}
+
+function readGlbJson(file: string): GlbValidationJson | null {
   const data = readFileSync(file);
   if (data.toString('ascii', 0, 4) !== 'glTF' || data.readUInt32LE(4) !== 2) return null;
   const jsonLength = data.readUInt32LE(12);
@@ -59,7 +65,7 @@ function readGlbJson(file: string): Record<string, any> | null {
   // GLB JSON chunk type = ASCII "JSON" (0x4E4F534A).
   if (jsonType !== 0x4e4f534a || 20 + jsonLength > data.length) return null;
   try {
-    return JSON.parse(data.toString('utf8', 20, 20 + jsonLength).replace(/\0+\s*$/, '')) as Record<string, any>;
+    return JSON.parse(data.toString('utf8', 20, 20 + jsonLength).replace(/\0+\s*$/, '')) as GlbValidationJson;
   } catch {
     return null;
   }
@@ -108,14 +114,14 @@ if (fpsArmsPath && existsSync(fpsArmsPath) && FPS_ARMS_URL.toLowerCase().endsWit
   if (!armsGltf) {
     fpsArmsErrors.push('FPS arms GLB has no readable version-2 JSON chunk.');
   } else {
-    const animationNames = new Set((armsGltf.animations ?? []).map((clip: { name?: string }) => clip.name ?? ''));
+    const animationNames = new Set((armsGltf.animations ?? []).map((clip) => clip.name ?? ''));
     const requiredClips = ['Relax', 'Guard', 'Jab.R', 'Push.R', 'Grab.R'];
     const missingClips = requiredClips.filter((name) => !animationNames.has(name));
     const hasCameraMarker = (armsGltf.nodes ?? []).some(
-      (node: { name?: string }) => node.name?.toLowerCase() === 'camera',
+      (node) => node.name?.toLowerCase() === 'camera',
     );
     const maxSkinJoints = Math.max(0, ...(armsGltf.skins ?? []).map(
-      (skin: { joints?: unknown[] }) => skin.joints?.length ?? 0,
+      (skin) => skin.joints?.length ?? 0,
     ));
     if (missingClips.length > 0) {
       fpsArmsErrors.push(`FPS arms rig is missing required viewmodel clips: ${missingClips.join(', ')}`);
