@@ -28,6 +28,11 @@ export const GAMEPAD_ORBIT_SENSITIVITY = 2.4;
 export const GAMEPAD_ZOOM_SPEED = 2.5;
 const LOCOMOTION_RESPONSE_EXPONENT = 0.85;
 
+/** Camera zoom is available in both player-controlled gameplay phases. */
+export function supportsGamepadCameraZoom(phase: GamePhase): boolean {
+  return phase === 'exploration' || phase === 'combat';
+}
+
 export interface GamepadStick {
   x: number;
   y: number;
