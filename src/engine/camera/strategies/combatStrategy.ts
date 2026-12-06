@@ -1,6 +1,7 @@
 import { isEncounterPresentationActive } from '@/engine/combat/encounterPresentation';
 import { isFirstPersonMode } from '../cinematicPresentation';
 import {
+  COMBAT_FOV,
   updateCombatCamera,
   updateExplorationState,
   resolveCameraCollision,
@@ -13,7 +14,6 @@ import {
   MIN_DISTANCE,
   WALL_MARGIN,
 } from '../cameraConstants';
-import { COMBAT_FOV } from '../cinematicCamera';
 import { applyShoulderOffset } from '../cameraShoulder';
 import type { CameraModeStrategy } from '../types';
 
