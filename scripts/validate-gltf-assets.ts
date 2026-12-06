@@ -12,7 +12,7 @@
  * Usage: npx tsx scripts/validate-gltf-assets.ts [--warn-only]
  */
 
-import { existsSync, openSync, readSync, closeSync } from 'node:fs';
+import { existsSync, openSync, readSync, closeSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ASSET_MANIFEST } from '../src/config/assetManifest';
@@ -51,6 +51,20 @@ function hasGltfMagic(file: string): boolean {
   return head === 'glTF' || head.trimStart().startsWith('{');
 }
 
+function readGlbJson(file: string): Record<string, any> | null {
+  const data = readFileSync(file);
+  if (data.toString('ascii', 0, 4) !== 'glTF' || data.readUInt32LE(4) !== 2) return null;
+  const jsonLength = data.readUInt32LE(12);
+  const jsonType = data.readUInt32LE(16);
+  // GLB JSON chunk type = ASCII "JSON" (0x4E4F534A).
+  if (jsonType !== 0x4e4f534a || 20 + jsonLength > data.length) return null;
+  try {
+    return JSON.parse(data.toString('utf8', 20, 20 + jsonLength).replace(/\\0+\\s*$/, '')) as Record<string, any>;
+  } catch {
+    return null;
+  }
+}
+
 const missing: Array<{ label: string; url: string; file: string }> = [];
 const corrupt: Array<{ label: string; url: string; file: string }> = [];
 const skippedManifest: string[] = [];
@@ -87,6 +101,29 @@ for (const [id, asset] of Object.entries(ASSET_MANIFEST)) {
 for (const url of getPropModelUrls()) checkFile('prop', url, true);
 for (const url of getNpcModelUrls()) checkFile('npc', url, true);
 checkFile('fps-arms', FPS_ARMS_URL, true);
+const fpsArmsPath = publicPath(FPS_ARMS_URL);
+const fpsArmsErrors: string[] = [];
+if (fpsArmsPath && existsSync(fpsArmsPath) && FPS_ARMS_URL.toLowerCase().endsWith('.glb')) {
+  const armsGltf = readGlbJson(fpsArmsPath);
+  if (!armsGltf) {
+    fpsArmsErrors.push('FPS arms GLB has no readable version-2 JSON chunk.');
+  } else {
+    const animationNames = new Set((armsGltf.animations ?? []).map((clip: { name?: string }) => clip.name ?? ''));
+    const requiredClips = ['Relax', 'Guard', 'Jab.R', 'Push.R', 'Grab.R'];
+    const missingClips = requiredClips.filter((name) => !animationNames.has(name));
+    const hasCameraMarker = (armsGltf.nodes ?? []).some(
+      (node: { name?: string }) => node.name?.toLowerCase() === 'camera',
+    );
+    const maxSkinJoints = Math.max(0, ...(armsGltf.skins ?? []).map(
+      (skin: { joints?: unknown[] }) => skin.joints?.length ?? 0,
+    ));
+    if (missingClips.length > 0) {
+      fpsArmsErrors.push(`FPS arms rig is missing required viewmodel clips: ${missingClips.join(', ')}`);
+    }
+    if (!hasCameraMarker) fpsArmsErrors.push('FPS arms rig is missing its camera alignment marker.');
+    if (maxSkinJoints < 30) fpsArmsErrors.push(`FPS arms rig has only ${maxSkinJoints} skin joints; expected a fully rigged hand/arm skeleton.`);
+  }
+}
 for (const [key, url] of Object.entries(MODEL_URLS)) {
   checkFile(`model-urls:${key}`, url, true);
 }
@@ -191,7 +228,12 @@ if (lodWarnings.length > 0) {
   console.warn('  Run npm run assets:validate-lod for detailed vertex-level analysis');
 }
 
-if (missing.length === 0 && corrupt.length === 0) {
+if (fpsArmsErrors.length > 0) {
+  console.error(`✗ Invalid first-person arms rig (${fpsArmsErrors.length} issue(s)):`);
+  for (const error of fpsArmsErrors) console.error(`  - ${error}`);
+}
+
+if (missing.length === 0 && corrupt.length === 0 && fpsArmsErrors.length === 0) {
   console.log('✓ All shipped manifest assets and runtime GLB registries resolved on disk.');
   process.exit(0);
 }
