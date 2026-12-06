@@ -21,7 +21,7 @@ import {
 import { useSkinnedGltfClone } from '@/hooks/useSkinnedGltfClone';
 import { pickPlayerClipAction, PLAYER_IDLE_CLIP_NAMES } from '@/engine/player/playerClipResolution';
 import { FPS_ARMS_URL } from '@/config/fpsArmsUrl';
-import { resolveFpsArmsPresentation } from '@/engine/player/fpsArmsPresentation';
+import { resolveFpsArmClipName, resolveFpsArmsPresentation } from '@/engine/player/fpsArmsPresentation';
 
 const extendLoader = extendGltfLoader as unknown as NonNullable<Parameters<typeof useGLTF>[3]>;
 
@@ -122,9 +122,13 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
     guardActionRef.current = findAction(actions, /guard/i);
     // Prefer explicitly authored right-hand clips. A loose fallback previously
     // matched Jab.L / Push.L / Grab.L first because those clips appear earlier.
-    attackActionRef.current = findAction(actions, /^jab\.r$/i) ?? findAction(actions, /jab/i);
-    pushActionRef.current = findAction(actions, /^push\.r$/i) ?? findAction(actions, /push/i);
-    grabActionRef.current = findAction(actions, /^grab\.r$/i) ?? findAction(actions, /grab/i);
+    const pickSideAction = (preferred: string, fallback: RegExp) => {
+      const name = resolveFpsArmClipName(Object.keys(actions), preferred, fallback);
+      return name ? actions[name] ?? null : null;
+    };
+    attackActionRef.current = pickSideAction('Jab.R', /jab/i);
+    pushActionRef.current = pickSideAction('Push.R', /push/i);
+    grabActionRef.current = pickSideAction('Grab.R', /grab/i);
     idle?.reset().fadeIn(0.2).play();
 
     if (inCombat && guardActionRef.current) {
