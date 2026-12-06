@@ -84,6 +84,7 @@ bindDeferredCombatStartListener();
 export interface SceneTransitionPayload {
   targetScene: SceneId;
   spawnAt: [number, number, number];
+  spawnRotation?: number;
 }
 
 /**
@@ -105,7 +106,7 @@ export function performSceneTransition(payload: SceneTransitionPayload): void {
   setAsyncSceneTransitionInProgress(true);
   try {
     const fromSceneId = getGameSnapshot().exploration.currentSceneId;
-    const { targetScene, spawnAt } = payload;
+    const { targetScene, spawnAt, spawnRotation } = payload;
 
     // Area A: Defense-in-depth — if a cinematic timeline is somehow still
     // active when a scene transition fires (e.g., the upstream hard gate in
@@ -120,7 +121,8 @@ export function performSceneTransition(payload: SceneTransitionPayload): void {
     eventBus.emit('scene:transition_start', {
       fromSceneId,
       targetScene,
-      spawnAt });
+      spawnAt,
+      ...(spawnRotation !== undefined && { spawnRotation }) });
 
     if (fromSceneId !== targetScene) {
       eventBus.emit('scene:unload', {
@@ -132,7 +134,8 @@ export function performSceneTransition(payload: SceneTransitionPayload): void {
     dispatchGameAction({
       type: 'exploration/applySceneTransition',
       targetScene,
-      spawnAt });
+      spawnAt,
+      ...(spawnRotation !== undefined && { spawnRotation }) });
     syncNarrativeOnSceneEnter(targetScene);
     triggerSceneEntryStoryIfNeeded(targetScene, fromSceneId);
 
