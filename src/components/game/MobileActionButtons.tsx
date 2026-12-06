@@ -163,8 +163,9 @@ export function MobileActionButtons() {
     [],
   );
 
-  /* ── Visibility gate: touch + mobile + exploration + not onboarding ── */
-  const isVisible = isTouchDevice && isMobile && mode === 'exploration' && bottomHudVisible && !isOnboarding;
+  /* Keep the primary interaction control available from the very first
+   * playable moment. During onboarding, hide only the advanced action cluster. */
+  const isVisible = isTouchDevice && isMobile && mode === 'exploration' && bottomHudVisible;
 
   /* ── Reset run on mode change (via useEffect to avoid setState during render) ── */
   useEffect(() => {
@@ -218,8 +219,10 @@ export function MobileActionButtons() {
         <span className="mobile-action-btn__label">{t('hud.mobileActions.interactLabel', 'Действие')}</span>
       </div>
 
-      {/* Secondary row: Strike + Use Item + Run Toggle */}
-      <div className="flex items-center gap-2">
+      {!isOnboarding && (
+        <>
+          {/* Secondary row: Strike + Use Item + Run Toggle */}
+          <div className="flex items-center gap-2">
         {/* Опережающий удар (v4.8.7) — янтарный акцент, как «Сохранить» */}
         <div className="flex flex-col items-center">
           <button
@@ -345,11 +348,11 @@ export function MobileActionButtons() {
           </button>
           <span className="mobile-action-btn__label">{t('hud.mobileActions.journalLabel', 'Журнал')}</span>
         </div>
-      </div>
+          </div>
 
-      {/* Быстрое сохранение/загрузка — компактная пара под кластером действий.
-          Прямые вызовы движка (quickSaveLoad) — честные тосты, без клавиш. */}
-      <div className="mobile-save-load-row" role="group" aria-label={t('hud.mobileActions.saveGroupAria', 'Сохранение и загрузка')}>
+          {/* Быстрое сохранение/загрузка — компактная пара под кластером действий.
+              Прямые вызовы движка (quickSaveLoad) — честные тосты, без клавиш. */}
+          <div className="mobile-save-load-row" role="group" aria-label={t('hud.mobileActions.saveGroupAria', 'Сохранение и загрузка')}>
         <div className="flex flex-col items-center">
           <button
             type="button"
@@ -381,7 +384,9 @@ export function MobileActionButtons() {
           </button>
           <span className="mobile-action-btn__label">{t('hud.mobileActions.loadLabel', 'Загрузить')}</span>
         </div>
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
