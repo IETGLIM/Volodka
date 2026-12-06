@@ -87,15 +87,13 @@ export async function skipWakeCinematic(page: Page) {
 /** Advance Act I wake prologue (start → explore_mode) so exploration HUD mounts. */
 export async function advancePastAct1WakePrologue(page: Page) {
   await dismissTitleCardIfPresent(page);
-
-  await page.waitForFunction(
-    () => typeof window.__volodka_e2e?.promoteClosedOverlayHub === 'function',
-    null,
-    { timeout: 90_000 },
-  );
+  await expect(page.locator('canvas[data-engine]')).toBeVisible({ timeout: 90_000 });
 
   const hubDialog = page.getByRole('dialog', { name: /Голос/i });
   const gameHud = page.getByTestId('game-hud');
+  const exploreChoice = page.getByRole('button', {
+    name: /Осмотреться по сторонам|Подняться и осмотреться/i,
+  });
 
   const deadline = Date.now() + 90_000;
   while (Date.now() < deadline) {
@@ -107,32 +105,22 @@ export async function advancePastAct1WakePrologue(page: Page) {
     await dismissLevelUpAndQuestOverlays(page);
     await dismissFirstReadingBeats(page);
 
-    const startSpeaker = page.locator('#story-speaker-start');
-    if (await startSpeaker.isVisible({ timeout: 500 }).catch(() => false)) {
+    const startSpeaker = page.locator('#story-speaker-start, #diegetic-speaker-start');
+    if (
+      await startSpeaker.isVisible({ timeout: 400 }).catch(() => false)
+      || hubOpen
+    ) {
       await skipStoryTypewriter(page);
-      const riseBtn = page.getByRole('button', { name: /Подняться и осмотреться/i });
-      if (await riseBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-        await riseBtn.click({ force: true });
-        await page.waitForTimeout(800);
-        continue;
-      }
-    } else if (hubOpen) {
-      await skipStoryTypewriter(page);
-      const exploreBtn = page.getByRole('button', { name: /Подняться и осмотреться/i });
-      if (await exploreBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await exploreBtn.click({ force: true });
+      if (await exploreChoice.isVisible({ timeout: 1200 }).catch(() => false)) {
+        await exploreChoice.click({ force: true });
         await page.waitForTimeout(800);
         continue;
       }
     }
 
-    await e2eBridge.promoteClosedOverlayHub(page, 'explore_mode', 'volodka_room');
-    await page.waitForTimeout(1000);
-  }
-
-  if (await hubDialog.isVisible().catch(() => false)) {
-    await e2eBridge.promoteClosedOverlayHub(page, 'explore_mode', 'volodka_room');
-    await page.waitForTimeout(1000);
+    // Wait for the authored narrative choice / HUD transition. Never promote
+    // the explore hub through the test bridge when the player flow stalls.
+    await page.waitForTimeout(400);
   }
 
   await expect(hubDialog).not.toBeVisible({ timeout: 15_000 });
@@ -360,17 +348,15 @@ export async function waitForExplorationInputReady(page: Page) {
   await dismissFirstReadingBeats(page);
   await dismissFirstPlayTutorial(page);
 
-  const startSpeaker = page.locator('#story-speaker-start');
+  const startSpeaker = page.locator('#story-speaker-start, #diegetic-speaker-start');
   if (await startSpeaker.isVisible({ timeout: 500 }).catch(() => false)) {
     await skipStoryTypewriter(page);
-    const riseBtn = page.getByRole('button', { name: /Подняться и осмотреться/i });
-    if (await riseBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await riseBtn.click({ force: true });
-      await page.waitForTimeout(800);
-    } else {
-      await e2eBridge.promoteClosedOverlayHub(page, 'explore_mode', 'volodka_room');
-      await page.waitForTimeout(800);
-    }
+    const exploreChoice = page.getByRole('button', {
+      name: /Осмотреться по сторонам|Подняться и осмотреться/i,
+    });
+    await expect(exploreChoice).toBeVisible({ timeout: 5000 });
+    await exploreChoice.click({ force: true });
+    await page.waitForTimeout(800);
   }
 
   await expect(page.getByRole('dialog', { name: /Голос/i })).not.toBeVisible({ timeout: 5000 });
