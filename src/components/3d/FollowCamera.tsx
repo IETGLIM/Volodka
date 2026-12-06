@@ -28,7 +28,7 @@ import {
   FIRST_PERSON_FOV,
   ZOOM_SMOOTH_SPEED,
 } from '@/engine/camera/cameraConstants';
-import { shouldUseFirstPersonExploration } from '@/engine/camera/cinematicPresentation';
+import { isFirstPersonMode, shouldUseFirstPersonExploration } from '@/engine/camera/cinematicPresentation';
 import { eventBus } from '@/engine/EventBus';
 import { sharedCameraYawRef } from '@/engine/PlayerRotationState';
 import { SIM_DELTA_MAX } from '@/engine/player/playerOwnership';
@@ -351,8 +351,11 @@ export function FollowCamera({
     sharedCameraYawRef.current = yawRef.current;
 
     const useFirstPerson =
-      shouldUseFirstPersonExploration(gameMode, activeCutsceneId)
-      && shouldKeepFirstPersonExplorationCamera();
+      (gameMode === 'combat' && isFirstPersonMode())
+      || (
+        shouldUseFirstPersonExploration(gameMode, activeCutsceneId)
+        && shouldKeepFirstPersonExplorationCamera()
+      );
     firstPersonRef.current = useFirstPerson;
     if (useFirstPerson) {
       livePlayerRotationRef.current = yawRef.current;
