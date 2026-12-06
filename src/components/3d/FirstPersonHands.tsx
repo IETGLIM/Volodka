@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { useGLTF } from '@react-three/drei';
 import {
@@ -79,7 +79,7 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
 
   // The CC0 arms asset includes its own camera marker. Align that marker to the
   // live game camera instead of guessing offsets from the model's authoring origin.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const alignment = alignmentRef.current;
     if (!alignment) return;
     scene.updateWorldMatrix(true, true);
@@ -131,7 +131,7 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
     }
   }, [actions, inCombat]);
 
-  const playOneShot = (action: AnimationAction | null) => {
+  const playOneShot = useCallback((action: AnimationAction | null) => {
     if (!action) return;
     oneShotActionRef.current?.fadeOut(0.06);
     idleActionRef.current?.fadeOut(0.08);
@@ -141,7 +141,7 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
     action.clampWhenFinished = true;
     action.fadeIn(0.08).play();
     oneShotActionRef.current = action;
-  };
+  }, []);
 
   useEffect(() => {
     const scope = eventBus.createScope();
@@ -170,7 +170,7 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
       }
     });
     return () => scope.dispose();
-  }, []);
+  }, [playOneShot]);
 
   useEffect(() => {
     if (inCombat) {
