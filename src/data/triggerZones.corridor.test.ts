@@ -9,17 +9,26 @@ describe('Volodka communal corridor trigger placement', () => {
     expect(bathroomDoor?.linkedStoryNodeId).toBeUndefined();
   });
 
-  it('releases the Zarema room exit after the door is opened once', () => {
-    const zaremaDoor = TRIGGER_ZONES.find((zone) => zone.id === 'corridor_zarema_door');
+  it('releases every corridor scene exit after its door is opened once', () => {
+    const doorIds = [
+      'corridor_kitchen_door',
+      'corridor_street_door',
+      'corridor_room_door',
+      'corridor_solnysh_door',
+      'corridor_zarema_door',
+    ];
 
-    expect(zaremaDoor?.interactionType).toBe('open');
-    expect(zaremaDoor?.isOneTime).toBe(true);
-    expect(isTriggerZoneAvailable(zaremaDoor!, {}, 1, undefined, {
-      corridor_zarema_door: false,
-    })).toBe(true);
-    expect(isTriggerZoneAvailable(zaremaDoor!, {}, 1, undefined, {
-      corridor_zarema_door: true,
-    })).toBe(false);
+    for (const id of doorIds) {
+      const door = TRIGGER_ZONES.find((zone) => zone.id === id);
+      expect(door?.interactionType).toBe('open');
+      expect(door?.isOneTime).toBe(true);
+      expect(isTriggerZoneAvailable(door!, {}, 1, undefined, {
+        [id]: false,
+      })).toBe(true);
+      expect(isTriggerZoneAvailable(door!, {}, 1, undefined, {
+        [id]: true,
+      })).toBe(false);
+    }
   });
 
   it('keeps the corridor-entry story beat on the clear room-door approach', () => {

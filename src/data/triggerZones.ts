@@ -448,6 +448,8 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     enterToast: 'Из кухни пахнет чаем.',
     linkedStoryNodeId: 'kitchen_table',
     interactionType: 'open',
+    // First interaction opens the door; the now-uncovered scene exit handles travel.
+    isOneTime: true,
     examineData: {
       title: 'Дверь на кухню',
       description: 'Из-за двери доносится аромат чая и домашней еды.',
@@ -466,6 +468,8 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     enterToast: 'Дверь на лестничную клетку — оттуда тянет холодом.',
     linkedStoryNodeId: 'street_bench',
     interactionType: 'open',
+    // First interaction opens the door; the now-uncovered scene exit handles travel.
+    isOneTime: true,
     examineData: {
       title: 'Входная дверь',
       description: 'Металлическая дверь на лестничную клетку.',
@@ -484,6 +488,8 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     enterToast: 'Твоя комната.',
     linkedStoryNodeId: 'go_home',
     interactionType: 'open',
+    // First interaction opens the door; the now-uncovered scene exit handles travel.
+    isOneTime: true,
     examineData: {
       title: 'Дверь в комнату',
       description: 'Твоя комната. Здесь всё как всегда.',
@@ -603,6 +609,8 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     enterToast: 'Из комнаты Солныш и Лёни тянет кофе и краской.',
     linkedStoryNodeId: 'solnysh_door',
     interactionType: 'open',
+    // First interaction opens the door; the now-uncovered scene exit handles travel.
+    isOneTime: true,
     examineData: {
       title: 'Комната Солныш и Лёни',
       description: 'За дверью — ковры, мольберт и запах обжаренного кофe.',
