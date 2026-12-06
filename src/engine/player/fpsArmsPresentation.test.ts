@@ -19,7 +19,8 @@ describe('resolveFpsArmsPresentation', () => {
     const root = new THREE.Group();
     root.name = 'Character';
     root.scale.setScalar(0.01);
-    root.add(boxMesh(1.84, 0.44, 1.83));
+    // Soldier's source geometry is centimetre-scale; root 0.01 normalization yields ~1.84 m.
+    root.add(boxMesh(184, 44, 183));
     const hips = new THREE.Bone();
     hips.name = 'mixamorig:Hips';
     root.add(hips);
