@@ -7,7 +7,6 @@ import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { BoxGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Group, MathUtils, PlaneGeometry, PointLight, RepeatWrapping, SphereGeometry, SRGBColorSpace, Vector3 } from 'three';
 import { getSharedStandardMaterial } from '@/engine/three/moduleMaterialRegistry';
 import { useGameStore } from '@/store/gameStore';
-import { eventBus } from '@/engine/EventBus';
 import { EnvironmentDetail } from './lod/PropDistanceGate';
 import { useCachedCanvasTexture } from '@/hooks/useCachedCanvasTexture';
 import { createVolodkaCorridorRainySkyTexture } from '@/engine/graphics/proceduralSkyTextures';
@@ -245,21 +244,9 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
   const solnyshDoorRef = useRef<Group>(null);
   const zaremaDoorRef = useRef<Group>(null);
 
-  // ── Listen for object:interact events to toggle interactive objects ──
-  useEffect(() => {
-    const unsub = eventBus.on('object:interact', (payload) => {
-      if (
-        payload.objectId === 'corridor_kitchen_door' ||
-        payload.objectId === 'corridor_street_door' ||
-        payload.objectId === 'corridor_room_door' ||
-        payload.objectId === 'corridor_solnysh_door' ||
-        payload.objectId === 'corridor_zarema_door'
-      ) {
-        useGameStore.getState().toggleInteractiveObject(payload.objectId);
-      }
-    });
-    return unsub;
-  }, []);
+  // Door interaction state is owned by InteractionController. This scene only
+  // reads interactiveObjectStates to animate the leaves; toggling here as well
+  // would invert the controller's one-time interaction and keep the collider shut.
 
   useFrameTick('misc', ({ state, delta }) => {
     if (flickerLightRef.current) {
