@@ -20,7 +20,7 @@ import { SCENE_TRANSITION, CAMERA_SHAKE } from '@/shared/constants/transitionTim
 interface ActiveTransition {
   target: SceneId;
   spawnKey: string;
-  spawnRotation: number;
+  spawnRotation?: number;
 }
 
 /**
