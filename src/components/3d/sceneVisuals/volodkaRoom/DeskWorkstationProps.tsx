@@ -1,6 +1,6 @@
 /* Wake-room desk surface props — keyboard RGB + mouse sit on the tabletop. */
 
-import { useMemo, type RefObject } from 'react';
+import { useEffect, useMemo, type RefObject } from 'react';
 import { CanvasTexture, DoubleSide, SRGBColorSpace, type Group } from 'three';
 import {
   getSharedBoxGeometry,
@@ -56,6 +56,11 @@ export function DeskRgbKeyboard({
   groupRef?: RefObject<Group | null>;
 }) {
   const map = useMemo(() => createRgbKeyboardTexture(), []);
+
+  // CanvasTexture is not disposed by Material.dispose(); this component owns
+  // the generated map and must release it when the room unmounts.
+  useEffect(() => () => map.dispose(), [map]);
+
   return (
     <group ref={groupRef} position={position} rotation={[0, rotationY, 0]}>
       <mesh castShadow receiveShadow geometry={getSharedBoxGeometry(0.44, 0.016, 0.15)}>
