@@ -25,10 +25,10 @@ interface VolodkaCorridorVisualProps {
 /** Communal corridor (6×16×3m) — matches sceneDefinition physics bounds */
 /* ─── Shared geometries (module-level, reused across renders) ─── */
 
-const geo_pln_1 = new PlaneGeometry(6, 16);
-const geo_pln_2 = new PlaneGeometry(1.4, 14);
-const geo_pln_3 = new PlaneGeometry(16, 3);
-const geo_pln_4 = new PlaneGeometry(6, 3);
+const geo_pln_1 = new PlaneGeometry(7, 18);
+const geo_pln_2 = new PlaneGeometry(1.4, 16);
+const geo_pln_3 = new PlaneGeometry(18, 3);
+const geo_pln_4 = new PlaneGeometry(7, 3);
 const geo_box_5 = new BoxGeometry(0.5, 0.7, 0.4);
 const geo_box_6 = new BoxGeometry(0.48, 0.03, 0.38);
 const geo_box_7 = new BoxGeometry(0.08, 0.8, 0.6);
@@ -231,8 +231,8 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
     [wallTexture],
   );
 
-  const W = 6;
-  const D = 16;
+  const W = 7;
+  const D = 18;
   const H = 3;
 
   const flickerLightRef = useRef<PointLight>(null);
@@ -813,7 +813,7 @@ function createCorridorFloorTexture(): CanvasTexture {
   const tex = new CanvasTexture(canvas);
   tex.wrapS = RepeatWrapping;
   tex.wrapT = RepeatWrapping;
-  tex.repeat.set(3, 9);
+  tex.repeat.set(3.5, 10);
   return tex;
 }
 
@@ -846,7 +846,7 @@ function createCorridorCarpetTexture(): CanvasTexture {
   const tex = new CanvasTexture(canvas);
   tex.wrapS = RepeatWrapping;
   tex.wrapT = RepeatWrapping;
-  tex.repeat.set(1, 8);
+  tex.repeat.set(1, 9);
   return tex;
 }
 
@@ -873,6 +873,6 @@ function createCorridorWallTexture(): CanvasTexture {
   const tex = new CanvasTexture(canvas);
   tex.wrapS = RepeatWrapping;
   tex.wrapT = RepeatWrapping;
-  tex.repeat.set(2, 5);
+  tex.repeat.set(2.3, 5.6);
   return tex;
 }
