@@ -20,7 +20,7 @@ npm run assets:validate          # asset gate before build
 
 | File | Source | License | Notes |
 |------|--------|---------|-------|
-| `fps/fps_arms.glb` | [three.js Soldier](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf) | CC0 | Interim rig — replace with [PSX First Person Arms (Drillimpact)](https://drillimpact.itch.io/psx-first-person-arms-free) (CC0) |
+| `fps/fps_arms.glb` | [PSX First Person Arms by Drillimpact](https://drillimpact.itch.io/psx-first-person-arms-free) | CC0 1.0 | Dedicated skinned first-person arms; 52-bone rig with Relax, Guard, Jab, Push and hand-pose clips. Source asset distributed under CC0; attribution optional. |
 
 ## Hero (Володя)
 
