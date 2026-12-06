@@ -134,6 +134,29 @@ describe('ScheduleEngine scene variant integration', () => {
     expect(getNPCsInScene('street_night', 2, connectionComplete)).not.toContain('maria');
   });
 
+  it('keeps Albert and Maria present for the Act 2 opening beats, including after midnight', () => {
+    const act2Opening: ScheduleContext = {
+      ...BASE_CTX,
+      currentAct: 2,
+      playerFlags: { act2_started: true },
+    };
+    expect(getNPCsInScene('cafe_evening', 2, act2Opening)).toContain('albert');
+    expect(getNPCsInScene('street_night', 2, act2Opening)).toContain('maria');
+
+    const mariaSearchActive: ScheduleContext = {
+      ...act2Opening,
+      playerFlags: { act2_started: true, act2_maria_search_active: true },
+    };
+    expect(getNPCsInScene('cafe_evening', 2, mariaSearchActive)).not.toContain('albert');
+    expect(getNPCsInScene('street_night', 2, mariaSearchActive)).toContain('maria');
+
+    const networkInitiated: ScheduleContext = {
+      ...act2Opening,
+      playerFlags: { act2_started: true, network_member: true },
+    };
+    expect(getNPCsInScene('street_night', 2, networkInitiated)).not.toContain('maria');
+  });
+
   it('places Zeka on factory_roof during act 6 lookout', () => {
     const act6Ctx: ScheduleContext = {
       ...BASE_CTX,

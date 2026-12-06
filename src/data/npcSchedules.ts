@@ -826,6 +826,36 @@ export const ACT_SCHEDULE_OVERRIDES: ActScheduleOverride[] = [
     ],
   },
 
+  /* ── Act 2: Albert remains at the cafe for the opening Network briefing ──
+   * The transition routes through the cafe before the player searches for Maria.
+   * Keep Albert physically present even if the player reaches Act 2 after midnight.
+   */
+  {
+    id: 'override_albert_act2_opening_briefing',
+    npcId: 'albert',
+    minAct: 2,
+    requiredFlags: ['act2_started'],
+    excludedFlags: ['act2_maria_search_active'],
+    entries: [
+      { startHour: 0, endHour: 24, sceneId: 'cafe_evening', position: [-3.5, 0, -3.15], activity: 'talk' },
+    ],
+  },
+
+  /* ── Act 2: Maria remains reachable during the Network introduction ──
+   * Act 1's chip conversation may already be complete, so its night-street
+   * override no longer applies. Keep Maria on the street until initiation ends.
+   */
+  {
+    id: 'override_maria_act2_network_introduction',
+    npcId: 'maria',
+    minAct: 2,
+    requiredFlags: ['act2_started'],
+    excludedFlags: ['network_member'],
+    entries: [
+      { startHour: 0, endHour: 24, sceneId: 'street_night', position: [-3.0, 0, 2.0], activity: 'walk' },
+    ],
+  },
+
   /* ── Act 3: Zarema arrested → held in guild detention (until rescued) ── */
   {
     id: 'override_zarema_act3_captured',
