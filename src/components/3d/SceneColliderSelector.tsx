@@ -30,6 +30,7 @@ import {
   STRUCTURAL_FLOOR_HALF_HEIGHT,
 } from '@/config/sceneDefinitionGenerator';
 import type { ColliderDef } from '@/shared/types/sceneDefinition';
+import { getClosedCorridorDoorColliders } from '@/config/corridorDoorColliders';
 import { SceneLayer, LayeredForeground } from './VisualizationLayers';
 import { CameraCollisionProxies } from './CameraCollisionProxies';
 import { EnvironmentLodProvider } from './lod/EnvironmentLodProvider';
@@ -139,8 +140,25 @@ function ScenePhysicsColliders({ sceneId }: { sceneId: SceneId }) {
   return (
     <group key={`physics-colliders:${sceneId}`}>
       <SceneDefinitionColliders sceneId={sceneId} />
+      {sceneId === 'volodka_corridor' && <CorridorDoorBlockers />}
       <SceneStructuralColliders sceneId={sceneId} />
     </group>
+  );
+}
+
+function CorridorDoorBlockers() {
+  const interactiveObjectStates = useGameStore((s) => s.interactiveObjectStates);
+  const colliders = useMemo(
+    () => getClosedCorridorDoorColliders(interactiveObjectStates),
+    [interactiveObjectStates],
+  );
+
+  return (
+    <>
+      {colliders.map((def) => (
+        <DefinitionCuboidCollider key={def.name} def={def} />
+      ))}
+    </>
   );
 }
 
