@@ -568,7 +568,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     position: [2.7, 0, 2.0],
     size: [1.2, 2.2, 0.5],
     enterToast: 'Дверь в санузел — сквозняк и тихое капанье.',
-    interactionType: 'open',
+    interactionType: 'examine',
     examineData: {
       title: 'Дверь в санузел',
       description: 'Узкая дверь, краска облупилась. Изнутри доносится монотонное капанье.',
