@@ -35,7 +35,9 @@ export const SCENE_PROP_DRESSING: Partial<Record<SceneId, readonly ScenePropPlac
     // be placed with verified non-overlapping coordinates.
   ],
   volodka_corridor: [
-    { propModelId: 'kenney_door', position: [0, 0, 8.3] },
+    // The room entrance is authored and animated by VolodkaCorridorVisual.
+    // Do not stack a static GLB door on the same doorway: it stays closed
+    // while the procedural panel swings open.
     { propModelId: 'kenney_door', position: [-1.8, 0, 6.95], rotationY: Math.PI, loadTier: 'deferred' },
     { propModelId: 'polyhaven_cardboard_box', position: [1.25, 0, 5.9], rotationY: 0.2, loadTier: 'deferred' },
     { propModelId: 'polyhaven_trashbag', position: [1.75, 0, 5.55], rotationY: -0.45, loadTier: 'deferred' },

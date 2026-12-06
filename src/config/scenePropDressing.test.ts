@@ -20,10 +20,11 @@ describe('scenePropDressing', () => {
     expect(deferred.some((p) => p.propModelId === 'kenney_window')).toBe(false);
   });
 
-  it('treats unspecified loadTier as critical', () => {
+  it('keeps the animated room entrance free of a duplicate static door', () => {
     const { critical, deferred } = splitScenePropDressing('volodka_corridor');
-    expect(critical.map((p) => p.propModelId)).toEqual(['kenney_door']);
-    expect(critical[0].position).toEqual([0, 0, 8.3]);
+    // VolodkaCorridorVisual owns the animated front-wall door. The deferred
+    // side-door prop remains separate; no static door may sit over the room entrance.
+    expect(critical.some((p) => p.propModelId === 'kenney_door')).toBe(false);
     expect(deferred.map((p) => p.propModelId)).toEqual([
       'kenney_door',
       'polyhaven_cardboard_box',
