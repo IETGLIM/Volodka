@@ -1169,10 +1169,6 @@ export const EXPLORATION_DIALOGUE_NODES: Record<string, DialogueNode> = {
         condition: { flag: 'bash_terminal_solved' },
         effects: [{ type: 'visitStoryNode', nodeId: 'office_vault_archive' }],
       },
-      {
-        text: 'Сначала нужно взломать терминал',
-        next: null,
-      },
     ],
   },
 };
