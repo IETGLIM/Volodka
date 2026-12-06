@@ -5,7 +5,6 @@ import { STORY_NODES_SCENE_EXPLORE_HUBS } from '@/data/story/sceneExploreHubs';
 import { ACT1_STRUCTURE } from '@/data/story/structures/act1.structure';
 import { STORY_NODES_ACT1_CAFE_OFFICE } from '@/data/story/act1ExtendedCafeOffice';
 import { STORY_NODES_ACT1_OFFICE_AFTERMATH } from '@/data/story/act1ExtendedOfficeAftermath';
-import { EXPLORATION_DIALOGUE_NODES as DIALOGUES } from '@/data/explorationDialogueNodes';
 
 describe('Act 1 office diagnosis flow', () => {
   const zone = (id: string) => TRIGGER_ZONES.find((entry) => entry.id === id);
@@ -63,7 +62,7 @@ describe('Act 1 office diagnosis flow', () => {
     expect(archive?.requiredFlag).toBe('bash_terminal_solved');
     expect(archive?.linkedDialogueNodeId).toBe('explore_office_vault_archive');
 
-    expect(DIALOGUES.explore_office_vault_bash.choices[0]?.effects).toContainEqual({
+    expect(EXPLORATION_DIALOGUE_NODES.explore_office_vault_bash.choices[0]?.effects).toContainEqual({
       type: 'setFlag',
       flag: 'vault_terminal_accessed',
       flagValue: true,
