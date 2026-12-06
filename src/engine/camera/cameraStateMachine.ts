@@ -42,7 +42,6 @@ import {
   POEM_READING_END_DISTANCE,
   POEM_READING_START_PITCH,
   POEM_READING_END_PITCH,
-  FIRST_PERSON_ENABLED,
   FIRST_PERSON_FOV,
   FIRST_PERSON_EYE_HEIGHT,
   getSceneDefaultDistance,
@@ -53,6 +52,7 @@ import {
   setCinematicHoldActive,
   setCinematicPresentationMode,
   isCinematicHoldActive,
+  isFirstPersonMode,
 } from './cinematicPresentation';
 import { isInDialogueInteraction } from './applyCameraFrame';
 import { resetDialogueCameraDrift } from './dialogueCameraDrift';
@@ -254,7 +254,7 @@ export function computeExplorationCameraSnap(
   lookAt: Vector3;
   fov: number;
 } {
-  if (FIRST_PERSON_ENABLED && !forceThirdPerson) {
+  if (isFirstPersonMode() && !forceThirdPerson) {
     const pitch = pitchOverride ?? 0;
     const eyeY = playerPos.y + FIRST_PERSON_EYE_HEIGHT;
     const position = new Vector3(playerPos.x, eyeY, playerPos.z);
@@ -343,17 +343,17 @@ export function initializeCameraSubsystems(runtime: CameraRuntimeRefs, sceneId: 
   const config = getSceneConfig(sceneId);
   const spawn = config.spawnPoint;
   const playerYaw = config.initialRotation ?? 0;
-  const initPitch = FIRST_PERSON_ENABLED ? 0 : 0.3;
-  const initYaw = FIRST_PERSON_ENABLED ? playerYaw : (config.initialRotation ?? 0) + Math.PI;
-  const initDist = FIRST_PERSON_ENABLED ? 0 : DEFAULT_DISTANCE;
-  const initPos = FIRST_PERSON_ENABLED
+  const initPitch = isFirstPersonMode() ? 0 : 0.3;
+  const initYaw = isFirstPersonMode() ? playerYaw : (config.initialRotation ?? 0) + Math.PI;
+  const initDist = isFirstPersonMode() ? 0 : DEFAULT_DISTANCE;
+  const initPos = isFirstPersonMode()
     ? new Vector3(spawn[0], spawn[1] + FIRST_PERSON_EYE_HEIGHT, spawn[2])
     : new Vector3(
         spawn[0] + Math.sin(initYaw) * Math.cos(initPitch) * initDist,
         spawn[1] + LOOK_HEIGHT + Math.sin(initPitch) * initDist,
         spawn[2] + Math.cos(initYaw) * Math.cos(initPitch) * initDist,
       );
-  const initLook = FIRST_PERSON_ENABLED
+  const initLook = isFirstPersonMode()
     ? initPos.clone().add(new Vector3(Math.sin(initYaw), Math.sin(initPitch), Math.cos(initYaw)))
     : new Vector3(spawn[0], spawn[1] + LOOK_HEIGHT, spawn[2]);
 
@@ -371,7 +371,7 @@ export function initializeCameraSubsystems(runtime: CameraRuntimeRefs, sceneId: 
   subsystems.combat.current = createCombatCameraState();
   subsystems.transition.current = createSceneTransitionState();
   runtime.prevPlayerPos.current.set(spawn[0], spawn[1], spawn[2]);
-  orbit.currentSceneFov.current = FIRST_PERSON_ENABLED ? FIRST_PERSON_FOV : getSceneSpecificFov(sceneId);
+  orbit.currentSceneFov.current = isFirstPersonMode() ? FIRST_PERSON_FOV : getSceneSpecificFov(sceneId);
   runtime.cameraState.current = { mode: 'exploration', params: { sceneId } };
 
   const cam = runtime.camera.current as PerspectiveCamera;
@@ -442,13 +442,13 @@ export function resetCameraForSceneChange(
   // the engine layer free of store imports. (Task 3-D M1.)
   const spawn = playerPosition ?? config.spawnPoint;
   const playerYaw = config.initialRotation ?? 0;
-  const cameraYaw = FIRST_PERSON_ENABLED ? playerYaw : playerYaw + Math.PI;
-  const initPitch = FIRST_PERSON_ENABLED ? 0 : 0.3;
+  const cameraYaw = isFirstPersonMode() ? playerYaw : playerYaw + Math.PI;
+  const initPitch = isFirstPersonMode() ? 0 : 0.3;
   const { orbit, subsystems } = runtime;
 
   orbit.yaw.current = cameraYaw;
   orbit.pitch.current = initPitch;
-  const sceneDist = FIRST_PERSON_ENABLED ? 0 : getSceneDefaultDistance(sceneId);
+  const sceneDist = isFirstPersonMode() ? 0 : getSceneDefaultDistance(sceneId);
   orbit.distance.current = sceneDist;
   orbit.interactionDistance.current = sceneDist;
   runtime.livePlayerRotation.current = playerYaw;
@@ -456,20 +456,20 @@ export function resetCameraForSceneChange(
   orbit.initialized.current = false;
 
   if (subsystems.spring.current) {
-    const newCamPos = FIRST_PERSON_ENABLED
+    const newCamPos = isFirstPersonMode()
       ? new Vector3(spawn[0], spawn[1] + FIRST_PERSON_EYE_HEIGHT, spawn[2])
       : new Vector3(
           spawn[0] + Math.sin(cameraYaw) * Math.cos(initPitch) * sceneDist,
           spawn[1] + LOOK_HEIGHT + Math.sin(initPitch) * sceneDist,
           spawn[2] + Math.cos(cameraYaw) * Math.cos(initPitch) * sceneDist,
         );
-    const newLookAt = FIRST_PERSON_ENABLED
+    const newLookAt = isFirstPersonMode()
       ? newCamPos.clone().add(new Vector3(Math.sin(cameraYaw), Math.sin(initPitch), Math.cos(cameraYaw)))
       : new Vector3(spawn[0], spawn[1] + LOOK_HEIGHT, spawn[2]);
     subsystems.spring.current.position.copy(newCamPos);
     subsystems.spring.current.velocity.set(0, 0, 0);
     subsystems.spring.current.lookAt.copy(newLookAt);
-    subsystems.spring.current.fov = FIRST_PERSON_ENABLED ? FIRST_PERSON_FOV : getSceneSpecificFov(sceneId);
+    subsystems.spring.current.fov = isFirstPersonMode() ? FIRST_PERSON_FOV : getSceneSpecificFov(sceneId);
     subsystems.spring.current.roll = 0;
   }
 
@@ -485,7 +485,7 @@ export function resetCameraForSceneChange(
   runtime.prevPlayerPos.current.set(spawn[0], spawn[1], spawn[2]);
   runtime.lookAheadOffset.current.set(0, 0, 0);
   runtime.prevVelocitySmooth.current.set(0, 0, 0);
-  orbit.currentSceneFov.current = FIRST_PERSON_ENABLED ? FIRST_PERSON_FOV : getSceneSpecificFov(sceneId);
+  orbit.currentSceneFov.current = isFirstPersonMode() ? FIRST_PERSON_FOV : getSceneSpecificFov(sceneId);
 }
 
 export function disposeFollowCamera(runtime: CameraRuntimeRefs, sceneId: SceneId): void {
@@ -623,7 +623,7 @@ export function processCinematicFreezeFrame(
 
 export function processIntroWakeFrame(runtime: CameraRuntimeRefs, sceneId: SceneId): void {
   const state = runtime.cameraState.current;
-  if (state.mode !== 'intro_wake' || FIRST_PERSON_ENABLED) return;
+  if (state.mode !== 'intro_wake' || isFirstPersonMode()) return;
 
   const { orbit } = runtime;
   const elapsed = runtime.time.current - state.startedAt;
@@ -765,17 +765,16 @@ export function subscribeCameraEventHub(options: CameraEventHubOptions): () => v
   }));
 
   unsubs.push(eventBus.on('camera:look_toward', ({ x, z }) => {
-    if (FIRST_PERSON_ENABLED) return;
     const playerPos = runtime.livePlayerPosition.current;
     const dx = x - playerPos.x;
     const dz = z - playerPos.z;
     if (dx * dx + dz * dz < 0.01) return;
     const faceYaw = Math.atan2(dx, dz);
-    runtime.orbit.yaw.current = faceYaw + Math.PI;
+    runtime.orbit.yaw.current = faceYaw + (isFirstPersonMode() ? 0 : Math.PI);
   }));
 
   unsubs.push(eventBus.on('camera:intro_wake', () => {
-    if (FIRST_PERSON_ENABLED) return;
+    if (isFirstPersonMode()) return;
     cancelInFlightSceneTransition(runtime, sceneId);
     dispatchCameraState(runtime, { type: 'intro_wake', time: runtime.time.current }, sceneId);
 
