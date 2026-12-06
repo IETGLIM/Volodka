@@ -11,7 +11,7 @@ import {
   stickToVirtualMovement,
 } from '@/engine/input/gamepad';
 import { setPendingGamepadOrbit } from '@/engine/input/gamepadCamera';
-import { toggleExplorationPerspective } from '@/engine/camera/cinematicPresentation';
+import { isFirstPersonMode, toggleExplorationPerspective } from '@/engine/camera/cinematicPresentation';
 import { fireInteractPress } from '@/engine/input/fireInteractPress';
 import { isNarrativeMovementLocked } from '@/shared/exploreHubNodes';
 import { isEncounterPresentationActive } from '@/engine/combat/encounterPresentation';
@@ -80,8 +80,9 @@ function shouldBlockZoom(mode: GamePhase): boolean {
   // Session 12-B: block zoom during any active cinematic timeline. The
   // `mode !== 'exploration'` check already covers 'intro' (intro is a
   // distinct phase), so we only add isCinematicTimelineActive() here.
+  const firstPersonCombat = mode === 'combat' && isFirstPersonMode();
   if (
-    mode !== 'exploration'
+    (mode !== 'exploration' && !firstPersonCombat)
     || isNarrativeMovementLocked(showStoryOverlay, currentNodeId)
     || isCinematicTimelineActive()
   ) return true;
