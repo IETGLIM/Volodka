@@ -294,10 +294,14 @@ export function applyExplorationSnap(
   forceThirdPerson = false,
   resetInitialized = false,
   preserveSpring = false,
+  playerRotationOverride?: number,
 ): void {
+  if (playerRotationOverride !== undefined) {
+    runtime.livePlayerRotation.current = playerRotationOverride;
+  }
   const snap = computeExplorationCameraSnap(
     runtime.livePlayerPosition.current,
-    runtime.livePlayerRotation.current,
+    playerRotationOverride ?? runtime.livePlayerRotation.current,
     sceneId,
     pitchOverride,
     forceThirdPerson,
@@ -740,7 +744,7 @@ export function subscribeCameraEventHub(options: CameraEventHubOptions): () => v
     }
   }));
 
-  unsubs.push(eventBus.on('camera:recenter', () => {
+  unsubs.push(eventBus.on('camera:recenter', ({ playerRotation }) => {
     cancelInFlightSceneTransition(runtime, sceneId);
     // Session 12-B: when a `camera:ease_back` is pending (emitted by
     // setCinematicPresentationMode('third_person', { easeMs }) just before
@@ -749,7 +753,7 @@ export function subscribeCameraEventHub(options: CameraEventHubOptions): () => v
     // set by the `camera:ease_back` subscription below — we consume it here
     // (clear-on-read) so subsequent recenter events behave normally.
     const preserveSpring = consumeEaseBackPending();
-    applyExplorationSnap(runtime, sceneId, undefined, false, true, preserveSpring);
+    applyExplorationSnap(runtime, sceneId, undefined, false, true, preserveSpring, playerRotation);
     dispatchCameraState(runtime, { type: 'recenter' }, sceneId);
   }));
 
