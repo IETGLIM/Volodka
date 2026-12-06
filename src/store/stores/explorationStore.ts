@@ -14,3 +14,8 @@ export function getLivePlayerPosition(): [number, number, number] {
 export function getLiveCurrentSceneId() {
   return useExplorationStore.getState().exploration.currentSceneId;
 }
+
+/** Live player heading — reads the authoritative exploration slice without facade lag. */
+export function getLivePlayerRotation(): number {
+  return useExplorationStore.getState().exploration.playerRotation;
+}
