@@ -714,7 +714,7 @@ export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle
   const { mode } = useOrchestratorShell();
   const perspective = useCinematicPresentationMode();
   const toggle = useCallback(() => {
-    if (mode !== 'exploration' || getGameSnapshot().showStoryOverlay || isInteractionLocked() || isGameplayOverlayLocomotionLocked()) return;
+    if ((mode !== 'exploration' && mode !== 'combat') || getGameSnapshot().showStoryOverlay || isInteractionLocked() || isGameplayOverlayLocomotionLocked()) return;
     toggleExplorationPerspective();
   }, [mode]);
 
