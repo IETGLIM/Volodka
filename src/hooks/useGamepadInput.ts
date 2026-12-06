@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type Dispatch, type MutableRefObject } from 'react';
 import { getInteractionState } from '@/components/3d/InteractionSystemBridge';
+import { isInteractionLocked } from '@/engine/interaction/interactionSession';
 import { InteractionState } from '@/engine/interaction/interactionMachine';
 import {
   GAMEPAD,
@@ -171,7 +172,7 @@ export function useGamepadInput({
           frame.buttons[GAMEPAD.RS] ?? false,
           previousButtonsRef,
         );
-        if (perspectivePressed && mode === 'exploration' && panelCount === 0 && !blockOrbit) {
+        if (perspectivePressed && mode === 'exploration' && panelCount === 0 && !blockOrbit && !isInteractionLocked()) {
           toggleExplorationPerspective();
         }
 
