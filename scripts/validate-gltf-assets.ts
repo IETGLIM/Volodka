@@ -59,7 +59,7 @@ function readGlbJson(file: string): Record<string, any> | null {
   // GLB JSON chunk type = ASCII "JSON" (0x4E4F534A).
   if (jsonType !== 0x4e4f534a || 20 + jsonLength > data.length) return null;
   try {
-    return JSON.parse(data.toString('utf8', 20, 20 + jsonLength).replace(/\\0+\\s*$/, '')) as Record<string, any>;
+    return JSON.parse(data.toString('utf8', 20, 20 + jsonLength).replace(/\0+\s*$/, '')) as Record<string, any>;
   } catch {
     return null;
   }
