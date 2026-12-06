@@ -92,6 +92,14 @@ describe('generateColliders perimeter dedup', () => {
     expect(walls).toHaveLength(0);
   });
 
+  it('aligns the corridor shoe-rack collider with its visual placement', () => {
+    const rack = SCENE_DEFINITIONS.volodka_corridor.obstacles.find(
+      (obstacle) => obstacle.name === 'corridor_shoe_rack',
+    );
+    expect(rack?.position).toEqual([-2.65, 0.35, 5.5]);
+    expect(rack?.size).toEqual([0.25, 0.35, 0.2]);
+  });
+
   it('keeps interior obstacles untouched', () => {
     const def = SCENE_DEFINITIONS.volodka_room;
     const { obstacles } = generateColliders(def);
