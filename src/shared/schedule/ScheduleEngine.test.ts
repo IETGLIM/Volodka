@@ -111,6 +111,29 @@ describe('ScheduleEngine scene variant integration', () => {
     expect(getNPCsInScene('cafe_evening', 23, bridgeHeard)).not.toContain('albert');
   });
 
+  it('keeps Maria on the night street until the chip conversation is complete', () => {
+    const act1Base: ScheduleContext = {
+      ...BASE_CTX,
+      currentAct: 1,
+    };
+    const nightCityActive: ScheduleContext = {
+      ...act1Base,
+      playerFlags: { night_city_call_started: true },
+    };
+    const connectionComplete: ScheduleContext = {
+      ...act1Base,
+      playerFlags: {
+        night_city_call_started: true,
+        maria_connection_done: true,
+      },
+    };
+
+    expect(getNPCsInScene('street_night', 2, act1Base)).not.toContain('maria');
+    expect(getNPCsInScene('street_night', 2, nightCityActive)).toContain('maria');
+    expect(getNPCsInScene('street_night', 23, nightCityActive)).toContain('maria');
+    expect(getNPCsInScene('street_night', 2, connectionComplete)).not.toContain('maria');
+  });
+
   it('places Zeka on factory_roof during act 6 lookout', () => {
     const act6Ctx: ScheduleContext = {
       ...BASE_CTX,

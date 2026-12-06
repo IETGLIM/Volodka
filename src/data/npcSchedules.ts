@@ -810,6 +810,22 @@ export const ACT_SCHEDULE_OVERRIDES: ActScheduleOverride[] = [
     ],
   },
 
+  /* ── Act 1: Maria remains on the night street until the chip conversation is complete ──
+   * The evening transition starts the night-city chapter; keep its key encounter
+   * reachable even if the player explores for several in-game hours first.
+   */
+  {
+    id: 'override_maria_act1_night_city_call',
+    npcId: 'maria',
+    minAct: 1,
+    maxAct: 1,
+    requiredFlags: ['night_city_call_started'],
+    excludedFlags: ['maria_connection_done'],
+    entries: [
+      { startHour: 0, endHour: 24, sceneId: 'street_night', position: [-3.0, 0, 2.0], activity: 'walk' },
+    ],
+  },
+
   /* ── Act 3: Zarema arrested → held in guild detention (until rescued) ── */
   {
     id: 'override_zarema_act3_captured',

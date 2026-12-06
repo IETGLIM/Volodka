@@ -598,7 +598,10 @@ export const STORY_NODES_ACT1_EXTENDED: Record<string, StoryNode> = {
     musicCue: 'mystery',
     // StoryRenderer first synchronizes this node's sceneId (volodka_room),
     // then advances the clock. The cutscene controller waits for that scene.
-    effects: [{ type: 'setTimeOfDay', hour: 21 }],
+    effects: [
+      { type: 'setTimeOfDay', hour: 21 },
+      { type: 'setFlag', flag: 'night_city_call_started', flagValue: true },
+    ],
     choices: [
       {
         text: 'Выйти — посмотреть, что скрывает ночной город',
@@ -650,18 +653,19 @@ export const STORY_NODES_ACT1_EXTENDED: Record<string, StoryNode> = {
     guidanceHint: 'Стих уже с тобой — зайди в «Синюю яму» или поговори с Викторией ещё раз.',
     guidanceObjectiveType: 'visit_location',
     guidanceSceneLabel: 'Кафе',
-    effects: [
-      { type: 'collectPoem', poemId: 'poem_6' },
-      { type: 'setFlag', flag: 'read_maria_poem', flagValue: true },
-      { type: 'setFlag', flag: 'maria_introduced', flagValue: true },
-      { type: 'triggerQuest', questId: 'chip_cafe_clearance' },
-    ],
+    // Accepting the chip opens the poem, but the connection is only recorded
+    // when the player chooses how to respond. This keeps Maria present during
+    // the scene and lets a deferred player return to her later.
+    effects: [],
     choices: [
       {
         text: 'Зайти в кафе «Синяя яма»',
         next: 'cafe_enter',
         goldenPath: true,
         effects: [
+          { type: 'collectPoem', poemId: 'poem_6' },
+          { type: 'setFlag', flag: 'read_maria_poem', flagValue: true },
+          { type: 'setFlag', flag: 'maria_introduced', flagValue: true },
           { type: 'addKarma', value: 2 },
           { type: 'addSkill', skill: 'empathy', value: 1 },
           { type: 'setFlag', flag: 'chip_cafe_returned', flagValue: true },
@@ -672,6 +676,9 @@ export const STORY_NODES_ACT1_EXTENDED: Record<string, StoryNode> = {
         text: 'Остаться на улице — переварить строки',
         next: 'street_bench',
         effects: [
+          { type: 'collectPoem', poemId: 'poem_6' },
+          { type: 'setFlag', flag: 'read_maria_poem', flagValue: true },
+          { type: 'setFlag', flag: 'maria_introduced', flagValue: true },
           { type: 'addStat', stat: 'stress', value: -2 },
           { type: 'addSkill', skill: 'writing', value: 1 },
         ],
