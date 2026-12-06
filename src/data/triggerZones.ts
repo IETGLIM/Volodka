@@ -479,7 +479,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'corridor_room_door',
     sceneId: 'volodka_corridor',
-    position: [0, 0, 7.3],
+    position: [0, 0, 8.3],
     size: [1.2, 2.2, 0.5],
     enterToast: 'Твоя комната.',
     linkedStoryNodeId: 'go_home',
@@ -7482,11 +7482,11 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     // FIX P2-CORR-B4: zone was [2.0,1.5,6.0] — floating mid-air 0.85m off the mailbox bank,
     // no plate mesh, unreachable (d=1.5 > range 1.2). The scratched «14» plate now hangs on
-    // the wall beside Volodka's room door (VolodkaCorridorVisual, [0.62,1.45,7.94]); zone
-    // re-seated at [0.62,1.25,7.85]: player at the door → d≈1.29 < range 1.35.
+    // the wall beside Volodka's room door (VolodkaCorridorVisual, [0.62,1.45,8.94]); zone
+    // re-seated at [0.62,1.25,8.85]: player at the door → d≈1.29 < range 1.35.
     id: 'ws20b_scratched_doorplate',
     sceneId: 'volodka_corridor',
-    position: [0.62, 1.25, 7.85],
+    position: [0.62, 1.25, 8.85],
     size: [0.7, 0.5, 0.5],
     interactionType: 'examine',
     interactionLabel: 'Осмотреть табличку',

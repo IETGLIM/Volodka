@@ -4,7 +4,7 @@
 import { Suspense, useRef, useEffect, useMemo, type MutableRefObject } from 'react';
 import { CANONICAL_SHADOW_BIAS, CANONICAL_SHADOW_NORMAL_BIAS } from '@/components/3d/Lighting';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
-import { BoxGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Group, MathUtils, PlaneGeometry, PointLight, RepeatWrapping, SphereGeometry, Vector3 } from 'three';
+import { BoxGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Group, MathUtils, PlaneGeometry, PointLight, RepeatWrapping, SphereGeometry, SRGBColorSpace, Vector3 } from 'three';
 import { getSharedStandardMaterial } from '@/engine/three/moduleMaterialRegistry';
 import { useGameStore } from '@/store/gameStore';
 import { eventBus } from '@/engine/EventBus';
@@ -22,12 +22,12 @@ interface VolodkaCorridorVisualProps {
   livePlayerPositionRef?: MutableRefObject<Vector3>;
 }
 
-/** Communal corridor (6×16×3m) — matches sceneDefinition physics bounds */
+/** Communal corridor (6×18×3m) — matches sceneDefinition physics bounds */
 /* ─── Shared geometries (module-level, reused across renders) ─── */
 
-const geo_pln_1 = new PlaneGeometry(6, 16);
-const geo_pln_2 = new PlaneGeometry(1.4, 14);
-const geo_pln_3 = new PlaneGeometry(16, 3);
+const geo_pln_1 = new PlaneGeometry(6, 18);
+const geo_pln_2 = new PlaneGeometry(1.4, 16);
+const geo_pln_3 = new PlaneGeometry(18, 3);
 const geo_pln_4 = new PlaneGeometry(6, 3);
 const geo_box_5 = new BoxGeometry(0.5, 0.7, 0.4);
 const geo_box_6 = new BoxGeometry(0.48, 0.03, 0.38);
@@ -73,7 +73,7 @@ const geo_cyl_45 = new CylinderGeometry(0.005, 0.005, 0.06, 4);
 const geo_cyl_46 = new CylinderGeometry(0.005, 0.005, 0.03, 4);
 const geo_box_47 = new BoxGeometry(0.06, 0.5, 0.015);
 const geo_pln_48 = new PlaneGeometry(0.8, 0.5);
-const geo_cyl_49 = new CylinderGeometry(0.025, 0.025, 16, 8);
+const geo_cyl_49 = new CylinderGeometry(0.025, 0.025, 18, 8);
 const geo_box_50 = new BoxGeometry(0.04, 0.06, 0.04);
 const geo_cyl_51 = new CylinderGeometry(0.04, 0.04, 0.02, 6);
 const geo_box_52 = new BoxGeometry(0.08, 0.01, 0.01);
@@ -232,7 +232,7 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
   );
 
   const W = 6;
-  const D = 16;
+  const D = 18;
   const H = 3;
 
   const flickerLightRef = useRef<PointLight>(null);
@@ -550,7 +550,7 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
       {/* FIX P2-CORR-B4: ws20b_scratched_doorplate zone sat at [2.0,1.5,6.0] — floating 0.85m
           off the mailbox bank, unreachable (d=1.5 > range 1.2), and no plate mesh existed.
           The plate now hangs on the wall beside Volodka's room door (unit 34 scratched over
-          → 14); zone re-seated at [0.62,1.25,7.85] (reachable: d≈1.29 < range 1.35). */}
+          → 14); zone re-seated at [0.62,1.25,8.85] (reachable: d≈1.29 < range 1.35). */}
       <group position={[0.62, 1.45, D / 2 - 0.06]}>
         <mesh geometry={geo_box_65} material={mat_33} />
         {/* scratch diagonal — the ghost of the «3» under the «1» */}
@@ -793,27 +793,51 @@ function createCorridorFloorTexture(): CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#5a4a40';
+  // Worn communal-apartment linoleum: small stone-like tiles, dark grout,
+  // uneven polish and years of foot traffic. Deterministic marks keep the
+  // material stable between scene mounts and avoid Math.random texture churn.
+  ctx.fillStyle = '#51463f';
   ctx.fillRect(0, 0, size, size);
+  const tile = 64;
+  for (let y = 0; y < size; y += tile) {
+    for (let x = 0; x < size; x += tile) {
+      const index = (x / tile) + (y / tile) * 8;
+      const shade = 76 + ((index * 17) % 15);
+      ctx.fillStyle = `rgb(${shade},${Math.round(shade * 0.86)},${Math.round(shade * 0.76)})`;
+      ctx.fillRect(x + 2, y + 2, tile - 4, tile - 4);
+      ctx.fillStyle = 'rgba(24,18,16,0.18)';
+      ctx.fillRect(x + 3, y + 3, tile - 6, 2);
+      ctx.fillRect(x + 3, y + 3, 2, tile - 6);
+      ctx.fillStyle = 'rgba(230,210,185,0.035)';
+      ctx.fillRect(x + 5, y + 5, tile - 10, 1);
+    }
+  }
 
-  // Tile pattern
-  ctx.strokeStyle = '#4a3a30';
-  ctx.lineWidth = 1;
-  for (let i = 0; i < size; i += 32) {
+  // Fine abrasion and scuffs, fixed pseudo-random coordinates.
+  for (let i = 0; i < 180; i++) {
+    const x = (i * 73 + (i % 7) * 19) % size;
+    const y = (i * 131 + (i % 11) * 23) % size;
+    ctx.strokeStyle = i % 3 === 0 ? 'rgba(20,16,14,0.12)' : 'rgba(225,205,180,0.07)';
+    ctx.lineWidth = i % 5 === 0 ? 2 : 1;
     ctx.beginPath();
-    ctx.moveTo(0, i);
-    ctx.lineTo(size, i);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i, size);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 4 + (i % 17), y + ((i % 5) - 2));
     ctx.stroke();
   }
 
+  const trafficWear = ctx.createRadialGradient(size * 0.5, size * 0.52, 18, size * 0.5, size * 0.52, size * 0.48);
+  trafficWear.addColorStop(0, 'rgba(190,160,130,0.12)');
+  trafficWear.addColorStop(0.65, 'rgba(80,60,48,0.04)');
+  trafficWear.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = trafficWear;
+  ctx.fillRect(0, 0, size, size);
+
   const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
   tex.wrapS = RepeatWrapping;
   tex.wrapT = RepeatWrapping;
-  tex.repeat.set(3, 9);
+  tex.anisotropy = 8;
+  tex.repeat.set(3, 10);
   return tex;
 }
 
@@ -824,29 +848,51 @@ function createCorridorCarpetTexture(): CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#6a3a30';
+  // Old burgundy runner with a woven centre and restrained double border.
+  ctx.fillStyle = '#542b2a';
   ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#6a3933';
+  ctx.fillRect(12, 0, size - 24, size);
+  ctx.fillStyle = '#3b2225';
+  ctx.fillRect(18, 0, 3, size);
+  ctx.fillRect(size - 21, 0, 3, size);
+  ctx.fillStyle = 'rgba(190,135,105,0.32)';
+  ctx.fillRect(25, 0, 2, size);
+  ctx.fillRect(size - 27, 0, 2, size);
 
-  ctx.strokeStyle = '#5a2a22';
-  ctx.lineWidth = 2;
-  for (let i = 0; i < size; i += 24) {
+  for (let y = 0; y < size; y += 12) {
+    ctx.strokeStyle = y % 24 === 0 ? 'rgba(35,18,20,0.22)' : 'rgba(210,160,125,0.09)';
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(0, i);
-    ctx.lineTo(size, i);
+    ctx.moveTo(28, y);
+    ctx.lineTo(size - 28, y);
     ctx.stroke();
   }
-
-  ctx.globalAlpha = 0.15;
-  for (let i = 0; i < 30; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#8a4a38' : '#4a2218';
-    ctx.fillRect(Math.random() * size, Math.random() * size, 8, 8);
+  for (let y = 10; y < size; y += 32) {
+    for (let x = 34; x < size - 30; x += 32) {
+      const offset = ((x / 32 + y / 32) % 2) * 4;
+      ctx.fillStyle = 'rgba(35,18,20,0.12)';
+      ctx.fillRect(x + offset, y, 3, 7);
+      ctx.fillStyle = 'rgba(205,150,120,0.08)';
+      ctx.fillRect(x + offset + 5, y + 2, 2, 5);
+    }
   }
-  ctx.globalAlpha = 1;
+
+  // Flattened pile and edge wear, not a clean showroom rug.
+  const wear = ctx.createLinearGradient(0, 0, size, 0);
+  wear.addColorStop(0, 'rgba(15,10,12,0.2)');
+  wear.addColorStop(0.18, 'rgba(15,10,12,0)');
+  wear.addColorStop(0.82, 'rgba(15,10,12,0)');
+  wear.addColorStop(1, 'rgba(15,10,12,0.2)');
+  ctx.fillStyle = wear;
+  ctx.fillRect(0, 0, size, size);
 
   const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
   tex.wrapS = RepeatWrapping;
   tex.wrapT = RepeatWrapping;
-  tex.repeat.set(1, 8);
+  tex.anisotropy = 8;
+  tex.repeat.set(1, 9);
   return tex;
 }
 
@@ -857,22 +903,67 @@ function createCorridorWallTexture(): CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#3a3540';
+  // Faded patterned wallpaper above a scuffed painted dado. The repeated
+  // geometry gives the long hallway a lived-in residential identity.
+  ctx.fillStyle = '#3b3540';
   ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#49414a';
+  ctx.fillRect(0, 0, size, 292);
 
-  // Subtle wear marks
-  ctx.globalAlpha = 0.06;
-  for (let i = 0; i < 20; i++) {
-    const x = Math.random() * size;
-    const y = Math.random() * size;
-    ctx.fillStyle = Math.random() > 0.5 ? '#4a4550' : '#2a2530';
-    ctx.fillRect(x, y, Math.random() * 40 + 5, Math.random() * 20 + 5);
+  // Fine vertical paper grain and a restrained repeating diamond motif.
+  for (let x = 0; x < size; x += 8) {
+    ctx.fillStyle = x % 16 === 0 ? 'rgba(210,190,175,0.035)' : 'rgba(20,16,24,0.025)';
+    ctx.fillRect(x, 0, 1, 292);
   }
-  ctx.globalAlpha = 1.0;
+  for (let y = 24; y < 292; y += 48) {
+    for (let x = 24; x < size; x += 48) {
+      ctx.strokeStyle = 'rgba(210,190,180,0.075)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 5);
+      ctx.lineTo(x + 5, y);
+      ctx.lineTo(x, y + 5);
+      ctx.lineTo(x - 5, y);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(35,28,38,0.09)';
+      ctx.fillRect(x - 1, y - 1, 2, 2);
+    }
+  }
+
+  // Lower wall: old muted plum paint with a worn chair rail and baseboard.
+  ctx.fillStyle = '#302b32';
+  ctx.fillRect(0, 300, size, 212);
+  ctx.fillStyle = '#66534b';
+  ctx.fillRect(0, 296, size, 4);
+  ctx.fillStyle = 'rgba(220,190,160,0.12)';
+  ctx.fillRect(0, 296, size, 1);
+  ctx.fillStyle = '#211e25';
+  ctx.fillRect(0, 504, size, 8);
+  ctx.fillStyle = 'rgba(160,130,110,0.18)';
+  ctx.fillRect(0, 504, size, 1);
+
+  // Water marks and rubbed corners, deterministic and subtle.
+  for (let i = 0; i < 24; i++) {
+    const x = (i * 89 + 31) % size;
+    const y = (i * 67 + 43) % 288;
+    const w = 8 + (i % 5) * 7;
+    const h = 12 + (i % 7) * 5;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(25,20,28,0.10)' : 'rgba(205,180,155,0.055)';
+    ctx.fillRect(x, y, w, h);
+  }
+  for (let i = 0; i < 18; i++) {
+    const x = (i * 113 + 17) % size;
+    const y = 320 + ((i * 47) % 176);
+    ctx.fillStyle = 'rgba(12,10,14,0.12)';
+    ctx.fillRect(x, y, 3 + (i % 4) * 2, 5 + (i % 6) * 4);
+  }
 
   const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
   tex.wrapS = RepeatWrapping;
   tex.wrapT = RepeatWrapping;
-  tex.repeat.set(2, 5);
+  tex.anisotropy = 8;
+  tex.repeat.set(2, 6);
   return tex;
 }
