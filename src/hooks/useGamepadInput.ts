@@ -10,6 +10,7 @@ import {
   stickToVirtualMovement,
 } from '@/engine/input/gamepad';
 import { setPendingGamepadOrbit } from '@/engine/input/gamepadCamera';
+import { toggleExplorationPerspective } from '@/engine/camera/cinematicPresentation';
 import { fireInteractPress } from '@/engine/input/fireInteractPress';
 import { isNarrativeMovementLocked } from '@/shared/exploreHubNodes';
 import { isEncounterPresentationActive } from '@/engine/combat/encounterPresentation';
@@ -161,6 +162,17 @@ export function useGamepadInput({
           } else {
             dispatchKey('Escape', 'Escape');
           }
+        }
+
+        // Right-stick click (R3) is the gamepad equivalent of the V key / HUD view button.
+        const perspectivePressed = consumeButtonPress(
+          padIdx,
+          GAMEPAD.RS,
+          frame.buttons[GAMEPAD.RS] ?? false,
+          previousButtonsRef,
+        );
+        if (perspectivePressed && mode === 'exploration' && panelCount === 0 && !blockOrbit) {
+          toggleExplorationPerspective();
         }
 
         if (consumeButtonPress(padIdx, GAMEPAD.Y, frame.buttons[GAMEPAD.Y] ?? false, previousButtonsRef)) {
