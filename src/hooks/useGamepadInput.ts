@@ -11,7 +11,7 @@ import {
   stickToVirtualMovement,
 } from '@/engine/input/gamepad';
 import { setPendingGamepadOrbit } from '@/engine/input/gamepadCamera';
-import { isFirstPersonMode, toggleExplorationPerspective } from '@/engine/camera/cinematicPresentation';
+import { toggleExplorationPerspective } from '@/engine/camera/cinematicPresentation';
 import { fireInteractPress } from '@/engine/input/fireInteractPress';
 import { isNarrativeMovementLocked } from '@/shared/exploreHubNodes';
 import { isEncounterPresentationActive } from '@/engine/combat/encounterPresentation';
@@ -77,11 +77,11 @@ function shouldBlockOrbit(mode: GamePhase): boolean {
 
 function shouldBlockZoom(mode: GamePhase): boolean {
   const { showStoryOverlay, currentNodeId } = getUIStoreState();
-  // Zoom is available in exploration and selected first-person combat;
-  // intro, dialogue and active cinematic timelines keep camera ownership.
-  const firstPersonCombat = mode === 'combat' && isFirstPersonMode();
+  // Keep gamepad zoom consistent with mouse wheel and touch pinch:
+  // both exploration and combat allow camera zoom in either perspective.
+  // Intro, dialogue and active cinematic timelines retain camera ownership.
   if (
-    (mode !== 'exploration' && !firstPersonCombat)
+    (mode !== 'exploration' && mode !== 'combat')
     || isNarrativeMovementLocked(showStoryOverlay, currentNodeId)
     || isCinematicTimelineActive()
   ) return true;
