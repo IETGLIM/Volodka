@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { CanvasTexture, Group, MathUtils, MeshStandardMaterial } from 'three';
+import { CanvasTexture, Group, MathUtils, Mesh, MeshStandardMaterial } from 'three';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { useGameStore } from '@/store/gameStore';
 import { eventBus } from '@/engine/EventBus';
@@ -12,6 +12,7 @@ export interface VolodkaRoomAnimationRefs {
   zabbixAlertRef: React.RefObject<MeshStandardMaterial | null>;
   roomDoorRef: React.RefObject<Group | null>;
   bedBlanketRef: React.RefObject<Group | null>;
+  bedBlanketMeshRef: React.RefObject<Mesh | null>;
   roomWardrobeDoorRef: React.RefObject<Group | null>;
   keyboardGroupRef: React.RefObject<Group | null>;
   mouseGroupRef: React.RefObject<Group | null>;
@@ -26,6 +27,8 @@ export function useVolodkaRoomAnimations(refs: VolodkaRoomAnimationRefs): void {
   const mouseBaseRotationZRef = useRef<number | null>(null);
   const blanketProgressRef = useRef(0);
   const blanketTargetRef = useRef(0);
+  const blanketBaseVerticesRef = useRef<Float32Array | null>(null);
+  const blanketShapeProgressRef = useRef(-1);
 
   useEffect(() => {
     const unsub = eventBus.on('object:interact', (payload) => {
@@ -85,8 +88,32 @@ export function useVolodkaRoomAnimations(refs: VolodkaRoomAnimationRefs): void {
       const blend = 1 - Math.exp(-delta * 2.8);
       blanketProgressRef.current = MathUtils.lerp(blanketProgressRef.current, blanketTargetRef.current, blend);
       const progress = blanketProgressRef.current;
-      // A restrained slide off the mattress edge; the cloth geometry itself
-      // supplies the folds, so the whole blanket never behaves like a rigid box.
+      // The sheet changes shape while it slips: its free edge gathers into
+      // soft folds instead of translating as one rigid, perfectly planar slab.
+      const cloth = refs.bedBlanketMeshRef.current;
+      if (cloth && Math.abs(progress - blanketShapeProgressRef.current) > 0.001) {
+        const position = cloth.geometry.attributes.position;
+        const vertices = position.array as Float32Array;
+        if (!blanketBaseVerticesRef.current || blanketBaseVerticesRef.current.length !== vertices.length) {
+          blanketBaseVerticesRef.current = vertices.slice();
+        }
+        const base = blanketBaseVerticesRef.current;
+        for (let i = 0; i < position.count; i++) {
+          const offset = i * 3;
+          const x = base[offset];
+          const y = base[offset + 1];
+          const edge = Math.min(1, Math.abs(y) / 0.86);
+          const side = Math.min(1, Math.abs(x) / 0.67);
+          const gather = Math.pow(edge, 2.4) * progress;
+          const folds = Math.sin(y * 17 + x * 8 + progress * 5) * 0.018 * gather
+            + Math.sin(y * 29 - x * 11) * 0.009 * gather;
+          const liftedHem = 0.045 * Math.pow(side, 2.2) * progress;
+          vertices[offset + 2] = base[offset + 2] - 0.055 * gather + folds + liftedHem;
+        }
+        position.needsUpdate = true;
+        cloth.geometry.computeVertexNormals();
+        blanketShapeProgressRef.current = progress;
+      }
       blanket.position.x = 1.78 - 0.38 * progress;
       blanket.position.y = 0.625 - 0.025 * progress + 0.025 * Math.sin(progress * Math.PI);
       blanket.position.z = 2.05 + 0.18 * progress;
