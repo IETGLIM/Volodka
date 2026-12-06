@@ -61,10 +61,15 @@ describe('generateBoundaryWallSegments', () => {
     expect(backstopsOnSide(segments, 'right')).toHaveLength(3);
   });
 
-  it('derives narrow walkable bounds from floor colliders (volodka_corridor)', () => {
+  it('derives walkable bounds from full floor collider half-extents (volodka_corridor)', () => {
     const bounds = getSceneWalkableBounds(SCENE_DEFINITIONS.volodka_corridor);
-    expect(bounds.maxX - bounds.minX).toBeCloseTo(3 - 0.56, 2);
-    expect(bounds.maxZ - bounds.minZ).toBeCloseTo(8 - 0.56, 2);
+    // Floor collider half-extents are [3, 0.025, 9] → full footprint 6×18m.
+    expect(bounds.maxX - bounds.minX).toBeCloseTo(6 - 0.56, 2);
+    expect(bounds.maxZ - bounds.minZ).toBeCloseTo(18 - 0.56, 2);
+    expect(bounds.minX).toBeCloseTo(-2.72, 2);
+    expect(bounds.maxX).toBeCloseTo(2.72, 2);
+    expect(bounds.minZ).toBeCloseTo(-8.72, 2);
+    expect(bounds.maxZ).toBeCloseTo(8.72, 2);
   });
 
   it('covers the full span with segments + opening per side', () => {
