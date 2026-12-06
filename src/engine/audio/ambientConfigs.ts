@@ -844,7 +844,7 @@ const REVERB_PRESETS: Record<string, ReverbPresetConfig> = {
   // D4 (S12-D): bumped from { decay: 1.0, wetMix: 0.3 } so the SFX bus
   // (applySfxReverbPreset multiplies decay × 0.65, wetMix × 0.35) lands at
   // 1.04s decay @ 14% wet — audible corridor tail on footsteps/door slams
-  // for the 16m volodka_corridor hallway. Was 0.65s @ 10.5% (acoustically
+  // for the expanded 18m volodka_corridor hallway. Was 0.65s @ 10.5% (acoustically
   // dead). Other scenes sharing this preset (office_day, cafe_evening,
   // library_day, abandoned_factory, battle) also benefit — factories and
   // libraries naturally have longer tails than the previous 0.65s, and
