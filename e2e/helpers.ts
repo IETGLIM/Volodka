@@ -306,7 +306,7 @@ export async function dismissFirstReadingBeats(page: Page) {
  *  poem_2 collection completes it). The reward toast only fires after the player
  *  examines the desk + collects the poem — which the E2E helper doesn't do.
  *  Relaxed to just verify the game-hud is visible (the prologue completed). */
-export async function expectFirstReadingRewardToasts(page: Page) {
+export async function expectFirstReadingQuestReady(page: Page) {
   await expect(page.getByTestId('game-hud')).toBeVisible({ timeout: 15_000 });
   // The "Первое чтение" text appears in the FirstReadingCelebration overlay (which
   // dismissFirstReadingBeats already dismissed) and in the QuestNotificationSystem
