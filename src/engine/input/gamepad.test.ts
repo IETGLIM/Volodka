@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyRadialDeadzone, DEFAULT_DEADZONE, stickToVirtualMovement } from './gamepad';
+import { applyRadialDeadzone, DEFAULT_DEADZONE, stickToVirtualMovement, supportsGamepadCameraZoom } from './gamepad';
 
 describe('applyRadialDeadzone', () => {
   it('returns zero inside the deadzone', () => {
@@ -28,5 +28,19 @@ describe('stickToVirtualMovement', () => {
   it('preserves stick direction after the locomotion response curve', () => {
     const move = stickToVirtualMovement({ x: 0.3, y: -0.4 });
     expect(move.forward / move.right).toBeCloseTo(4 / 3);
+  });
+});
+
+
+describe('supportsGamepadCameraZoom', () => {
+  it('allows zoom in exploration and combat, independent of perspective', () => {
+    expect(supportsGamepadCameraZoom('exploration')).toBe(true);
+    expect(supportsGamepadCameraZoom('combat')).toBe(true);
+  });
+
+  it('keeps camera zoom locked in menu, intro, and cutscenes', () => {
+    expect(supportsGamepadCameraZoom('menu')).toBe(false);
+    expect(supportsGamepadCameraZoom('intro')).toBe(false);
+    expect(supportsGamepadCameraZoom('cutscene')).toBe(false);
   });
 });
