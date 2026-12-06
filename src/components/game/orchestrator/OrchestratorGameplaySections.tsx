@@ -709,7 +709,7 @@ export const GameplayVirtualJoystick = memo(function GameplayVirtualJoystick() {
   return <VirtualJoystick />;
 });
 
-/** Cross-device first/third-person view switch. V is the desktop shortcut. */
+/** Cross-device first/third-person view switch. Z is the desktop shortcut. */
 export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle() {
   const { mode } = useOrchestratorShell();
   const perspective = useCinematicPresentationMode();
