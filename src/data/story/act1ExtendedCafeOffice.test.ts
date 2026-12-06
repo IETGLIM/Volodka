@@ -3,6 +3,7 @@ import { STORY_NODES_ACT1_CAFE_OFFICE } from '@/data/story/act1ExtendedCafeOffic
 import { GOLDEN_PATH_BRANCH_HINTS } from '@/data/goldenPath';
 import { NPC_DEFINITIONS } from '@/data/npcDefinitions';
 import { EXPANDED_NPCS } from '@/data/expandedNPCs';
+import { ACT1_STRUCTURE } from '@/data/story/structures/act1.structure';
 
 const npcIds = new Set([...NPC_DEFINITIONS, ...EXPANDED_NPCS].map((n) => n.id));
 
@@ -64,6 +65,8 @@ describe('Act 1 cafe/office extended story nodes', () => {
       'cafe_chip_resonance',
       'cafe_guild_clearance',
       'office_lobby_arrival',
+      'office_lobby_arrival_without_chip',
+      'cafe_guild_clearance_without_chip',
       'cafe_special_coffee',
       'cafe_backroom_peek',
       'office_incident_debrief',
@@ -78,16 +81,41 @@ describe('Act 1 cafe/office extended story nodes', () => {
     }
   });
 
-  it('cafe_chip_resonance golden path leads to guild clearance', () => {
+  it('only grants chip clearance after the Maria chip was accepted', () => {
     const node = STORY_NODES_ACT1_CAFE_OFFICE.cafe_chip_resonance;
-    const golden = node.choices.filter((c) => c.goldenPath === true);
-    expect(golden).toHaveLength(1);
-    expect(golden[0]?.next).toBe('cafe_guild_clearance');
-    expect(node.effects).toContainEqual({
+    const withChip = node.choices.find((c) => c.next === 'cafe_guild_clearance');
+    const withoutChip = node.choices.find((c) => c.next === 'cafe_guild_clearance_without_chip');
+
+    expect(withChip?.goldenPath).toBe(true);
+    expect(withChip?.condition).toEqual({ flag: 'accepted_maria_chip' });
+    expect(withChip?.effects).toContainEqual({ type: 'setFlag', flag: 'chip_cafe_returned', flagValue: true });
+    expect(withChip?.effects).toContainEqual({ type: 'setFlag', flag: 'barista_chip_resonance', flagValue: true });
+    expect(withChip?.effects).toContainEqual({ type: 'triggerQuest', questId: 'chip_cafe_clearance' });
+    expect(withoutChip?.condition).toEqual({ missingFlag: 'accepted_maria_chip' });
+    expect(withoutChip?.effects).not.toContainEqual({ type: 'setFlag', flag: 'chip_cafe_returned', flagValue: true });
+    expect(node.effects).not.toContainEqual({ type: 'setFlag', flag: 'chip_cafe_returned', flagValue: true });
+  });
+
+  it('keeps the no-chip route playable without fabricating chip resonance', () => {
+    const noChip = STORY_NODES_ACT1_CAFE_OFFICE.cafe_guild_clearance_without_chip;
+    expect(noChip.choices.find((choice) => choice.goldenPath)?.next).toBe('office_lobby_arrival_without_chip');
+
+    const arrival = STORY_NODES_ACT1_CAFE_OFFICE.office_lobby_arrival_without_chip;
+    expect(arrival.effects).toContainEqual({ type: 'triggerQuest', questId: 'incident_scroll_4729' });
+    expect(arrival.effects).toContainEqual({ type: 'setFlag', flag: 'guild_summons_received', flagValue: true });
+    expect(arrival.effects).not.toContainEqual({ type: 'setFlag', flag: 'chip_office_resonance', flagValue: true });
+    expect(STORY_NODES_ACT1_CAFE_OFFICE.office_lobby_arrival.effects).not.toContainEqual({
       type: 'setFlag',
-      flag: 'barista_chip_resonance',
+      flag: 'chip_cafe_returned',
       flagValue: true,
     });
+  });
+
+  it('does not start chip clearance merely by speaking to the barista', () => {
+    const barista = ACT1_STRUCTURE.cafe_barista;
+    const resonance = barista.choices.find((choice) => choice.next === 'cafe_chip_resonance');
+    expect(resonance?.effects).not.toContainEqual({ type: 'setFlag', flag: 'chip_cafe_returned', flagValue: true });
+    expect(resonance?.effects).not.toContainEqual({ type: 'triggerQuest', questId: 'chip_cafe_clearance' });
   });
 
   it('office_lobby_arrival auto-progresses clearance flags and side watch', () => {
