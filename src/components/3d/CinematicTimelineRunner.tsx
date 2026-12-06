@@ -68,7 +68,7 @@ export function CinematicTimelineRunner() {
   const prologueUnsubRef = useRef<(() => void) | null>(null);
   const prologueStoryOpenedRef = useRef(false);
   const sequenceStartedRef = useRef(false);
-  const cameraAcquireRetryRef = useRef<string | null>(null);
+  const cameraAcquireRetryRef = useRef<{ timelineId: string; attempts: number } | null>(null);
   const handoffEmittedRef = useRef(false);
   const lastFootstepRef = useRef(-1);
   const audioCuePhaseRef = useRef<string | null>(null);
@@ -406,22 +406,47 @@ export function CinematicTimelineRunner() {
     // fire, and let the caller decide whether to retry.
     const acquired = acquireCameraOwnership(TIMELINE_OWNER);
     if (!acquired) {
-      // Cutscene (priority 5) may still own the camera for a frame or two after
-      // overlay end. Stop orchestrator state so the orphan watchdog doesn't fire,
-      // then retry once shortly — otherwise non-intro timelines silently never start.
+      // A higher-priority cutscene can retain the camera briefly after its
+      // overlay closes. Stopping the orchestrator also clears its watchdog, so
+      // a single retry can otherwise leave intro_wakeup active forever with no
+      // runner and no completion path. Keep retrying the intro while its
+      // cutscene is still current; the retry timer is shared with the initial
+      // readiness delay so transitions/unmounts can cancel it reliably.
       stopCinematicTimeline(def.id);
-      if (
-        cameraAcquireRetryRef.current !== def.id &&
-        !(options.skipMotion ?? isEffectiveReducedMotion())
-      ) {
-        cameraAcquireRetryRef.current = def.id;
-        window.setTimeout(() => {
+
+      const isIntroWake = def.id === 'intro_wakeup';
+      const previousRetry = cameraAcquireRetryRef.current;
+      const attempts =
+        previousRetry?.timelineId === def.id ? previousRetry.attempts : 0;
+      const maxRetries = isIntroWake ? 20 : 1;
+      const canRetry =
+        !(options.skipMotion ?? isEffectiveReducedMotion()) &&
+        attempts < maxRetries;
+
+      if (canRetry) {
+        cameraAcquireRetryRef.current = { timelineId: def.id, attempts: attempts + 1 };
+        if (introWakeTimerRef.current) clearTimeout(introWakeTimerRef.current);
+        introWakeTimerRef.current = window.setTimeout(() => {
+          introWakeTimerRef.current = null;
           if (sequenceStartedRef.current) return;
+          if (isIntroWake && getActiveCutsceneId() !== 'intro_wakeup') {
+            cameraAcquireRetryRef.current = null;
+            return;
+          }
           if (getActiveCinematicTimelineId() === def.id) return;
           startCinematicTimeline({ def, options });
         }, 120);
       } else {
         cameraAcquireRetryRef.current = null;
+        // The intro's normal watchdog was cleared by stopCinematicTimeline.
+        // If ownership never becomes available, finish the wake handoff rather
+        // than strand the player in a cutscene with locomotion permanently held.
+        if (isIntroWake && getActiveCutsceneId() === 'intro_wakeup') {
+          devWarn(
+            '[CinematicTimelineRunner] Camera ownership unavailable after intro wake retries; completing wake handoff.',
+          );
+          finishIntroWake();
+        }
       }
       return;
     }
