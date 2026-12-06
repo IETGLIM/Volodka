@@ -27,15 +27,16 @@ describe('Act 1 office aftermath story nodes', () => {
 
   it('friday_spleen_night grants poem_4 and routes through Albert', () => {
     const node = STORY_NODES_ACT1_OFFICE_AFTERMATH.friday_spleen_night;
-    expect(node.effects).not.toContainEqual({ type: 'collectPoem', poemId: 'poem_4' });
-    expect(node.choices.find((c) => c.goldenPath)?.effects).toContainEqual({ type: 'collectPoem', poemId: 'poem_4' });
+    expect(node.effects).toContainEqual({ type: 'collectPoem', poemId: 'poem_4' });
     expect(node.choices.find((c) => c.goldenPath)?.next).toBe('cafe_albert_friday_bridge');
   });
 
   it('cafe_albert_friday_bridge golden path reaches act2_transition', () => {
     const node = STORY_NODES_ACT1_OFFICE_AFTERMATH.cafe_albert_friday_bridge;
     expect(
-      node.effects?.some((e) => e.type === 'setFlag' && e.flag === 'friday_albert_bridge_heard'),
+      node.choices.find((choice) => choice.goldenPath)?.effects?.some(
+        (e) => e.type === 'setFlag' && e.flag === 'friday_albert_bridge_heard',
+      ),
     ).toBe(true);
     expect(node.choices.find((c) => c.goldenPath)?.next).toBe('act2_transition');
   });
