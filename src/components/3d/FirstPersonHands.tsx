@@ -11,7 +11,7 @@ import { readGamePhase } from '@/shared/gamePhase';
 
 import { usePlayerPresentationState } from '@/store/selectors';
 
-import { shouldUseFirstPersonHands } from '@/engine/camera/cinematicPresentation';
+import { shouldUseFirstPersonHands, useCinematicPresentationMode } from '@/engine/camera/cinematicPresentation';
 
 import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
 
