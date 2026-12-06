@@ -9,7 +9,7 @@ import { useRef, useEffect, useMemo } from 'react';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { Group, MathUtils, Vector3 } from 'three';
 
-import { getLivePlayerPosition } from '@/store/stores/explorationStore';
+import { getLivePlayerPosition, getLivePlayerRotation } from '@/store/stores/explorationStore';
 import { getGameSnapshot } from '@/engine/StateDispatcher';
 import { useCurrentSceneId, usePlayerKarma } from '@/store/selectors';
 import { createFrameGameSnapshotMemo } from '@/engine/frame/frameGameSnapshot';
@@ -123,7 +123,7 @@ export function SimplePlayer({
       const storeSpawn = getLivePlayerPosition();
       const spawn = storeSpawn ?? newConfig.spawnPoint;
       livePlayerPositionRef.current.set(spawn[0], spawn[1], spawn[2]);
-      livePlayerRotationRef.current = newConfig.initialRotation ?? 0;
+      livePlayerRotationRef.current = getLivePlayerRotation() ?? newConfig.initialRotation ?? 0;
       velocityRef.current.set(0, 0, 0);
       if (groupRef.current) {
         groupRef.current.position.set(spawn[0], spawn[1], spawn[2]);
@@ -139,7 +139,7 @@ export function SimplePlayer({
       velocityRef.current.set(0, 0, 0);
 
       const enteredConfig = getSceneConfig(enteredScene);
-      livePlayerRotationRef.current = enteredConfig.initialRotation ?? 0;
+      livePlayerRotationRef.current = getLivePlayerRotation() ?? enteredConfig.initialRotation ?? 0;
       livePlayerPositionRef.current.set(spawn[0], spawn[1], spawn[2]);
 
       if (groupRef.current) {
