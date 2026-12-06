@@ -5,7 +5,6 @@ import {
   dismissFirstPlayTutorial,
   dismissFirstReadingBeats,
   expectFirstReadingRewardToasts,
-  dismissTitleCardIfPresent,
   dismissCombatIfPresent,
   skipWakeCinematic,
   waitForExplorationInputReady,
@@ -50,16 +49,6 @@ async function expectCorridorFreeExploration(page: import('@playwright/test').Pa
   await expect(solnyshBeat).not.toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('dialog', { name: /Голос/i })).not.toBeVisible({ timeout: 5000 });
   await expect(page.getByTestId('diegetic-dialogue-hud')).not.toBeVisible({ timeout: 5000 });
-}
-
-/** Dismiss zarema_first_meeting or other thin-letterbox cutscenes. */
-async function dismissCutsceneIfPresent(page: import('@playwright/test').Page) {
-  const zaremaCutscene = page.getByText(/Зарема|Садись\. Я налью/i).first();
-  if (await zaremaCutscene.isVisible({ timeout: 5000 }).catch(() => false)) {
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(800);
-  }
-  await dismissTitleCardIfPresent(page);
 }
 
 /** Kitchen hub — verify the Zarema arrival beat before entering free exploration. */
