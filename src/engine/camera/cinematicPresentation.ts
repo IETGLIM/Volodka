@@ -122,11 +122,14 @@ export function shouldUseFirstPersonExploration(
   return true;
 }
 
-/** FP arms during exploration and street turn-based combat. */
+/** Render the first-person viewmodel only when the player selected that perspective. */
 export function shouldUseFirstPersonHands(
   gameMode: GamePhase,
   activeCutsceneId: string | null,
 ): boolean {
+  if (presentationMode !== 'first_person' || cinematicHoldActive || activeCutsceneId) {
+    return false;
+  }
   if (gameMode === 'combat') return true;
   return shouldUseFirstPersonExploration(gameMode, activeCutsceneId)
     && shouldKeepFirstPersonExplorationCamera();
