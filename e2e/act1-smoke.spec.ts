@@ -41,32 +41,18 @@ async function expectAct1FreeExploration(page: import('@playwright/test').Page) 
   });
 }
 
-/** After room_door: cutscene may flash; stable signal is corridor HUD scene name + no VN overlay. */
+/** The corridor must become playable through its authored entry beat — no hub promotion fallback. */
 async function expectCorridorFreeExploration(page: import('@playwright/test').Page) {
-  await dismissTitleCardIfPresent(page);
-  await dismissFirstReadingBeats(page);
-
   const gameHud = page.getByTestId('game-hud');
-  const corridorText = page.getByText(/Коридор коммуналки/i).first();
+  await expect(gameHud).toBeVisible({ timeout: 60_000 });
+  await expect(gameHud).toContainText(/Коридор коммуналки/i, { timeout: 60_000 });
 
-  const deadline = Date.now() + 45_000;
-  while (Date.now() < deadline) {
-    if (await gameHud.isVisible().catch(() => false)) {
-      const hudCopy = await gameHud.textContent();
-      if (/Коридор коммуналки/i.test(hudCopy ?? '')) break;
-    }
-    if (await corridorText.isVisible({ timeout: 500 }).catch(() => false)) break;
-
-    await page.evaluate(async () => {
-      await window.__volodka_e2e?.promoteClosedOverlayHub('corridor_explore_mode', 'volodka_corridor');
-    });
-    await page.waitForTimeout(1200);
-    await dismissTitleCardIfPresent(page);
-  }
-
-  await expect(gameHud).toBeVisible({ timeout: 5000 });
-  await expect(gameHud).toContainText(/Коридор коммуналки/i, { timeout: 5000 });
+  // Let the arrival beat finish naturally. A passing smoke test must not
+  // dismiss or replace the cinematic with an E2E scene bootstrap.
+  await expect(page.getByText(/Доброе утро, Володька|Алина · Солныш/i).first())
+    .not.toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('dialog', { name: /Голос/i })).not.toBeVisible({ timeout: 5000 });
+  await expect(page.getByTestId('diegetic-dialogue-hud')).not.toBeVisible({ timeout: 5000 });
 }
 
 /** Dismiss zarema_first_meeting or other thin-letterbox cutscenes. */
@@ -126,88 +112,52 @@ async function enterStreetViaCorridorDoor(page: import('@playwright/test').Page)
   await page.waitForTimeout(1500);
 }
 
-/** Physical 3D path: room_door trigger → corridor_door story/cutscene chain. */
+/** Physical 3D path: walk to room_door → press E → authored corridor entry beat. */
 async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Page) {
   await dismissFirstReadingBeats(page);
   await dismissFirstPlayTutorial(page);
   await waitForExplorationInputReady(page);
 
   await page.waitForFunction(
-    () => typeof window.__volodka_e2e?.interactTriggerZone === 'function',
-    null,
-    { timeout: 30_000 },
-  );
-
-  await page.waitForFunction(
     () => Boolean(window.__volodka_e2e?.getPlayerPosition()),
     null,
     { timeout: 45_000 },
   );
+  const movementMode = await page.evaluate(() => window.__volodka_e2e?.getMovementMode?.());
+  expect(movementMode).toBe('kcc');
 
-  await page.evaluate(async () => {
-    window.__volodka_e2e?.setPlayerPosition(0, 0.01, 3.25);
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-    });
-    window.__volodka_e2e?.interactTriggerZone('room_door');
-  });
+  const canvas = page.locator('canvas[data-engine]');
+  await expect(canvas).toBeVisible();
+  await canvas.click({ force: true, position: { x: 400, y: 300 } });
 
-  await page.waitForTimeout(2500);
-  await dismissTitleCardIfPresent(page);
-  await dismissExamineDialog(page, /Входная дверь|дверь/i);
-  await dismissCombatIfPresent(page);
+  const doorDistance = async () => {
+    const pos = await e2eBridge.getPlayerPosition(page);
+    return Math.hypot(pos.x, pos.z - 4.128);
+  };
+  const initialDistance = await doorDistance();
+  expect(initialDistance).toBeGreaterThan(1.9);
+
+  // The authored room spawn faces the door. Walk with real keyboard input
+  // until the player is inside the door's interaction radius.
+  await page.keyboard.down('w');
+  try {
+    await expect
+      .poll(doorDistance, { timeout: 8_000, intervals: [150, 250, 400] })
+      .toBeLessThan(1.65);
+  } finally {
+    await page.keyboard.up('w');
+  }
+
+  const approachDistance = await doorDistance();
+  expect(approachDistance).toBeLessThan(1.65);
+  expect(approachDistance).toBeLessThan(initialDistance - 0.25);
+
+  // Interact through the same KeyE path used by a player. No bridge trigger,
+  // position setter, forced story node, or forced scene/hub promotion.
+  await page.keyboard.press('e');
 
   const gameHud = page.getByTestId('game-hud');
-  const corridorInHud = async () => {
-    try {
-      const copy = await gameHud.textContent({ timeout: 3000 });
-      return /Коридор коммуналки/i.test(copy ?? '');
-    } catch {
-      return false;
-    }
-  };
-  let corridorReady = await corridorInHud();
-
-  const corridorDeadline = Date.now() + 60_000;
-  while (!corridorReady && Date.now() < corridorDeadline) {
-    await dismissTitleCardIfPresent(page);
-
-    await page.evaluate(async () => {
-      await window.__volodka_e2e?.promoteClosedOverlayHub('corridor_explore_mode', 'volodka_corridor');
-    });
-    await page.waitForTimeout(900);
-    corridorReady = await corridorInHud();
-    if (corridorReady) break;
-
-    const diegeticHud = page.getByTestId('diegetic-dialogue-hud');
-    if (await diegeticHud.isVisible({ timeout: 1500 }).catch(() => false)) {
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(400);
-      continue;
-    }
-
-    const storyDialog = page.getByRole('dialog', { name: /Голос/i });
-    const corridorSpeaker = page.locator('#story-speaker-corridor_door');
-    if (await storyDialog.isVisible({ timeout: 1500 }).catch(() => false)) {
-      if (await corridorSpeaker.isVisible({ timeout: 1500 }).catch(() => false)) {
-        await advanceStoryOverlay(page, 'corridor_door');
-      }
-      continue;
-    }
-
-    await page.evaluate(() => window.__volodka_e2e?.interactTriggerZone('room_door'));
-    await page.waitForTimeout(1200);
-    corridorReady = await corridorInHud();
-  }
-
-  if (!corridorReady) {
-    await ensureStoryBeat(page, 'corridor_door', 'volodka_corridor');
-    await page.evaluate(async () => {
-      await window.__volodka_e2e?.promoteClosedOverlayHub('corridor_explore_mode', 'volodka_corridor');
-    });
-    await page.waitForTimeout(1000);
-  }
-
+  await expect(gameHud).toContainText(/Коридор коммуналки/i, { timeout: 60_000 });
   await expectCorridorFreeExploration(page);
 }
 
