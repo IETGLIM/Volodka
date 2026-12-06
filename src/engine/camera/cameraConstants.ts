@@ -24,7 +24,7 @@ export const SHOULDER_OFFSET_X = 0.45;
  * then the camera eases behind the character's travel direction after look
  * input ends. This avoids permanent side-on/back-facing traversal.
  */
-export const EXPLORATION_SOFT_AUTO_FOLLOW = true;
+export const EXPLORATION_SOFT_AUTO_FOLLOW = false;
 
 /** First-person exploration is user-selectable; third-person OTS remains the default. */
 export const FIRST_PERSON_EYE_HEIGHT = 1.62;
