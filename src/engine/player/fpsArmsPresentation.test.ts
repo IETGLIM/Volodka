@@ -5,6 +5,7 @@ import {
   FPS_PROCEDURAL_RIG_SCALE,
   FULL_BODY_INTERIM_MIN_HEIGHT_UNITS,
   resolveFpsArmsPresentation,
+  resolveFpsArmClipName,
   rigHasTorsoBones,
 } from './fpsArmsPresentation';
 
@@ -84,5 +85,20 @@ describe('resolveFpsArmsPresentation', () => {
     expect(result.proceduralOnly).toBe(false);
     expect(result.glbScale).toBe(1);
     expect(rigHasTorsoBones(root)).toBe(false);
+  });
+});
+
+describe('resolveFpsArmClipName', () => {
+  it('prefers the requested right-hand clip when left-hand clips appear first', () => {
+    const names = ['Jab.L', 'Jab.R', 'Push.L', 'Push.R', 'Grab.L', 'Grab.R'];
+
+    expect(resolveFpsArmClipName(names, 'Jab.R', /jab/i)).toBe('Jab.R');
+    expect(resolveFpsArmClipName(names, 'Push.R', /push/i)).toBe('Push.R');
+    expect(resolveFpsArmClipName(names, 'Grab.R', /grab/i)).toBe('Grab.R');
+  });
+
+  it('falls back to the available side when the preferred clip is absent', () => {
+    expect(resolveFpsArmClipName(['Jab.L'], 'Jab.R', /jab/i)).toBe('Jab.L');
+    expect(resolveFpsArmClipName([], 'Jab.R', /jab/i)).toBeNull();
   });
 });
