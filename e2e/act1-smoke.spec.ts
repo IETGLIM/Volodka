@@ -73,41 +73,55 @@ async function expectKitchenFreeExploration(page: import('@playwright/test').Pag
   ).toBeVisible({ timeout: 20_000 });
 }
 
-/** Street hub — closed overlay + neon location toast. */
+/** Street hub — must be reached through the authored door/arrival flow, never a test bootstrap. */
 async function expectStreetFreeExploration(page: import('@playwright/test').Page) {
   const gameHud = page.getByTestId('game-hud');
-  const deadline = Date.now() + 60_000;
-  while (Date.now() < deadline) {
-    await dismissTitleCardIfPresent(page);
-    await dismissCombatIfPresent(page);
-    const diegeticHud = page.getByTestId('diegetic-dialogue-hud');
-    if (await diegeticHud.isVisible({ timeout: 1000 }).catch(() => false)) {
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(400);
-    }
-    if (await gameHud.isVisible().catch(() => false)) break;
-    await page.evaluate(async () => {
-      await window.__volodka_e2e?.promoteClosedOverlayHub('street_bench_view', 'street_night');
-    });
-    await page.waitForTimeout(1000);
-  }
-  await expect(gameHud).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('dialog', { name: /Голос/i })).not.toBeVisible({ timeout: 5000 });
-  await expect(page.getByText(/Улица — ночь|залита неоновым|голограмм|Синяя яма/i).first()).toBeVisible({
-    timeout: 20_000,
+  await dismissCombatIfPresent(page);
+  await expect(gameHud).toBeVisible({ timeout: 60_000 });
+  await expect(gameHud).toContainText(/Улица — ночь|залита неоновым|голограмм|Синяя яма/i, {
+    timeout: 60_000,
   });
+  await expect(page.getByRole('dialog', { name: /Голос/i })).not.toBeVisible({ timeout: 5000 });
+  await expect(page.getByTestId('diegetic-dialogue-hud')).not.toBeVisible({ timeout: 5000 });
 }
 
 async function enterStreetViaCorridorDoor(page: import('@playwright/test').Page) {
   await enterCorridorViaPhysicalDoor(page);
-  await dismissFirstPlayTutorial(page);
-  await dismissExamineDialog(page, /Входная дверь|дверь/i);
-  await dismissCombatIfPresent(page);
+  await expectCorridorFreeExploration(page);
+  await waitForExplorationInputReady(page);
 
-  await page.evaluate(async () => {
-    await window.__volodka_e2e?.promoteClosedOverlayHub('street_bench_view', 'street_night');
-  });
-  await page.waitForTimeout(1500);
+  const movementMode = await page.evaluate(() => window.__volodka_e2e?.getMovementMode?.());
+  expect(movementMode).toBe('kcc');
+
+  const canvas = page.locator('canvas[data-engine]');
+  await expect(canvas).toBeVisible();
+  await canvas.click({ force: true, position: { x: 400, y: 300 } });
+
+  const streetDoorDistance = async () => {
+    const pos = await e2eBridge.getPlayerPosition(page);
+    return Math.hypot(pos.x + 2.7, pos.z + 2.0);
+  };
+  const initialDistance = await streetDoorDistance();
+  expect(initialDistance).toBeGreaterThan(4.0);
+
+  // The left-hand stairwell door is approached by walking down the hall
+  // (S) and toward screen-right (D) from the authored corridor spawn.
+  await page.keyboard.down('s');
+  await page.keyboard.down('d');
+  try {
+    await expect
+      .poll(streetDoorDistance, { timeout: 12_000, intervals: [150, 250, 400] })
+      .toBeLessThan(1.65);
+  } finally {
+    await page.keyboard.up('d');
+    await page.keyboard.up('s');
+  }
+
+  const approachDistance = await streetDoorDistance();
+  expect(approachDistance).toBeLessThan(1.65);
+  expect(approachDistance).toBeLessThan(initialDistance - 0.5);
+
+  await page.keyboard.press('e');
 }
 
 /** Physical 3D path: walk to room_door → press E → authored corridor entry beat. */
