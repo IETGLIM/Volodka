@@ -6,7 +6,7 @@ import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { useRapier, type RapierRigidBody, type RapierCollider } from '@react-three/rapier';
 import { Vector3 } from 'three';
 
-import { getLivePlayerPosition } from '@/store/stores/explorationStore';
+import { getLivePlayerPosition, getLivePlayerRotation } from '@/store/stores/explorationStore';
 import { useCurrentSceneId } from '@/store/selectors';
 import { usePlayerControls, type VirtualControls } from '@/hooks/useGamePhysics';
 import {
@@ -261,7 +261,7 @@ export function usePhysicsPlayerMovement({
       // We only set the position if the EventBus hasn't fired yet (fallback).
       const spawn = getLivePlayerPosition() ?? newConfig.spawnPoint;
       livePlayerPositionRef.current.set(spawn[0], spawn[1], spawn[2]);
-      livePlayerRotationRef.current = newConfig.initialRotation ?? 0;
+      livePlayerRotationRef.current = getLivePlayerRotation() ?? newConfig.initialRotation ?? 0;
       isGroundedRef.current = true;
       coyoteTimerRef.current = 0;
 
@@ -294,7 +294,7 @@ export function usePhysicsPlayerMovement({
       idleMonologueThresholdRef.current = sampleIdleMonologueThreshold();
 
       const sceneConfig = getSceneConfig(enteredScene);
-      livePlayerRotationRef.current = sceneConfig.initialRotation ?? 0;
+      livePlayerRotationRef.current = getLivePlayerRotation() ?? sceneConfig.initialRotation ?? 0;
 
       if (rigidBodyRef.current?.isValid()) {
         rigidBodyRef.current.setTranslation({ x: spawn[0], y: spawn[1], z: spawn[2] }, true);
