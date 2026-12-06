@@ -136,6 +136,8 @@ import { useTrophyAchievementWatcher } from '@/engine/achievements/achievementWa
 import { OrchestratorStatsPanel } from './OrchestratorPanelSlots';
 import { useGameStore } from '@/store/gameStore';
 import { toggleExplorationPerspective, useCinematicPresentationMode } from '@/engine/camera/cinematicPresentation';
+import { getGameSnapshot } from '@/engine/GameActionDispatcher';
+import { isInteractionLocked } from '@/engine/interaction/interactionSession';
 import { getSceneLocationCategory } from '@/config/sceneLocationCategories';
 import {
   useEnvironmentalEffectsOverlayProps,
@@ -710,6 +712,10 @@ export const GameplayVirtualJoystick = memo(function GameplayVirtualJoystick() {
 export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle() {
   const { mode } = useOrchestratorShell();
   const perspective = useCinematicPresentationMode();
+  const toggle = useCallback(() => {
+    if (mode !== 'exploration' || getGameSnapshot().showStoryOverlay || isInteractionLocked()) return;
+    toggleExplorationPerspective();
+  }, [mode]);
 
   useEffect(() => {
     if (mode !== 'exploration') return;
@@ -717,12 +723,13 @@ export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle
       if (event.code !== 'KeyV' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as HTMLElement | null;
       if (target?.isContentEditable || target?.matches('input, textarea, select, [role="textbox"]')) return;
+      if (getGameSnapshot().showStoryOverlay || isInteractionLocked()) return;
       event.preventDefault();
-      toggleExplorationPerspective();
+      toggle();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mode]);
+  }, [mode, toggle]);
 
   if (mode !== 'exploration') return null;
   const firstPerson = perspective === 'first_person';
@@ -734,7 +741,7 @@ export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle
       aria-label={firstPerson ? 'Переключить на вид от третьего лица' : 'Переключить на вид от первого лица'}
       aria-pressed={firstPerson}
       title={firstPerson ? 'Вид от первого лица · V' : 'Вид от третьего лица · V'}
-      onClick={toggleExplorationPerspective}
+      onClick={toggle}
       style={{
         position: 'fixed',
         top: 'calc(env(safe-area-inset-top, 0px) + 76px)',
