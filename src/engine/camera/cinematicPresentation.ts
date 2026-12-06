@@ -56,6 +56,15 @@ export function getCinematicPresentationMode(): CinematicPresentationMode {
   return presentationMode;
 }
 
+/** Toggle the player-controlled exploration perspective (cinematics remain third-person). */
+export function toggleExplorationPerspective(): CinematicPresentationMode {
+  const next: CinematicPresentationMode =
+    presentationMode === 'third_person' ? 'first_person' : 'third_person';
+  setCinematicPresentationMode(next);
+  eventBus.emit('camera:perspective_changed', { mode: next });
+  return next;
+}
+
 export function setCinematicHoldActive(active: boolean): void {
   if (cinematicHoldActive === active) return;
   cinematicHoldActive = active;
