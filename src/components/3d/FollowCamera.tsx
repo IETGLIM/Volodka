@@ -345,6 +345,8 @@ export function FollowCamera({
       distanceRef,
       interactionDistanceRef,
       delta,
+      firstPersonRef,
+      currentSceneFovRef,
     );
     sharedCameraYawRef.current = yawRef.current;
 
