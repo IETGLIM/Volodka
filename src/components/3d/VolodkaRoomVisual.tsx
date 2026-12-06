@@ -504,7 +504,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
     ? VOLKODA_ROOM_BACK_WALL_INTERIOR_Z + 0.02
     : VOLKODA_ROOM_BACK_WALL_FALLBACK_INTERIOR_Z + 0.02;
   // FIX v4.48.15: текстурный ночной город ЗА правой стеной (виден сквозь проём).
-  const cityViewTexture = useMemo(() => createVolodkaRoomCityViewTexture(), []);
+  const cityViewTexture = useCachedCanvasTexture('volodka_room:city-view:v1', createVolodkaRoomCityViewTexture);
   // Canvas textures created synchronously via useMemo
   const floorTexture = useCachedCanvasTexture('volodka_room:floor:v2', createFloorTexture);
   const wallTexture = useCachedCanvasTexture('volodka_room:wall:v2', createWallTexture);
