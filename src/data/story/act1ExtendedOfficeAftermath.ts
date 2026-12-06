@@ -212,7 +212,7 @@ export const STORY_NODES_ACT1_OFFICE_AFTERMATH: Record<string, StoryNode> = {
       },
       {
         text: 'Сразу к терминалу Хранилища',
-        next: 'office_vault_archive',
+        next: 'office_explore_mode',
         effects: [
           { type: 'setFlag', flag: 'vault_rumor_heard', flagValue: true },
           { type: 'setFlag', flag: 'vault_access_granted', flagValue: true },
