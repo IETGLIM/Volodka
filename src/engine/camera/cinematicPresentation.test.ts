@@ -39,8 +39,15 @@ describe('exploration camera perspective', () => {
 
   it('shows combat hands only when first-person perspective is selected', () => {
     expect(shouldUseFirstPersonHands('combat', null)).toBe(false);
+    expect(shouldShowThirdPersonAvatar('combat', null)).toBe(true);
+
     toggleExplorationPerspective();
     expect(shouldUseFirstPersonHands('combat', null)).toBe(true);
+    expect(shouldShowThirdPersonAvatar('combat', null)).toBe(false);
+
+    toggleExplorationPerspective();
+    expect(shouldUseFirstPersonHands('combat', null)).toBe(false);
+    expect(shouldShowThirdPersonAvatar('combat', null)).toBe(true);
   });
 
   it('hides the first-person viewmodel during locked dialogue', () => {
