@@ -52,8 +52,9 @@ export const NARRATIVE_EXPANSION_TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'room_door_deep',
     sceneId: 'volodka_room',
-    position: [0, 0, 4.128],
-    size: [1.4, 2.2, 0.5],
+    // Keep deep inspection inside the room, separate from the actual exit trigger.
+    position: [0, 0, 2.0],
+    size: [0.8, 1.4, 0.4],
     enterToast: 'Дверь — граница между тобой и остальным миром.',
     linkedStoryNodeId: 'examine_door',
     requiredFlag: 'room_free_explore_1',
