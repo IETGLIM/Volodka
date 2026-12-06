@@ -244,7 +244,6 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
   const roomDoorRef = useRef<Group>(null);
   const solnyshDoorRef = useRef<Group>(null);
   const zaremaDoorRef = useRef<Group>(null);
-  const bathroomDoorRef = useRef<Group>(null);
 
   // ── Listen for object:interact events to toggle interactive objects ──
   useEffect(() => {
@@ -254,8 +253,7 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
         payload.objectId === 'corridor_street_door' ||
         payload.objectId === 'corridor_room_door' ||
         payload.objectId === 'corridor_solnysh_door' ||
-        payload.objectId === 'corridor_zarema_door' ||
-        payload.objectId === 'corridor_bathroom_door'
+        payload.objectId === 'corridor_zarema_door'
       ) {
         useGameStore.getState().toggleInteractiveObject(payload.objectId);
       }
@@ -330,15 +328,6 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
       );
     }
 
-    if (bathroomDoorRef.current) {
-      const open = objStates['corridor_bathroom_door'] ?? false;
-      const targetY = open ? -Math.PI / 2 : 0;
-      bathroomDoorRef.current.rotation.y = MathUtils.lerp(
-        bathroomDoorRef.current.rotation.y,
-        targetY,
-        1 - Math.exp(-delta * 5),
-      );
-    }
   }, { visibilityRef: rootGroupRef });
 
   return (
