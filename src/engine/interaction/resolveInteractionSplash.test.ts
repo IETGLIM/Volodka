@@ -78,7 +78,7 @@ describe('resolveInteractionSplash', () => {
   describe('resolveZoneInteractionSplash', () => {
     it('resolves catalog profile for prop zones', () => {
       const splash = resolveZoneInteractionSplash(baseZone(), { flags: {} });
-      expect(splash?.presetId).toBe('encrypted_scroll');
+      expect(splash?.presetId).toBe('desk_workstation');
       expect(splash?.durationMs).toBeGreaterThanOrEqual(800);
       expect(splash?.durationMs).toBeLessThanOrEqual(2500);
     });
