@@ -5,6 +5,7 @@ import { STORY_NODES, validateStoryNodes } from '@/data/story';
 import { buildStoryNodeValidationRegistry } from '@/shared/validation/storyNodeValidationRegistry';
 import { QUEST_DEFINITIONS } from '@/data/quests';
 import { SCENE_EXPLORE_HUB_DEFS } from '@/shared/sceneExploreHubRegistry';
+import { TRIGGER_ZONES } from '@/data/triggerZones';
 
 const EXTENSION_SCENE_IDS = [
   'chk_campfire_night',
@@ -61,6 +62,16 @@ describe('AAA narrative expansion', () => {
       expect(SCENE_DERIVED_FROM[id], id).toBeTruthy();
       expect(resolveDerivedSceneId(id)).toBe(SCENE_DERIVED_FROM[id]);
     }
+  });
+
+  it('keeps deep room-door inspection separate from the corridor exit', () => {
+    const exitDoor = TRIGGER_ZONES.find((zone) => zone.id === 'room_door');
+    const deepInspection = TRIGGER_ZONES.find((zone) => zone.id === 'room_door_deep');
+
+    expect(exitDoor?.position).toEqual([0, 0, 4.128]);
+    expect(deepInspection?.position).toEqual([0, 0, 2.0]);
+    expect(deepInspection?.size).toEqual([0.8, 1.4, 0.4]);
+    expect(Math.abs(exitDoor!.position[2] - deepInspection!.position[2])).toBeGreaterThan(1.5);
   });
 
   it('story graph has no broken choice links (core nodes only)', () => {
