@@ -1256,6 +1256,7 @@ export const ACT1_STRUCTURE: Record<string, StoryNodeStructure> = {
       {
         "text": "",
         "next": "office_explore_mode",
+        "goldenPath": true,
         "effects": [
           {
             "type": "addSkill",
