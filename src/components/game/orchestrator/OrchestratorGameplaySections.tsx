@@ -720,7 +720,7 @@ export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle
   useEffect(() => {
     if (mode !== 'exploration') return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== 'KeyV' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.code !== 'KeyZ' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as HTMLElement | null;
       if (target?.isContentEditable || target?.matches('input, textarea, select, [role="textbox"]')) return;
       if (getGameSnapshot().showStoryOverlay || isInteractionLocked()) return;
@@ -740,7 +740,7 @@ export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle
       data-testid="camera-perspective-toggle"
       aria-label={firstPerson ? 'Переключить на вид от третьего лица' : 'Переключить на вид от первого лица'}
       aria-pressed={firstPerson}
-      title={firstPerson ? 'Вид от первого лица · V / R3' : 'Вид от третьего лица · V / R3'}
+      title={firstPerson ? 'Вид от первого лица · Z / R3' : 'Вид от третьего лица · Z / R3'}
       onClick={toggle}
       style={{
         position: 'fixed',
