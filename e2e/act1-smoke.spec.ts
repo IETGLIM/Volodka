@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import {
+  e2eBridge,
   assertExplorationMovement,
   advancePastAct1WakePrologue,
   dismissFirstPlayTutorial,
