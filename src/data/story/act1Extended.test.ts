@@ -12,8 +12,19 @@ describe('Act 1 extended story nodes', () => {
 
     const transition = STORY_NODES_ACT1_EXTENDED.evening_transition;
     expect(transition.effects).toContainEqual({ type: 'setTimeOfDay', hour: 21 });
+    expect(transition.effects).toContainEqual({ type: 'setFlag', flag: 'night_city_call_started', flagValue: true });
     expect(transition.choices.find((choice) => choice.goldenPath)?.next).toBe('go_to_cafe');
     expect(transition.choices.some((choice) => choice.next === 'night_city_call_start')).toBe(true);
+  });
+
+  it('keeps the night-street encounter available until the chip conversation is chosen', () => {
+    const chipTrust = STORY_NODES_ACT1_EXTENDED.maria_chip_trust;
+    expect(chipTrust.effects).not.toContainEqual({ type: 'collectPoem', poemId: 'poem_6' });
+    expect(chipTrust.choices).toHaveLength(2);
+    for (const choice of chipTrust.choices) {
+      expect(choice.effects).toContainEqual({ type: 'collectPoem', poemId: 'poem_6' });
+      expect(choice.effects).toContainEqual({ type: 'setFlag', flag: 'read_maria_poem', flagValue: true });
+    }
   });
 
   it('room_wardrobe_memory has accessibility metadata and stress on defer', () => {
