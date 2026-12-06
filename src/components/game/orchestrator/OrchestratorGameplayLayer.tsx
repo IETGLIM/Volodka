@@ -17,6 +17,7 @@ import {
   GameplayStatsPanel,
   GameplayVirtualJoystick,
   GameplayMobileActionButtons,
+  GameplayPerspectiveToggle,
   GameplayMinimap,
   GameplayQuickAccessToolbar,
 } from './OrchestratorGameplaySections';
@@ -102,6 +103,7 @@ export function OrchestratorGameplayLayer({
         hudSecondaryOpeners={hudSecondaryOpeners}
       />
       <GameplayStatsPanel onClose={panelClosers} />
+      <GameplayPerspectiveToggle />
       {/* Mobile controls: VirtualJoystick (circular) + action buttons only.
           D-pad (GameplayMobileExplorationHud) removed — it overlapped with
           VirtualJoystick causing UI collision. Joystick is the primary control. */}
