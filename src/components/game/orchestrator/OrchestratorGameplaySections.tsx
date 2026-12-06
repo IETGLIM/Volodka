@@ -138,6 +138,7 @@ import { useGameStore } from '@/store/gameStore';
 import { toggleExplorationPerspective, useCinematicPresentationMode } from '@/engine/camera/cinematicPresentation';
 import { getGameSnapshot } from '@/engine/GameActionDispatcher';
 import { isInteractionLocked } from '@/engine/interaction/interactionSession';
+import { isGameplayOverlayLocomotionLocked } from '@/engine/player/playerLocomotionGate';
 import { getSceneLocationCategory } from '@/config/sceneLocationCategories';
 import {
   useEnvironmentalEffectsOverlayProps,
@@ -713,7 +714,7 @@ export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle
   const { mode } = useOrchestratorShell();
   const perspective = useCinematicPresentationMode();
   const toggle = useCallback(() => {
-    if (mode !== 'exploration' || getGameSnapshot().showStoryOverlay || isInteractionLocked()) return;
+    if (mode !== 'exploration' || getGameSnapshot().showStoryOverlay || isInteractionLocked() || isGameplayOverlayLocomotionLocked()) return;
     toggleExplorationPerspective();
   }, [mode]);
 
@@ -723,7 +724,7 @@ export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle
       if (event.code !== 'KeyZ' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as HTMLElement | null;
       if (target?.isContentEditable || target?.matches('input, textarea, select, [role="textbox"]')) return;
-      if (getGameSnapshot().showStoryOverlay || isInteractionLocked()) return;
+      if (getGameSnapshot().showStoryOverlay || isInteractionLocked() || isGameplayOverlayLocomotionLocked()) return;
       event.preventDefault();
       toggle();
     };
