@@ -36,7 +36,9 @@ describe('exploration camera perspective', () => {
     expect(shouldShowThirdPersonAvatar('cutscene', 'story_cutscene')).toBe(true);
   });
 
-  it('keeps combat hand presentation available independent of exploration mode', () => {
+  it('shows combat hands only when first-person perspective is selected', () => {
+    expect(shouldUseFirstPersonHands('combat', null)).toBe(false);
+    toggleExplorationPerspective();
     expect(shouldUseFirstPersonHands('combat', null)).toBe(true);
   });
 });
