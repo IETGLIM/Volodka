@@ -1087,22 +1087,16 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     position: [0.5, 0.5, 2.5],
     size: [1.2, 1.8, 0.8],
     enterToast: 'Доска объявлений: инцидент #4729 — приоритет.',
-    linkedStoryNodeId: 'office_lobby_arrival',
     linkedQuestId: 'office_lobby_watch',
     interactionType: 'examine',
     examineData: {
       title: 'Доска инцидентов',
       description: 'Краткий бриф #4729. Не обсуждать вне кабинета Александра.',
       detailText:
-        'Приоритет: аномальный модуль в продакшене. Симптомы — стихотворные метафоры в логах. Чип у серверной стены теплеет, будто узнаёт родной гул.',
+        'Приоритет: аномальный модуль в продакшене. Симптомы — стихотворные метафоры в логах. Подробности и доступ к серверной — только через кабинет Александра.',
       icon: '📋',
     },
-    effects: [
-      { type: 'setFlag', flag: 'incident_bulletin_read', flagValue: true },
-      { type: 'setFlag', flag: 'chip_office_resonance', flagValue: true },
-      { type: 'setFlag', flag: 'lobby_colleague_noticed', flagValue: true },
-      { type: 'triggerQuest', questId: 'office_lobby_watch' },
-    ],
+    effects: [{ type: 'setFlag', flag: 'incident_bulletin_read', flagValue: true }],
   },
   {
     id: 'office_alexander_desk',
@@ -1125,6 +1119,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     linkedNpcId: 'office_colleague',
     linkedQuestId: 'code_poem_aftermath',
     interactionType: 'talk',
+    effects: [{ type: 'setFlag', flag: 'lobby_colleague_noticed', flagValue: true }],
   },
   {
     id: 'office_terminal',
