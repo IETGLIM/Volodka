@@ -180,11 +180,14 @@ function FirstPersonHandsInner({ moveBlendRef }: FirstPersonHandsProps) {
 
     }
 
-    idleActionRef.current = pickPlayerClipAction(actions, PLAYER_IDLE_CLIP_NAMES);
+    idleActionRef.current =
+      pickPlayerClipAction(actions, [...PLAYER_IDLE_CLIP_NAMES, 'relax', 'Relax', 'guard_idle'])
+      ?? Object.entries(actions).find(([name]) => /relax|idle/i.test(name))?.[1]
+      ?? null;
 
     walkActionRef.current =
 
-      pickPlayerClipAction(actions, PLAYER_WALK_CLIP_NAMES) ?? idleActionRef.current;
+      pickPlayerClipAction(actions, [...PLAYER_WALK_CLIP_NAMES, 'walk', 'walking', 'run', 'running']) ?? idleActionRef.current;
 
     idleActionRef.current?.reset().fadeIn(0.2).play();
 
