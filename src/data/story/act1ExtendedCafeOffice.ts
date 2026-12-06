@@ -126,9 +126,9 @@ export const STORY_NODES_ACT1_CAFE_OFFICE: Record<string, StoryNode> = {
     guidanceNpcId: 'office_alexander',
     effects: [
       { type: 'setFlag', flag: 'guild_summons_received', flagValue: true },
+      // The chip warms on arrival; the board and colleague objectives are earned
+      // by the player's later choices/interactions, not auto-completed here.
       { type: 'setFlag', flag: 'chip_office_resonance', flagValue: true },
-      { type: 'setFlag', flag: 'incident_bulletin_read', flagValue: true },
-      { type: 'setFlag', flag: 'lobby_colleague_noticed', flagValue: true },
       { type: 'triggerQuest', questId: 'office_lobby_watch' },
       { type: 'triggerQuest', questId: 'incident_scroll_4729' },
     ],
