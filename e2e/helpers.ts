@@ -90,6 +90,7 @@ export async function advancePastAct1WakePrologue(page: Page) {
   await expect(page.locator('canvas[data-engine]')).toBeVisible({ timeout: 90_000 });
 
   const hubDialog = page.getByRole('dialog', { name: /Голос/i });
+  const diegeticHud = page.getByTestId('diegetic-dialogue-hud');
   const gameHud = page.getByTestId('game-hud');
   const exploreChoice = page.getByRole('button', {
     name: /Осмотреться по сторонам|Подняться и осмотреться/i,
@@ -99,7 +100,8 @@ export async function advancePastAct1WakePrologue(page: Page) {
   while (Date.now() < deadline) {
     const hudVisible = await gameHud.isVisible().catch(() => false);
     const hubOpen = await hubDialog.isVisible().catch(() => false);
-    if (hudVisible && !hubOpen) return;
+    const diegeticOpen = await diegeticHud.isVisible().catch(() => false);
+    if (hudVisible && !hubOpen && !diegeticOpen) return;
 
     await dismissTitleCardIfPresent(page);
     await dismissLevelUpAndQuestOverlays(page);
