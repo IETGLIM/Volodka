@@ -695,6 +695,21 @@ export const GameplayStatsPanel = memo(function GameplayStatsPanel({
 export const GameplayVirtualJoystick = memo(function GameplayVirtualJoystick() {
   const profile = useGameplayPresentationProfile();
   const isMobile = useMobileDetection();
+  const [isPortrait, setIsPortrait] = useState(false);
+  // A fixed, visible pad is easier to discover and operate on narrow portrait
+  // screens; landscape keeps the floating pad so the left half stays flexible.
+  useEffect(() => {
+    const media = window.matchMedia('(orientation: portrait)');
+    const syncOrientation = () => setIsPortrait(media.matches);
+    syncOrientation();
+    media.addEventListener('change', syncOrientation);
+    window.addEventListener('orientationchange', syncOrientation);
+    return () => {
+      media.removeEventListener('change', syncOrientation);
+      window.removeEventListener('orientationchange', syncOrientation);
+    };
+  }, []);
+
   // Hooks must run unconditionally — keep a derived `active` flag and gate the effect body,
   // so hook order is stable across mobile↔desktop transitions (Rules of Hooks).
   const active = isMobile && isExplorationHudProfile(profile);
@@ -706,7 +721,7 @@ export const GameplayVirtualJoystick = memo(function GameplayVirtualJoystick() {
   }, [active]);
 
   if (!active) return null;
-  return <VirtualJoystick />;
+  return <VirtualJoystick floating={!isPortrait} />;
 });
 
 /** Cross-device first/third-person view switch. Z is the desktop shortcut. */
