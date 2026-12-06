@@ -1132,8 +1132,9 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     position: [-1.5, 0.5, -3.0],
     size: [1.0, 1.5, 1.0],
     enterToast: 'Терминал с логами инцидента #4729.',
+    hiddenWhenFlag: 'started_decryption',
     linkedDialogueNodeId: 'explore_start_diagnosis',
-    linkedQuestId: 'vault_backup_trial',
+    linkedQuestId: 'incident_scroll_4729',
     interactionType: 'hack',
     examineData: {
       title: 'Терминал инцидента',
@@ -1141,16 +1142,47 @@ export const TRIGGER_ZONES: TriggerZone[] = [
       detailText: 'ERROR: СТИХ_НЕ_НАЙДЕН... Данные повреждены. Кто-то — или что-то — стёр строку за строкой. Код ошибки ведёт в серверную.',
       icon: '💻',
     },
-    effects: [
-      { type: 'setFlag', flag: 'accessed_terminal', flagValue: true },
-      // Grants poem_1 for incident_scroll_4729 / fix_success spine (separate from
-      // wake title poem poem_2 on first_reading). Idempotent on repeat interact.
-      { type: 'collectPoem', poemId: 'poem_1' },
-      { type: 'setFlag', flag: 'read_poem_1', flagValue: true },
-      { type: 'setFlag', flag: 'found_first_poem', flagValue: true },
-      { type: 'setFlag', flag: 'guild_poem_pressure', flagValue: true },
-      { type: 'triggerQuest', questId: 'code_poem_aftermath' },
-    ],
+    // The first interaction only opens the diagnosis conversation. The poem and
+    // aftermath flags belong to fix_success, after the code has actually decoded.
+    effects: [{ type: 'setFlag', flag: 'accessed_terminal', flagValue: true }],
+  },
+  {
+    id: 'office_codebreaker_terminal',
+    sceneId: 'office_day',
+    position: [-1.5, 0.5, -3.0],
+    size: [1.0, 1.5, 1.0],
+    requiredFlag: 'started_decryption',
+    hiddenWhenFlag: 'codebreaker_solved',
+    enterToast: 'Расшифровка готова к запуску. На экране — зашифрованный фрагмент #4729.',
+    linkedQuestId: 'incident_scroll_4729',
+    linkedMinigame: 'codebreaker',
+    interactionType: 'hack',
+    interactionLabel: 'Взломать шифр инцидента',
+    examineData: {
+      title: 'Шифр инцидента #4729',
+      description: 'Несколько строк кода скрывают стихотворное послание.',
+      detailText: 'Сопоставь фрагменты и восстанови порядок строк. При неудаче можно попробовать ещё раз.',
+      icon: '⌨️',
+    },
+  },
+  {
+    id: 'office_decoded_poem_terminal',
+    sceneId: 'office_day',
+    position: [-1.5, 0.5, -3.0],
+    size: [1.0, 1.5, 1.0],
+    requiredFlag: 'codebreaker_solved',
+    hiddenWhenFlag: 'found_first_poem',
+    enterToast: 'Шифр раскрыт. На экране проступили строки, которых не было в логах.',
+    linkedStoryNodeId: 'fix_success',
+    linkedQuestId: 'incident_scroll_4729',
+    interactionType: 'read',
+    interactionLabel: 'Прочитать расшифрованный стих',
+    examineData: {
+      title: 'Расшифрованные строки',
+      description: 'Код уступил место стихотворению.',
+      detailText: 'Послание больше не скрыто. Прочитай его и реши, что сохранить для себя.',
+      icon: '📜',
+    },
   },
   {
     id: 'office_dmitry_area',
