@@ -135,6 +135,7 @@ import { ScoreHUD } from '@/components/game/hud/parts/ScoreHUD';
 import { useTrophyAchievementWatcher } from '@/engine/achievements/achievementWatcher';
 import { OrchestratorStatsPanel } from './OrchestratorPanelSlots';
 import { useGameStore } from '@/store/gameStore';
+import { toggleExplorationPerspective, useCinematicPresentationMode } from '@/engine/camera/cinematicPresentation';
 import { getSceneLocationCategory } from '@/config/sceneLocationCategories';
 import {
   useEnvironmentalEffectsOverlayProps,
@@ -703,6 +704,60 @@ export const GameplayVirtualJoystick = memo(function GameplayVirtualJoystick() {
 
   if (!active) return null;
   return <VirtualJoystick />;
+});
+
+/** Cross-device first/third-person view switch. V is the desktop shortcut. */
+export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle() {
+  const { mode } = useOrchestratorShell();
+  const perspective = useCinematicPresentationMode();
+
+  useEffect(() => {
+    if (mode !== 'exploration') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== 'KeyV' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.isContentEditable || target?.matches('input, textarea, select, [role="textbox"]')) return;
+      event.preventDefault();
+      toggleExplorationPerspective();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mode]);
+
+  if (mode !== 'exploration') return null;
+  const firstPerson = perspective === 'first_person';
+  return (
+    <button
+      type="button"
+      data-exploration-ui
+      data-testid="camera-perspective-toggle"
+      aria-label={firstPerson ? 'Переключить на вид от третьего лица' : 'Переключить на вид от первого лица'}
+      aria-pressed={firstPerson}
+      title={firstPerson ? 'Вид от первого лица · V' : 'Вид от третьего лица · V'}
+      onClick={toggleExplorationPerspective}
+      style={{
+        position: 'fixed',
+        top: 'calc(env(safe-area-inset-top, 0px) + 76px)',
+        right: 'max(14px, env(safe-area-inset-right, 0px) + 10px)',
+        zIndex: UI_LAYERS.MOBILE_CONTROLS,
+        minWidth: 48,
+        minHeight: 44,
+        padding: '0 12px',
+        borderRadius: 12,
+        border: '1px solid rgba(135, 205, 220, 0.42)',
+        background: 'rgba(7, 18, 28, 0.82)',
+        color: '#e8f4f7',
+        fontSize: 12,
+        fontWeight: 700,
+        letterSpacing: '0.04em',
+        backdropFilter: 'blur(10px)',
+        WebkitBackdropFilter: 'blur(10px)',
+        touchAction: 'manipulation',
+      }}
+    >
+      {firstPerson ? '1-е ЛИЦО' : '3-е ЛИЦО'}
+    </button>
+  );
 });
 
 /** Mobile action buttons (Interact, Use Item, Sprint) — right-side touch cluster. */
