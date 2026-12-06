@@ -1,7 +1,12 @@
 /* ─── Volodka RPG – gamepad camera orbit state (read from FollowCamera useFrame) ─── */
 
 import type { MutableRefObject } from 'react';
-import { MIN_DISTANCE, MAX_DISTANCE } from '@/engine/camera/cameraConstants';
+import {
+  MIN_DISTANCE,
+  MAX_DISTANCE,
+  FIRST_PERSON_FOV_MIN,
+  FIRST_PERSON_FOV_MAX,
+} from '@/engine/camera/cameraConstants';
 import { GAMEPAD_ORBIT_SENSITIVITY, GAMEPAD_ZOOM_SPEED, type GamepadFrame } from '@/engine/input/gamepad';
 import { getVisualSettings } from '@/engine/visualSettings';
 
@@ -25,6 +30,8 @@ export function applyPendingGamepadOrbit(
   distanceRef: MutableRefObject<number>,
   interactionDistanceRef: MutableRefObject<number>,
   delta: number,
+  firstPersonRef?: MutableRefObject<boolean>,
+  fovRef?: MutableRefObject<number>,
 ): boolean {
   const frame = pendingOrbit;
   if (!frame) return false;
@@ -49,9 +56,16 @@ export function applyPendingGamepadOrbit(
 
   const zoomDelta = (lt - rt) * GAMEPAD_ZOOM_SPEED * delta;
   if (Math.abs(zoomDelta) > 0.0001) {
-    const newDist = Math.max(MIN_DISTANCE, Math.min(MAX_DISTANCE, distanceRef.current + zoomDelta));
-    distanceRef.current = newDist;
-    interactionDistanceRef.current = newDist;
+    if (firstPersonRef?.current && fovRef) {
+      fovRef.current = Math.max(
+        FIRST_PERSON_FOV_MIN,
+        Math.min(FIRST_PERSON_FOV_MAX, fovRef.current - zoomDelta * 4),
+      );
+    } else {
+      const newDist = Math.max(MIN_DISTANCE, Math.min(MAX_DISTANCE, distanceRef.current + zoomDelta));
+      distanceRef.current = newDist;
+      interactionDistanceRef.current = newDist;
+    }
   }
 
   return manualLook;
