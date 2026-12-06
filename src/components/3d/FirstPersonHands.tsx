@@ -1,363 +1,253 @@
 import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
-
 import { useFrameTick } from '@/engine/frame/useFrameTick';
-
 import { useGLTF } from '@react-three/drei';
-
-import { AnimationAction, Group, MathUtils, Mesh, SkinnedMesh } from 'three';
-
-import { getGameSnapshot } from "@/engine/GameActionDispatcher";
-import { readGamePhase } from '@/shared/gamePhase';
-
-import { usePlayerPresentationState } from '@/store/selectors';
-
-import { shouldUseFirstPersonHands, useCinematicPresentationMode } from '@/engine/camera/cinematicPresentation';
-
-import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
-
-import { eventBus } from '@/engine/EventBus';
-
-import { FpsFingerEnhancement } from './fpsFingerEnhancement';
-
-import { extendGltfLoader } from '@/engine/assets/gltfPipeline';
-import { scheduleGltfPreload, GltfPreloadPriority } from '@/engine/assets/gltfPreloadScheduler';
-
-import { useSkinnedGltfClone } from '@/hooks/useSkinnedGltfClone';
-
 import {
-
-  pickPlayerClipAction,
-
-  PLAYER_IDLE_CLIP_NAMES,
-
-  PLAYER_WALK_CLIP_NAMES,
-
-} from '@/engine/player/playerClipResolution';
-
+  AnimationAction,
+  Group,
+  LoopOnce,
+  MathUtils,
+  Mesh,
+  SkinnedMesh,
+} from 'three';
+import { usePlayerPresentationState } from '@/store/selectors';
+import {
+  shouldUseFirstPersonHands,
+} from '@/engine/camera/cinematicPresentation';
+import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
+import { eventBus } from '@/engine/EventBus';
+import { extendGltfLoader } from '@/engine/assets/gltfPipeline';
+import {
+  scheduleGltfPreload,
+  GltfPreloadPriority,
+} from '@/engine/assets/gltfPreloadScheduler';
+import { useSkinnedGltfClone } from '@/hooks/useSkinnedGltfClone';
+import { pickPlayerClipAction, PLAYER_IDLE_CLIP_NAMES } from '@/engine/player/playerClipResolution';
 import { FPS_ARMS_URL } from '@/config/fpsArmsUrl';
-
 import { resolveFpsArmsPresentation } from '@/engine/player/fpsArmsPresentation';
-
-
 
 const extendLoader = extendGltfLoader as unknown as NonNullable<Parameters<typeof useGLTF>[3]>;
 
-
-
-// Session 9 perf: routed through gltfPreloadScheduler (Deferred priority — FPS arms
-// are only needed when first-person mode is toggled, which is currently disabled).
+// First-person view is a supported exploration mode. Load its small CC0 viewmodel
+// during idle time so switching perspectives does not reveal an empty frame.
 scheduleGltfPreload(
   FPS_ARMS_URL,
   () => useGLTF.preload(FPS_ARMS_URL, true, true, extendLoader),
-  GltfPreloadPriority.Deferred,
+  GltfPreloadPriority.Normal,
 );
 
-
-
 interface FirstPersonHandsProps {
-
   moveBlendRef?: MutableRefObject<number>;
-
 }
 
+interface FirstPersonHandsInnerProps extends FirstPersonHandsProps {
+  inCombat: boolean;
+}
 
+function findAction(
+  actions: Record<string, AnimationAction>,
+  pattern: RegExp,
+): AnimationAction | null {
+  return Object.entries(actions).find(([name]) => pattern.test(name))?.[1] ?? null;
+}
 
-function FirstPersonHandsInner({ moveBlendRef }: FirstPersonHandsProps) {
-
+function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInnerProps) {
   const rigRef = useRef<Group>(null);
-
   const armsMountRef = useRef<Group>(null);
-
+  const alignmentRef = useRef<Group>(null);
   const bobPhaseRef = useRef(0);
-
   const combatLungeRef = useRef(0);
-
-  const combatGuardRef = useRef(0);
-
+  const combatGuardRef = useRef(inCombat ? 1 : 0);
   const idleActionRef = useRef<AnimationAction | null>(null);
-
-  const walkActionRef = useRef<AnimationAction | null>(null);
-
-
-
-  useEffect(() => {
-
-    const scope = eventBus.createScope();
-
-    scope.on('combat:start', () => {
-
-      combatGuardRef.current = 1;
-
-    });
-
-    scope.on('combat:end', () => {
-
-      combatGuardRef.current = 0;
-
-    });
-
-    scope.on('combat:action', ({ action }) => {
-
-      if (action === 'attack' || action === 'poem_power') {
-
-        combatLungeRef.current = 1;
-
-      }
-
-    });
-
-    scope.on('combat:hit', ({ isPlayerHit }) => {
-
-      if (isPlayerHit) combatLungeRef.current = -0.55;
-
-    });
-
-    return () => scope.dispose();
-
-  }, []);
-
-
+  const guardActionRef = useRef<AnimationAction | null>(null);
+  const attackActionRef = useRef<AnimationAction | null>(null);
+  const pushActionRef = useRef<AnimationAction | null>(null);
+  const oneShotActionRef = useRef<AnimationAction | null>(null);
 
   const gltf = useGLTF(FPS_ARMS_URL, true, true, extendLoader);
-
   const { scene, mixer } = useSkinnedGltfClone(gltf.scene, gltf.animations, { castShadow: false });
 
-
-
-  const { proceduralOnly, glbScale, fingerScale } = useMemo(
-
-    () => resolveFpsArmsPresentation(scene),
-
-    [scene],
-
-  );
-
-
+  const presentation = useMemo(() => resolveFpsArmsPresentation(scene), [scene]);
 
   useEffect(() => {
-
-    scene.traverse((obj) => {
-
-      if (obj instanceof Mesh || obj instanceof SkinnedMesh) {
-
-        obj.visible = !proceduralOnly;
-
+    scene.traverse((object) => {
+      if (object instanceof Mesh || object instanceof SkinnedMesh) {
+        object.visible = !presentation.proceduralOnly;
       }
-
     });
+  }, [scene, presentation.proceduralOnly]);
 
-  }, [scene, proceduralOnly]);
-
-
+  // The CC0 arms asset includes its own camera marker. Align that marker to the
+  // live game camera instead of guessing offsets from the model's authoring origin.
+  useEffect(() => {
+    const alignment = alignmentRef.current;
+    if (!alignment) return;
+    scene.updateWorldMatrix(true, true);
+    const cameraMarker = scene.getObjectByName('camera');
+    if (!cameraMarker) {
+      alignment.position.set(0, -0.2, -0.34);
+      alignment.rotation.set(0, 0, 0);
+      alignment.scale.set(1, 1, 1);
+      return;
+    }
+    cameraMarker.updateWorldMatrix(true, false);
+    cameraMarker.matrixWorld.clone().invert().decompose(
+      alignment.position,
+      alignment.quaternion,
+      alignment.scale,
+    );
+  }, [scene]);
 
   const actions = useMemo(() => {
-
-    if (!mixer || proceduralOnly) return null;
-
+    if (!mixer || presentation.proceduralOnly) return null;
     const record: Record<string, AnimationAction> = {};
-
     for (const clip of gltf.animations) {
-
       record[clip.name] = mixer.clipAction(clip);
-
     }
-
     return record;
-
-  }, [mixer, gltf.animations, proceduralOnly]);
-
-
+  }, [mixer, gltf.animations, presentation.proceduralOnly]);
 
   useEffect(() => {
-
     if (!actions) {
-
       idleActionRef.current = null;
-
-      walkActionRef.current = null;
-
+      guardActionRef.current = null;
+      attackActionRef.current = null;
+      pushActionRef.current = null;
+      oneShotActionRef.current = null;
       return;
-
     }
 
-    idleActionRef.current =
-      pickPlayerClipAction(actions, [...PLAYER_IDLE_CLIP_NAMES, 'relax', 'Relax', 'guard_idle'])
-      ?? Object.entries(actions).find(([name]) => /relax|idle/i.test(name))?.[1]
-      ?? null;
+    const idle = pickPlayerClipAction(actions, [...PLAYER_IDLE_CLIP_NAMES, 'Relax', 'Rest'])
+      ?? findAction(actions, /relax|rest|idle/i);
+    idleActionRef.current = idle;
+    guardActionRef.current = findAction(actions, /guard/i);
+    attackActionRef.current = findAction(actions, /jab\.r|jab/i);
+    pushActionRef.current = findAction(actions, /push\.r|push/i);
+    idle?.reset().fadeIn(0.2).play();
 
-    walkActionRef.current =
+    if (inCombat && guardActionRef.current) {
+      idle?.fadeOut(0.12);
+      guardActionRef.current.reset().fadeIn(0.12).play();
+    }
+  }, [actions, inCombat]);
 
-      pickPlayerClipAction(actions, [...PLAYER_WALK_CLIP_NAMES, 'walk', 'walking', 'run', 'running']) ?? idleActionRef.current;
+  const playOneShot = (action: AnimationAction | null) => {
+    if (!action) return;
+    oneShotActionRef.current?.fadeOut(0.06);
+    idleActionRef.current?.fadeOut(0.08);
+    guardActionRef.current?.fadeOut(0.08);
+    action.reset();
+    action.setLoop(LoopOnce, 1);
+    action.clampWhenFinished = true;
+    action.fadeIn(0.08).play();
+    oneShotActionRef.current = action;
+  };
 
-    idleActionRef.current?.reset().fadeIn(0.2).play();
+  useEffect(() => {
+    const scope = eventBus.createScope();
+    scope.on('combat:start', () => {
+      combatGuardRef.current = 1;
+      idleActionRef.current?.fadeOut(0.12);
+      guardActionRef.current?.reset().fadeIn(0.12).play();
+    });
+    scope.on('combat:end', () => {
+      combatGuardRef.current = 0;
+      guardActionRef.current?.fadeOut(0.12);
+      idleActionRef.current?.reset().fadeIn(0.16).play();
+    });
+    scope.on('combat:action', ({ action }) => {
+      if (action === 'attack') playOneShot(attackActionRef.current);
+      if (action === 'poem_power') playOneShot(pushActionRef.current ?? attackActionRef.current);
+      if (action === 'block') {
+        idleActionRef.current?.fadeOut(0.12);
+        guardActionRef.current?.reset().fadeIn(0.12).play();
+      }
+    });
+    scope.on('combat:hit', ({ isPlayerHit }) => {
+      if (isPlayerHit) {
+        combatLungeRef.current = -0.55;
+        playOneShot(pushActionRef.current);
+      }
+    });
+    return () => scope.dispose();
+  }, []);
 
-  }, [actions]);
-
-
+  useEffect(() => {
+    if (inCombat) {
+      combatGuardRef.current = 1;
+      idleActionRef.current?.fadeOut(0.12);
+      guardActionRef.current?.reset().fadeIn(0.12).play();
+    } else {
+      combatGuardRef.current = 0;
+      guardActionRef.current?.fadeOut(0.12);
+      idleActionRef.current?.reset().fadeIn(0.16).play();
+    }
+  }, [inCombat, actions]);
 
   useFrameTick('player', ({ state, delta }) => {
-
     const rig = rigRef.current;
-
     const mount = armsMountRef.current;
-
     if (!rig || !mount) return;
 
-
-
     rig.position.copy(state.camera.position);
-
     rig.quaternion.copy(state.camera.quaternion);
 
-
-
-    const move = MathUtils.clamp(moveBlendRef?.current ?? 0, 0, 1) * (1 - combatGuardRef.current * 0.85);
-
     const reducedMotion = isEffectiveReducedMotion();
-
-    const moveBob = reducedMotion ? 0 : move;
-
-    if (!reducedMotion) {
-
-      bobPhaseRef.current += delta * (2 + moveBob * 8);
-
-    }
-
-
+    const move = reducedMotion ? 0 : MathUtils.clamp(moveBlendRef?.current ?? 0, 0, 1);
+    if (!reducedMotion) bobPhaseRef.current += delta * (2.1 + move * 8.2);
 
     if (combatLungeRef.current > 0) {
-
       combatLungeRef.current = Math.max(0, combatLungeRef.current - delta * 5.5);
-
     } else if (combatLungeRef.current < 0) {
-
       combatLungeRef.current = Math.min(0, combatLungeRef.current + delta * 4);
-
     }
-
-
-
-    const phase = readGamePhase({ mainMenuOpen: false, introActive: false, combatActive: false, activeCutsceneId: getGameSnapshot().activeCutsceneId });
-
-    if (phase === 'combat') {
-
-      combatGuardRef.current = Math.max(combatGuardRef.current, 0.85);
-
-    } else if (combatGuardRef.current > 0) {
-
-      combatGuardRef.current = Math.max(0, combatGuardRef.current - delta * 2.5);
-
-    }
-
-
-
-    const lunge = combatLungeRef.current;
 
     const guard = combatGuardRef.current;
-
     const bob = bobPhaseRef.current;
+    const lunge = combatLungeRef.current;
 
+    // The model's camera marker is aligned to the game camera; these small
+    // offsets add body-weighted locomotion without moving the viewmodel off-axis.
     mount.position.set(
-
-      Math.sin(bob * 0.55) * 0.012 * moveBob * (1 - guard * 0.8),
-
-      -0.2 + Math.sin(bob) * 0.012 * moveBob * (1 - guard * 0.8) + lunge * 0.04 - guard * 0.03,
-
-      -0.34 + lunge * 0.12 - guard * 0.05,
-
+      Math.sin(bob * 0.55) * 0.012 * move * (1 - guard * 0.8),
+      Math.sin(bob) * 0.009 * move * (1 - guard * 0.8) + lunge * 0.025 - guard * 0.015,
+      -0.28 + lunge * 0.09 - guard * 0.025,
     );
-
     mount.rotation.set(
-
-      0.04 + Math.sin(bob * 0.4) * 0.02 * moveBob * (1 - guard) - lunge * 0.3 - guard * 0.18,
-
-      lunge * 0.06,
-
-      guard * 0.03,
-
+      Math.sin(bob * 0.4) * 0.018 * move - lunge * 0.18 - guard * 0.08,
+      lunge * 0.045,
+      Math.sin(bob * 0.5) * 0.012 * move + guard * 0.025,
     );
 
-
-
-    const idle = idleActionRef.current;
-
-    const walk = walkActionRef.current;
-
-    if (idle && walk && idle !== walk) {
-
-      idle.setEffectiveWeight(1 - move);
-
-      walk.setEffectiveWeight(move);
-
-      if (!idle.isRunning()) idle.play();
-
-      if (!walk.isRunning()) walk.play();
-
+    const oneShot = oneShotActionRef.current;
+    if (oneShot && !oneShot.isRunning()) {
+      oneShot.fadeOut(0.08);
+      oneShotActionRef.current = null;
+      if (guard > 0.5) guardActionRef.current?.reset().fadeIn(0.12).play();
+      else idleActionRef.current?.reset().fadeIn(0.12).play();
     }
 
-
-
-    if (mixer && !proceduralOnly) mixer.update(delta);
-
+    if (mixer && !presentation.proceduralOnly) mixer.update(delta);
   });
 
-
-
   return (
-
     <group ref={rigRef}>
-
       <group ref={armsMountRef}>
-
-        <group scale={glbScale}>
-
+        <group ref={alignmentRef}>
           <primitive object={scene} />
-
         </group>
-
-        {proceduralOnly ? (
-
-          <group scale={fingerScale}>
-
-            <FpsFingerEnhancement />
-
-          </group>
-
-        ) : null}
-
       </group>
-
     </group>
-
   );
-
 }
-
-
 
 export function FirstPersonHands({ moveBlendRef }: FirstPersonHandsProps) {
-
   const { activeCutsceneId, gameMode } = usePlayerPresentationState();
 
-
-
-  if (!shouldUseFirstPersonHands(gameMode, activeCutsceneId)) {
-
-    return null;
-
-  }
-
-
+  if (!shouldUseFirstPersonHands(gameMode, activeCutsceneId)) return null;
 
   return (
-
     <Suspense fallback={null}>
-
-      <FirstPersonHandsInner moveBlendRef={moveBlendRef} />
-
+      <FirstPersonHandsInner moveBlendRef={moveBlendRef} inCombat={gameMode === 'combat'} />
     </Suspense>
-
   );
-
 }
-
