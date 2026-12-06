@@ -24,10 +24,10 @@ describe('golden path guidance coverage (AAA onboarding)', () => {
     expect(STORY_NODE_GUIDANCE).toBe(GOLDEN_PATH_BRANCH_HINTS);
   });
 
-  it('derived spine matches manual spine with no fallback steps', () => {
+  it('derived spine matches manual spine with the documented office hub fallback', () => {
     const report = getGoldenPathDerivationReport(STORY_NODES);
     expect(report.storySpine).toEqual(GOLDEN_PATH_STORY_SPINE);
-    expect(report.fallbackSpineSteps).toEqual([]);
+    expect(report.fallbackSpineSteps).toEqual(['start_diagnosis']);
     expect(report.missingGoldenPathMarkers).toEqual([]);
     expect(report.ambiguousGoldenPathNodes).toEqual([]);
   });
