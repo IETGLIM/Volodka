@@ -51,6 +51,7 @@ export function resolveSceneSpawn(
 export function requestSceneTransition(
   targetScene: SceneId,
   spawnAt?: SpawnTuple,
+  spawnRotation?: number,
 ): boolean {
   // Hard gate: never allow scene transitions during cutscene/cinematic.
   // The player's E-key / LMB / gamepad-A input is supposed to be blocked by
@@ -80,7 +81,8 @@ export function requestSceneTransition(
   }
 
   const spawn = resolveSceneSpawn(targetScene, spawnAt);
-  const dedupeKey = `${targetScene}|${spawnKey(spawn)}`;
+  const rotation = spawnRotation ?? SCENE_CONFIG[targetScene]?.initialRotation ?? 0;
+  const dedupeKey = `${targetScene}|${spawnKey(spawn)}|${rotation.toFixed(3)}`;
   const now = performance.now();
 
   if (dedupeKey === lastDedupeKey && now - lastDedupeAt < DEDUPE_WINDOW_MS) {
@@ -97,7 +99,11 @@ export function requestSceneTransition(
   lastDedupeKey = dedupeKey;
   lastDedupeAt = now;
 
-  eventBus.emit('scene:transition', { targetScene, spawnAt: spawn });
+  eventBus.emit('scene:transition', {
+    targetScene,
+    spawnAt: spawn,
+    spawnRotation: rotation,
+  });
   return true;
 }
 
