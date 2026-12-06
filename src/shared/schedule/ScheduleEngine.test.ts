@@ -67,7 +67,7 @@ describe('ScheduleEngine scene variant integration', () => {
     expect(getNPCsInScene('cafe_evening', 21, act2Relay)).toContain('office_colleague');
   });
 
-  it('keeps the Act 1 barista available for the chip return and Alexander for the summoned briefing', () => {
+  it('keeps Act 1 story NPCs available across midnight while their story flags are active', () => {
     const act1Base: ScheduleContext = {
       ...BASE_CTX,
       currentAct: 1,
@@ -81,10 +81,11 @@ describe('ScheduleEngine scene variant integration', () => {
       playerFlags: { guild_summons_received: true },
     };
 
-    expect(getNPCsInScene('cafe_evening', 23, act1Base)).not.toContain('cafe_barista');
-    expect(getNPCsInScene('cafe_evening', 23, chipAccepted)).toContain('cafe_barista');
-    expect(getNPCsInScene('office_day', 23, act1Base)).not.toContain('office_alexander');
-    expect(getNPCsInScene('office_day', 23, guildSummoned)).toContain('office_alexander');
+    expect(getNPCsInScene('cafe_evening', 2, act1Base)).not.toContain('cafe_barista');
+    expect(getNPCsInScene('cafe_evening', 2, chipAccepted)).toContain('cafe_barista');
+    expect(getNPCsInScene('office_day', 2, act1Base)).not.toContain('office_alexander');
+    expect(getNPCsInScene('office_day', 2, guildSummoned)).toContain('office_alexander');
+    expect(getNPCsInScene('office_day', 2, guildSummoned)).toContain('office_colleague');
   });
 
   it('places Zeka on factory_roof during act 6 lookout', () => {

@@ -771,12 +771,10 @@ export const ACT_SCHEDULE_OVERRIDES: ActScheduleOverride[] = [
     minAct: 1,
     maxAct: 1,
     requiredFlags: ['accepted_maria_chip'],
+    // Once the chip is accepted, keep the barista reachable regardless of
+    // how long the player explores before returning to the cafe.
     entries: [
-      { startHour: 0, endHour: 7, sceneId: 'street_night', position: [-1.0, 0, -3.0], activity: 'sleep' },
-      { startHour: 7, endHour: 8, sceneId: 'street_night', position: [0, 0, -1.0], activity: 'walk' },
-      { startHour: 8, endHour: 13, sceneId: 'cafe_evening', position: [-2.95, 0, -4.0], activity: 'work' },
-      { startHour: 13, endHour: 14, sceneId: 'street_night', position: [2.0, 0, -1.0], activity: 'walk' },
-      { startHour: 14, endHour: 24, sceneId: 'cafe_evening', position: [-2.95, 0, -4.0], activity: 'work' },
+      { startHour: 0, endHour: 24, sceneId: 'cafe_evening', position: [-2.95, 0, -4.0], activity: 'work' },
     ],
   },
 
@@ -790,16 +788,9 @@ export const ACT_SCHEDULE_OVERRIDES: ActScheduleOverride[] = [
     minAct: 1,
     maxAct: 1,
     requiredFlags: ['guild_summons_received'],
+    // The summons suspends Alexander's ordinary timetable until Act 1 ends.
     entries: [
-      { startHour: 0, endHour: 6, sceneId: 'street_night', position: [2.0, 0, -1.0], activity: 'sleep' },
-      { startHour: 6, endHour: 7, sceneId: 'street_night', position: [1.0, 0, -2.0], activity: 'walk' },
-      { startHour: 7, endHour: 8, sceneId: 'home_evening', position: [-1.0, 0, 0.5], activity: 'rest' },
-      { startHour: 8, endHour: 13, sceneId: 'office_day', position: [3.0, 0, -2.0], activity: 'work' },
-      { startHour: 13, endHour: 14, sceneId: 'cafe_evening', position: [1.5, 0, -1.0], activity: 'rest' },
-      { startHour: 14, endHour: 17, sceneId: 'office_day', position: [3.5, 0, -1.0], activity: 'work' },
-      { startHour: 17, endHour: 18, sceneId: 'park_day', position: [0.0, 0, 1.0], activity: 'walk' },
-      { startHour: 18, endHour: 20, sceneId: 'office_day', position: [3.5, 0, -1.0], activity: 'work' },
-      { startHour: 20, endHour: 24, sceneId: 'office_day', position: [4.0, 0, -1.5], activity: 'talk' },
+      { startHour: 0, endHour: 24, sceneId: 'office_day', position: [4.0, 0, -1.5], activity: 'talk' },
     ],
   },
 
@@ -1006,19 +997,9 @@ export const ACT_SCHEDULE_OVERRIDES: ActScheduleOverride[] = [
     minAct: 1,
     maxAct: 1,
     requiredFlags: ['guild_summons_received'],
+    // Keep the colleague at the turnstile for the full summoned briefing window.
     entries: [
-      { startHour: 0, endHour: 7, sceneId: 'volodka_corridor', position: [-0.8, 0, 0.5], activity: 'sleep' },
-      { startHour: 7, endHour: 8, sceneId: 'volodka_corridor', position: [-0.6, 0, -2.0], activity: 'walk' },
-      { startHour: 8, endHour: 10, sceneId: 'office_day', position: [1.1, 0, 1.0], activity: 'work' },
-      { startHour: 10, endHour: 11, sceneId: 'street_night', position: [-1.0, 0, 0.0], activity: 'walk' },
-      { startHour: 11, endHour: 12, sceneId: 'office_day', position: [1.1, 0, 1.0], activity: 'work' },
-      { startHour: 12, endHour: 13, sceneId: 'cafe_evening', position: [0.3, 0, 0.9], activity: 'rest' },
-      { startHour: 13, endHour: 16, sceneId: 'office_day', position: [1.1, 0, 1.0], activity: 'work' },
-      { startHour: 16, endHour: 18, sceneId: 'library_day', position: [-1.0, 0, 1.0], activity: 'read' },
-      { startHour: 18, endHour: 19, sceneId: 'cafe_evening', position: [0.3, 0, 0.9], activity: 'talk' },
-      { startHour: 19, endHour: 21, sceneId: 'street_night', position: [-1.5, 0, -1.0], activity: 'walk' },
-      { startHour: 21, endHour: 23, sceneId: 'office_day', position: [1.1, 0, 1.0], activity: 'talk' },
-      { startHour: 23, endHour: 24, sceneId: 'volodka_corridor', position: [-0.8, 0, -1.0], activity: 'rest' },
+      { startHour: 0, endHour: 24, sceneId: 'office_day', position: [1.1, 0, 1.0], activity: 'talk' },
     ],
   },
 
