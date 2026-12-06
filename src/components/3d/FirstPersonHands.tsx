@@ -12,7 +12,6 @@ import {
 import { usePlayerPresentationState } from '@/store/selectors';
 import {
   shouldUseFirstPersonHands,
-  useCinematicPresentationMode,
 } from '@/engine/camera/cinematicPresentation';
 import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
 import { eventBus } from '@/engine/EventBus';
@@ -249,9 +248,9 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
 
 export function FirstPersonHands({ moveBlendRef }: FirstPersonHandsProps) {
   const { activeCutsceneId, gameMode } = usePlayerPresentationState();
-  const perspective = useCinematicPresentationMode();
-  const showHands = shouldUseFirstPersonHands(gameMode, activeCutsceneId)
-    && (gameMode === 'combat' || perspective === 'first_person');
+  // The shared policy is authoritative in both exploration and combat:
+  // never leave the FPS viewmodel mounted after switching back to third person.
+  const showHands = shouldUseFirstPersonHands(gameMode, activeCutsceneId);
 
   if (!showHands) return null;
 
