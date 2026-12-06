@@ -58,13 +58,13 @@ describe('resolveFpsArmsPresentation', () => {
     expect(result.fingerScale).toBe(FPS_PROCEDURAL_RIG_SCALE);
   });
 
-  it('keeps procedural fallback for small meter arms without finger mesh names', () => {
+  it('shows a dedicated compact arm rig even when fingers share one mesh', () => {
     const root = new THREE.Group();
     root.add(boxMesh(0.35, 0.12, 0.25));
 
     const result = resolveFpsArmsPresentation(root);
 
-    expect(result.proceduralOnly).toBe(true);
+    expect(result.proceduralOnly).toBe(false);
     expect(result.glbScale).toBe(1);
     expect(Math.max(0.35, 0.12, 0.25)).toBeLessThan(FPS_METER_FULL_BODY_MIN_EXTENT_M);
   });
