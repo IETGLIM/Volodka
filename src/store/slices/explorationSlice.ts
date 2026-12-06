@@ -149,8 +149,12 @@ export const createExplorationSlice: StateCreator<
       emitSoundPlay(newState ? 'door_open' : 'door_close');
     }
 
-    // Auto-close after 5 seconds if opening
-    if (newState && !isAutoCloseSchedulingSuspended()) {
+    // Doors must stay open until the player explicitly closes them or leaves.
+    // One-time doorway zones disappear after interaction; auto-closing them here
+    // would restore the physics blocker while making the door impossible to reopen.
+    // Small containers/cabinets retain their short auto-close behavior.
+    const shouldAutoClose = !id.includes('door');
+    if (newState && shouldAutoClose && !isAutoCloseSchedulingSuspended()) {
       const capturedGeneration = getAutoCloseGeneration();
       const timer = setTimeout(() => {
         deleteAutoCloseTimer(id);
