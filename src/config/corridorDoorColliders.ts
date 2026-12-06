@@ -4,12 +4,14 @@ type InteractiveObjectStates = Record<string, boolean | undefined>;
 
 interface CorridorDoorColliderDef extends ColliderDef {
   name: string;
+  objectId: string;
 }
 
 const CORRIDOR_DOOR_COLLIDERS: readonly CorridorDoorColliderDef[] = [
   {
     type: 'cuboidObstacle',
     name: 'corridor_door_kitchen',
+    objectId: 'corridor_kitchen_door',
     size: [0.05, 1.075, 0.45],
     position: [3, 1.1, -2],
     footstepMaterial: 'wood',
@@ -17,6 +19,7 @@ const CORRIDOR_DOOR_COLLIDERS: readonly CorridorDoorColliderDef[] = [
   {
     type: 'cuboidObstacle',
     name: 'corridor_door_street',
+    objectId: 'corridor_street_door',
     size: [0.05, 1.075, 0.45],
     position: [-3, 1.1, -2],
     footstepMaterial: 'wood',
@@ -24,6 +27,7 @@ const CORRIDOR_DOOR_COLLIDERS: readonly CorridorDoorColliderDef[] = [
   {
     type: 'cuboidObstacle',
     name: 'corridor_door_volodka_room',
+    objectId: 'corridor_room_door',
     size: [0.45, 1.075, 0.05],
     position: [0, 1.1, 9],
     footstepMaterial: 'wood',
@@ -31,6 +35,7 @@ const CORRIDOR_DOOR_COLLIDERS: readonly CorridorDoorColliderDef[] = [
   {
     type: 'cuboidObstacle',
     name: 'corridor_door_solnysh_room',
+    objectId: 'corridor_solnysh_door',
     size: [0.05, 1.075, 0.45],
     position: [3, 1.1, 4],
     footstepMaterial: 'wood',
@@ -38,6 +43,7 @@ const CORRIDOR_DOOR_COLLIDERS: readonly CorridorDoorColliderDef[] = [
   {
     type: 'cuboidObstacle',
     name: 'corridor_door_zarema_room',
+    objectId: 'corridor_zarema_door',
     size: [0.05, 1.075, 0.45],
     position: [-3, 1.1, 4],
     footstepMaterial: 'wood',
@@ -52,8 +58,6 @@ const CORRIDOR_DOOR_COLLIDERS: readonly CorridorDoorColliderDef[] = [
 export function getClosedCorridorDoorColliders(
   interactiveObjectStates: InteractiveObjectStates,
 ): CorridorDoorColliderDef[] {
-  return CORRIDOR_DOOR_COLLIDERS.filter((door) => {
-    const objectId = door.name.replace('corridor_door_', 'corridor_') + '_door';
-    return !interactiveObjectStates[objectId];
-  });
+  return CORRIDOR_DOOR_COLLIDERS.filter((door) => !interactiveObjectStates[door.objectId])
+    .map(({ objectId: _objectId, ...collider }) => collider);
 }
