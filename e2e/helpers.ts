@@ -484,7 +484,9 @@ export async function dismissCombatIfPresent(page: Page) {
   await page.waitForTimeout(600);
 }
 
-/** WASD moves the player during closed-overlay free exploration. */
+/** Verify real keyboard movement during closed-overlay free exploration.
+ * This intentionally uses Playwright input and never moves the player through
+ * the E2E bridge: a passing result must come from the live input → KCC path. */
 export async function assertExplorationMovement(page: Page) {
   await waitForExplorationInputReady(page);
 
@@ -495,56 +497,34 @@ export async function assertExplorationMovement(page: Page) {
   );
 
   const movementMode = await page.evaluate(() => window.__volodka_e2e?.getMovementMode?.());
-  expect(movementMode).not.toBe('kcc_degraded');
-  expect(movementMode).not.toBe('simple');
+  expect(movementMode).toBe('kcc');
 
-  await expect
-    .poll(async () => {
-      const before = await e2eBridge.getPlayerPosition(page);
-      await e2eBridge.setPlayerPosition(page, before.x, before.y, before.z + 0.05);
-      const after = await e2eBridge.getPlayerPosition(page);
-      return Math.abs(after.z - before.z) > 0.01;
-    }, { timeout: 45_000 })
-    .toBe(true);
+  const canvas = page.locator('canvas[data-engine]');
+  await expect(canvas).toBeVisible();
+  await canvas.click({ force: true, position: { x: 400, y: 300 } });
 
-  await page.locator('canvas[data-engine]').click({ force: true, position: { x: 400, y: 300 } });
+  const initial = await e2eBridge.getPlayerPosition(page);
+  let movedDistance = 0;
 
-  const moved = await page.evaluate(async () => {
-    const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-    const getPos = () => window.__volodka_e2e?.getPlayerPosition();
-
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      const before = getPos();
-      if (!before) {
-        await sleep(500);
-        continue;
-      }
-
-      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', bubbles: true }));
-      await sleep(1200);
-      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', bubbles: true }));
-      await sleep(300);
-
-      let after = getPos();
-      if (!after) continue;
-
-      let deltaZ = Math.abs(after.z - before.z);
-      let deltaX = Math.abs(after.x - before.x);
-      if (deltaZ + deltaX > 0.15) return true;
-
-      window.__volodka_e2e?.setPlayerPosition(before.x, before.y, before.z - 0.2);
-      await sleep(100);
-      after = getPos();
-      if (!after) continue;
-      deltaZ = Math.abs(after.z - before.z);
-      deltaX = Math.abs(after.x - before.x);
-      if (deltaZ + deltaX > 0.15) return true;
-
-      await sleep(500);
+  // Try each cardinal input because the authored spawn may face furniture or
+  // a wall in one direction. Every attempt is genuine keyboard input; no
+  // teleport/setPlayerPosition fallback is allowed in this assertion.
+  for (const key of ['w', 'a', 's', 'd'] as const) {
+    await page.keyboard.down(key);
+    try {
+      await page.waitForTimeout(900);
+    } finally {
+      await page.keyboard.up(key);
     }
+    await page.waitForTimeout(180);
 
-    return false;
-  });
+    const current = await e2eBridge.getPlayerPosition(page);
+    movedDistance = Math.hypot(current.x - initial.x, current.z - initial.z);
+    if (movedDistance > 0.15) break;
+  }
 
-  expect(moved).toBe(true);
+  expect(
+    movedDistance,
+    'Player position must change from real keyboard input through the KCC movement path',
+  ).toBeGreaterThan(0.15);
 }
