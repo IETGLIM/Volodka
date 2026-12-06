@@ -49,3 +49,13 @@ export function resolveFpsArmsPresentation(scene: Object3D): FpsArmsPresentation
     fingerScale: FPS_PROCEDURAL_RIG_SCALE,
   };
 }
+
+/** Prefer a named side-specific viewmodel clip before a generic action fallback. */
+export function resolveFpsArmClipName(
+  names: readonly string[],
+  preferredName: string,
+  fallbackPattern: RegExp,
+): string | null {
+  const preferred = names.find((name) => name.toLowerCase() === preferredName.toLowerCase());
+  return preferred ?? names.find((name) => fallbackPattern.test(name)) ?? null;
+}
