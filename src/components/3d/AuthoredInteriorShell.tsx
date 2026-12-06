@@ -10,7 +10,6 @@ import {
 } from '@/config/interiorShellScale';
 import { extendGltfLoader } from '@/engine/assets/gltfPipeline';
 import { createSourceSkipSet, disposeClonedScene } from '@/engine/three/disposeThreeResources';
-import { createSourceSkipSet, disposeClonedScene } from '@/engine/three/disposeThreeResources';
 import { scheduleGltfPreload, GltfPreloadPriority } from '@/engine/assets/gltfPreloadScheduler';
 import {
   applyPhotoPbrMapSetToRoot,
