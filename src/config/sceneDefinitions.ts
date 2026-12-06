@@ -283,11 +283,11 @@ export const cafe_evening_def: SceneDefinition = {
   entryText: 'Кофе, синий свет и тихие разговоры.',
 };
 
-/** Corridor of the communal apartment — widened indoor hallway */
+/** Corridor of the communal apartment — expanded 6×3×18 m authored hallway */
 export const volodka_corridor_def: SceneDefinition = {
   id: 'volodka_corridor',
   name: 'Коридор коммуналки',
-  dimensions: [6, 3, 16],
+  dimensions: [6, 3, 18],
   type: 'indoor',
   hasCeiling: true,
   defaultSpawn: [0, 0, 5],
@@ -295,7 +295,7 @@ export const volodka_corridor_def: SceneDefinition = {
   characterModelScale: 1.0,
   locomotionScale: 0.95,
   doorways: [
-    { id: 'corridor_to_room', position: [0, 1, 7.3], width: 1.0, height: 2.1 },
+    { id: 'corridor_to_room', position: [0, 1, 8.3], width: 1.0, height: 2.1 },
     { id: 'corridor_to_kitchen', position: [2.7, 0.5, -2.0], width: 0.9, height: 2.0 },
     { id: 'corridor_to_street', position: [-2.7, 0.5, -2.0], width: 1.0, height: 2.2 },
     { id: 'corridor_to_solnysh_room', position: [2.7, 0.5, 4.0], width: 0.9, height: 2.0 },
@@ -316,7 +316,7 @@ export const volodka_corridor_def: SceneDefinition = {
     {
       id: 'corridor_to_room',
       targetScene: 'volodka_room',
-      position: [0, 1, 7.3],
+      position: [0, 1, 8.3],
       spawnPosition: [0, 0, 2],
       spawnRotation: 0,
       label: '→ Комната',
@@ -360,13 +360,13 @@ export const volodka_corridor_def: SceneDefinition = {
     },
   ],
   floors: [
-    { type: 'cuboid', size: [3, 0.05, 8], position: [0, -0.05, 0], footstepMaterial: 'wood' },
+    { type: 'cuboid', size: [3, 0.05, 9], position: [0, -0.05, 0], footstepMaterial: 'wood' },
   ],
   walls: [
-    { type: 'cuboidObstacle', size: [3, 1.5, 0.1], position: [0, 1.5, -8], footstepMaterial: 'wood' },
-    { type: 'cuboidObstacle', size: [3, 1.5, 0.1], position: [0, 1.5, 8], footstepMaterial: 'wood' },
-    { type: 'cuboidObstacle', size: [8, 1.5, 0.1], position: [-3, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
-    { type: 'cuboidObstacle', size: [8, 1.5, 0.1], position: [3, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [3, 1.5, 0.1], position: [0, 1.5, -9], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [3, 1.5, 0.1], position: [0, 1.5, 9], footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [9, 1.5, 0.1], position: [-3, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
+    { type: 'cuboidObstacle', size: [9, 1.5, 0.1], position: [3, 1.5, 0], rotation: Math.PI / 2, footstepMaterial: 'wood' },
   ],
   obstacles: [
     // FIX AUDIT-C4/C5: obstacles were authored with FULL dimensions but Rapier treats
@@ -392,7 +392,7 @@ export const volodka_corridor_def: SceneDefinition = {
     { type: 'cuboidObstacle', size: [0.05, 0.95, 0.4], position: [2.95, 1.0, 2.0], footstepMaterial: 'wood' },
   ],
   ceilings: [
-    { type: 'cuboid', size: [3, 0.1, 8], position: [0, 3.1, 0] },
+    { type: 'cuboid', size: [3, 0.1, 9], position: [0, 3.1, 0] },
   ],
   visualComponent: 'VolodkaCorridorVisual',
   lights: [
@@ -410,7 +410,7 @@ export const volodka_corridor_def: SceneDefinition = {
   // УДУШАЛ сцену: с точка спавна (z=5) ВСЁ дальше 4 м тонуло в черноте.
   // Игрок видел чёрный экран с одинокой лампой. Теперь дымка
   // только на дальнем конце (12–26 м) — глубина без черноты.
-  fog: { near: 12, far: 26 },
+  fog: { near: 12, far: 28 },
   entryText: 'Пустой коридор. Эхо чужих шагов.',
 };
 
