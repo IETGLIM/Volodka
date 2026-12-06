@@ -23,7 +23,7 @@ const CORRIDOR_DOOR_COLLIDERS: readonly CorridorDoorColliderDef[] = [
 export function getClosedCorridorDoorColliders(
   interactiveObjectStates: InteractiveObjectStates,
 ): CorridorDoorColliderDef[] {
-  return CORRIDOR_DOOR_COLLIDERS
-    .filter((door) => !interactiveObjectStates[door.objectId])
-    .map(({ objectId: _objectId, ...collider }) => collider);
+  return CORRIDOR_DOOR_COLLIDERS.filter(
+    (door) => !interactiveObjectStates[door.objectId],
+  );
 }
