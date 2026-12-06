@@ -12,6 +12,7 @@ import {
 import { usePlayerPresentationState } from '@/store/selectors';
 import {
   shouldUseFirstPersonHands,
+  useCinematicPresentationMode,
 } from '@/engine/camera/cinematicPresentation';
 import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
 import { eventBus } from '@/engine/EventBus';
@@ -242,8 +243,11 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
 
 export function FirstPersonHands({ moveBlendRef }: FirstPersonHandsProps) {
   const { activeCutsceneId, gameMode } = usePlayerPresentationState();
+  const perspective = useCinematicPresentationMode();
+  const showHands = shouldUseFirstPersonHands(gameMode, activeCutsceneId)
+    && (gameMode === 'combat' || perspective === 'first_person');
 
-  if (!shouldUseFirstPersonHands(gameMode, activeCutsceneId)) return null;
+  if (!showHands) return null;
 
   return (
     <Suspense fallback={null}>
