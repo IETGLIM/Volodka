@@ -151,6 +151,17 @@ describe('introWakeTimeline — v4.48.14 «не стоим на матрасе»
   });
 
 
+  it('не наклоняет весь root поверх лежачей и сидячей анимации', () => {
+    for (const phaseId of ['terminal', 'rise']) {
+      const phase = INTRO_WAKE_TIMELINE.phases.find((item) => item.id === phaseId);
+      expect(phase?.actor.mode).toBe('in_place');
+      if (phase?.actor.mode !== 'in_place') continue;
+      for (const keyframe of phase.actor.keyframes) {
+        expect(keyframe.rotation ?? [0, 0, 0]).toEqual([0, 0, 0]);
+      }
+    }
+  });
+
   it('спящий Володька поворачивает лицо к камере, а не отворачивается от неё', () => {
     const terminal = INTRO_WAKE_TIMELINE.phases.find((p) => p.id === 'terminal');
     expect(terminal?.actor.mode).toBe('in_place');
