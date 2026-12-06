@@ -1,10 +1,19 @@
 import { isEncounterPresentationActive } from '@/engine/combat/encounterPresentation';
+import { isFirstPersonMode } from '../cinematicPresentation';
 import {
   updateCombatCamera,
   updateExplorationState,
   resolveCameraCollision,
 } from '../cinematicCamera';
-import { LOOK_HEIGHT, MIN_DISTANCE, WALL_MARGIN } from '../cameraConstants';
+import {
+  FIRST_PERSON_EYE_HEIGHT,
+  FIRST_PERSON_FOV_MAX,
+  FIRST_PERSON_FOV_MIN,
+  LOOK_HEIGHT,
+  MIN_DISTANCE,
+  WALL_MARGIN,
+} from '../cameraConstants';
+import { COMBAT_FOV } from '../cinematicCamera';
 import { applyShoulderOffset } from '../cameraShoulder';
 import type { CameraModeStrategy } from '../types';
 
@@ -22,6 +31,40 @@ export const combatStrategy: CameraModeStrategy = {
     if (!combat) return null;
 
     const { playerPos, yaw, pitch, interactionDistance, offset, desiredPos, lookTarget } = ctx;
+    const combatResult = updateCombatCamera(combat, ctx.delta, ctx.spring.position);
+
+    if (isFirstPersonMode()) {
+      const eyePosition = desiredPos.set(
+        playerPos.x,
+        playerPos.y + FIRST_PERSON_EYE_HEIGHT,
+        playerPos.z,
+      );
+      const targetLook = lookTarget.copy(eyePosition).add(
+        offset.set(
+          Math.sin(yaw) * Math.cos(pitch),
+          Math.sin(pitch),
+          Math.cos(yaw) * Math.cos(pitch),
+        ).multiplyScalar(3),
+      );
+      const shakenPosition = ctx.tempVec2.copy(eyePosition).add(combatResult.shakeOffset);
+      const targetFov = Math.max(
+        FIRST_PERSON_FOV_MIN,
+        Math.min(
+          FIRST_PERSON_FOV_MAX,
+          ctx.currentSceneFov + combatResult.effectiveFov - COMBAT_FOV,
+        ),
+      );
+      return {
+        kind: 'targets',
+        mode: 'combat',
+        targets: {
+          targetPos: shakenPosition,
+          targetLook,
+          targetFov,
+          targetRoll: 0,
+        },
+      };
+    }
 
     offset.set(
       Math.sin(yaw) * Math.cos(pitch),
@@ -47,7 +90,6 @@ export const combatStrategy: CameraModeStrategy = {
       MIN_DISTANCE,
     );
 
-    const combatResult = updateCombatCamera(combat, ctx.delta, ctx.spring.position);
     const shakenPos = ctx.tempVec2.copy(targetPos).add(combatResult.shakeOffset);
 
     let targetRoll = 0;
