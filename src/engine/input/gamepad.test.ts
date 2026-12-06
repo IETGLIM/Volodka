@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { applyRadialDeadzone, DEFAULT_DEADZONE, stickToVirtualMovement, supportsGamepadCameraZoom } from './gamepad';
+import {
+  applyRadialDeadzone,
+  DEFAULT_DEADZONE,
+  stickToVirtualMovement,
+  supportsGamepadCameraZoom,
+} from './gamepad';
 
 describe('applyRadialDeadzone', () => {
   it('returns zero inside the deadzone', () => {
