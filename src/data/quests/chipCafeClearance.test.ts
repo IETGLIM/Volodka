@@ -57,13 +57,9 @@ describe('chip_cafe_clearance quest arc', () => {
 
   it('maria_chip_trust triggers clearance and marks cafe return on golden choice', () => {
     const node = STORY_NODES_ACT1_EXTENDED.maria_chip_trust;
-    expect(node.effects?.some((e) => e.type === 'triggerQuest' && e.questId === 'chip_cafe_clearance')).toBe(
-      true,
-    );
-    const golden = node.choices.filter((c) => c.goldenPath === true);
-    expect(golden[0]?.effects?.some((e) => e.type === 'setFlag' && e.flag === 'chip_cafe_returned')).toBe(
-      true,
-    );
+    const golden = node.choices.find((choice) => choice.goldenPath === true);
+    expect(golden?.effects?.some((e) => e.type === 'triggerQuest' && e.questId === 'chip_cafe_clearance')).toBe(true);
+    expect(golden?.effects?.some((e) => e.type === 'setFlag' && e.flag === 'chip_cafe_returned')).toBe(true);
   });
 
   it('cafe_barista golden path enters chip resonance', () => {
