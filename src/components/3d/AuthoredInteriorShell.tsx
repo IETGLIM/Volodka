@@ -10,6 +10,7 @@ import {
 } from '@/config/interiorShellScale';
 import { extendGltfLoader } from '@/engine/assets/gltfPipeline';
 import { createSourceSkipSet, disposeClonedScene } from '@/engine/three/disposeThreeResources';
+import { createSourceSkipSet, disposeClonedScene } from '@/engine/three/disposeThreeResources';
 import { scheduleGltfPreload, GltfPreloadPriority } from '@/engine/assets/gltfPreloadScheduler';
 import {
   applyPhotoPbrMapSetToRoot,
@@ -228,6 +229,13 @@ function AuthoredInteriorShellModel({
     () => cloneInteriorShell(gltf.scene, castShadow, materialMood, photoMapSet),
     [gltf.scene, castShadow, materialMood, photoMapSet],
   );
+
+  // GLTF source geometry/materials stay cached; release only the room-owned
+  // material clones and the per-surface PBR maps attached to this clone.
+  useEffect(() => {
+    const skip = createSourceSkipSet(gltf.scene);
+    return () => disposeClonedScene(scene, { skip });
+  }, [gltf.scene, scene]);
 
   // GLTF source geometry/materials stay cached; release only the room-owned
   // material clones and the per-surface PBR maps attached to this clone.
