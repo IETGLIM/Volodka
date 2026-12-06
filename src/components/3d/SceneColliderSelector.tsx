@@ -140,17 +140,17 @@ function ScenePhysicsColliders({ sceneId }: { sceneId: SceneId }) {
   return (
     <group key={`physics-colliders:${sceneId}`}>
       <SceneDefinitionColliders sceneId={sceneId} />
-      {(sceneId === 'volodka_corridor' || sceneId === 'volodka_room') && <VolodkaDoorBlockers />}
+      {(sceneId === 'volodka_corridor' || sceneId === 'volodka_room') && <VolodkaDoorBlockers sceneId={sceneId} />}
       <SceneStructuralColliders sceneId={sceneId} />
     </group>
   );
 }
 
-function VolodkaDoorBlockers() {
+function VolodkaDoorBlockers({ sceneId }: { sceneId: 'volodka_room' | 'volodka_corridor' }) {
   const interactiveObjectStates = useGameStore((s) => s.interactiveObjectStates);
   const colliders = useMemo(
-    () => getClosedVolodkaDoorColliders(interactiveObjectStates),
-    [interactiveObjectStates],
+    () => getClosedVolodkaDoorColliders(sceneId, interactiveObjectStates),
+    [sceneId, interactiveObjectStates],
   );
 
   return (
