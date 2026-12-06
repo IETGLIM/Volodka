@@ -54,8 +54,10 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
         // Лежа на спине — глаза открываются, видим потолок
         clip: 'sleeping',
         keyframes: [
-          { t: 0, position: vec3(BED_POSITION), rotation: [1.35, 0, 0.35], facingY: 0, headRotation: [0.08, 0, 0] },
-          { t: 1, position: vec3(BED_POSITION), rotation: [1.25, 0, 0.25], facingY: 0, headRotation: [-0.04, 0.06, 0] },
+          { t: 0, position: vec3(BED_POSITION), rotation: [1.35, 0, 0.35], facingY: -2.47, headRotation: [0.08, 0, 0] },
+          // Turn toward the camera as it arcs around the bed; the opening shot
+          // must reveal the character's face rather than the back of the head.
+          { t: 1, position: vec3(BED_POSITION), rotation: [1.25, 0, 0.25], facingY: -0.49, headRotation: [-0.04, 0.06, 0] },
         ],
       },
       camera: {
