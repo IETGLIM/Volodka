@@ -1,5 +1,4 @@
 import { Object3D } from 'three';
-import { armMeshHasFingerDetail } from '@/components/3d/fpsFingerEnhancement';
 import { measureGltfBounds } from '@/engine/assets/gltfScale';
 
 /** Legacy Khronos exports before root 0.01 normalization (~100+ unit extent). */
@@ -33,12 +32,14 @@ export function resolveFpsArmsPresentation(scene: Object3D): FpsArmsPresentation
   const bounds = measureGltfBounds(scene);
   const maxExtent = Math.max(bounds.size.x, bounds.size.y, bounds.size.z);
   const legacyCentimeter = maxExtent > FULL_BODY_INTERIM_MIN_HEIGHT_UNITS;
-  const fingerDetail = armMeshHasFingerDetail(scene);
   const fullBodyMeterInterim =
     !legacyCentimeter &&
     maxExtent >= FPS_METER_FULL_BODY_MIN_EXTENT_M &&
     rigHasTorsoBones(scene);
-  const proceduralOnly = legacyCentimeter || !fingerDetail || fullBodyMeterInterim;
+  // Do not infer a bad/placeholder rig from mesh names: proper first-person
+  // assets often combine all fingers into one skinned mesh. Reject only the
+  // known full-body interim or legacy centimetre-scale exports.
+  const proceduralOnly = legacyCentimeter || fullBodyMeterInterim;
   const glbScale = legacyCentimeter ? FPS_PROCEDURAL_RIG_SCALE : 1;
 
   return {
