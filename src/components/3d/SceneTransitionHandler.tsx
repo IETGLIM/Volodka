@@ -44,7 +44,7 @@ export function SceneTransitionHandler() {
     };
 
     const unsub = eventBus.on('scene:transition', (payload) => {
-      const { targetScene, spawnAt, spawnRotation = 0 } = payload;
+      const { targetScene, spawnAt, spawnRotation } = payload;
       const spawnKey = spawnAt.map((v) => v.toFixed(3)).join(',');
 
       // Cooldown: only debounce identical target+spawn (cutscene double-fire).
