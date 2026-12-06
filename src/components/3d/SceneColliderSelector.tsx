@@ -149,7 +149,7 @@ function ScenePhysicsColliders({ sceneId }: { sceneId: SceneId }) {
 function VolodkaDoorBlockers() {
   const interactiveObjectStates = useGameStore((s) => s.interactiveObjectStates);
   const colliders = useMemo(
-    () => getClosedCorridorDoorColliders(interactiveObjectStates),
+    () => getClosedVolodkaDoorColliders(interactiveObjectStates),
     [interactiveObjectStates],
   );
 
