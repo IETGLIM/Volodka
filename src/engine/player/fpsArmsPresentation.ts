@@ -24,8 +24,9 @@ export function rigHasTorsoBones(scene: Object3D): boolean {
 }
 
 /**
- * Classify shipped fps_arms.glb (Khronos Soldier interim) vs real meter-scale arm rigs.
- * Legacy rigs need 0.012 on the GLB; meter rigs already include Character scale 0.01.
+ * Keep the dedicated meter-scale CC0 arm viewmodel visible even though its
+ * fingers are part of one skinned mesh. Hide only the known full-body Soldier
+ * interim or legacy centimetre-scale exports.
  */
 export function resolveFpsArmsPresentation(scene: Object3D): FpsArmsPresentation {
   scene.updateWorldMatrix(true, true);
