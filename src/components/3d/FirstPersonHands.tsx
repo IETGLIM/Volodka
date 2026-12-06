@@ -10,9 +10,7 @@ import {
   SkinnedMesh,
 } from 'three';
 import { usePlayerPresentationState } from '@/store/selectors';
-import {
-  shouldUseFirstPersonHands,
-} from '@/engine/camera/cinematicPresentation';
+import { shouldUseFirstPersonHands } from '@/engine/camera/cinematicPresentation';
 import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
 import { eventBus } from '@/engine/EventBus';
 import { extendGltfLoader } from '@/engine/assets/gltfPipeline';
