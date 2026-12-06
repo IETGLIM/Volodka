@@ -74,6 +74,7 @@ describe('SceneTransitionManager', () => {
     performSceneTransition({
       targetScene: 'cafe_evening',
       spawnAt: [1, 0, 2],
+      spawnRotation: Math.PI / 2,
     });
 
     expect(order).toEqual(['transition_start', 'unload', 'cleanup', 'enter']);
@@ -83,6 +84,7 @@ describe('SceneTransitionManager', () => {
       type: 'exploration/applySceneTransition',
       targetScene: 'cafe_evening',
       spawnAt: [1, 0, 2],
+      spawnRotation: Math.PI / 2,
     });
     unsub();
     resetGlobalCleanupRegistry();
