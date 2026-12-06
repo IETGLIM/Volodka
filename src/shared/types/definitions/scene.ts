@@ -13,7 +13,7 @@ export interface SceneExit {
   readonly label: string;
   readonly spawnAt: [number, number, number];
   /** Player heading in the target scene, in radians. */
-  readonly spawnRotation: number;
+  readonly spawnRotation?: number;
   /** World-space position of the exit indicator in the current scene */
   readonly position: [number, number, number];
   /** Unified gate — preferred over legacy fields below */
