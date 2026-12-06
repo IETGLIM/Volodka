@@ -4,6 +4,8 @@ import { EXPLORATION_DIALOGUE_NODES } from '@/data/explorationDialogueNodes';
 import { STORY_NODES_SCENE_EXPLORE_HUBS } from '@/data/story/sceneExploreHubs';
 import { ACT1_STRUCTURE } from '@/data/story/structures/act1.structure';
 import { STORY_NODES_ACT1_CAFE_OFFICE } from '@/data/story/act1ExtendedCafeOffice';
+import { STORY_NODES_ACT1_OFFICE_AFTERMATH } from '@/data/story/act1ExtendedOfficeAftermath';
+import { EXPLORATION_DIALOGUE_NODES as DIALOGUES } from '@/data/explorationDialogueNodes';
 
 describe('Act 1 office diagnosis flow', () => {
   const zone = (id: string) => TRIGGER_ZONES.find((entry) => entry.id === id);
@@ -38,6 +40,34 @@ describe('Act 1 office diagnosis flow', () => {
     const hub = STORY_NODES_SCENE_EXPLORE_HUBS.office_explore_mode;
     const continueChoice = hub.choices.find((choice) => choice.next === 'start_diagnosis');
     expect(continueChoice?.condition).toEqual({ missingFlag: 'started_decryption' });
+  });
+
+  it('requires the real Vault bash interaction before revealing the archived poem', () => {
+    const whisper = STORY_NODES_ACT1_OFFICE_AFTERMATH.office_colleague_vault_whisper;
+    const direct = whisper.choices.find((choice) => choice.text.includes('Сразу к терминалу'));
+    expect(direct?.next).toBe('office_explore_mode');
+    expect(direct?.effects).toContainEqual({ type: 'setFlag', flag: 'vault_access_granted', flagValue: true });
+
+    const approach = zone('office_vault_bash_terminal');
+    expect(approach?.requiredFlag).toBe('vault_access_granted');
+    expect(approach?.hiddenWhenFlag).toBe('vault_terminal_accessed');
+    expect(approach?.linkedDialogueNodeId).toBe('explore_office_vault_bash');
+    expect(approach?.linkedMinigame).toBeUndefined();
+
+    const bash = zone('office_vault_bash_minigame');
+    expect(bash?.requiredFlag).toBe('vault_terminal_accessed');
+    expect(bash?.hiddenWhenFlag).toBe('bash_terminal_solved');
+    expect(bash?.linkedMinigame).toBe('bash_terminal');
+
+    const archive = zone('office_vault_archive_read');
+    expect(archive?.requiredFlag).toBe('bash_terminal_solved');
+    expect(archive?.linkedDialogueNodeId).toBe('explore_office_vault_archive');
+
+    expect(DIALOGUES.explore_office_vault_bash.choices[0]?.effects).toContainEqual({
+      type: 'setFlag',
+      flag: 'vault_terminal_accessed',
+      flagValue: true,
+    });
   });
 
   it('keeps the chip arrival beat separate from bulletin and colleague objectives', () => {
