@@ -85,12 +85,14 @@ export function useVolodkaRoomAnimations(refs: VolodkaRoomAnimationRefs): void {
       const blend = 1 - Math.exp(-delta * 2.8);
       blanketProgressRef.current = MathUtils.lerp(blanketProgressRef.current, blanketTargetRef.current, blend);
       const progress = blanketProgressRef.current;
-      blanket.position.x = 1.78 - 0.52 * progress;
-      blanket.position.y = 0.625 + 0.075 * Math.sin(progress * Math.PI);
-      blanket.position.z = 2.05 + 0.16 * progress;
-      blanket.rotation.x = 0.10 * progress;
-      blanket.rotation.y = -0.035 * progress;
-      blanket.rotation.z = -0.18 * progress;
+      // A restrained slide off the mattress edge; the cloth geometry itself
+      // supplies the folds, so the whole blanket never behaves like a rigid box.
+      blanket.position.x = 1.78 - 0.38 * progress;
+      blanket.position.y = 0.625 - 0.025 * progress + 0.025 * Math.sin(progress * Math.PI);
+      blanket.position.z = 2.05 + 0.18 * progress;
+      blanket.rotation.x = 0.035 * progress;
+      blanket.rotation.y = -0.02 * progress;
+      blanket.rotation.z = -0.12 * progress;
     }
 
     const keyboard = refs.keyboardGroupRef.current;
