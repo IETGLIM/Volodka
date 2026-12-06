@@ -443,7 +443,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'corridor_kitchen_door',
     sceneId: 'volodka_corridor',
-    position: [2.7, 0, -2.0],
+    position: [3.2, 0, -2.0],
     size: [1.2, 2.2, 0.5],
     enterToast: 'Из кухни пахнет чаем.',
     linkedStoryNodeId: 'kitchen_table',
@@ -461,7 +461,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'corridor_street_door',
     sceneId: 'volodka_corridor',
-    position: [-2.7, 0, -2.0],
+    position: [-3.2, 0, -2.0],
     size: [1.2, 2.2, 0.5],
     enterToast: 'Дверь на лестничную клетку — оттуда тянет холодом.',
     linkedStoryNodeId: 'street_bench',
@@ -479,7 +479,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'corridor_room_door',
     sceneId: 'volodka_corridor',
-    position: [0, 0, 7.3],
+    position: [0, 0, 8.3],
     size: [1.2, 2.2, 0.5],
     enterToast: 'Твоя комната.',
     linkedStoryNodeId: 'go_home',
@@ -494,7 +494,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'corridor_mailboxes',
     sceneId: 'volodka_corridor',
-    position: [2.6, 1.0, 6.0],
+    position: [3.1, 1.0, 7.0],
     size: [0.9, 1.4, 0.4],
     enterToast: 'Почтовые ящики — четыре квартиры, четыре судьбы.',
     interactionType: 'examine',
@@ -510,7 +510,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'corridor_intercom',
     sceneId: 'volodka_corridor',
-    position: [-2.85, 1.5, 6.0],
+    position: [-3.35, 1.5, 7.0],
     size: [0.4, 0.5, 0.3],
     enterToast: 'Домофон — красная кнопка мигает.',
     interactionType: 'examine',
@@ -531,7 +531,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     // X=2.85 matches visual X=W/2-0.02=2.98 (within trigger half-width 0.25).
     id: 'corridor_mirror',
     sceneId: 'volodka_corridor',
-    position: [2.85, 1.4, -4.0],
+    position: [3.35, 1.4, -4.0],
     size: [0.5, 0.7, 0.3],
     enterToast: 'Зеркало в потёртой раме.',
     interactionType: 'examine',
@@ -546,7 +546,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'corridor_graffiti',
     sceneId: 'volodka_corridor',
-    position: [-2.85, 1.4, 0.5],
+    position: [-3.35, 1.4, 0.5],
     size: [1.3, 0.8, 0.3],
     enterToast: 'На стене — кто-то оставил след.',
     interactionType: 'read',
@@ -565,7 +565,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'corridor_bathroom_door',
     sceneId: 'volodka_corridor',
-    position: [2.7, 0, 2.0],
+    position: [3.2, 0, 2.0],
     size: [1.2, 2.2, 0.5],
     enterToast: 'Дверь в санузел — сквозняк и тихое капанье.',
     interactionType: 'open',
@@ -582,7 +582,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'corridor_zarema_door',
     sceneId: 'volodka_corridor',
-    position: [-2.7, 0, 4.0],
+    position: [-3.2, 0, 4.0],
     size: [1.2, 2.2, 0.5],
     enterToast: 'Из комнаты Заремы и Альберта тянет чаем и детскими голосами.',
     interactionType: 'open',
@@ -596,7 +596,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'corridor_solnysh_door',
     sceneId: 'volodka_corridor',
-    position: [2.7, 0, 4.0],
+    position: [3.2, 0, 4.0],
     size: [1.2, 2.2, 0.5],
     enterToast: 'Из комнаты Солныш и Лёни тянет кофе и краской.',
     linkedStoryNodeId: 'solnysh_door',
