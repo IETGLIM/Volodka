@@ -125,7 +125,7 @@ describe('friday_spleen side deepen', () => {
     expect(golden).toHaveLength(1);
     expect(golden[0]?.next).toBe('friday_spleen_night');
     expect(
-      golden[0]?.effects?.some((e) => e.type === 'triggerQuest' && e.questId === 'friday_spleen'),
+      node.effects?.some((e) => e.type === 'triggerQuest' && e.questId === 'friday_spleen'),
     ).toBe(true);
   });
 
@@ -135,7 +135,9 @@ describe('friday_spleen side deepen', () => {
     const albert = STORY_NODES_ACT1_OFFICE_AFTERMATH.cafe_albert_friday_bridge;
     expect(albert.choices.find((c) => c.goldenPath)?.next).toBe('act2_transition');
     expect(
-      albert.effects?.some((e) => e.type === 'setFlag' && e.flag === 'friday_albert_bridge_heard'),
+      albert.choices.find((choice) => choice.goldenPath)?.effects?.some(
+        (effect) => effect.type === 'setFlag' && effect.flag === 'friday_albert_bridge_heard',
+      ),
     ).toBe(true);
   });
 
