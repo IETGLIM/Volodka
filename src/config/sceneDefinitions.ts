@@ -371,8 +371,9 @@ export const volodka_corridor_def: SceneDefinition = {
   obstacles: [
     // FIX AUDIT-C4/C5: obstacles were authored with FULL dimensions but Rapier treats
     // `size` as HALF-EXTENTS. Converted to true half-extents matching visual geometry.
-    // Shoe rack: visual geo_box_5 Box(0.5, 0.7, 0.4) → half [0.25, 0.35, 0.2], center Y=0.35
-    { type: 'cuboidObstacle', size: [0.25, 0.35, 0.2], position: [-2.4, 0.35, 4.8], footstepMaterial: 'wood' },
+    // Shoe rack: visual geo_box_5 Box(0.5, 0.7, 0.4) at [-2.65, 0.35, 5.5].
+    // Keep the physics proxy centered on the actual mesh (not its former position).
+    { type: 'cuboidObstacle', size: [0.25, 0.35, 0.2], position: [-2.65, 0.35, 5.5], footstepMaterial: 'wood', name: 'corridor_shoe_rack' },
     // Radiator: visual group moved clear of the kitchen doorway to [W/2-0.12, 0, -5.5].
     // Keep its physics proxy at the same position; the old Z=-2 collider blocked the doorway.
     { type: 'cuboidObstacle', size: [0.04, 0.4, 0.3], position: [2.88, 0.4, -5.5], footstepMaterial: 'wood' },
