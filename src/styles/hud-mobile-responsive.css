@@ -989,3 +989,49 @@
     display: none !important;
   }
 }
+
+
+/* Portrait phones: keep the action cluster inside the right thumb zone.
+   The previous six-button horizontal strip could exceed the viewport width
+   and overlap the floating left-side movement surface, stealing joystick
+   pointer input on narrow portrait screens. */
+@media (max-width: 768px) and (orientation: portrait) {
+  .mobile-action-buttons {
+    right: calc(8px + var(--safe-right));
+    bottom: calc(8px + var(--safe-bottom));
+    align-items: flex-end;
+    gap: 6px;
+    max-width: min(176px, 48vw);
+  }
+
+  .mobile-action-buttons > .flex.items-center.gap-2 {
+    display: grid !important;
+    grid-template-columns: repeat(3, 44px);
+    justify-content: end;
+    gap: 4px !important;
+    width: 140px;
+  }
+
+  .mobile-action-buttons .mobile-action-btn__label {
+    display: none;
+  }
+
+  .mobile-action-buttons .mobile-action-btn--interact {
+    width: 52px;
+    height: 52px;
+  }
+
+  .mobile-action-buttons .mobile-action-btn--secondary {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mobile-action-buttons .mobile-save-load-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    width: 100%;
+  }
+}
