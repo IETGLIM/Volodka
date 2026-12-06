@@ -170,4 +170,17 @@ describe('deriveGoldenPath', () => {
     expect(spine).toEqual(GOLDEN_PATH_STORY_SPINE);
     expect(missingMarkers.filter((id) => id !== 'act7_true_end')).toEqual([]);
   });
+
+  it('uses the authored spine continuation after a stateful office hub loop', () => {
+    const { spine, fallbackSteps, missingMarkers } = deriveStorySpine(STORY_NODES, {
+      fallbackStorySpine: GOLDEN_PATH_STORY_SPINE,
+    });
+    expect(spine.slice(spine.indexOf('office_explore_mode'), spine.indexOf('fix_success') + 1)).toEqual([
+      'office_explore_mode',
+      'start_diagnosis',
+      'fix_success',
+    ]);
+    expect(fallbackSteps).toContain('start_diagnosis');
+    expect(missingMarkers).not.toContain('start_diagnosis');
+  });
 });
