@@ -8,7 +8,7 @@
  * прежняя (drei useTexture → React 19 use()).
  */
 
-import { useMemo, use } from 'react';
+import { useEffect, useMemo, use } from 'react';
 import { useThree } from '@react-three/fiber';
 import { NoColorSpace, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
 import type { ColorSpace } from 'three';
@@ -83,6 +83,15 @@ export function usePolyHavenPbr(
       aoMap: configure(maps.aoMap, NoColorSpace),
     };
   }, [maps, repeat]);
+
+  // Each consumer owns these configured Texture clones. The loader cache
+  // retains the source textures; release only the per-consumer clones.
+  useEffect(() => () => {
+    configured.map.dispose();
+    configured.normalMap.dispose();
+    configured.roughnessMap.dispose();
+    configured.aoMap.dispose();
+  }, [configured]);
 
   return { ...configured, repeat };
 }
