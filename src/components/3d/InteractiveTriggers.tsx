@@ -210,7 +210,7 @@ export function InteractiveTriggers({
         const exit = sceneExits[idx];
         if (exit) {
           triggerInteractionFeedback('exit');
-          requestSceneTransition(exit.targetScene, exit.spawnAt);
+          requestSceneTransition(exit.targetScene, exit.spawnAt, exit.spawnRotation);
           return true;
         }
       }
