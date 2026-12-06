@@ -230,8 +230,18 @@ export const STORY_NODES_ACT1_CAFE_OFFICE: Record<string, StoryNode> = {
         ],
       },
       {
-        text: 'Пора в офис гильдии',
+        text: 'Пора в офис гильдии — чип со мной',
+        next: 'office_lobby_arrival',
+        condition: { flag: 'accepted_maria_chip' },
+        effects: [
+          { type: 'addKarma', value: 1 },
+          { type: 'setFlag', flag: 'guild_summons_received', flagValue: true },
+        ],
+      },
+      {
+        text: 'Пора в офис гильдии — пока без чипа',
         next: 'office_lobby_arrival_without_chip',
+        condition: { missingFlag: 'accepted_maria_chip' },
         effects: [
           { type: 'addKarma', value: 1 },
           { type: 'setFlag', flag: 'guild_summons_received', flagValue: true },
