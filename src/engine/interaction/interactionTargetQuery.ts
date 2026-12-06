@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import { INTERACTION_LABELS, type TriggerZone } from '@/data/triggerZones';
-import { FIRST_PERSON_ENABLED, FIRST_PERSON_EYE_HEIGHT } from '@/engine/camera/cameraConstants';
+import { FIRST_PERSON_EYE_HEIGHT } from '@/engine/camera/cameraConstants';
+import { isFirstPersonMode } from '@/engine/camera/cinematicPresentation';
 import { getInteractionQueryContext, type InteractionQueryContext } from '@/engine/interaction/interactionQueryContext';
 import { getNPCGroup } from '@/engine/interaction/npcRegistry';
 import {
@@ -135,7 +136,7 @@ export function hasInteractionLineOfSight(
   if (_losFrameCounter % 3 !== 0) return true;
 
   _eye.copy(playerPos);
-  _eye.y += FIRST_PERSON_ENABLED ? FIRST_PERSON_EYE_HEIGHT : 1.4;
+  _eye.y += isFirstPersonMode() ? FIRST_PERSON_EYE_HEIGHT : 1.4;
   _target.copy(targetPos);
   _target.y += 1.0;
 
