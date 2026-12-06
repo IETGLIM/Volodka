@@ -173,7 +173,7 @@ export function useGamepadInput({
           frame.buttons[GAMEPAD.RS] ?? false,
           previousButtonsRef,
         );
-        if (perspectivePressed && mode === 'exploration' && panelCount === 0 && !blockOrbit && !isInteractionLocked()) {
+        if ((perspectivePressed && (mode === 'exploration' || mode === 'combat') && panelCount === 0 && !blockOrbit && !isInteractionLocked())) {
           toggleExplorationPerspective();
         }
 
