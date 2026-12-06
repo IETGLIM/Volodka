@@ -114,11 +114,12 @@ describe('Act 1 extended story nodes', () => {
     }
   });
 
-  it('maria_chip_trust grants poem and returns to cafe spine', () => {
+  it('maria_chip_trust grants poem only after the player chooses a response', () => {
     const node = STORY_NODES_ACT1_EXTENDED.maria_chip_trust;
-    expect(node.effects).toContainEqual({ type: 'collectPoem', poemId: 'poem_6' });
+    expect(node.effects).not.toContainEqual({ type: 'collectPoem', poemId: 'poem_6' });
     const golden = node.choices.filter((c) => c.goldenPath === true);
     expect(golden).toHaveLength(1);
     expect(golden[0]?.next).toBe('cafe_enter');
+    expect(golden[0]?.effects).toContainEqual({ type: 'collectPoem', poemId: 'poem_6' });
   });
 });
