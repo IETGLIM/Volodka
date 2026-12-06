@@ -122,7 +122,12 @@ export function deriveStorySpine(
     if (!node) break;
 
     const goldenNext = resolveGoldenNext(current, node);
-    if (goldenNext.kind === 'next') {
+    // Stateful exploration hubs can legitimately return to a node already
+    // visited earlier in the spine (e.g. office_explore_mode → start_diagnosis
+    // → office_explore_mode). The player completes an interaction between
+    // those visits, so follow the authored fallback continuation instead of
+    // terminating the static spine on that runtime loop.
+    if (goldenNext.kind === 'next' && !seen.has(goldenNext.next)) {
       current = goldenNext.next;
       continue;
     }
