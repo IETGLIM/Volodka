@@ -586,6 +586,8 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     size: [1.2, 2.2, 0.5],
     enterToast: 'Из комнаты Заремы и Альберта тянет чаем и детскими голосами.',
     interactionType: 'open',
+    // Open once, then let the overlapping scene exit become the next E interaction.
+    isOneTime: true,
     examineData: {
       title: 'Комната Заремы и Альберта',
       description: 'За дверью — книги, игрушки и запах свежего чая.',
