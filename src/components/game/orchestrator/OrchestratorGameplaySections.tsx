@@ -719,7 +719,7 @@ export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle
   }, [mode]);
 
   useEffect(() => {
-    if (mode !== 'exploration') return;
+    if (mode !== 'exploration' && mode !== 'combat') return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.code !== 'KeyZ' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as HTMLElement | null;
@@ -732,7 +732,7 @@ export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mode, toggle]);
 
-  if (mode !== 'exploration') return null;
+  if (mode !== 'exploration' && mode !== 'combat') return null;
   const firstPerson = perspective === 'first_person';
   return (
     <button
