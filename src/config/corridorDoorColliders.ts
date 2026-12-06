@@ -14,7 +14,6 @@ const VOLODKA_DOOR_COLLIDERS: readonly VolodkaDoorColliderDef[] = [
     objectId: 'room_door',
     size: [0.6, 1.1, 0.05],
     position: [0, 1.1, 4.14],
-    footstepMaterial: 'wood',
   },
   {
     type: 'cuboidObstacle',
@@ -22,7 +21,6 @@ const VOLODKA_DOOR_COLLIDERS: readonly VolodkaDoorColliderDef[] = [
     objectId: 'corridor_kitchen_door',
     size: [0.05, 1.075, 0.45],
     position: [3, 1.1, -2],
-    footstepMaterial: 'wood',
   },
   {
     type: 'cuboidObstacle',
@@ -30,7 +28,6 @@ const VOLODKA_DOOR_COLLIDERS: readonly VolodkaDoorColliderDef[] = [
     objectId: 'corridor_street_door',
     size: [0.05, 1.075, 0.45],
     position: [-3, 1.1, -2],
-    footstepMaterial: 'wood',
   },
   {
     type: 'cuboidObstacle',
@@ -38,7 +35,6 @@ const VOLODKA_DOOR_COLLIDERS: readonly VolodkaDoorColliderDef[] = [
     objectId: 'corridor_room_door',
     size: [0.45, 1.075, 0.05],
     position: [0, 1.1, 9],
-    footstepMaterial: 'wood',
   },
   {
     type: 'cuboidObstacle',
@@ -46,7 +42,6 @@ const VOLODKA_DOOR_COLLIDERS: readonly VolodkaDoorColliderDef[] = [
     objectId: 'corridor_solnysh_door',
     size: [0.05, 1.075, 0.45],
     position: [3, 1.1, 4],
-    footstepMaterial: 'wood',
   },
   {
     type: 'cuboidObstacle',
@@ -54,7 +49,6 @@ const VOLODKA_DOOR_COLLIDERS: readonly VolodkaDoorColliderDef[] = [
     objectId: 'corridor_zarema_door',
     size: [0.05, 1.075, 0.45],
     position: [-3, 1.1, 4],
-    footstepMaterial: 'wood',
   },
 ];
 
