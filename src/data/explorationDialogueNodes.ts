@@ -299,14 +299,11 @@ export const EXPLORATION_DIALOGUE_NODES: Record<string, DialogueNode> = {
     sceneId: 'office_day',
     choices: [
       {
-        text: 'Начать расшифровку',
+        text: 'Открыть протокол инцидента',
         next: null,
-        effects: [
-          { type: 'visitStoryNode', nodeId: 'start_diagnosis' },
-          { type: 'addSkill', skill: 'coding', value: 3 },
-          { type: 'addStat', stat: 'energy', value: -15 },
-          { type: 'setFlag', flag: 'started_decryption', flagValue: true },
-        ],
+        // The story node owns the actual start-decryption cost and flag.
+        // Keeping those effects here too applied the coding/energy changes twice.
+        effects: [{ type: 'visitStoryNode', nodeId: 'start_diagnosis' }],
       },
       {
         text: 'Сравнить с архивными данными',
