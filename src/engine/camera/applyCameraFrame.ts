@@ -14,12 +14,12 @@ import {
   AUTO_FOLLOW_MIN_YAW_DELTA,
   AUTO_FOLLOW_RETURN_SPEED,
   EXPLORATION_SOFT_AUTO_FOLLOW,
-  FIRST_PERSON_ENABLED,
 } from './cameraConstants';
 import type { CameraModeContext, CameraModeTarget, SpringOverride } from './types';
 import { getInteractionState } from '@/components/3d/InteractionSystemBridge';
 import { InteractionState } from '@/engine/interaction/interactionMachine';
 import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
+import { isFirstPersonMode } from './cinematicPresentation';
 import {
   setListenerPosition,
   setListenerOrientation,
@@ -111,7 +111,7 @@ export function applyCameraFrame(
   }
 
   const isFpExploration =
-    FIRST_PERSON_ENABLED && !isInDialogue && !isCutscene && !isCombat;
+    isFirstPersonMode() && !isInDialogue && !isCutscene && !isCombat;
 
   let bobLeanRoll = 0;
 
@@ -200,19 +200,13 @@ export function applyCameraFrame(
 
   const effectiveRoll = targetRoll + bobLeanRoll;
 
-  if (isFpExploration) {
-    spring.position.copy(targetPos);
-    spring.velocity.set(0, 0, 0);
-    spring.lookAt.copy(targetLook);
-    spring.roll = effectiveRoll;
-    spring.fov = MathUtils.lerp(spring.fov, targetFov, 1 - Math.exp(-3 * delta));
-  } else {
-    updateSpringCamera(
-      spring, targetPos, targetLook, targetFov, delta, effectiveRoll,
-      springOverride?.stiffness,
-      springOverride?.damping,
-    );
-  }
+  // Both perspectives use the same spring; this prevents a hard camera snap
+  // when the player switches view while preserving the tighter FP target.
+  updateSpringCamera(
+    spring, targetPos, targetLook, targetFov, delta, effectiveRoll,
+    isFpExploration ? 22 : springOverride?.stiffness,
+    springOverride?.damping,
+  );
 
   if (!canWriteCamera(getCameraOwner())) return;
 
@@ -228,7 +222,7 @@ export function applyCameraFrame(
     && !isInDialogue
     && !isCutscene
     && !isDragging(frameState)
-    && !FIRST_PERSON_ENABLED
+    && !isFpExploration
   ) {
     const playerSpeed = playerVelocity.length();
     const targetYaw = ctx.playerRotation + Math.PI;
@@ -267,7 +261,7 @@ export function applyCameraFrame(
         ctx.yaw += yawDiff * (1 - Math.exp(-AUTO_FOLLOW_RETURN_SPEED * delta));
       }
     }
-  } else if (!isInDialogue && !isCutscene && !FIRST_PERSON_ENABLED) {
+  } else if (!isInDialogue && !isCutscene && !isFpExploration) {
     // Max Payne OTS: no soft auto-follow — still track idle timer for POI.
     const playerSpeed = playerVelocity.length();
     if (playerSpeed > 0.1 || frameState.isDragging) {
