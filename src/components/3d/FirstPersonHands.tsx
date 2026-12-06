@@ -62,6 +62,7 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
   const guardActionRef = useRef<AnimationAction | null>(null);
   const attackActionRef = useRef<AnimationAction | null>(null);
   const pushActionRef = useRef<AnimationAction | null>(null);
+  const grabActionRef = useRef<AnimationAction | null>(null);
   const oneShotActionRef = useRef<AnimationAction | null>(null);
 
   const gltf = useGLTF(FPS_ARMS_URL, true, true, extendLoader);
@@ -113,6 +114,7 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
       guardActionRef.current = null;
       attackActionRef.current = null;
       pushActionRef.current = null;
+      grabActionRef.current = null;
       oneShotActionRef.current = null;
       return;
     }
@@ -123,6 +125,7 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
     guardActionRef.current = findAction(actions, /guard/i);
     attackActionRef.current = findAction(actions, /jab\.r|jab/i);
     pushActionRef.current = findAction(actions, /push\.r|push/i);
+    grabActionRef.current = findAction(actions, /grab\.r|grab/i);
     idle?.reset().fadeIn(0.2).play();
 
     if (inCombat && guardActionRef.current) {
@@ -145,6 +148,9 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
 
   useEffect(() => {
     const scope = eventBus.createScope();
+    scope.on('interact:press', () => {
+      playOneShot(grabActionRef.current);
+    });
     scope.on('combat:start', () => {
       combatGuardRef.current = 1;
       idleActionRef.current?.fadeOut(0.12);
