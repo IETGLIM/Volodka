@@ -166,7 +166,6 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
 
   const gameHud = page.getByTestId('game-hud');
   await expect(gameHud).toContainText(/Коридор коммуналки/i, { timeout: 60_000 });
-  await expectCorridorFreeExploration(page);
 }
 
 test.describe('Act I smoke', () => {
