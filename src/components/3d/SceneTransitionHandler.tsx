@@ -20,6 +20,7 @@ import { SCENE_TRANSITION, CAMERA_SHAKE } from '@/shared/constants/transitionTim
 interface ActiveTransition {
   target: SceneId;
   spawnKey: string;
+  spawnRotation: number;
 }
 
 /**
@@ -43,7 +44,7 @@ export function SceneTransitionHandler() {
     };
 
     const unsub = eventBus.on('scene:transition', (payload) => {
-      const { targetScene, spawnAt } = payload;
+      const { targetScene, spawnAt, spawnRotation = 0 } = payload;
       const spawnKey = spawnAt.map((v) => v.toFixed(3)).join(',');
 
       // Cooldown: only debounce identical target+spawn (cutscene double-fire).
@@ -52,7 +53,8 @@ export function SceneTransitionHandler() {
       const now = Date.now();
       const sameTarget =
         activeTransitionRef.current?.target === targetScene &&
-        activeTransitionRef.current?.spawnKey === spawnKey;
+        activeTransitionRef.current?.spawnKey === spawnKey &&
+        activeTransitionRef.current?.spawnRotation === spawnRotation;
       if (
         now - lastTransitionTimeRef.current < TRANSITION_COOLDOWN_MS &&
         sameTarget
@@ -73,14 +75,14 @@ export function SceneTransitionHandler() {
       clearTimers();
 
       transitioningRef.current = true;
-      activeTransitionRef.current = { target: targetScene, spawnKey };
+      activeTransitionRef.current = { target: targetScene, spawnKey, spawnRotation };
 
       audioEngine.playDoorOpen();
 
       const shakeDecay = -Math.log(0.001) / (CAMERA_SHAKE.DURATION_MS / 1000);
       triggerCameraShake(CAMERA_SHAKE.TRANSITION_INTENSITY, shakeDecay);
 
-      performSceneTransition({ targetScene, spawnAt });
+      performSceneTransition({ targetScene, spawnAt, spawnRotation });
 
       eventBus.emit('camera:recenter', {});
 
