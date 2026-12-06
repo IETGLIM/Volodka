@@ -27,16 +27,16 @@ import {
 import type { CinematicTimelineDef } from './cinematicTimelineTypes';
 
 describe('computeTimelineOverlaySchedule (v4.48.20 wall-clock beats)', () => {
-  it('intro_wakeup: ровно 2 бита — monitor@16000, handoff@20000', () => {
+  it('intro_wakeup: ровно 2 бита — monitor@18900, handoff@22900', () => {
     const beats = computeTimelineOverlaySchedule(INTRO_WAKE_TIMELINE);
     expect(beats).toHaveLength(2);
 
     const monitor = INTRO_WAKE_TIMELINE.phases.findIndex((p) => p.id === 'monitor');
     const handoff = INTRO_WAKE_TIMELINE.phases.findIndex((p) => p.id === 'handoff');
     expect(beats[0].phaseIndex).toBe(monitor);
-    expect(beats[0].atMs).toBe(16_000); // 3.4+3.0+0.8+1.2+3.6+2.4+1.6
+    expect(beats[0].atMs).toBe(18_900); // 3.4+4.4+1.1+1.6+3.6+2.8+2.0
     expect(beats[1].phaseIndex).toBe(handoff);
-    expect(beats[1].atMs).toBe(20_000); // 16.0 + monitor 4.0
+    expect(beats[1].atMs).toBe(22_900); // 18.9 + monitor 4.0
   });
 
   it('биты идут в порядке фаз и внутри хронометража таймлайна', () => {
