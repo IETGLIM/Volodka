@@ -210,6 +210,7 @@ test.describe('Act I smoke', () => {
   });
 
   test('corridor → kitchen door → home_evening free exploration', async ({ page }) => {
+    test.setTimeout(180_000);
     await waitForMenuReady(page);
     await startNewGameFromMenu(page);
 
@@ -218,57 +219,42 @@ test.describe('Act I smoke', () => {
 
     await enterCorridorViaPhysicalDoor(page);
     await expectCorridorFreeExploration(page);
-    await dismissFirstPlayTutorial(page);
+    await waitForExplorationInputReady(page);
 
-    await page.waitForFunction(
-      () => typeof window.__volodka_e2e?.interactTriggerZone === 'function',
-      null,
-      { timeout: 30_000 },
-    );
+    const movementMode = await page.evaluate(() => window.__volodka_e2e?.getMovementMode?.());
+    expect(movementMode).toBe('kcc');
 
-    await page.evaluate(async () => {
-      window.__volodka_e2e?.setPlayerPosition(2.7, 0.01, -2.0);
-      await new Promise<void>((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-      });
-      window.__volodka_e2e?.interactTriggerZone('corridor_kitchen_door');
-    });
+    const canvas = page.locator('canvas[data-engine]');
+    await expect(canvas).toBeVisible();
+    await canvas.click({ force: true, position: { x: 400, y: 300 } });
 
-    await page.waitForTimeout(2500);
+    const kitchenDoorDistance = async () => {
+      const pos = await e2eBridge.getPlayerPosition(page);
+      return Math.hypot(pos.x - 2.7, pos.z + 2.0);
+    };
+    const initialDistance = await kitchenDoorDistance();
+    expect(initialDistance).toBeGreaterThan(4.0);
 
-    const kitchenDialog = page.getByRole('dialog', { name: /Голос/i });
-    if (!(await kitchenDialog.isVisible({ timeout: 8000 }).catch(() => false))) {
-      await page.evaluate(() => window.__volodka_e2e?.visitStoryNode('kitchen_table'));
-      await page.waitForTimeout(1500);
+    // From the authored corridor spawn, S moves down the hall and A moves
+    // toward the kitchen-side wall. Both are genuine keyboard inputs.
+    await page.keyboard.down('s');
+    await page.keyboard.down('a');
+    try {
+      await expect
+        .poll(kitchenDoorDistance, { timeout: 12_000, intervals: [150, 250, 400] })
+        .toBeLessThan(1.65);
+    } finally {
+      await page.keyboard.up('a');
+      await page.keyboard.up('s');
     }
 
-    await dismissCutsceneIfPresent(page);
+    const approachDistance = await kitchenDoorDistance();
+    expect(approachDistance).toBeLessThan(1.65);
+    expect(approachDistance).toBeLessThan(initialDistance - 0.5);
 
-    const hubDialog = page.getByRole('dialog', { name: /Голос/i });
-    if (await hubDialog.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await skipStoryTypewriter(page);
-      const thankBtn = page.getByRole('button', { name: /Поблагодарить Зарему/i });
-      if (await thankBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
-        await thankBtn.click({ force: true });
-        await page.waitForTimeout(800);
-      }
-    }
-
-    const kitchenToastVisible = await page
-      .getByText(/Кухня — вечер|Общая кухня|чай|варенье/i)
-      .first()
-      .isVisible({ timeout: 8000 })
-      .catch(() => false);
-
-    if (!kitchenToastVisible) {
-      await page.evaluate(async () => {
-        await window.__volodka_e2e?.promoteClosedOverlayHub(
-          'home_evening_explore_mode',
-          'home_evening',
-        );
-      });
-    }
-
+    // The first E press opens the one-time kitchen door story link; the
+    // authored arrival beat then transitions into the kitchen hub.
+    await page.keyboard.press('e');
     await expectKitchenFreeExploration(page);
   });
 
