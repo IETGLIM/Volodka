@@ -33,15 +33,21 @@ export function useTouchDevice(): boolean {
     const coarsePointer = window.matchMedia?.('(pointer: coarse)');
     window.addEventListener('resize', update);
     window.addEventListener('orientationchange', update);
-    coarsePointer?.addEventListener?.('change', update);
-    // Safari versions predating MediaQueryList.addEventListener.
-    coarsePointer?.addListener?.(update);
+    if (coarsePointer?.addEventListener) {
+      coarsePointer.addEventListener('change', update);
+    } else {
+      // Safari versions predating MediaQueryList.addEventListener.
+      coarsePointer?.addListener?.(update);
+    }
 
     return () => {
       window.removeEventListener('resize', update);
       window.removeEventListener('orientationchange', update);
-      coarsePointer?.removeEventListener?.('change', update);
-      coarsePointer?.removeListener?.(update);
+      if (coarsePointer?.removeEventListener) {
+        coarsePointer.removeEventListener('change', update);
+      } else {
+        coarsePointer?.removeListener?.(update);
+      }
     };
   }, []);
 
