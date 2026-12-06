@@ -740,7 +740,7 @@ export const GameplayPerspectiveToggle = memo(function GameplayPerspectiveToggle
       data-testid="camera-perspective-toggle"
       aria-label={firstPerson ? 'Переключить на вид от третьего лица' : 'Переключить на вид от первого лица'}
       aria-pressed={firstPerson}
-      title={firstPerson ? 'Вид от первого лица · V' : 'Вид от третьего лица · V'}
+      title={firstPerson ? 'Вид от первого лица · V / R3' : 'Вид от третьего лица · V / R3'}
       onClick={toggle}
       style={{
         position: 'fixed',
