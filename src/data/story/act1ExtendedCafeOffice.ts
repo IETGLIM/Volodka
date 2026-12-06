@@ -18,19 +18,29 @@ export const STORY_NODES_ACT1_CAFE_OFFICE: Record<string, StoryNode> = {
     guidanceObjectiveType: 'talk_to_npc',
     guidanceNpcId: 'cafe_barista',
     effects: [
-      { type: 'setFlag', flag: 'chip_cafe_returned', flagValue: true },
-      { type: 'setFlag', flag: 'barista_chip_resonance', flagValue: true },
-      { type: 'triggerQuest', questId: 'chip_cafe_clearance' },
       { type: 'addStat', stat: 'energy', value: 10 },
     ],
     choices: [
       {
-        text: 'Показать, что слышишь — ждать пропуска',
+        text: 'Показать, что слышишь эхо чипа — ждать пропуска',
         next: 'cafe_guild_clearance',
+        condition: { flag: 'accepted_maria_chip' },
         goldenPath: true,
         effects: [
+          { type: 'setFlag', flag: 'chip_cafe_returned', flagValue: true },
+          { type: 'setFlag', flag: 'barista_chip_resonance', flagValue: true },
+          { type: 'triggerQuest', questId: 'chip_cafe_clearance' },
           { type: 'addSkill', skill: 'intuition', value: 1 },
           { type: 'npcChange', npcId: 'cafe_barista', npcChange: { relation: 4 } },
+        ],
+      },
+      {
+        text: 'Чипа пока нет — всё равно попросить путь к гильдии',
+        next: 'cafe_guild_clearance_without_chip',
+        condition: { missingFlag: 'accepted_maria_chip' },
+        effects: [
+          { type: 'setFlag', flag: 'guild_summons_received', flagValue: true },
+          { type: 'addStat', stat: 'stress', value: 2 },
         ],
       },
       {
@@ -39,14 +49,6 @@ export const STORY_NODES_ACT1_CAFE_OFFICE: Record<string, StoryNode> = {
         effects: [
           { type: 'addSkill', skill: 'writing', value: 1 },
           { type: 'setFlag', flag: 'noticed_cafe_backroom', flagValue: true },
-        ],
-      },
-      {
-        text: 'Молча допить и идти к башне',
-        next: 'office_lobby_arrival',
-        effects: [
-          { type: 'setFlag', flag: 'guild_summons_received', flagValue: true },
-          { type: 'addStat', stat: 'stress', value: 2 },
         ],
       },
     ],
@@ -86,6 +88,30 @@ export const STORY_NODES_ACT1_CAFE_OFFICE: Record<string, StoryNode> = {
     ],
   },
 
+  cafe_guild_clearance_without_chip: {
+    id: 'cafe_guild_clearance_without_chip',
+    text: 'Бариста смотрит на пустую ладонь и не задаёт лишних вопросов. «Значит, пока без эха. Но инцидент #4729 уже на доске в холле. Скажи Александру, что я направил тебя. К остальному вернёмся, когда будешь готов». Он оставляет на стойке короткую отметку для проходной.',
+    contextNote: 'Бариста направляет Володьку в гильдию, хотя чипа пока нет.',
+    ambientSound: 'sounds/ambient/cafe_jazz_quiet.ogg',
+    soundEffect: 'notify',
+    speaker: 'Бариста',
+    sceneId: 'cafe_evening',
+    guidanceHint: 'Иди в холл гильдии и поговори с Александром об инциденте #4729.',
+    guidanceObjectiveType: 'visit_location',
+    guidanceSceneLabel: 'Холл гильдии',
+    choices: [
+      {
+        text: 'Идти к башне гильдии',
+        next: 'office_lobby_arrival_without_chip',
+        goldenPath: true,
+      },
+      {
+        text: 'Ещё немного осмотреть кафе',
+        next: 'cafe_explore_mode',
+      },
+    ],
+  },
+
   office_lobby_arrival: {
     id: 'office_lobby_arrival',
     text: 'Холл гильдии пахнет озоном и свежим тонером. У стены серверной чип в кармане теплеет — будто узнаёт родной гул. На доске объявлений: «Инцидент #4729 — приоритет. Не обсуждать вне кабинета Александра.» Коллега у турникета слишком долго смотрит на твой профиль. Не оборачивайся резко.',
@@ -99,13 +125,10 @@ export const STORY_NODES_ACT1_CAFE_OFFICE: Record<string, StoryNode> = {
     guidanceObjectiveType: 'talk_to_npc',
     guidanceNpcId: 'office_alexander',
     effects: [
-      { type: 'setFlag', flag: 'chip_cafe_returned', flagValue: true },
-      { type: 'setFlag', flag: 'barista_chip_resonance', flagValue: true },
       { type: 'setFlag', flag: 'guild_summons_received', flagValue: true },
       { type: 'setFlag', flag: 'chip_office_resonance', flagValue: true },
       { type: 'setFlag', flag: 'incident_bulletin_read', flagValue: true },
       { type: 'setFlag', flag: 'lobby_colleague_noticed', flagValue: true },
-      { type: 'triggerQuest', questId: 'chip_cafe_clearance' },
       { type: 'triggerQuest', questId: 'office_lobby_watch' },
       { type: 'triggerQuest', questId: 'incident_scroll_4729' },
     ],
@@ -135,6 +158,41 @@ export const STORY_NODES_ACT1_CAFE_OFFICE: Record<string, StoryNode> = {
           { type: 'setFlag', flag: 'incident_bulletin_read', flagValue: true },
           { type: 'addSkill', skill: 'coding', value: 1 },
           { type: 'discoverLore', loreId: 'lore_incident_4729' },
+        ],
+      },
+    ],
+  },
+
+  office_lobby_arrival_without_chip: {
+    id: 'office_lobby_arrival_without_chip',
+    text: 'Холл гильдии встречает ровным гулом серверов. Чипа у тебя пока нет, но отметка бариста уже появилась на проходной. На доске объявлений — «Инцидент #4729 — приоритет. Не обсуждать вне кабинета Александра». Коллега у турникета замечает тебя и задерживает взгляд.',
+    contextNote: 'Холл IT-гильдии. Володька пришёл по направлению бариста, пока без чипа.',
+    ambientSound: 'sounds/ambient/server_room_hum.ogg',
+    accessibilityAnnounce: 'Холл офиса. Бариста направил тебя к инциденту #4729.',
+    soundEffect: 'notify',
+    speaker: 'narrator',
+    sceneId: 'office_day',
+    guidanceHint: 'Прочти доску объявлений и поговори с Александром об инциденте.',
+    guidanceObjectiveType: 'talk_to_npc',
+    guidanceNpcId: 'office_alexander',
+    effects: [
+      { type: 'setFlag', flag: 'guild_summons_received', flagValue: true },
+      { type: 'setFlag', flag: 'incident_bulletin_read', flagValue: true },
+      { type: 'setFlag', flag: 'lobby_colleague_noticed', flagValue: true },
+      { type: 'triggerQuest', questId: 'incident_scroll_4729' },
+    ],
+    choices: [
+      {
+        text: 'Пройти к кабинету Александра',
+        next: 'office_alexander',
+        goldenPath: true,
+      },
+      {
+        text: 'Задержать взгляд на коллеге — пусть знает, что замечен',
+        next: 'office_colleague',
+        effects: [
+          { type: 'addSkill', skill: 'intuition', value: 1 },
+          { type: 'npcChange', npcId: 'office_colleague', npcChange: { relation: 2 } },
         ],
       },
     ],
@@ -173,7 +231,7 @@ export const STORY_NODES_ACT1_CAFE_OFFICE: Record<string, StoryNode> = {
       },
       {
         text: 'Пора в офис гильдии',
-        next: 'office_lobby_arrival',
+        next: 'office_lobby_arrival_without_chip',
         effects: [
           { type: 'addKarma', value: 1 },
           { type: 'setFlag', flag: 'guild_summons_received', flagValue: true },
@@ -197,6 +255,7 @@ export const STORY_NODES_ACT1_CAFE_OFFICE: Record<string, StoryNode> = {
       {
         text: 'Выпить и идти в гильдию',
         next: 'office_lobby_arrival',
+        condition: { flag: 'accepted_maria_chip' },
         effects: [
           { type: 'addStat', stat: 'energy', value: 25 },
           { type: 'addSkill', skill: 'intuition', value: 1 },
@@ -204,6 +263,20 @@ export const STORY_NODES_ACT1_CAFE_OFFICE: Record<string, StoryNode> = {
           { type: 'setFlag', flag: 'barista_maria_hint', flagValue: true },
           { type: 'setFlag', flag: 'chip_cafe_returned', flagValue: true },
           { type: 'setFlag', flag: 'barista_chip_resonance', flagValue: true },
+          { type: 'setFlag', flag: 'guild_summons_received', flagValue: true },
+          { type: 'triggerQuest', questId: 'chip_cafe_clearance' },
+          { type: 'npcChange', npcId: 'cafe_barista', npcChange: { relation: 5 } },
+        ],
+      },
+      {
+        text: 'Выпить и идти в гильдию без чипа',
+        next: 'office_lobby_arrival_without_chip',
+        condition: { missingFlag: 'accepted_maria_chip' },
+        effects: [
+          { type: 'addStat', stat: 'energy', value: 25 },
+          { type: 'addSkill', skill: 'intuition', value: 1 },
+          { type: 'setFlag', flag: 'asked_special_coffee', flagValue: true },
+          { type: 'setFlag', flag: 'barista_maria_hint', flagValue: true },
           { type: 'setFlag', flag: 'guild_summons_received', flagValue: true },
           { type: 'npcChange', npcId: 'cafe_barista', npcChange: { relation: 5 } },
         ],

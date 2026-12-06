@@ -756,15 +756,6 @@ export const ACT1_STRUCTURE: Record<string, StoryNodeStructure> = {
             "type": "addKarma",
             "value": 1
           },
-          {
-            "type": "setFlag",
-            "flag": "chip_cafe_returned",
-            "flagValue": true
-          },
-          {
-            "type": "triggerQuest",
-            "questId": "chip_cafe_clearance"
-          }
         ]
       },
       {

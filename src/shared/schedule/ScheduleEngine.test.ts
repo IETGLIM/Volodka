@@ -72,9 +72,9 @@ describe('ScheduleEngine scene variant integration', () => {
       ...BASE_CTX,
       currentAct: 1,
     };
-    const chipReturned: ScheduleContext = {
+    const chipAccepted: ScheduleContext = {
       ...act1Base,
-      playerFlags: { chip_cafe_returned: true },
+      playerFlags: { accepted_maria_chip: true },
     };
     const guildSummoned: ScheduleContext = {
       ...act1Base,
@@ -82,7 +82,7 @@ describe('ScheduleEngine scene variant integration', () => {
     };
 
     expect(getNPCsInScene('cafe_evening', 23, act1Base)).not.toContain('cafe_barista');
-    expect(getNPCsInScene('cafe_evening', 23, chipReturned)).toContain('cafe_barista');
+    expect(getNPCsInScene('cafe_evening', 23, chipAccepted)).toContain('cafe_barista');
     expect(getNPCsInScene('office_day', 23, act1Base)).not.toContain('office_alexander');
     expect(getNPCsInScene('office_day', 23, guildSummoned)).toContain('office_alexander');
   });
