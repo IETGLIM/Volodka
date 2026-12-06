@@ -12,6 +12,7 @@ import type { VirtualControls } from '@/hooks/useGamePhysics';
 import {
   isIntroWakeupCutscene,
   shouldShowThirdPersonAvatar,
+  useCinematicPresentationMode,
 } from '@/engine/camera/cinematicPresentation';
 import { useCinematicTimelineActive } from '@/hooks/useCinematicTimelineActive';
 import { CinematicPlayerAvatar } from './CinematicPlayerAvatar';
@@ -43,11 +44,14 @@ export function PhysicsPlayer({
   const sceneId = useCurrentSceneId();
   const storeSpawn = usePlayerPosition();
   const { activeCutsceneId, gameMode } = usePlayerPresentationState();
+  const presentationMode = useCinematicPresentationMode();
   const timelineActive = useCinematicTimelineActive();
   const hideForCinematicAvatar =
     isIntroWakeupCutscene(activeCutsceneId) || timelineActive;
   const showThirdPersonBody =
-    shouldShowThirdPersonAvatar(gameMode, activeCutsceneId) && !hideForCinematicAvatar;
+    shouldShowThirdPersonAvatar(gameMode, activeCutsceneId)
+    && !hideForCinematicAvatar
+    && (presentationMode === 'third_person' || gameMode === 'cutscene');
 
   const { rigidBodyRef, capsuleColliderRef, currentAnimRef, currentHSpeedRef } = usePhysicsPlayerMovement({
     livePlayerPositionRef,
