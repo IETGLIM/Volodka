@@ -3,6 +3,7 @@ import { SCENE_DEFINITIONS } from './sceneDefinitions';
 import {
   generateBoundaryWallSegments,
   generateColliders,
+  generateSceneExit,
   getSceneWalkableBounds,
 } from './sceneDefinitionGenerator';
 import type { ColliderDef } from '@/shared/types/sceneDefinition';
@@ -20,6 +21,16 @@ function backstopsOnSide(
 ): ColliderDef[] {
   return segments.filter((s) => s.name?.includes(`backstop_${side}`));
 }
+
+describe('generateSceneExit', () => {
+  it('preserves the authored spawn rotation', () => {
+    const exit = SCENE_DEFINITIONS.volodka_corridor.exits.find(
+      (candidate) => candidate.id === 'corridor_to_kitchen',
+    );
+    expect(exit).toBeDefined();
+    expect(generateSceneExit(exit!).spawnRotation).toBe(Math.PI);
+  });
+});
 
 describe('generateBoundaryWallSegments', () => {
   it('keeps four solid walls when no doorway sits on the boundary (street_night)', () => {
