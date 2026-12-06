@@ -166,7 +166,7 @@ export function useGamepadInput({
           }
         }
 
-        // Right-stick click (R3) is the gamepad equivalent of the V key / HUD view button.
+        // Right-stick click (R3) mirrors the Z-key shortcut and on-screen perspective button.
         const perspectivePressed = consumeButtonPress(
           padIdx,
           GAMEPAD.RS,
