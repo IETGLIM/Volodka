@@ -56,6 +56,10 @@ export function getCinematicPresentationMode(): CinematicPresentationMode {
   return presentationMode;
 }
 
+export function isFirstPersonMode(): boolean {
+  return presentationMode === 'first_person';
+}
+
 /** Toggle the player-controlled exploration perspective (cinematics remain third-person). */
 export function toggleExplorationPerspective(): CinematicPresentationMode {
   const next: CinematicPresentationMode =
