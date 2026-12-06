@@ -67,12 +67,12 @@ describe('Story connectivity (Acts 1–7)', () => {
     }
   });
 
-  it('derived spine matches manual GOLDEN_PATH_STORY_SPINE', () => {
+  it('derived spine matches manual spine with the documented office hub fallback', () => {
     const derived = deriveStorySpine(STORY_NODES, {
       fallbackStorySpine: GOLDEN_PATH_STORY_SPINE,
     });
     expect(derived.spine).toEqual(GOLDEN_PATH_STORY_SPINE);
-    expect(derived.fallbackSteps).toEqual([]);
+    expect(derived.fallbackSteps).toEqual(['start_diagnosis']);
   });
 
   it('act 5→6 and 6→7 bridges are wired in story graph', () => {
