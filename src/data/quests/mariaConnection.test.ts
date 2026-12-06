@@ -50,10 +50,11 @@ describe('maria_connection quest arc', () => {
   it('chip trust beat grants poem_6 and returns to cafe spine', () => {
     const node = STORY_NODES_ACT1_EXTENDED.maria_chip_trust;
     expect(node).toBeDefined();
-    expect(node.effects?.some((e) => e.type === 'collectPoem' && e.poemId === 'poem_6')).toBe(true);
+    expect(node.effects).not.toContainEqual({ type: 'collectPoem', poemId: 'poem_6' });
     const golden = node.choices.filter((c) => c.goldenPath === true);
     expect(golden).toHaveLength(1);
     expect(golden[0]?.next).toBe('cafe_enter');
+    expect(golden[0]?.effects).toContainEqual({ type: 'collectPoem', poemId: 'poem_6' });
   });
 
   it('rewards mark maria_connection_done for spine reconcile', () => {
