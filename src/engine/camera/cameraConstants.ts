@@ -26,8 +26,7 @@ export const SHOULDER_OFFSET_X = 0.45;
  */
 export const EXPLORATION_SOFT_AUTO_FOLLOW = true;
 
-/** First-person exploration — disabled; third-person OTS is the default. */
-export const FIRST_PERSON_ENABLED = false;
+/** First-person exploration is user-selectable; third-person OTS remains the default. */
 export const FIRST_PERSON_EYE_HEIGHT = 1.62;
 export const FIRST_PERSON_FOV = 74;
 export const FIRST_PERSON_FOV_MIN = 55;
