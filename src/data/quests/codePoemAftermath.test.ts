@@ -120,7 +120,7 @@ describe('friday_spleen side deepen', () => {
   });
 
   it('friday_arrives golden path enters friday_spleen_night toward Act 2', () => {
-    const node = STORY_NODES_ACT1.friday_arrives;
+    const node = STORY_NODES_ACT1_OFFICE_AFTERMATH.friday_arrives;
     const golden = node.choices.filter((c) => c.goldenPath);
     expect(golden).toHaveLength(1);
     expect(golden[0]?.next).toBe('friday_spleen_night');
