@@ -10,7 +10,6 @@ import {
   WALL_MARGIN,
   LOOK_AHEAD_STRENGTH,
   LOOK_AHEAD_LERP_SPEED,
-  FIRST_PERSON_ENABLED,
   FIRST_PERSON_EYE_HEIGHT,
   CAMERA_LAG_FACTOR,
   CROUCH_CAMERA_HEIGHT_OFFSET,
@@ -25,6 +24,7 @@ import {
   RUN_FOV_SPEED_MIN,
 } from '@/engine/player/playerConstants';
 import { shouldKeepFirstPersonExplorationCamera } from '@/engine/interaction/interactionSession';
+import { isFirstPersonMode } from '../cinematicPresentation';
 import type { CameraModeStrategy } from '../types';
 import { consumeLandingFovDip } from '../landingImpact';
 import { eventBus } from '@/engine/EventBus';
@@ -88,7 +88,7 @@ export const explorationStrategy: CameraModeStrategy = {
     const { playerPos, yaw, pitch, offset, desiredPos, lookTarget, playerVelocity } = ctx;
 
     // ── First-person: camera at the eyes, look along yaw/pitch ──
-    if (FIRST_PERSON_ENABLED && shouldKeepFirstPersonExplorationCamera()) {
+    if (isFirstPersonMode() && shouldKeepFirstPersonExplorationCamera()) {
       const exploration = ctx.exploration;
       let eyeBaseY = playerPos.y;
       if (exploration) {
