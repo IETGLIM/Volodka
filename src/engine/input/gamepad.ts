@@ -6,6 +6,7 @@
 // free of `@/engine/**` imports (no-restricted-imports boundary contract).
 export { getActiveGamepad } from '@/shared/input/getActiveGamepad';
 import { getActiveGamepad } from '@/shared/input/getActiveGamepad';
+import type { GamePhase } from '@/shared/gamePhase';
 
 /** Standard Xbox / "standard" mapping button indices */
 export const GAMEPAD = {
