@@ -1,4 +1,4 @@
-import { Suspense, useMemo } from 'react';
+import { Suspense, useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D } from 'three';
 import { INTERIOR_SHELL_MODELS } from '@/config/interiorShellModels';
@@ -9,6 +9,7 @@ import {
   type InteriorShellModelId,
 } from '@/config/interiorShellScale';
 import { extendGltfLoader } from '@/engine/assets/gltfPipeline';
+import { createSourceSkipSet, disposeClonedScene } from '@/engine/three/disposeThreeResources';
 import { scheduleGltfPreload, GltfPreloadPriority } from '@/engine/assets/gltfPreloadScheduler';
 import {
   applyPhotoPbrMapSetToRoot,
@@ -136,11 +137,6 @@ function cloneInteriorShell(
       mesh.castShadow = castShadow;
       mesh.receiveShadow = true;
       mesh.frustumCulled = false;
-      if (Array.isArray(mesh.material)) {
-        mesh.material = mesh.material.map((material) => material.clone());
-      } else {
-        mesh.material = mesh.material.clone();
-      }
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const material of materials) {
         if (material && 'polygonOffset' in material) {
@@ -178,11 +174,12 @@ function cloneInteriorShell(
       if ((material as MeshPhysicalMaterial).isMeshPhysicalMaterial) return material;
       if (!('envMapIntensity' in material)) return material;
       mutated = true;
-      return upgradeShellFloorToPhysicalWet(
-        material as MeshStandardMaterial,
-        0.4,
-        0.35,
-      );
+      const standard = material as MeshStandardMaterial;
+      const physical = upgradeShellFloorToPhysicalWet(standard, 0.4, 0.35);
+      // The physical replacement now owns the same texture references.
+      // Material.dispose() releases only the abandoned material program.
+      standard.dispose();
+      return physical;
     });
     if (mutated) {
       mesh.material = nextMats.length === 1 ? nextMats[0]! : nextMats;
@@ -231,6 +228,13 @@ function AuthoredInteriorShellModel({
     () => cloneInteriorShell(gltf.scene, castShadow, materialMood, photoMapSet),
     [gltf.scene, castShadow, materialMood, photoMapSet],
   );
+
+  // GLTF source geometry/materials stay cached; release only the room-owned
+  // material clones and the per-surface PBR maps attached to this clone.
+  useEffect(() => {
+    const skip = createSourceSkipSet(gltf.scene);
+    return () => disposeClonedScene(scene, { skip });
+  }, [gltf.scene, scene]);
 
   return (
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
