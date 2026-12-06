@@ -9,6 +9,7 @@ import {
   pollGamepad,
   consumeButtonPress,
   stickToVirtualMovement,
+  supportsGamepadCameraZoom,
 } from '@/engine/input/gamepad';
 import { setPendingGamepadOrbit } from '@/engine/input/gamepadCamera';
 import { toggleExplorationPerspective } from '@/engine/camera/cinematicPresentation';
@@ -81,7 +82,7 @@ function shouldBlockZoom(mode: GamePhase): boolean {
   // both exploration and combat allow camera zoom in either perspective.
   // Intro, dialogue and active cinematic timelines retain camera ownership.
   if (
-    (mode !== 'exploration' && mode !== 'combat')
+    !supportsGamepadCameraZoom(mode)
     || isNarrativeMovementLocked(showStoryOverlay, currentNodeId)
     || isCinematicTimelineActive()
   ) return true;
