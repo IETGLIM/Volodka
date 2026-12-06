@@ -10,10 +10,14 @@ const ACT1_HUB_PROSE = act1Texts as ActStoryTexts;
 
 /** Golden-path continuation from auto-generated explore hubs (matches GOLDEN_PATH_STORY_SPINE). */
 const GOLDEN_PATH_HUB_CONTINUE: Partial<
-  Record<string, { next: string; text: string }>
+  Record<string, { next: string; text: string; condition?: StoryChoice['condition'] }>
 > = {
   cafe_explore_mode: { next: 'cafe_barista', text: 'Подойти к баристе' },
-  office_explore_mode: { next: 'start_diagnosis', text: 'Сесть за терминал Александра' },
+  office_explore_mode: {
+    next: 'start_diagnosis',
+    text: 'Сесть за терминал Александра',
+    condition: { missingFlag: 'started_decryption' },
+  },
   park_explore_mode: { next: 'act3_zarema_warning', text: 'Осторожно очистить надпись на камне' },
   street_winter_explore_mode: {
     next: 'act4_peaceful_march',
@@ -104,6 +108,7 @@ function buildSceneExploreHubNode(def: (typeof SCENE_EXPLORE_HUB_DEFS)[number]):
         text: continueChoice.text,
         next: continueChoice.next,
         goldenPath: true,
+        condition: continueChoice.condition,
       });
     }
   }
