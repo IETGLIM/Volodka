@@ -179,6 +179,8 @@ export function useCameraOrbitInput(
     // Pinch-zoom состояние (живёт в замыкании эффекта, сбрасывается на blur/unmount)
     let _isPinching = false;
     let _pinchLastDist = 0;
+    let _cameraTouchId: number | null = null;
+    let _pinchTouchIds: [number, number] | null = null;
     let _inertiaPrevTime = 0;
     let _inertiaLoopActive = false;
     const updateInertia = (now: number) => {
@@ -266,6 +268,8 @@ export function useCameraOrbitInput(
       // одиночный орбит после alt-tab посреди жеста.
       _isPinching = false;
       _pinchLastDist = 0;
+      _cameraTouchId = null;
+      _pinchTouchIds = null;
       exitPointerLockIfOurs(canvasEl);
     };
 
@@ -360,59 +364,77 @@ export function useCameraOrbitInput(
       e.preventDefault();
     };
 
+    const findTouch = (touches: TouchList, identifier: number): Touch | undefined => {
+      for (let i = 0; i < touches.length; i += 1) {
+        const touch = touches.item(i);
+        if (touch?.identifier === identifier) return touch;
+      }
+      return undefined;
+    };
+
     const onTouchStart = (e: TouchEvent) => {
       if (shouldBlockOrbit()) return;
 
-      // ── PINCH-ZOOM (AAA-мобилки): 2 пальца на canvas → зум камеры.
-      // Раньше pinch отсутствовал (только 1-палец орбит) — мобильные игроки
-      // не могли приблизить/отдалить камеру. ──
-      // FIX (v4.17.1): pinch армят только когда ОБА пальца легли на область
-      // канваса. Раньше проверялся только target нового касания: палец на
-      // джойстике + палец на камеру = случайный зум вместо «иду и смотрю».
-      if (
-        e.touches.length === 2
-        && e.touches[0] && e.touches[1]
-        && isCanvasAreaTarget(e.touches[0].target)
-        && isCanvasAreaTarget(e.touches[1].target)
-      ) {
-        e.preventDefault();
-        isDraggingRef.current = false; // орбит одиночным пальцем отключается
-        _isPinching = true;
-        _pinchLastDist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY,
-        );
-        return;
+      // Pinch is reserved for two fingers that both began on the actual
+      // canvas. A movement-joystick finger must never steal or cancel the
+      // independent camera finger.
+      if (e.touches.length === 2) {
+        const first = e.touches.item(0);
+        const second = e.touches.item(1);
+        if (first && second && isCanvasAreaTarget(first.target) && isCanvasAreaTarget(second.target)) {
+          e.preventDefault();
+          _isPinching = true;
+          _pinchTouchIds = [first.identifier, second.identifier];
+          _cameraTouchId = null;
+          isDraggingRef.current = false;
+          _pinchLastDist = Math.hypot(
+            first.clientX - second.clientX,
+            first.clientY - second.clientY,
+          );
+          _inertiaYawVel = 0;
+          _inertiaPitchVel = 0;
+          return;
+        }
       }
 
-      if (e.touches.length === 1 && isCanvasAreaTarget(e.target)) {
-        e.preventDefault();
-        isDraggingRef.current = true;
-        lastMouseRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      // Track the newly added canvas finger by identifier, not TouchList
+      // length/order. This allows left-thumb movement + right-thumb camera
+      // orbit simultaneously, regardless of which finger touched first.
+      for (let i = 0; i < e.changedTouches.length; i += 1) {
+        const touch = e.changedTouches.item(i);
+        if (!touch || !isCanvasAreaTarget(touch.target) || _isPinching) continue;
+        if (_cameraTouchId === null) {
+          e.preventDefault();
+          _cameraTouchId = touch.identifier;
+          isDraggingRef.current = true;
+          lastMouseRef.current = { x: touch.clientX, y: touch.clientY };
+          _inertiaYawVel = 0;
+          _inertiaPitchVel = 0;
+        }
       }
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      // ── Pinch: инкрементальный зум как у колеса (exp-фактор) ──
-      if (_isPinching && e.touches.length === 2) {
+      if (_isPinching && _pinchTouchIds) {
+        const first = findTouch(e.touches, _pinchTouchIds[0]);
+        const second = findTouch(e.touches, _pinchTouchIds[1]);
+        if (!first || !second) return;
         if (shouldBlockZoom()) return;
         e.preventDefault();
         const dist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY,
+          first.clientX - second.clientX,
+          first.clientY - second.clientY,
         );
         const delta = dist - _pinchLastDist;
         _pinchLastDist = dist;
         if (Math.abs(delta) < 0.5) return;
 
         if (firstPersonRef?.current && fovRef) {
-          // Как у колеса: pinch наружу (delta>0) → FOV меньше → визуальный зум-ин.
           fovRef.current = Math.max(
             FIRST_PERSON_FOV_MIN,
             Math.min(FIRST_PERSON_FOV_MAX, fovRef.current - delta * 0.035),
           );
         } else {
-          // Pinch наружу (delta>0) → камера ближе: exp(-delta·k) < 1.
           const factor = Math.exp(-delta * PINCH_ZOOM_EXP);
           const newDist = Math.max(
             MIN_DISTANCE,
@@ -425,16 +447,15 @@ export function useCameraOrbitInput(
         return;
       }
 
-      if (!isDraggingRef.current || e.touches.length !== 1) return;
-      // Prevent the browser from scrolling/zooming the page while the player
-      // is actively using the right-side touch surface to orbit the camera.
+      if (_cameraTouchId === null) return;
+      const touch = findTouch(e.touches, _cameraTouchId);
+      if (!touch) return;
       e.preventDefault();
-      // FIX: одиночный палец продолжал вращать камеру во время диалога/
-      // кат-сцены, если касание началось до блокировки — гейт на мутацию.
       if (shouldBlockOrbit()) return;
-      const dx = e.touches[0].clientX - lastMouseRef.current.x;
-      const dy = e.touches[0].clientY - lastMouseRef.current.y;
-      lastMouseRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+
+      const dx = touch.clientX - lastMouseRef.current.x;
+      const dy = touch.clientY - lastMouseRef.current.y;
+      lastMouseRef.current = { x: touch.clientX, y: touch.clientY };
 
       const { mouseSensitivity, invertY } = getVisualSettings();
       const sens = ORBIT_SENSITIVITY * getTouchCameraSensitivityScale() * mouseSensitivity;
@@ -446,31 +467,50 @@ export function useCameraOrbitInput(
     };
 
     const onTouchEnd = (e: TouchEvent) => {
-      if (_isPinching) {
-        if (e.touches.length < 2) {
+      if (_isPinching && _pinchTouchIds) {
+        const endedPinchFinger = Array.from(e.changedTouches).some(
+          (touch) => _pinchTouchIds?.includes(touch.identifier),
+        );
+        if (endedPinchFinger) {
           _isPinching = false;
           _pinchLastDist = 0;
-        }
-        // Остался ровно 1 палец → бесшовно переармим орбит без рывка:
-        // lastMouse должен прыгнуть на позицию оставшегося пальца.
-        if (e.touches.length === 1 && !shouldBlockOrbit() && isCanvasAreaTarget(e.target)) {
-          isDraggingRef.current = true;
-          lastMouseRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        } else if (e.touches.length === 0) {
-          isDraggingRef.current = false;
+          _pinchTouchIds = null;
+          const remaining = e.touches.length === 1 ? e.touches.item(0) : null;
+          if (remaining && isCanvasAreaTarget(remaining.target) && !shouldBlockOrbit()) {
+            _cameraTouchId = remaining.identifier;
+            isDraggingRef.current = true;
+            lastMouseRef.current = { x: remaining.clientX, y: remaining.clientY };
+          } else {
+            _cameraTouchId = null;
+            isDraggingRef.current = false;
+          }
         }
         return;
       }
-      isDraggingRef.current = false;
+
+      if (
+        _cameraTouchId !== null
+        && Array.from(e.changedTouches).some((touch) => touch.identifier === _cameraTouchId)
+      ) {
+        _cameraTouchId = null;
+        isDraggingRef.current = false;
+      }
     };
 
-    // The browser/OS may cancel a gesture without dispatching touchend
-    // (system edge gesture, app switch, interrupted multi-touch). Always
-    // release camera input ownership so follow-camera can resume normally.
-    const onTouchCancel = () => {
-      _isPinching = false;
-      _pinchLastDist = 0;
-      isDraggingRef.current = false;
+    const onTouchCancel = (e: TouchEvent) => {
+      const cancelledIds = Array.from(e.changedTouches).map((touch) => touch.identifier);
+      if (_pinchTouchIds && _pinchTouchIds.some((id) => cancelledIds.includes(id))) {
+        _isPinching = false;
+        _pinchLastDist = 0;
+        _pinchTouchIds = null;
+        _cameraTouchId = null;
+        isDraggingRef.current = false;
+        return;
+      }
+      if (_cameraTouchId !== null && cancelledIds.includes(_cameraTouchId)) {
+        _cameraTouchId = null;
+        isDraggingRef.current = false;
+      }
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
