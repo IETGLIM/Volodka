@@ -405,7 +405,7 @@ function BoxBed() {
       <mesh position={[0, 0.35, 0]} castShadow geometry={geo_box_38} material={mat_29} />
       <mesh position={[0, 0.6, -0.95]} castShadow geometry={geo_box_39} material={mat_30} />
       <mesh position={[0, 0.55, -0.7]} geometry={geo_box_40} material={mat_31} />
-      <mesh position={[0, 0.52, 0.2]} geometry={geo_box_41} material={mat_32} />
+      {/* Blanket is rendered by the deformable cloth mesh outside the bed frame. */}
     </group>
   );
 }
