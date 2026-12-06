@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { Vector3 } from 'three';
+import { PerspectiveCamera, Raycaster, Vector3 } from 'three';
 import {
   createCombatCameraState,
 } from '../cinematicCamera';
@@ -17,13 +17,13 @@ function createContext(): CameraModeContext {
     time: 0,
     sceneId: 'street_night',
     currentNodeId: undefined,
-    camera: {} as CameraModeContext['camera'],
+    camera: new PerspectiveCamera(),
     sceneChildren: [],
     playerPos: new Vector3(1, 2, 3),
     playerRotation: 0,
     playerVelocity: new Vector3(),
     spring: { position: new Vector3() } as CameraModeContext['spring'],
-    raycaster: {} as CameraModeContext['raycaster'],
+    raycaster: new Raycaster(),
     yaw: 0,
     pitch: 0.1,
     distance: 4,
