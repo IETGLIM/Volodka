@@ -266,8 +266,11 @@ function stageProductionLayout() {
   stageCopy('models/khronos/Avocado.glb', ['models/props/encrypted_scroll.glb']);
   stageCopy('models/khronos/AntiqueCamera.glb', ['models/props/server_fragment.glb']);
 
-  // FPS arms — CC0 Soldier rig (replace with Drillimpact PSX arms when manually added)
-  stageCopy('models/khronos/Soldier.glb', ['models/fps/fps_arms.glb']);
+  // Preserve the dedicated Drillimpact CC0 first-person arm rig shipped in the repo.
+  // Soldier.glb is only a fallback for fresh asset-bootstrap workspaces.
+  if (!existsSync(path.join(PUBLIC, 'models/fps/fps_arms.glb'))) {
+    stageCopy('models/khronos/Soldier.glb', ['models/fps/fps_arms.glb']);
+  }
 
   // Environment / vegetation — process-catalog builds real LOD+compression from Khronos interim
 }
