@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { TRIGGER_ZONES } from './triggerZones';
 
 describe('Volodka communal corridor trigger placement', () => {
+  it('keeps the bathroom door as a locked examine-only prop', () => {
+    const bathroomDoor = TRIGGER_ZONES.find((zone) => zone.id === 'corridor_bathroom_door');
+
+    expect(bathroomDoor?.interactionType).toBe('examine');
+    expect(bathroomDoor?.linkedStoryNodeId).toBeUndefined();
+  });
+
   it('keeps the corridor-entry story beat on the clear room-door approach', () => {
     const entry = TRIGGER_ZONES.find((zone) => zone.id === 'corridor_entry_ambient');
     const mailboxes = TRIGGER_ZONES.find((zone) => zone.id === 'corridor_mailboxes');
