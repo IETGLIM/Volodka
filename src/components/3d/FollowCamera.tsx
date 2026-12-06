@@ -23,8 +23,9 @@ import {
   DIALOGUE_EXIT_LERP_SPEED,
   FOV_TRANSITION_SPEED,
   getSceneSpecificFov,
+  getSceneDefaultDistance,
   ZOOM_SPRING_SNAP,
-  FIRST_PERSON_ENABLED,
+  FIRST_PERSON_FOV,
   ZOOM_SMOOTH_SPEED,
 } from '@/engine/camera/cameraConstants';
 import { shouldUseFirstPersonExploration } from '@/engine/camera/cinematicPresentation';
@@ -111,8 +112,7 @@ export function FollowCamera({
   const distanceRef = useRef(DEFAULT_DISTANCE);
   const isDraggingRef = useRef(false);
   const zoomSnapRef = useRef(0);
-  const firstPersonRef = useRef(FIRST_PERSON_ENABLED);
-  firstPersonRef.current = FIRST_PERSON_ENABLED;
+  const firstPersonRef = useRef(false);
   const lastMouseRef = useRef({ x: 0, y: 0 });
   const initializedRef = useRef(false);
 
@@ -276,6 +276,24 @@ export function FollowCamera({
     fovRef: currentSceneFovRef,
   });
 
+  // Perspective changes preserve the actor's current heading. In first person
+  // the camera owns yaw; in third person it starts behind the actor.
+  useEffect(() => eventBus.on('camera:perspective_changed', ({ mode }) => {
+    const playerYaw = livePlayerRotationRef.current;
+    yawRef.current = playerYaw + (mode === 'third_person' ? Math.PI : 0);
+    pitchRef.current = mode === 'first_person' ? 0 : 0.3;
+    const distance = mode === 'first_person' ? 0 : getSceneDefaultDistance(sceneId);
+    distanceRef.current = distance;
+    interactionDistanceRef.current = distance;
+    currentSceneFovRef.current = mode === 'first_person'
+      ? FIRST_PERSON_FOV
+      : getSceneSpecificFov(sceneId);
+    firstPersonRef.current = mode === 'first_person';
+    sharedCameraYawRef.current = yawRef.current;
+    isDraggingRef.current = false;
+    zoomSnapRef.current = 1;
+  }), [sceneId, livePlayerRotationRef]);
+
   const postFrameStateRef = useRef({
     isInDialogue: false,
     isCutscene: false,
@@ -332,7 +350,8 @@ export function FollowCamera({
     const useFirstPerson =
       shouldUseFirstPersonExploration(gameMode, activeCutsceneId)
       && shouldKeepFirstPersonExplorationCamera();
-    if (FIRST_PERSON_ENABLED && useFirstPerson) {
+    firstPersonRef.current = useFirstPerson;
+    if (useFirstPerson) {
       livePlayerRotationRef.current = yawRef.current;
     }
 
