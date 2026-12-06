@@ -20,6 +20,8 @@ export function shouldDeferQuestAcceptDialog(
   questId: string,
   sceneId: string,
 ): boolean {
+  if (questId === 'first_reading' && sceneId === 'volodka_room') return true;
+
   const requiredScene = QUEST_ACCEPT_SCENE_GATES[questId];
   if (requiredScene && sceneId !== requiredScene) {
     return true;
@@ -28,8 +30,8 @@ export function shouldDeferQuestAcceptDialog(
   return false;
 }
 
-export function shouldSuppressQuestAcceptEmit(_questId: string): boolean {
-  return false;
+export function shouldSuppressQuestAcceptEmit(questId: string): boolean {
+  return questId === 'first_reading';
 }
 
 /** Wait for the wake prologue overlay to close before celebrating in the apartment. */
