@@ -236,13 +236,6 @@ function AuthoredInteriorShellModel({
     return () => disposeClonedScene(scene, { skip });
   }, [gltf.scene, scene]);
 
-  // GLTF source geometry/materials stay cached; release only the room-owned
-  // material clones and the per-surface PBR maps attached to this clone.
-  useEffect(() => {
-    const skip = createSourceSkipSet(gltf.scene);
-    return () => disposeClonedScene(scene, { skip });
-  }, [gltf.scene, scene]);
-
   return (
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <primitive object={scene} />
