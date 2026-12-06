@@ -27,6 +27,7 @@ import {
   WAKEUP_CAMERA_WAYPOINTS,
   WAKEUP_PHASE,
   WAKEUP_TOTAL,
+  facingYBetween,
 } from '@/engine/wakeup/wakeUpCinematic';
 
 /** Матрас кровати: центр [1.78, 2.05], half-width ~0.74 → x=[1.04, 2.52]. */
@@ -147,6 +148,17 @@ describe('introWakeTimeline — v4.48.14 «не стоим на матрасе»
     if (rise?.actor.mode !== 'in_place') return;
     expect(rise.actor.keyframes.some((key) => key.leftArmRotation && key.rightArmRotation)).toBe(true);
     expect(rise.actor.keyframes.some((key) => key.headRotation && key.headRotation[1] < -0.2)).toBe(true);
+  });
+
+
+  it('спящий Володька поворачивает лицо к камере, а не отворачивается от неё', () => {
+    const terminal = INTRO_WAKE_TIMELINE.phases.find((p) => p.id === 'terminal');
+    expect(terminal?.actor.mode).toBe('in_place');
+    if (terminal?.actor.mode !== 'in_place') return;
+    const finalPose = terminal.actor.keyframes[terminal.actor.keyframes.length - 1];
+    const cameraFacing = facingYBetween(BED_POSITION, WAKEUP_CAMERA_WAYPOINTS[0].position);
+    expect(finalPose.facingY).toBeCloseTo(cameraFacing, 5);
+    expect(Math.abs(finalPose.facingY - terminal.actor.keyframes[0].facingY)).toBeLessThan(0.25);
   });
 
   it('у таймлайна 9 фаз после вставки dismount', () => {
