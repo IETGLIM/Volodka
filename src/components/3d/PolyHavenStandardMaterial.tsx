@@ -6,7 +6,7 @@
 import { usePolyHavenPbr } from '@/hooks/usePolyHavenPbr';
 import type { PolyHavenMaterialId } from '@/config/polyhavenAssets';
 import { useMemo } from 'react';
-import { Color, Texture, Vector2 } from 'three';
+import { Color, Vector2, type Texture } from 'three';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 
 interface PolyHavenStandardMaterialProps {
