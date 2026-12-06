@@ -5,7 +5,7 @@ import {
   advancePastAct1WakePrologue,
   dismissFirstPlayTutorial,
   dismissFirstReadingBeats,
-  expectFirstReadingRewardToasts,
+  expectFirstReadingQuestReady,
   dismissCombatIfPresent,
   skipWakeCinematic,
   waitForExplorationInputReady,
@@ -162,14 +162,14 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
 }
 
 test.describe('Act I smoke', () => {
-  test('new game → wake → first_reading rewards after prologue', async ({ page }) => {
+  test('new game → wake → first_reading quest available after prologue', async ({ page }) => {
     await waitForMenuReady(page);
     await startNewGameFromMenu(page);
 
     await skipWakeCinematic(page);
     await advancePastAct1WakePrologue(page);
     await dismissFirstReadingBeats(page);
-    await expectFirstReadingRewardToasts(page);
+    await expectFirstReadingQuestReady(page);
     await expect(page.getByTestId('game-hud')).toBeVisible({ timeout: 15_000 });
   });
 
