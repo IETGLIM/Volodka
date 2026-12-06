@@ -1052,9 +1052,12 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'corridor_entry_ambient',
     sceneId: 'volodka_corridor',
-    position: [1.0, 0.5, 6.0],
-    size: [1.0, 1.5, 1.0],
-    enterToast: 'У зеркала — Солныш поправляет платок.',
+    // Keep the corridor-entry beat on the clear approach to Volodka's room door.
+    // The former [1, 0.5, 6] zone overlapped the mailbox approach and falsely
+    // announced Solnysh at a location several metres away from her NPC trigger.
+    position: [0, 0.5, 7.2],
+    size: [1.4, 1.5, 0.8],
+    enterToast: 'Из глубины коридора доносится звон посуды. Лампочка мерцает.',
     linkedDialogueNodeId: 'explore_corridor_door',
     interactionType: 'examine',
     examineData: {
