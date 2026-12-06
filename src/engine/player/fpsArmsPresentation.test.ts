@@ -68,4 +68,20 @@ describe('resolveFpsArmsPresentation', () => {
     expect(result.glbScale).toBe(1);
     expect(Math.max(0.35, 0.12, 0.25)).toBeLessThan(FPS_METER_FULL_BODY_MIN_EXTENT_M);
   });
+
+  it('accepts the 52-bone dedicated arms rig even though its span exceeds 1.4m', () => {
+    const root = new THREE.Group();
+    root.add(boxMesh(1.68, 0.49, 0.18));
+    for (const name of ['upper_arm.L', 'forearm.L', 'hand.L', 'upper_arm.R', 'forearm.R', 'hand.R']) {
+      const bone = new THREE.Bone();
+      bone.name = name;
+      root.add(bone);
+    }
+
+    const result = resolveFpsArmsPresentation(root);
+
+    expect(result.proceduralOnly).toBe(false);
+    expect(result.glbScale).toBe(1);
+    expect(rigHasTorsoBones(root)).toBe(false);
+  });
 });
