@@ -198,6 +198,7 @@ export type GameAction =
       type: 'exploration/applySceneTransition';
       targetScene: SceneId;
       spawnAt: [number, number, number];
+      spawnRotation?: number;
     }
   | { type: 'cutscene/clear' }
   | { type: 'phase/clearGameplayFlags' }
