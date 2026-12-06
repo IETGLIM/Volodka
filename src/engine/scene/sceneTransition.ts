@@ -142,7 +142,8 @@ export function restartCurrentSceneAtDefaultSpawn(): boolean {
     resetSceneTransitionDedupe();
     resetSceneTransitionGuard();
     const spawn = resolveSceneSpawn(currentSceneId);
-    eventBus.emit('scene:transition', { targetScene: currentSceneId, spawnAt: spawn });
+    const spawnRotation = SCENE_CONFIG[currentSceneId]?.initialRotation ?? 0;
+    eventBus.emit('scene:transition', { targetScene: currentSceneId, spawnAt: spawn, spawnRotation });
     return true;
   } catch (error) {
     devWarn('[sceneTransition] restartCurrentSceneAtDefaultSpawn failed:', error);
