@@ -77,9 +77,8 @@ function shouldBlockOrbit(mode: GamePhase): boolean {
 
 function shouldBlockZoom(mode: GamePhase): boolean {
   const { showStoryOverlay, currentNodeId } = getUIStoreState();
-  // Session 12-B: block zoom during any active cinematic timeline. The
-  // `mode !== 'exploration'` check already covers 'intro' (intro is a
-  // distinct phase), so we only add isCinematicTimelineActive() here.
+  // Zoom is available in exploration and selected first-person combat;
+  // intro, dialogue and active cinematic timelines keep camera ownership.
   const firstPersonCombat = mode === 'combat' && isFirstPersonMode();
   if (
     (mode !== 'exploration' && !firstPersonCombat)
