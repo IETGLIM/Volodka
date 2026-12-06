@@ -6,11 +6,13 @@
 import { usePolyHavenPbr } from '@/hooks/usePolyHavenPbr';
 import type { PolyHavenMaterialId } from '@/config/polyhavenAssets';
 import { useMemo } from 'react';
-import { Color, Vector2 } from 'three';
+import { Color, Vector2, type Texture } from 'three';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 
 interface PolyHavenStandardMaterialProps {
   materialId: PolyHavenMaterialId;
+  /** Optional authored albedo map; Poly Haven normal/roughness/AO maps remain active. */
+  mapOverride?: Texture;
   repeatScale?: number;
   color?: string;
   metalness?: number;
@@ -56,6 +58,7 @@ function getAaaTuning(materialId: PolyHavenMaterialId): {
 
 export function PolyHavenStandardMaterial({
   materialId,
+  mapOverride,
   repeatScale = 1,
   color = '#ffffff',
   metalness = 0.04,
@@ -83,7 +86,7 @@ export function PolyHavenStandardMaterial({
     return (
       <meshPhysicalMaterial
         color={colorObj}
-        map={maps.map}
+        map={mapOverride ?? maps.map}
         normalMap={maps.normalMap}
         normalScale={normalScale}
         roughnessMap={maps.roughnessMap}
@@ -110,7 +113,7 @@ export function PolyHavenStandardMaterial({
   return (
     <meshStandardMaterial
       color={colorObj}
-      map={maps.map}
+      map={mapOverride ?? maps.map}
       normalMap={maps.normalMap}
       normalScale={normalScale}
       roughnessMap={maps.roughnessMap}
