@@ -20,7 +20,6 @@ import { fireInteractPress } from '@/engine/input/fireInteractPress';
 import { firePanelShortcut } from '@/engine/input/panelShortcutDispatcher';
 import { quickSaveGame, quickLoadGame } from './save/quickSaveLoad';
 import { useTouchDevice } from '@/hooks/useTouchDevice';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { getItemDefinition } from '@/data/items';
 import { useExplorationBottomHudVisible } from '@/hooks/useExplorationBottomHud';
 import { hapticLight, hapticMedium, hapticItemPickup, hapticError } from '@/shared/utils/hapticFeedback';
@@ -33,7 +32,6 @@ const TAP_DEBOUNCE_MS = 280;
 
 export function MobileActionButtons() {
   const isTouchDevice = useTouchDevice();
-  const isMobile = useIsMobile();
   const bottomHudVisible = useExplorationBottomHudVisible();
   const virtualControlsRef = useVirtualControlsRef();
   const [runToggled, setRunToggled] = useState(false);
@@ -165,7 +163,7 @@ export function MobileActionButtons() {
 
   /* Keep the primary interaction control available from the very first
    * playable moment. During onboarding, hide only the advanced action cluster. */
-  const isVisible = isTouchDevice && isMobile && mode === 'exploration' && bottomHudVisible;
+  const isVisible = isTouchDevice && mode === 'exploration' && bottomHudVisible;
 
   /* ── Reset run on mode change (via useEffect to avoid setState during render) ── */
   useEffect(() => {
