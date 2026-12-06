@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { GamePhase } from '@/shared/gamePhase';
 import { eventBus } from '@/engine/EventBus';
+import { shouldKeepFirstPersonExplorationCamera } from '@/engine/interaction/interactionSession';
 
 export type CinematicPresentationMode = 'first_person' | 'third_person';
 
@@ -127,5 +128,6 @@ export function shouldUseFirstPersonHands(
   activeCutsceneId: string | null,
 ): boolean {
   if (gameMode === 'combat') return true;
-  return shouldUseFirstPersonExploration(gameMode, activeCutsceneId);
+  return shouldUseFirstPersonExploration(gameMode, activeCutsceneId)
+    && shouldKeepFirstPersonExplorationCamera();
 }
