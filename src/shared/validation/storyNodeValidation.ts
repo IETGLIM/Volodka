@@ -161,6 +161,11 @@ export function validateStoryEffects(
           pushError(out, ep, `${e.type} missing value`);
         }
         break;
+      case 'setTimeOfDay':
+        if (typeof e.hour !== 'number' || !Number.isFinite(e.hour) || e.hour < 0 || e.hour > 24) {
+          pushError(out, ep, 'setTimeOfDay hour must be a finite number from 0 to 24');
+        }
+        break;
       case 'openDataTerminal':
         // Validated at runtime — terminalDifficulty, terminalTitle, terminalReward are optional
         break;
