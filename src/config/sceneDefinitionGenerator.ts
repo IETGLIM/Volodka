@@ -53,11 +53,13 @@ export function getSceneWalkableBounds(def: SceneDefinition): SceneWalkableBound
 
   for (const floor of def.floors) {
     const [fx, , fz] = floor.position;
-    const [sx, , sz] = floor.size;
-    minX = Math.min(minX, fx - sx / 2);
-    maxX = Math.max(maxX, fx + sx / 2);
-    minZ = Math.min(minZ, fz - sz / 2);
-    maxZ = Math.max(maxZ, fz + sz / 2);
+    // ColliderDef.size stores Rapier half-extents, not full dimensions.
+    // Use the full collider footprint so movement bounds match the physical floor.
+    const [halfX, , halfZ] = floor.size;
+    minX = Math.min(minX, fx - halfX);
+    maxX = Math.max(maxX, fx + halfX);
+    minZ = Math.min(minZ, fz - halfZ);
+    maxZ = Math.max(maxZ, fz + halfZ);
   }
 
   return {
