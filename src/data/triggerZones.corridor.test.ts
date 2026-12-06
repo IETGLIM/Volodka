@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TRIGGER_ZONES } from './triggerZones';
+import { TRIGGER_ZONES, isTriggerZoneAvailable } from './triggerZones';
 
 describe('Volodka communal corridor trigger placement', () => {
   it('keeps the bathroom door as a locked examine-only prop', () => {
@@ -7,6 +7,19 @@ describe('Volodka communal corridor trigger placement', () => {
 
     expect(bathroomDoor?.interactionType).toBe('examine');
     expect(bathroomDoor?.linkedStoryNodeId).toBeUndefined();
+  });
+
+  it('releases the Zarema room exit after the door is opened once', () => {
+    const zaremaDoor = TRIGGER_ZONES.find((zone) => zone.id === 'corridor_zarema_door');
+
+    expect(zaremaDoor?.interactionType).toBe('open');
+    expect(zaremaDoor?.isOneTime).toBe(true);
+    expect(isTriggerZoneAvailable(zaremaDoor!, {}, 1, undefined, {
+      corridor_zarema_door: false,
+    })).toBe(true);
+    expect(isTriggerZoneAvailable(zaremaDoor!, {}, 1, undefined, {
+      corridor_zarema_door: true,
+    })).toBe(false);
   });
 
   it('keeps the corridor-entry story beat on the clear room-door approach', () => {
