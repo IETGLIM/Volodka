@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import {
-  advanceStoryOverlay,
   assertExplorationMovement,
   advancePastAct1WakePrologue,
   dismissFirstPlayTutorial,
@@ -9,7 +8,6 @@ import {
   dismissTitleCardIfPresent,
   dismissExamineDialog,
   dismissCombatIfPresent,
-  ensureStoryBeat,
   skipStoryTypewriter,
   skipWakeCinematic,
   waitForExplorationInputReady,
