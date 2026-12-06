@@ -742,14 +742,14 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
         </group>
       </group>
 
-      {/* ── Additional door: Bathroom (right wall, z=2) — animated ── */}
+      {/* ── Locked bathroom door (right wall, z=2) — examine only ── */}
       <group position={[W / 2 - 0.02, 0, 2.0]}>
         {/* Door indent */}
         <mesh rotation-y={-Math.PI / 2} geometry={geo_pln_56} material={mat_52} />
         {/* Door frame */}
         <mesh position={[0.01, 1.0, 0]} rotation-y={-Math.PI / 2} geometry={geo_box_57} material={mat_8} />
-        {/* Door panel — pivoted for animation */}
-        <group position={[0.02, 0, 0.35]} ref={bathroomDoorRef}>
+        {/* Fixed door panel — this doorway has no traversable scene exit */}
+        <group position={[0.02, 0, 0.35]}>
           <mesh position={[0, 1.0, -0.35]} geometry={geo_box_58} material={mat_9} />
           <mesh position={[0, 1.0, 0.28 - 0.35]} geometry={geo_cyl_59} material={mat_10} />
         </group>
