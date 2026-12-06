@@ -8,9 +8,13 @@ import {
   shouldUseFirstPersonHands,
   toggleExplorationPerspective,
 } from './cinematicPresentation';
+import { resetInteractionSession } from '@/engine/interaction/interactionSession';
 
 describe('exploration camera perspective', () => {
-  afterEach(() => resetCinematicPresentation());
+  afterEach(() => {
+    resetCinematicPresentation();
+    resetInteractionSession();
+  });
 
   it('defaults to third person and toggles both directions', () => {
     expect(getCinematicPresentationMode()).toBe('third_person');
