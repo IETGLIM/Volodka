@@ -123,6 +123,7 @@ export function generateSceneExit(exit: ExitDef): SceneExit {
     targetScene: exit.targetScene,
     position: exit.position,
     spawnAt: exit.spawnPosition,
+    spawnRotation: exit.spawnRotation,
     label: exit.label,
     ...(exit.requiredFlag && { requiredFlag: exit.requiredFlag }),
     ...(exit.minKarma !== undefined && { minKarma: exit.minKarma }),
