@@ -18,14 +18,6 @@ async function expectAct1FreeExploration(page: import('@playwright/test').Page) 
   await dismissFirstPlayTutorial(page);
 
   const hubDialog = page.getByRole('dialog', { name: /Голос/i });
-  if (await hubDialog.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await page.evaluate(async () => {
-      await window.__volodka_e2e!.promoteClosedOverlayHub('explore_mode', 'volodka_room');
-    });
-    await page.waitForTimeout(800);
-    await dismissFirstReadingBeats(page);
-  }
-
   await expect(hubDialog).not.toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('diegetic-dialogue-hud')).not.toBeVisible({ timeout: 5000 });
 
