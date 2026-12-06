@@ -8,7 +8,8 @@ import {
   shouldUseFirstPersonHands,
   toggleExplorationPerspective,
 } from './cinematicPresentation';
-import { resetInteractionSession } from '@/engine/interaction/interactionSession';
+import { resetInteractionSession, writeInteractionSession } from '@/engine/interaction/interactionSession';
+import { InteractionState } from '@/engine/interaction/interactionMachine';
 
 describe('exploration camera perspective', () => {
   afterEach(() => {
@@ -40,5 +41,11 @@ describe('exploration camera perspective', () => {
     expect(shouldUseFirstPersonHands('combat', null)).toBe(false);
     toggleExplorationPerspective();
     expect(shouldUseFirstPersonHands('combat', null)).toBe(true);
+  });
+
+  it('hides the first-person viewmodel during locked dialogue', () => {
+    toggleExplorationPerspective();
+    writeInteractionSession(InteractionState.Dialogue, 'office_alexander', { force: true });
+    expect(shouldUseFirstPersonHands('exploration', null)).toBe(false);
   });
 });
