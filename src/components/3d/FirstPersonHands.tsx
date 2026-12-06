@@ -120,9 +120,11 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
       ?? findAction(actions, /relax|rest|idle/i);
     idleActionRef.current = idle;
     guardActionRef.current = findAction(actions, /guard/i);
-    attackActionRef.current = findAction(actions, /jab\.r|jab/i);
-    pushActionRef.current = findAction(actions, /push\.r|push/i);
-    grabActionRef.current = findAction(actions, /grab\.r|grab/i);
+    // Prefer explicitly authored right-hand clips. A loose fallback previously
+    // matched Jab.L / Push.L / Grab.L first because those clips appear earlier.
+    attackActionRef.current = findAction(actions, /^jab\.r$/i) ?? findAction(actions, /jab/i);
+    pushActionRef.current = findAction(actions, /^push\.r$/i) ?? findAction(actions, /push/i);
+    grabActionRef.current = findAction(actions, /^grab\.r$/i) ?? findAction(actions, /grab/i);
     idle?.reset().fadeIn(0.2).play();
 
     if (inCombat && guardActionRef.current) {
