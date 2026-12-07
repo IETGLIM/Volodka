@@ -88,6 +88,30 @@ describe('cinematicTimelineController', () => {
     expect(result?.actor?.headRotation.z).toBeCloseTo(0.05, 5);
   });
 
+  it('interpolates elbow bends and marks forearm-only poses as active', () => {
+    const state = createCinematicTimelineState({
+      id: 'forearm-pose-test',
+      phases: [{
+        id: 'stretch',
+        duration: 1,
+        actor: {
+          mode: 'in_place',
+          clip: 'sitting',
+          keyframes: [
+            { t: 0, position: [0, 0, 0], leftForearmRotation: [0, 0, 0], rightForearmRotation: [0, 0, 0] },
+            { t: 1, position: [0, 0, 0], leftForearmRotation: [0.8, 0, 0], rightForearmRotation: [0.8, 0, 0] },
+          ],
+        },
+        camera: { mode: 'hold', at: { position: [0, 1, 3], lookAt: [0, 1, 0], fov: 54, duration: 1 } },
+      }],
+    });
+    startCinematicTimelineState(state);
+    const result = updateCinematicTimelineState(state, 0.5, new THREE.PerspectiveCamera());
+    expect(result?.actor?.hasBodyPose).toBe(true);
+    expect(result?.actor?.leftForearmRotation.x).toBeCloseTo(0.4, 5);
+    expect(result?.actor?.rightForearmRotation.x).toBeCloseTo(0.4, 5);
+  });
+
   it('plays splash timeline to completion', () => {
     const def = splashPresetToTimeline(SPLASH_NPC_ORBIT);
     const state = createCinematicTimelineState(def);
