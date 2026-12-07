@@ -512,6 +512,14 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
     'volodka_room:matrix-ceiling',
     createVolodkaRoomNightSkyTexture,
   );
+  const sovietPosterTexture = useCachedCanvasTexture(
+    'volodka_room:soviet-poster:v1',
+    createSovietPosterTexture,
+  );
+  const neuroHologramTexture = useCachedCanvasTexture(
+    'volodka_room:neuro-hologram:v1',
+    createNeuroHologramTexture,
+  );
 
   const mat_floor = useMemo(
     () =>
@@ -1138,21 +1146,24 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         </mesh>
       </group>
       <group position={[2.94, 1.5, -0.3]} rotation={[0, -Math.PI / 2, 0]}>
-        {/* нижний слой: выцветший советский плакат */}
+        {/* Lower layer: faded Soviet civic poster, worn into the wallpaper. */}
         <mesh position={[0, -0.02, -0.002]} castShadow={preset.shadows}>
           <planeGeometry args={[0.52, 0.72]} />
-          <meshStandardMaterial color="#c9bfa8" roughness={0.9} />
+          <meshStandardMaterial map={sovietPosterTexture} color="#ffffff" roughness={0.92} />
         </mesh>
-        {/* верхний слой: корпоративная голограмма «НейроСинтез» — батарейка садится */}
+        {/* Upper layer: low-power NeuroSintez corporate projection. */}
         <mesh position={[0.02, 0.03, 0.002]}>
           <planeGeometry args={[0.4, 0.54]} />
           <meshStandardMaterial
-            color="#8fd8e0"
+            map={neuroHologramTexture}
+            emissiveMap={neuroHologramTexture}
+            color="#a6eaf0"
             emissive="#4fa8b8"
-            emissiveIntensity={0.35}
+            emissiveIntensity={0.42}
             transparent
-            opacity={0.55}
-            roughness={0.4}
+            opacity={0.58}
+            depthWrite={false}
+            roughness={0.38}
           />
         </mesh>
       </group>
@@ -1351,6 +1362,156 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 });
 
 /* ─── Canvas Texture Helpers ─── */
+
+function createSovietPosterTexture(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 720;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#d1c2a0';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const paper = ctx.createLinearGradient(0, 0, 512, 720);
+  paper.addColorStop(0, '#e1d3b3');
+  paper.addColorStop(0.55, '#c6b48f');
+  paper.addColorStop(1, '#a99a7d');
+  ctx.fillStyle = paper;
+  ctx.fillRect(12, 12, 488, 696);
+
+  // Restrained constructivist sunburst and a simple worker/gear silhouette.
+  ctx.save();
+  ctx.translate(256, 365);
+  for (let i = 0; i < 12; i++) {
+    ctx.rotate(Math.PI / 6);
+    ctx.fillStyle = i % 2 ? 'rgba(151,54,38,0.12)' : 'rgba(151,54,38,0.2)';
+    ctx.beginPath();
+    ctx.moveTo(-22, -18);
+    ctx.lineTo(-205, -310);
+    ctx.lineTo(205, -310);
+    ctx.lineTo(22, -18);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  ctx.fillStyle = '#873b2d';
+  ctx.beginPath();
+  ctx.arc(256, 330, 116, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d6c6a3';
+  ctx.beginPath();
+  ctx.arc(256, 330, 91, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Gear-like sun emblem, deliberately imperfect from age and print wear.
+  ctx.strokeStyle = '#873b2d';
+  ctx.lineWidth = 15;
+  ctx.beginPath();
+  ctx.arc(256, 330, 68, 0, Math.PI * 2);
+  ctx.stroke();
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    ctx.fillRect(256 + Math.cos(a) * 62 - 7, 330 + Math.sin(a) * 62 - 7, 14, 14);
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#782f27';
+  ctx.font = 'bold 54px Georgia, serif';
+  ctx.fillText('СОЗИДАЙ', 256, 112);
+  ctx.font = 'bold 27px sans-serif';
+  ctx.fillText('БУДУЩЕЕ СВОИМИ РУКАМИ', 256, 625);
+  ctx.font = '18px sans-serif';
+  ctx.fillStyle = '#665746';
+  ctx.fillText('ПАМЯТЬ · ТРУД · ЧЕЛОВЕК', 256, 665);
+
+  // Fold shadows, pinholes and faded ink.
+  ctx.strokeStyle = 'rgba(55,42,30,0.18)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(44, 18);
+  ctx.lineTo(68, 702);
+  ctx.moveTo(466, 24);
+  ctx.lineTo(438, 698);
+  ctx.stroke();
+  for (let i = 0; i < 90; i++) {
+    const x = (i * 73 + 19) % 488 + 12;
+    const y = (i * 131 + 37) % 696 + 12;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(70,48,30,0.11)' : 'rgba(245,232,200,0.13)';
+    ctx.fillRect(x, y, 1 + (i % 3), 1 + (i % 2));
+  }
+
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function createNeuroHologramTexture(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 720;
+  const ctx = canvas.getContext('2d')!;
+
+  // Transparent projection: the old paper remains visible through the gaps.
+  ctx.strokeStyle = 'rgba(112,245,255,0.86)';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(12, 12, 488, 696);
+  ctx.strokeStyle = 'rgba(112,245,255,0.35)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(24, 24, 464, 672);
+
+  // Corporate monogram and cold, over-designed interface typography.
+  ctx.strokeStyle = 'rgba(112,245,255,0.9)';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(256, 86);
+  ctx.lineTo(318, 122);
+  ctx.lineTo(318, 194);
+  ctx.lineTo(256, 230);
+  ctx.lineTo(194, 194);
+  ctx.lineTo(194, 122);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(185,252,255,0.96)';
+  ctx.font = 'bold 72px sans-serif';
+  ctx.fillText('НС', 256, 157);
+  ctx.font = 'bold 37px sans-serif';
+  ctx.fillText('НЕЙРОСИНТЕЗ', 256, 292);
+  ctx.font = '20px sans-serif';
+  ctx.fillStyle = 'rgba(145,232,242,0.88)';
+  ctx.fillText('СИСТЕМА ПРИСУТСТВИЯ', 256, 338);
+
+  ctx.strokeStyle = 'rgba(112,245,255,0.68)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(78, 410, 356, 34);
+  ctx.fillStyle = 'rgba(112,245,255,0.58)';
+  ctx.fillRect(82, 414, 46, 26);
+  ctx.font = '18px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(185,252,255,0.88)';
+  ctx.fillText('POWER 13%', 82, 482);
+  ctx.fillText('SYNC: WAITING', 82, 516);
+
+  // Interrupted scan lines sell the failing projection without obscuring the poster.
+  for (let i = 0; i < 42; i++) {
+    const y = 30 + ((i * 47) % 650);
+    const x = (i * 83) % 250;
+    const width = 24 + ((i * 29) % 190);
+    ctx.fillStyle = i % 4 === 0
+      ? 'rgba(120,250,255,0.55)'
+      : 'rgba(120,250,255,0.16)';
+    ctx.fillRect(x, y, width, i % 5 === 0 ? 3 : 1);
+  }
+
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 function createFloorTexture(): CanvasTexture {
   const size = 512;
