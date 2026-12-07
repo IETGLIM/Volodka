@@ -23,6 +23,7 @@ import { isNarrativeMovementLocked } from '@/shared/exploreHubNodes';
 import { getVisualSettings } from '@/engine/visualSettings';
 import { isCanvasAreaTarget } from '@/engine/input/domUtils';
 import { isCinematicTimelineActive } from '@/engine/cinematic/cinematicTimelineOrchestrator';
+import { sharedCameraYawRef } from '@/engine/PlayerRotationState';
 
 const PITCH_MIN = -0.5;
 const PITCH_MAX = 1.3;
@@ -154,6 +155,7 @@ export function useCameraOrbitInput(
       const rawYawDelta = -dx * sens;
       const rawPitchDelta = dy * sens * (invertY ? -1 : 1);
       yawRef.current += rawYawDelta;
+      sharedCameraYawRef.current = yawRef.current;
       pitchRef.current = Math.max(
         PITCH_MIN,
         Math.min(PITCH_MAX, pitchRef.current + rawPitchDelta),
@@ -193,6 +195,7 @@ export function useCameraOrbitInput(
         const dt = Math.min(Math.max((now - prev) / 1000, 0), INERTIA_DT_MAX_S);
         const step = dt * INERTIA_REF_FPS;
         yawRef.current += _inertiaYawVel * step;
+        sharedCameraYawRef.current = yawRef.current;
         pitchRef.current = Math.max(
           PITCH_MIN,
           Math.min(PITCH_MAX, pitchRef.current + _inertiaPitchVel * step),
@@ -476,6 +479,7 @@ export function useCameraOrbitInput(
       const { mouseSensitivity, invertY } = getVisualSettings();
       const sens = ORBIT_SENSITIVITY * getTouchCameraSensitivityScale() * mouseSensitivity;
       yawRef.current -= dx * sens;
+      sharedCameraYawRef.current = yawRef.current;
       pitchRef.current = Math.max(
         PITCH_MIN,
         Math.min(PITCH_MAX, pitchRef.current + dy * sens * (invertY ? -1 : 1)),
@@ -540,6 +544,7 @@ export function useCameraOrbitInput(
         const config = getSceneConfig(currentSceneId);
         const sceneDist = getSceneDefaultDistance(currentSceneId);
         yawRef.current = (config.initialRotation ?? 0) + Math.PI;
+        sharedCameraYawRef.current = yawRef.current;
         pitchRef.current = 0.3;
         distanceRef.current = sceneDist;
         interactionDistanceRef.current = sceneDist;
