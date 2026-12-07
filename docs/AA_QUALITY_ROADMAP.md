@@ -1737,3 +1737,28 @@ No subsystem is marked complete because its component exists or because a commit
 - Added a lightweight, deterministic 220-streak 3D rain volume to the city establishing shot. Particle positions are updated in place; geometry and material remain declarative R3F resources so teardown follows the scene lifecycle.
 - The rain is a cinematic layer over the existing wet street and authored facade scene, not a replacement for the location.
 - Still requires visual review on desktop and a mid-range mobile device for rain readability, clipping, and GPU cost.
+
+## Production iteration 3 — character, interaction, Act I golden path (2026-12-08)
+
+### Implemented in source
+
+- Consolidated avatar locomotion presentation and landing-impact squash into one pre_render frame writer. The previous second writer independently changed the same body group's scale and restored it to (1,1,1), overwriting the locomotion compression / expansion layer.
+- Composed sprint compression and landing squash as separate factors in the same target scale, then damped the result with frame delta. Landing decay now uses elapsed frame time rather than a fixed 60 Hz multiplier.
+- Replaced wall-clock sampling for gait sway / breathing phases with the render clock, and made the main body lean / sway / scale / breathing damping frame-rate independent.
+- Added active-scene validation to object interaction both before starting and after any interaction-splash delay. A delayed callback from an old scene can no longer apply effects or open its narrative after the player has transitioned elsewhere.
+- Traced the first-room interaction chain in source: desk examine → center monitor story choice (or bookshelf alternative) → poem collection → first-reading quest completion → corridor door story → durable corridor-entry flag → Act I street quest. Existing focused tests cover the monitor choice, bookshelf fallback, morning-ritual terminal/desk alternatives, and the street quest's position after first_reading in the golden-path spine.
+
+### Source-level acceptance status
+
+| Check | Status |
+|---|---|
+| One avatar frame writer owns body-scale composition | Source-verified |
+| Landing squash no longer resets locomotion scale | Source-verified |
+| Gait / breathing clock and core body damping use frame delta | Source-verified |
+| Delayed object interaction revalidates active scene | Source-verified |
+| Monitor poem has a bookshelf fallback if dismissed | Source-verified against interaction/story data and focused test |
+| First-reading → corridor → street quest dependencies | Source-verified against quest definitions and focused tests |
+| Character animation quality, physical interaction feel, end-to-end quest completion | Not runtime-verified |
+| Typecheck, unit tests, browser/device regression, visual review | Not run in this workstream |
+
+**Remaining iteration-3 debt:** inspect and validate actual GLB clip coverage / retarget fidelity and first-person hand alignment in runtime; verify all room prompts are reachable and correctly prioritized on touch and desktop; execute the full first-act golden path with actual player input and save/load interruption. The current source graph and existing tests are not proof of end-to-end playability.
