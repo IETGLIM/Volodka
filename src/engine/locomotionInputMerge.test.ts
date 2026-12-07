@@ -4,7 +4,7 @@ import {
   areSharedVirtualControlsWritable,
   clearSharedVirtualControls,
   resetSharedVirtualControlsState,
-  setSharedVirtualControlsWritable,
+  setSharedVirtualControlsWritable,\n  syncSharedVirtualControlsWritable,
   sharedVirtualControlsRef,
 } from '@/engine/VirtualControlsState';
 import { resolveMovementIntent } from '@/engine/player/playerLocomotionPresentation';
@@ -58,6 +58,23 @@ describe('locomotion input merge order (Wave 6)', () => {
     expect(intent.fwd).toBeCloseTo(0.7);
     expect(intent.lft).toBeCloseTo(0.4);
     expect(intent.analogSpeedScale).toBeCloseTo(0.8);
+  });
+
+  it('reopens a stale module gate when a newly mounted player is already unlocked', () => {
+    // The previous player instance can close this module-level gate while
+    // unmounting; the new instance starts with prevLocomotionLocked=false,
+    // so recovery must follow the authoritative unlocked snapshot.
+    setSharedVirtualControlsWritable(false);
+    expect(areSharedVirtualControlsWritable()).toBe(false);
+
+    syncSharedVirtualControlsWritable(false);
+
+    expect(areSharedVirtualControlsWritable()).toBe(true);
+  });
+
+  it('keeps the module gate closed while the authoritative player snapshot is locked', () => {
+    syncSharedVirtualControlsWritable(true);
+    expect(areSharedVirtualControlsWritable()).toBe(false);
   });
 
   it('overlay write-gate clear blocks mouse-both-buttons from fighting gamepad zero', () => {
