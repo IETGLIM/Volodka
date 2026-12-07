@@ -23,6 +23,12 @@ export const SFX_PRESETS: Record<string, SfxConfig> = {
   combat_crit: { type: 'square', frequency: 520, duration: 0.12, gain: 0.19 },
   /** Super-effective affinity hit (×2) — bright rising ping. */
   combat_super: { type: 'triangle', frequency: 660, duration: 0.14, gain: 0.2 },
+  // Contextual interaction sounds share the master SFX bus, settings volume and scene reverb.
+  interaction_examine: { type: 'sine', frequency: 760, duration: 0.14, gain: 0.18 },
+  interaction_pickup: { type: 'triangle', frequency: 880, duration: 0.22, gain: 0.22 },
+  interaction_door: { type: 'triangle', frequency: 105, duration: 0.28, gain: 0.28 },
+  interaction_ui: { type: 'square', frequency: 1450, duration: 0.045, gain: 0.12 },
+  interaction_notification: { type: 'sine', frequency: 1046, duration: 0.16, gain: 0.2 },
   ui_open: { type: 'sine', frequency: 440, duration: 0.05, gain: 0.1 },
   ui_close: { type: 'sine', frequency: 330, duration: 0.05, gain: 0.1 },
   item_use: { type: 'sine', frequency: 520, duration: 0.06, gain: 0.14 },
