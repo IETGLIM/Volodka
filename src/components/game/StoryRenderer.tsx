@@ -11,6 +11,7 @@ import {
 } from '@/store/selectors';
 import { getStoryNodes, isNarrativeGameDataLoaded, ensureStoryNode, ensureDialogueNode, hasStoryNode, hasDialogueNode, prefetchStoryNodes } from '@/data/gameDataLoader';
 import { audioEngine } from '@/engine/AudioEngine';
+import { sfxEngine } from '@/engine/audio/SfxEngine';
 import { requestSceneTransitionForStoryNode } from '@/engine/scene/sceneTransition';
 import { getGameStore } from '@/store/gameStore';
 import { getLiveCurrentSceneId } from '@/store/stores/explorationStore';
@@ -255,7 +256,7 @@ export function StoryRenderer() {
     }
 
     if (node.soundEffect) {
-      audioEngine.playSfx(node.soundEffect);
+      sfxEngine.playNamedSound(node.soundEffect);
     }
 
     if (node.musicCue) {
