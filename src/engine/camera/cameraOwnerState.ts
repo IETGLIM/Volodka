@@ -59,7 +59,7 @@ export function releaseCameraOwnership(owner: CameraOwner): void {
 }
 
 export function canWriteCamera(owner: CameraOwner): boolean {
-  return currentOwner === owner;
+  return getCameraOwner() === owner;
 }
 
 export function isCameraOwnedBy(owner: CameraOwner): boolean {
