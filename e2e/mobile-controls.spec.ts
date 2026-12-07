@@ -51,6 +51,7 @@ test.describe('Mobile portrait controls', () => {
     const rightY = canvasBox!.y + canvasBox!.height * 0.46;
 
     const beforePosition = await e2eBridge.getPlayerPosition(page);
+    const beforeCameraHeading = await e2eBridge.getCameraHeading(page);
     // Four cardinal probes can return the actor near the starting point.
     // Track the greatest live displacement instead of measuring only the
     // final net position (which would incorrectly cancel a valid square path).
@@ -104,6 +105,16 @@ test.describe('Mobile portrait controls', () => {
           ),
         );
       }
+      const afterCameraHeading = await e2eBridge.getCameraHeading(page);
+      const cameraYawDelta = Math.atan2(
+        Math.sin(afterCameraHeading.yaw - beforeCameraHeading.yaw),
+        Math.cos(afterCameraHeading.yaw - beforeCameraHeading.yaw),
+      );
+      expect(
+        Math.abs(cameraYawDelta),
+        'The second touch must rotate the live camera while the left joystick remains active',
+      ).toBeGreaterThan(0.02);
+
       const inputDiagnostics = await page.evaluate(
         () => window.__volodka_e2e?.getInputDiagnostics?.(),
       );
