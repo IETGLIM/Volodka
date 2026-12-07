@@ -95,7 +95,7 @@ export function getActMood(act: number): ActMood {
 
 /* ── Scene-specific mood overrides — some scenes have their own color even within act ── */
 export const SCENE_MOOD_OVERRIDE: Partial<Record<SceneId, Partial<ActMood>>> = {
-  volodka_room: { padFilterMult: 1.15, reverbMult: 0.85, scaleFlavor: 'neutral' },
+  volodka_room: { rootSemitoneDelta: 0, tempoMult: 1, padFilterMult: 1.15, reverbMult: 0.85, scaleFlavor: 'neutral' },
   cafe_evening: { padFilterMult: 1.2, reverbMult: 0.75, tempoMult: 1.06, scaleFlavor: 'brighter' },
   river_pier: { padFilterMult: 1.0, reverbMult: 1.3, tempoMult: 0.94, scaleFlavor: 'neutral' },
   sleep_dream: { padFilterMult: 0.82, reverbMult: 1.95, tempoMult: 0.78, scaleFlavor: 'brighter' },
