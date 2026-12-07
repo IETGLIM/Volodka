@@ -20,6 +20,9 @@ export function useProloguePerfection(onComplete: () => void): UseProloguePerfec
   const [phase, setPhase] = useState<ProloguePhase>('boot');
   const [progress, setProgress] = useState(0);
   const [innerIdx, setInnerIdx] = useState(0);
+  const progressRef = useRef(progress);
+  const bootAdvancePendingRef = useRef(false);
+  progressRef.current = progress;
 
   useEffect(() => {
     let cancelled = false;
@@ -59,7 +62,13 @@ export function useProloguePerfection(onComplete: () => void): UseProloguePerfec
 
   const goNext = useCallback(() => {
     setPhase((prev) => {
-      if (prev === 'boot') return 'film';
+      if (prev === 'boot') {
+        if (progressRef.current < 1) {
+          bootAdvancePendingRef.current = true;
+          return prev;
+        }
+        return 'film';
+      }
       if (prev === 'film') return 'title';
       if (prev === 'breath') return 'title'; // legacy fallback
       if (prev === 'title') return 'handoff';
@@ -71,6 +80,12 @@ export function useProloguePerfection(onComplete: () => void): UseProloguePerfec
   const skipAll = useCallback(() => {
     onComplete();
   }, [onComplete]);
+
+  useEffect(() => {
+    if (phase !== 'boot' || progress < 1 || !bootAdvancePendingRef.current) return;
+    bootAdvancePendingRef.current = false;
+    setPhase('film');
+  }, [phase, progress]);
 
   useEffect(() => {
     if (phase === 'film') {
