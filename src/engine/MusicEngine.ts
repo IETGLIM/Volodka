@@ -468,7 +468,7 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     ambientDroneLfoFreq: 0.032,
     acousticGuitar: true,
     fiddle: true,
-    padGainScale: 0.22,
+    padGainScale: 0.14,
   },
   home_evening: {
     scale: SCALES.minor_pentatonic,
@@ -2447,16 +2447,16 @@ class MusicEngine {
     osc.detune.setValueAtTime((Math.random() - 0.5) * (config.fiddle ? 3 : 8), now);
 
     const noteDuration = config.fiddle
-      ? 2.4 + Math.random() * 1.6
+      ? 0.68 + Math.random() * 0.18
       : 1.5 + Math.random() * 2;
     // The shared master bus owns user volume; keep the fiddle/lead stem linear with it.
     const melodyLevel = config.melodyGain * MELODY_GAIN_BOOST;
 
     const envGain = ctx.createGain();
-    const attack = config.fiddle ? 0.22 : 0.3;
+    const attack = config.fiddle ? 0.12 : 0.3;
     envGain.gain.setValueAtTime(0.001, now);
     envGain.gain.linearRampToValueAtTime(melodyLevel, now + attack);
-    envGain.gain.setValueAtTime(melodyLevel, now + noteDuration - (config.fiddle ? 0.45 : 0.8));
+    envGain.gain.setValueAtTime(melodyLevel, now + noteDuration - (config.fiddle ? 0.16 : 0.8));
     envGain.gain.linearRampToValueAtTime(0.001, now + noteDuration);
 
     const melodyFilter = ctx.createBiquadFilter();
