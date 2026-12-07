@@ -24,3 +24,6 @@ export const sharedPlayerCrouchRef: { current: boolean } = { current: false };
 /** Player block state (RMB) — written by input, read by camera/movement. */
 export const sharedPlayerBlockRef: { current: boolean } = { current: false };
 
+
+/** Camera projection mode mirrored for deterministic camera-relative locomotion. */
+export const sharedCameraFirstPersonRef: { current: boolean } = { current: false };
