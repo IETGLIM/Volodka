@@ -35,14 +35,14 @@ type DirectedShot = {
 const DIRECTED_SHOTS: DirectedShot[] = [
   {
     // Establish the rain-soaked street, then descend toward the apartment block.
-    camera: [[10, 5.2, 12], [5.4, 4.3, 10.1], [-3.2, 3.8, 8.8]],
-    focus: [[0, 1.7, 0], [0.2, 1.8, -1.4], [0.35, 1.75, -3.2]],
-    fov: 39,
+    camera: [[4.5, 5.6, 8.5], [-1.4, 4.2, 1.2], [-8.2, 3.1, -8.1]],
+    focus: [[-6.2, 2.0, -7.4], [-9.1, 2.0, -11.8], [-12.0, 2.0, -15.6]],
+    fov: 41,
   },
   {
     // The corridor is an exterior sound bridge: an inhabited building beyond his door.
-    camera: [[0, 2.1, 6.4], [0.16, 1.95, 5.6], [-0.12, 1.78, 4.65]],
-    focus: [[0, 1.45, -4.1], [0.08, 1.5, -5.2], [0, 1.52, -6.4]],
+    camera: [[1.45, 1.78, 8.05], [0.75, 1.92, 6.25], [0.12, 1.8, 4.55]],
+    focus: [[0.62, 1.45, 8.9], [0.18, 1.5, 1.4], [0, 1.52, -5.8]],
     fov: 42,
   },
   {
@@ -301,7 +301,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         aria-hidden
         className="pointer-events-none absolute inset-0 z-[30] bg-black"
         initial={{ opacity: 0 }}
-        animate={{ opacity: cutPhase === 'closing' ? 1 : 0 }}
+        animate={{ opacity: cutPhase === 'closing' ? (sceneIndex >= 2 && sceneIndex < SCENES.length - 1 ? 0.32 : 1) : 0 }}
         transition={{ duration: cutPhase === 'closing' ? 0.26 : 0.42, ease: [0.76, 0, 0.24, 1] }}
       />
       <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 34%, rgba(0,0,0,.62) 100%)' }} />
