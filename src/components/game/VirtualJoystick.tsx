@@ -22,7 +22,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { joystickStore } from '@/hooks/useVirtualJoystick';
 import { useTouchDevice } from '@/hooks/useTouchDevice';
-import { UI_LAYERS } from '@/shared/constants/uiLayers';
 import { CYBER_CYAN_RGB } from '@/shared/constants/cyberPalette';
 import { hapticLight } from '@/shared/utils/hapticFeedback';
 import { getVirtualJoystickLayerZIndex } from './virtualJoystickLayout';
