@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
 const {
   stopMusic,
+  playSceneMusic,
   setPresentationDucked,
   resumeSceneMusic,
   fadeOutAll,
@@ -10,6 +11,7 @@ const {
   enableDialogueMuffle,
 } = vi.hoisted(() => ({
   stopMusic: vi.fn(),
+  playSceneMusic: vi.fn(),
   setPresentationDucked: vi.fn(),
   resumeSceneMusic: vi.fn(),
   fadeOutAll: vi.fn(),
@@ -22,7 +24,7 @@ vi.mock('../MusicEngine', () => ({
   musicEngine: {
     stopMusic,
     setPresentationDucked,
-    playSceneMusic: vi.fn(),
+    playSceneMusic,
     resumeSceneMusic,
   },
 }));
@@ -83,6 +85,16 @@ describe('SceneAudioController', () => {
 
   afterEach(() => {
     controller.dispose();
+  });
+
+  it('does not let the boot scene override menu music', () => {
+    controller.onModeChange('menu', 'volodka_room', 12, false, undefined, null);
+    vi.clearAllMocks();
+
+    controller.onSceneEnter('volodka_room', 12);
+
+    expect(playSceneMusic).not.toHaveBeenCalled();
+    expect(resumeSceneMusic).not.toHaveBeenCalled();
   });
 
   it('onModeChange resumes same-scene music after cutscene without skipping play', () => {
