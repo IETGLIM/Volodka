@@ -63,7 +63,7 @@ export function canWriteCamera(owner: CameraOwner): boolean {
 }
 
 export function isCameraOwnedBy(owner: CameraOwner): boolean {
-  return currentOwner === owner;
+  return getCameraOwner() === owner;
 }
 
 /** True when FollowCamera should skip its useFrameTick (external owner driving). */
