@@ -1047,6 +1047,7 @@ class MusicEngine {
   private guitarShaper: WaveShaperNode | null = null;
   private guitarFilter: BiquadFilterNode | null = null;
   private guitarGainNode: GainNode | null = null;
+  private metalDrumNoise: AudioBuffer | null = null;
   /** visibilitychange-обработчик планировщика (расширяет горизонт в скрытом табе). */
   private schedulerVisibilityHandler: (() => void) | null = null;
   private schedulerDocHidden = false;
@@ -1804,7 +1805,9 @@ class MusicEngine {
 
     guard = 0;
     while (config.guitarStyle && this.nextGuitarTime < now + ahead && guard++ < SCHEDULE_LOOP_GUARD_BEATS * 2) {
-      this.scheduleGuitarStep(config, this.nextGuitarTime, this.guitarStep++);
+      this.scheduleGuitarStep(config, this.nextGuitarTime, this.guitarStep);
+      if (config.guitarStyle === 'metal') this.scheduleMetalDrumStep(this.nextGuitarTime, this.guitarStep);
+      this.guitarStep++;
       this.nextGuitarTime += this.beatDurationSec(config) * 0.5;
     }
 
@@ -1874,6 +1877,12 @@ class MusicEngine {
     gain.connect(dest);
     this.guitarShaper = shaper;
     this.guitarFilter = filter;
+    if (config.guitarStyle === 'metal') {
+      const noiseLength = Math.ceil(ctx.sampleRate * 0.22);
+      this.metalDrumNoise = ctx.createBuffer(1, noiseLength, ctx.sampleRate);
+      const noise = this.metalDrumNoise.getChannelData(0);
+      for (let i = 0; i < noise.length; i++) noise[i] = (Math.random() * 2 - 1) * (1 - i / noise.length);
+    }
     this.guitarGainNode = gain;
   }
 
@@ -1921,6 +1930,50 @@ class MusicEngine {
     osc.start(start);
     safeStop(osc, start + duration + 0.015);
     osc.onended = () => { try { osc.disconnect(); envelope.disconnect(); } catch { /* already released */ } };
+  }
+
+  /** Tight kick/snare alternation becomes blast-beat density only during combat intensity. */
+  private scheduleMetalDrumStep(time: number, step: number): void {
+    const ctx = this.ctx;
+    const dest = this.masterGainNode;
+    const noiseBuffer = this.metalDrumNoise;
+    if (!ctx || !dest || !noiseBuffer) return;
+    const blast = this.intensityLayer === 'combat';
+    const kick = blast ? step % 2 === 0 : step % 8 === 0 || step % 8 === 4;
+    const snare = blast ? step % 2 === 1 : step % 8 === 2 || step % 8 === 6;
+    const start = Math.max(ctx.currentTime + 0.006, time);
+
+    if (kick) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(112, start);
+      osc.frequency.exponentialRampToValueAtTime(43, start + 0.105);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(blast ? 0.24 : 0.19, start + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
+      osc.connect(gain); gain.connect(dest);
+      osc.start(start); safeStop(osc, start + 0.18);
+      osc.onended = () => { try { osc.disconnect(); gain.disconnect(); } catch { /* released */ } };
+    }
+
+    const playNoiseHit = (filterType: BiquadFilterType, cutoff: number, peak: number, duration: number): void => {
+      const source = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      source.buffer = noiseBuffer;
+      filter.type = filterType;
+      filter.frequency.value = cutoff;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(peak, start + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      source.connect(filter); filter.connect(gain); gain.connect(dest);
+      source.start(start); safeStop(source, start + duration + 0.01);
+      source.onended = () => { try { source.disconnect(); filter.disconnect(); gain.disconnect(); } catch { /* released */ } };
+    };
+
+    if (snare) playNoiseHit('highpass', 1450, blast ? 0.095 : 0.075, 0.11);
+    if (step % 2 === 0) playNoiseHit('highpass', 7600, 0.018, 0.035);
   }
 
   /** v4.47.0: планирование мелодии по фразам.
@@ -2295,6 +2348,7 @@ class MusicEngine {
     this.guitarFilter = null;
     try { this.guitarGainNode?.disconnect(); } catch { /* ignore */ }
     this.guitarGainNode = null;
+    this.metalDrumNoise = null;
 
     // Bass
     try { this.bassOsc?.stop(); } catch { /* already stopped */ }
