@@ -967,6 +967,8 @@ class MusicEngine {
   private intensityLayer: MusicIntensityLayer = 'exploration';
   private disposed = false;
   private sceneGeneration = 0;
+  /** Latest requested bed; invalidates stale autoplay-queue callbacks. */
+  private musicRequestGeneration = 0;
   /** Most recently applied ActMoodOverride mood (or null when no override is layered). */
   private actMoodOverrideActive: string | null = null;
   /**
@@ -1213,6 +1215,7 @@ class MusicEngine {
    */
   playSceneMusic(sceneId: string): void {
     if (this.disposed) return;
+    const requestGeneration = ++this.musicRequestGeneration;
     this.initContext();
     this.resume();
 
@@ -1224,8 +1227,8 @@ class MusicEngine {
     // this, startMusicForScene would early-return on null ctx → silent music.
     if (!this.ctx) {
       whenAudioReady(() => {
-        if (this.disposed) return;
-        // Re-check scene — user may have transitioned again before the gesture
+        if (this.disposed || this.musicRequestGeneration !== requestGeneration) return;
+        // Only the most recently requested scene may survive the autoplay queue.
         this.playSceneMusic(sceneId);
       });
       return;
@@ -1283,6 +1286,7 @@ class MusicEngine {
    */
   playMenuMusic(): void {
     if (this.disposed) return;
+    const requestGeneration = ++this.musicRequestGeneration;
     this.initContext();
     this.resume();
 
@@ -1293,9 +1297,8 @@ class MusicEngine {
     // The queue flushes on the first click/keydown/touchstart (resumeOnce handler).
     if (!this.ctx) {
       whenAudioReady(() => {
-        if (this.disposed) return;
-        // Re-check: user may have started a game before the gesture fired
-        if (this.currentScene === MENU_MUSIC_SCENE_ID) return;
+        if (this.disposed || this.musicRequestGeneration !== requestGeneration) return;
+        // A later gameplay/menu request supersedes this deferred start.
         this.playMenuMusic();
       });
       return;
@@ -1353,7 +1356,8 @@ class MusicEngine {
    * @param fadeDuration — seconds to fade out (default 2)
    */
   stopMusic(fadeDuration = 2): void {
-    this.sceneGeneration++; // Invalidate any pending callbacks
+    this.musicRequestGeneration++; // Invalidate deferred autoplay requests
+    this.sceneGeneration++; // Invalidate scheduled scene-start callbacks
 
     if (this.pendingStopCleanupTimer) {
       clearTimeout(this.pendingStopCleanupTimer);
@@ -1922,7 +1926,7 @@ class MusicEngine {
     body.gain.value = 2.5;
     const bus = ctx.createGain();
     bus.gain.setValueAtTime(0, now);
-    bus.gain.linearRampToValueAtTime(0.13, now + 2.8);
+    bus.gain.linearRampToValueAtTime(0.19, now + 2.8);
     filter.connect(body);
     body.connect(bus);
     bus.connect(dest);
@@ -1949,7 +1953,7 @@ class MusicEngine {
     const velocity = 0.78 + this.nextGuitarRandom() * 0.2;
     const voice = ctx.createGain();
     voice.gain.setValueAtTime(0.0001, start);
-    voice.gain.exponentialRampToValueAtTime(0.17 * velocity, start + 0.009);
+    voice.gain.exponentialRampToValueAtTime(0.22 * velocity, start + 0.009);
     voice.gain.exponentialRampToValueAtTime(0.0001, start + (step % 4 === 0 ? 0.72 : 0.48));
     const stringFilter = ctx.createBiquadFilter();
     stringFilter.type = 'lowpass';
@@ -1960,7 +1964,7 @@ class MusicEngine {
     // Fundamental plus quiet inharmonic upper partials gives a plucked, woody string colour.
     const partials = [1, 2.006, 3.01];
     const levels = [0.72, 0.22, 0.06];
-    const oscillators: OscillatorNode[] = [];
+    let remainingPartials = partials.length;
     partials.forEach((partial, index) => {
       const osc = ctx.createOscillator();
       const partialGain = ctx.createGain();
@@ -1972,8 +1976,13 @@ class MusicEngine {
       partialGain.connect(stringFilter);
       osc.start(start);
       safeStop(osc, start + 0.82);
-      osc.onended = () => { try { osc.disconnect(); partialGain.disconnect(); } catch { /* released */ } };
-      oscillators.push(osc);
+      osc.onended = () => {
+        try { osc.disconnect(); partialGain.disconnect(); } catch { /* released */ }
+        remainingPartials--;
+        if (remainingPartials === 0) {
+          try { stringFilter.disconnect(); voice.disconnect(); } catch { /* released */ }
+        }
+      };
     });
     // Tiny broadband pick transient, filtered so it reads as string attack rather than noise.
     const pick = ctx.createBufferSource();
@@ -1987,7 +1996,7 @@ class MusicEngine {
     pickFilter.Q.value = 0.8;
     const pickGain = ctx.createGain();
     pickGain.gain.setValueAtTime(0.0001, start);
-    pickGain.gain.exponentialRampToValueAtTime(0.018 * velocity, start + 0.001);
+    pickGain.gain.exponentialRampToValueAtTime(0.026 * velocity, start + 0.001);
     pickGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.025);
     pick.connect(pickFilter);
     pickFilter.connect(pickGain);
@@ -1995,7 +2004,6 @@ class MusicEngine {
     pick.start(start);
     safeStop(pick, start + 0.03);
     pick.onended = () => { try { pick.disconnect(); pickFilter.disconnect(); pickGain.disconnect(); } catch { /* released */ } };
-    void oscillators;
   }
 
   /** Build a distorted guitar bus only for scenes that explicitly request one. */
