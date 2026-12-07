@@ -3,6 +3,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 const {
   stopMusic,
   playSceneMusic,
+  playMenuMusic,
   setPresentationDucked,
   resumeSceneMusic,
   fadeOutAll,
@@ -12,6 +13,7 @@ const {
 } = vi.hoisted(() => ({
   stopMusic: vi.fn(),
   playSceneMusic: vi.fn(),
+  playMenuMusic: vi.fn(),
   setPresentationDucked: vi.fn(),
   resumeSceneMusic: vi.fn(),
   fadeOutAll: vi.fn(),
@@ -25,6 +27,7 @@ vi.mock('../MusicEngine', () => ({
     stopMusic,
     setPresentationDucked,
     playSceneMusic,
+    playMenuMusic,
     resumeSceneMusic,
   },
 }));
