@@ -32,6 +32,7 @@ import {
 } from '@/engine/cinematic/cinematicTimelineOrchestrator';
 import { cutsceneDefToTimeline } from '@/engine/cinematic/cutsceneToTimeline';
 import { INTRO_WAKE_TIMELINE } from '@/engine/cinematic/introWakeTimeline';
+import { shouldPlayStoryCutscene } from '@/engine/cinematic/shouldPlayStoryCutscene';
 
 /** Watches story node changes and drives cutscenes via the unified timeline orchestrator. */
 export function useCutsceneController() {
@@ -121,7 +122,13 @@ export function useCutsceneController() {
     if (!cutscene) return;
 
     const store = useGameStore.getState();
-    if (store.triggeredCutscenes.includes(cutscene.id)) return;
+    if (
+      !shouldPlayStoryCutscene(
+        cutscene.id,
+        store.triggeredCutscenes,
+        Boolean(store.playerState.flags?.woke_up),
+      )
+    ) return;
 
     // Scene-id effect re-runs must not restart while a cutscene is already live
     // (same or different id, including intro wakeup) — otherwise overlays/waypoints double-fire.
