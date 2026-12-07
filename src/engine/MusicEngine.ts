@@ -1097,6 +1097,7 @@ class MusicEngine {
       this.currentScene = null;
       this.currentConfig = null;
       this.actMoodOverrideActive = null;
+      try { this.masterGainNode?.disconnect(); } catch { /* old context is closed */ }
       this.ctx = null;
       this.masterGainNode = null;
       // The limiter belongs to the closed context and must not be reused.
