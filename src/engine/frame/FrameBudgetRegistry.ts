@@ -100,6 +100,7 @@ export function setFrameTickEnabled(id: number, enabled: boolean): void {
   const tick = ticks.get(id);
   if (tick) {
     tick.enabled = enabled;
+    if (enabled) tick.consecutiveFailures = 0;
     invalidateTickCache();
   }
 }
