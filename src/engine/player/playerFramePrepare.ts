@@ -5,7 +5,7 @@ import { setPlayerRigidBody } from '@/engine/PlayerRigidBodyState';
 import { devWarn } from '@/shared/utils/devLog';
 import { resolveCachedGroundY } from '@/engine/physics/groundProbeCache';
 import { WARMUP_DURATION_S } from '@/engine/player/playerConstants';
-import { setSharedVirtualControlsWritable } from '@/engine/VirtualControlsState';
+import { syncSharedVirtualControlsWritable } from '@/engine/VirtualControlsState';
 import { resetKeyboardInputState } from '@/engine/keyboardInputState';
 import { isMovementEpochStale } from '@/engine/player/playerMovementSceneSync';
 import { PLAYER_SIM_DELTA_MAX } from '@/engine/player/playerOwnership';
@@ -135,17 +135,13 @@ export function preparePlayerFrame(
   scratch.lockContract = lockContract;
   scratch.currentMode = currentMode;
 
-  if (isLocked) {
-    if (lockContract.shouldResetInputOnEnter && !deps.prevLocomotionLockedRef.current) {
-      vel.set(0, 0, 0);
-      resetKeyboardInputState();
-    }
-    // Keep write gate closed for the whole lock so mouse-both-buttons cannot
-    // re-assert forward after gamepad / clearSharedVirtualControls zeros axes.
-    setSharedVirtualControlsWritable(false);
-  } else if (deps.prevLocomotionLockedRef.current) {
-    setSharedVirtualControlsWritable(true);
+  if (isLocked && lockContract.shouldResetInputOnEnter && !deps.prevLocomotionLockedRef.current) {
+    vel.set(0, 0, 0);
+    resetKeyboardInputState();
   }
+  // Reconcile on every authoritative frame, not only on a local lock edge:
+  // the module-level gate can outlive a player remount between intro and play.
+  syncSharedVirtualControlsWritable(isLocked);
   deps.prevLocomotionLockedRef.current = isLocked;
 
   // MEDIUM-2 (audit-4 follow-up): suppress the 2s stuck-lock recovery when a
