@@ -1,12 +1,12 @@
 /** Run every teardown action even when an individual subsystem fails. */
-export interface EngineTeardownStep {
+export interface EngineLifecycleStep {
   label: string;
   run: () => void;
 }
 
 function runLifecycleSteps(
   operation: 'disposeGameEngine' | 'reviveGameEngine',
-  steps: readonly EngineTeardownStep[],
+  steps: readonly EngineLifecycleStep[],
 ): void {
   for (const { label, run } of steps) {
     try {
@@ -22,10 +22,10 @@ function runLifecycleSteps(
   }
 }
 
-export function runEngineTeardownSteps(steps: readonly EngineTeardownStep[]): void {
+export function runEngineLifecycleSteps(steps: readonly EngineLifecycleStep[]): void {
   runLifecycleSteps('disposeGameEngine', steps);
 }
 
-export function runEngineReviveSteps(steps: readonly EngineTeardownStep[]): void {
+export function runEngineReviveSteps(steps: readonly EngineLifecycleStep[]): void {
   runLifecycleSteps('reviveGameEngine', steps);
 }
