@@ -78,7 +78,7 @@ export async function startNewGameFromMenu(page: Page, options: StartNewGameOpti
     await expect(page.getByTestId('prologue-film')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText(/Город не просыпается/)).toBeVisible();
     await expect(
-      page.getByText(/Но сегодня утром что-то уже проснулось раньше него/),
+      page.getByText(/Терминал подаёт короткий сигнал/),
     ).toBeVisible({ timeout: 20_000 });
   }
   await expect(page.locator('canvas[data-engine]')).toBeVisible({ timeout: canvasTimeoutMs });
