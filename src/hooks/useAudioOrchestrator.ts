@@ -218,8 +218,8 @@ export function useAudioOrchestrator() {
             selected.narrativeKind,
           );
 
-          // The initial scene is intentionally not entered while the menu is
-          // active. Enter it exactly once when gameplay/intro takes ownership.
+          // The initial scene is not entered during the boot intro or menu.
+          // Enter it exactly once when a real gameplay phase takes ownership.
           if (!initialSceneEnteredRef.current && isGameplayPhase(selected.phase)) {
             initialSceneEnteredRef.current = true;
             ctrl.onSceneEnter(
