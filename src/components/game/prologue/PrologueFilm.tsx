@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { PerspectiveCamera } from '@react-three/drei';
-import { MathUtils, Vector3, type PointLight } from 'three';
+import { MathUtils, Vector3, type BufferGeometry, type PointLight } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { VolodkaRoomVisual } from '@/components/3d/VolodkaRoomVisual';
@@ -113,12 +113,70 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
   return null;
 }
 
+function RainStreaks() {
+  const geometryRef = useRef<BufferGeometry>(null);
+  const count = 220;
+  const positions = useMemo(() => {
+    const values = new Float32Array(count * 6);
+    for (let i = 0; i < count; i++) {
+      const seed = i + 1;
+      const x = Math.sin(seed * 127.1) * 43758.5453;
+      const y = Math.sin(seed * 311.7) * 24634.6345;
+      const z = Math.sin(seed * 74.7) * 56445.234;
+      const length = 0.28 + Math.abs(Math.sin(seed * 19.19)) * 0.34;
+      const px = (x - Math.floor(x)) * 32 - 16;
+      const py = (y - Math.floor(y)) * 8;
+      const pz = (z - Math.floor(z)) * 32 - 20;
+      values.set([px, py, pz, px - 0.025, py - length, pz - 0.06], i * 6);
+    }
+    return values;
+  }, []);
+
+  useFrame((_, delta) => {
+    const attribute = geometryRef.current?.getAttribute('position');
+    if (!attribute) return;
+    const values = attribute.array as Float32Array;
+    const fall = delta * 8.5;
+    const driftX = delta * 0.22;
+    const driftZ = delta * 0.5;
+    for (let i = 0; i < count; i++) {
+      const offset = i * 6;
+      values[offset] += driftX;
+      values[offset + 1] -= fall;
+      values[offset + 2] += driftZ;
+      values[offset + 3] += driftX;
+      values[offset + 4] -= fall;
+      values[offset + 5] += driftZ;
+      if (values[offset + 1] < 0) {
+        const seed = i + 1;
+        const x = Math.sin(seed * 127.1 + 9) * 43758.5453;
+        const z = Math.sin(seed * 74.7 + 3) * 56445.234;
+        const length = 0.28 + Math.abs(Math.sin(seed * 19.19)) * 0.34;
+        const px = (x - Math.floor(x)) * 32 - 16;
+        const pz = (z - Math.floor(z)) * 32 - 20;
+        values.set([px, 8, pz, px - 0.025, 8 - length, pz - 0.06], offset);
+      }
+    }
+    attribute.needsUpdate = true;
+  });
+
+  return (
+    <lineSegments frustumCulled={false}>
+      <bufferGeometry ref={geometryRef}>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <lineBasicMaterial color="#b9d5e5" transparent opacity={0.28} depthWrite={false} />
+    </lineSegments>
+  );
+}
+
 function CityShot() {
   return (
     <group>
       <color attach="background" args={['#101923']} />
       <fog attach="fog" args={['#172633', 8, 29]} />
       <StreetVisual sceneId="street_night" />
+      <RainStreaks />
       <ambientLight intensity={0.42} color="#9ab4c8" />
       <directionalLight position={[-5, 9, 4]} intensity={1.1} color="#c2d5e0" />
     </group>
