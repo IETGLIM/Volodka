@@ -572,6 +572,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
   const ledTimeRef = useRef(0);
   const terminalTexRef = useRef<CanvasTexture | null>(terminalTexture);
   const zabbixAlertRef = useRef<MeshStandardMaterial>(mat_zabbix_led);
+  const neuroHologramMaterialRef = useRef<MeshStandardMaterial>(null);
 
   // ── Ambient effect refs ──
   const terminalMonitorGroupRef = useRef<Group>(null);
@@ -616,6 +617,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
     ledTimeRef,
     terminalTexRef,
     zabbixAlertRef,
+    neuroHologramMaterialRef,
     roomDoorRef,
     bedBlanketRef,
     bedBlanketMeshRef,
@@ -1155,6 +1157,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         <mesh position={[0.02, 0.03, 0.002]}>
           <planeGeometry args={[0.4, 0.54]} />
           <meshStandardMaterial
+            ref={neuroHologramMaterialRef}
             map={neuroHologramTexture}
             emissiveMap={neuroHologramTexture}
             color="#a6eaf0"
