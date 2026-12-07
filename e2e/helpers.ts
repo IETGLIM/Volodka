@@ -113,6 +113,19 @@ export async function advancePastAct1WakePrologue(page: Page) {
       || hubOpen
     ) {
       await skipStoryTypewriter(page);
+
+      // The diegetic HUD does not render the legacy "Пропустить анимацию
+      // текста" button. Its own keyboard contract is Enter/Space to finish
+      // the typewriter, followed by a real choice button. Advance that
+      // presentation through the same input path a player uses.
+      if (hubOpen) {
+        for (let attempt = 0; attempt < 4; attempt += 1) {
+          if (await exploreChoice.isVisible().catch(() => false)) break;
+          await page.keyboard.press('Enter');
+          await page.waitForTimeout(120);
+        }
+      }
+
       if (await exploreChoice.isVisible({ timeout: 1200 }).catch(() => false)) {
         await exploreChoice.click({ force: true });
         await page.waitForTimeout(800);
