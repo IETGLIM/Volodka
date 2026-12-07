@@ -378,7 +378,12 @@ function CesiumPlayerModelInner({
  *  don't ship the models/ directory. An ErrorBoundary is still wrapped around
  *  the GLB path so any runtime GLB failure degrades gracefully to procedural.
  */
-export function CesiumPlayerModel(props: ProceduralPlayerModelProps & { headRotationRef?: MutableRefObject<[number, number, number]> }) {
+export function CesiumPlayerModel(props: ProceduralPlayerModelProps & {
+  headRotationRef?: MutableRefObject<[number, number, number]>;
+  torsoRotationRef?: MutableRefObject<[number, number, number] | null>;
+  leftArmRotationRef?: MutableRefObject<[number, number, number] | null>;
+  rightArmRotationRef?: MutableRefObject<[number, number, number] | null>;
+}) {
   const [glbReady, setGlbReady] = useState(false);
 
   if (!PLAYER_MODEL_SHIPPED) {
