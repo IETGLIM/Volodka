@@ -23,7 +23,7 @@ const SCENES: FilmScene[] = [
   { id: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:46 · ПЕРВЫЕ ШАГИ', line: 'За дверью №14 — тишина. В доме уже начинается утро.', accent: '#b8a4c9', durationMs: 3900 },
   { id: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ТИШИНА', line: 'Володька уснул прямо за работой. Три монитора не погасли.', accent: '#d8ad72', durationMs: 5100 },
   { id: 'signal', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов вспыхивает новое уведомление.', accent: '#72d9c2', durationMs: 3900 },
-  { id: 'reaction', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПРОБУЖДЕНИЕ', line: 'Он вздрагивает, медленно поднимает голову и ищет источник сигнала.', accent: '#d8ad72', durationMs: 5200 },
+  { id: 'reaction', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПРОБУЖДЕНИЕ', line: 'Свет экрана касается его лица. Володька едва заметно шевелится во сне.', accent: '#d8ad72', durationMs: 5200 },
 ];
 
 type DirectedShot = {
@@ -202,9 +202,12 @@ function ReactionShot() {
   useFrame(({ clock }) => {
     if (reactionStartedAt.current === null) reactionStartedAt.current = clock.elapsedTime;
     const t = clock.elapsedTime - reactionStartedAt.current;
-    currentAnimRef.current = t < 0.45 ? 'sleeping' : 'sitting';
-    const look = Math.min(1, Math.max(0, (t - 0.25) / 1.15));
-    headRotationRef.current = [0.035 * look, -0.16 * look, 0];
+    // The film ends on the sleeping actor. The gameplay-owned intro_wakeup
+    // timeline performs the actual sit-up, preventing the same wake from
+    // being staged twice across the prologue → playable handoff.
+    currentAnimRef.current = 'sleeping';
+    const signalAfterglow = Math.min(1, Math.max(0, (t - 0.2) / 1.1));
+    headRotationRef.current = [0.008 * signalAfterglow, -0.025 * signalAfterglow, 0];
     currentHSpeedRef.current = 0;
   });
 
