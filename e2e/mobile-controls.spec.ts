@@ -53,6 +53,10 @@ test.describe('Mobile portrait controls', () => {
     const beforePosition = await e2eBridge.getPlayerPosition(page);
     const beforeHeading = await page.evaluate(() => window.__volodka_e2e?.getCameraHeading?.());
     expect(beforeHeading).toBeTruthy();
+    // Four cardinal probes can return the actor near the starting point.
+    // Track the greatest live displacement instead of measuring only the
+    // final net position (which would incorrectly cancel a valid square path).
+    let maxMovedDistance = 0;
 
     const cdp = await context.newCDPSession(page);
     try {
@@ -94,6 +98,14 @@ test.describe('Mobile portrait controls', () => {
           ],
         });
         await page.waitForTimeout(350);
+        const samplePosition = await e2eBridge.getPlayerPosition(page);
+        maxMovedDistance = Math.max(
+          maxMovedDistance,
+          Math.hypot(
+            samplePosition.x - beforePosition.x,
+            samplePosition.z - beforePosition.z,
+          ),
+        );
       }
       const inputDiagnostics = await page.evaluate(
         () => window.__volodka_e2e?.getInputDiagnostics?.(),
@@ -124,10 +136,11 @@ test.describe('Mobile portrait controls', () => {
     const afterPosition = await e2eBridge.getPlayerPosition(page);
     const afterHeading = await page.evaluate(() => window.__volodka_e2e?.getCameraHeading?.());
 
-    const movedDistance = Math.hypot(
+    const netDisplacement = Math.hypot(
       afterPosition.x - beforePosition.x,
       afterPosition.z - beforePosition.z,
     );
+    const movedDistance = Math.max(maxMovedDistance, netDisplacement);
     const yawDelta = Math.abs(
       Math.atan2(
         Math.sin((afterHeading?.yaw ?? 0) - beforeHeading!.yaw),
