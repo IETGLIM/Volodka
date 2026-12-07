@@ -139,6 +139,28 @@ describe('MusicEngine deferred music ownership', () => {
     expect(musicEngine.getCurrentScene()).toBe('volodka_room');
   });
 
+  it('gives Volodka room a fixed D-major country-folk instrument profile', () => {
+    const internal = musicEngine as unknown as {
+      startMusicForScene: (sceneId: string, config: Record<string, unknown>) => void;
+    };
+    const startSpy = vi.spyOn(internal, 'startMusicForScene').mockImplementation(() => {});
+
+    musicEngine.playSceneMusic('volodka_room');
+    vi.advanceTimersByTime(10);
+
+    expect(startSpy).toHaveBeenCalledTimes(1);
+    expect(startSpy.mock.calls[0]?.[0]).toBe('volodka_room');
+    expect(startSpy.mock.calls[0]?.[1]).toMatchObject({
+      rootMidi: 50,
+      scale: { name: 'Major', intervals: [0, 2, 4, 5, 7, 9, 11] },
+      tempo: 84,
+      acousticGuitar: true,
+      fiddle: true,
+      padGainScale: 0.46,
+      masterGain: 0.026,
+    });
+  });
+
   it('coalesces repeated menu requests and starts the dedicated acoustic menu bed', () => {
     const queued: Array<() => void> = [];
     mockGetSharedAudioContext.mockReturnValue(null);
