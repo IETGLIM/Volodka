@@ -198,6 +198,9 @@ export function FollowCamera({
     }
     configureCameraCollisionRaycaster(raycaster.current);
     initializeCameraSubsystems(runtimeRef.current, sceneId);
+    // Seed locomotion's orbit-heading mirror before the first pre-physics tick.
+    sharedCameraYawRef.current = yawRef.current;
+    sharedCameraFirstPersonRef.current = firstPersonRef.current;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only init
   }, []);
 
