@@ -82,9 +82,9 @@ export function useAudioOrchestrator() {
     if (!initialSceneEnteredRef.current) {
       const state = useGameStore.getState();
       const sceneId = state.exploration.currentSceneId as SceneId | undefined;
-      // The boot store already contains volodka_room while the main menu is
-      // visible. Do not start that scene's bed in parallel with the menu bed.
-      // The first real game phase transition below owns the initial scene enter.
+      // The boot store already contains volodka_room behind the matrix intro.
+      // Do not start a gameplay bed during that presentation; the first actual
+      // gameplay phase transition below owns the initial scene enter.
       if (sceneId && isGameplayPhase(selectAudioPhase(state))) {
         initialSceneEnteredRef.current = true;
         const ambientContext = buildAmbientContext(state);
