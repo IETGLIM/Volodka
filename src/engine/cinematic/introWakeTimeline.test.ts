@@ -167,9 +167,13 @@ describe('introWakeTimeline — v4.48.14 «не стоим на матрасе»
     expect(terminal?.actor.mode).toBe('in_place');
     if (terminal?.actor.mode !== 'in_place') return;
     const finalPose = terminal.actor.keyframes[terminal.actor.keyframes.length - 1];
+    const initialFacingY = terminal.actor.keyframes[0].facingY;
+    if (finalPose.facingY === undefined || initialFacingY === undefined) {
+      throw new Error('Terminal wake keyframes must define facingY.');
+    }
     const cameraFacing = facingYBetween(BED_POSITION, WAKEUP_CAMERA_WAYPOINTS[0].position);
     expect(finalPose.facingY).toBeCloseTo(cameraFacing, 5);
-    expect(Math.abs(finalPose.facingY - terminal.actor.keyframes[0].facingY)).toBeLessThan(0.25);
+    expect(Math.abs(finalPose.facingY - initialFacingY)).toBeLessThan(0.25);
   });
 
   it('у таймлайна 9 фаз после вставки dismount', () => {
