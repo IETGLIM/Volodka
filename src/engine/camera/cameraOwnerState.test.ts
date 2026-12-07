@@ -32,7 +32,37 @@ describe('cameraOwnerState', () => {
     expect(acquireCameraOwnership('cinematicFreeze')).toBe(false);
   });
 
-  it('releases ownership back to followCamera', () => {
+  it('resumes the pre-empted owner when a higher-priority owner releases', () => {
+    expect(acquireCameraOwnership('timeline')).toBe(true);
+    expect(acquireCameraOwnership('cutscene')).toBe(true);
+    expect(getCameraOwner()).toBe('cutscene');
+
+    releaseCameraOwnership('cutscene');
+    expect(getCameraOwner()).toBe('timeline');
+    expect(canWriteCamera('timeline')).toBe(true);
+
+    releaseCameraOwnership('timeline');
+    expect(getCameraOwner()).toBe('followCamera');
+  });
+
+  it('does not resurrect an owner whose acquisition was denied', () => {
+    expect(acquireCameraOwnership('cinematicFreeze')).toBe(true);
+    expect(acquireCameraOwnership('transition')).toBe(false);
+
+    releaseCameraOwnership('cinematicFreeze');
+    expect(getCameraOwner()).toBe('followCamera');
+  });
+
+  it('keeps an active owner registered while it is pre-empted', () => {
+    acquireCameraOwnership('timeline');
+    acquireCameraOwnership('cutscene');
+
+    expect(acquireCameraOwnership('timeline')).toBe(true);
+    releaseCameraOwnership('cutscene');
+    expect(getCameraOwner()).toBe('timeline');
+  });
+
+  it('releases ownership back to followCamera when no owner remains', () => {
     acquireCameraOwnership('cutscene');
     releaseCameraOwnership('cutscene');
     expect(getCameraOwner()).toBe('followCamera');
