@@ -156,7 +156,9 @@ describe('MusicEngine deferred music ownership', () => {
       tempo: 84,
       acousticGuitar: true,
       fiddle: true,
-      padGainScale: 0.46,
+      bassGain: 0.012,
+      melodyGain: 0.0065,
+      padGainScale: 0.22,
       masterGain: 0.026,
     });
   });
