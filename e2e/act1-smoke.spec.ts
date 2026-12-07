@@ -170,6 +170,15 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
   if (rightProjection > 0.15) approachKeys.push('d');
   else if (rightProjection < -0.15) approachKeys.push('a');
 
+  console.info('[act1-smoke] room door approach plan', {
+    position: currentPosition,
+    heading,
+    target: { x: 0, z: 4.128 },
+    forwardProjection,
+    rightProjection,
+    approachKeys,
+  });
+
   // A diagonal world-space target generally needs two simultaneous inputs.
   // Choosing only the largest projection leaves the other coordinate
   // unchanged, so the player can never enter the doorway's narrow radius.
@@ -191,6 +200,11 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
   }
 
   const approachDistance = await doorDistance();
+  console.info('[act1-smoke] room door approach result', {
+    position: await e2eBridge.getPlayerPosition(page),
+    approachDistance,
+    movementMode: await page.evaluate(() => window.__volodka_e2e?.getMovementMode?.()),
+  });
   expect(approachDistance).toBeLessThan(1.65);
   expect(approachDistance).toBeLessThan(initialDistance - 0.25);
 
