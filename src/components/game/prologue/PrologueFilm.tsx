@@ -18,6 +18,8 @@ type FilmScene = {
   durationMs: number;
 };
 
+const RAIN_STREAK_COUNT = 220;
+
 const SCENES: FilmScene[] = [
   { id: 'city', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'В одном окне всё ещё горит свет.', accent: '#8bb6c7', durationMs: 4500 },
   { id: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:46 · ПЕРВЫЕ ШАГИ', line: 'За дверью №14 — тишина. В доме уже начинается утро.', accent: '#b8a4c9', durationMs: 3900 },
@@ -115,10 +117,9 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
 
 function RainStreaks() {
   const geometryRef = useRef<BufferGeometry>(null);
-  const count = 220;
   const positions = useMemo(() => {
-    const values = new Float32Array(count * 6);
-    for (let i = 0; i < count; i++) {
+    const values = new Float32Array(RAIN_STREAK_COUNT * 6);
+    for (let i = 0; i < RAIN_STREAK_COUNT; i++) {
       const seed = i + 1;
       const x = Math.sin(seed * 127.1) * 43758.5453;
       const y = Math.sin(seed * 311.7) * 24634.6345;
@@ -139,7 +140,7 @@ function RainStreaks() {
     const fall = delta * 8.5;
     const driftX = delta * 0.22;
     const driftZ = delta * 0.5;
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < RAIN_STREAK_COUNT; i++) {
       const offset = i * 6;
       values[offset] += driftX;
       values[offset + 1] -= fall;
