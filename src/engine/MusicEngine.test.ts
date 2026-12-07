@@ -438,18 +438,18 @@ describe('MusicEngine audible bus (v4.38.0)', () => {
     expect(rampsToOne.length).toBeGreaterThan(0);
   });
 
-  it('master fade-in target includes ×30 makeup (volodka_room: 0.04×30×0.5 = 0.6)', () => {
+  it('master fade-in target balances the D-major room bed with ×30 makeup (0.026×30×0.5 = 0.39)', () => {
     const { ctx, gainNodes } = buildInstrumentedAudioContext();
     mockGetSharedAudioContext.mockReturnValue(ctx);
 
-    musicEngine.playSceneMusic('volodka_room'); // masterGain 0.04, volume 0.5 по умолчанию
+    musicEngine.playSceneMusic('volodka_room'); // masterGain 0.026, volume 0.5 по умолчанию
     vi.advanceTimersByTime(10);
 
     // masterGainNode — первый созданный gain (initContext)
     const master = gainNodes[0];
     const rampCalls = master.gain.linearRampToValueAtTime.mock.calls;
     expect(rampCalls.length).toBeGreaterThan(0);
-    expect(rampCalls[0][0]).toBeCloseTo(0.6, 5);
+    expect(rampCalls[0][0]).toBeCloseTo(0.39, 5);
   });
 
   it('limiter sits between master gain and destination (threshold −6 dB, ratio 12)', () => {
