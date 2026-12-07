@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { PerspectiveCamera } from '@react-three/drei';
-import { Group, MathUtils, Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { VolodkaRoomVisual } from '@/components/3d/VolodkaRoomVisual';
