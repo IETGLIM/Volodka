@@ -93,6 +93,7 @@ import {
 } from '@/engine/scene/freeExplorationHub';
 import { detachKeyboardListeners } from '@/engine/keyboardInputState';
 import { clearNpcRegistry } from '@/engine/interaction/npcRegistry';
+import { runEngineTeardownSteps } from '@/engine/teardownRunner';
 import type { SceneId } from '@/shared/types/game';
 
 let engineDisposed = false;
@@ -116,60 +117,50 @@ export function disposeGameEngine(): void {
 
   // Each teardown action is isolated: one faulty subsystem must never prevent
   // later systems (especially EventBus) from releasing their listeners/resources.
-  const teardownStep = (label: string, action: () => void): void => {
-    try {
-      action();
-    } catch (err) {
-      console.error(`[disposeGameEngine] ${label} teardown failed:`, err);
-    }
-  };
-
-  teardownStep('keyboard input', detachKeyboardListeners);
-  teardownStep('runtime state', resetEngineModuleRuntimeState);
-  teardownStep('frame visibility', disposeFrameVisibility);
-  teardownStep('player external velocity', clearPlayerExternalVelocity);
-  teardownStep('player rigid body', clearPlayerRigidBody);
-  teardownStep('interaction session', resetInteractionSession);
-  teardownStep('NPC registry', clearNpcRegistry);
-  teardownStep('auto-close timers', suspendAutoCloseTimers);
-  teardownStep('player XP batch', resetPlayerXpBatchFromEngine);
-
-  teardownStep('combat system', disposeCombatSystemLazy);
-  teardownStep('quest tracker', disposeQuestTracker);
-  teardownStep('guided story manager', disposeGuidedStoryManager);
-  teardownStep('world event director', disposeWorldEventDirector);
-  teardownStep('nav mesh layer', disposeNavMeshLayer);
-  teardownStep('world stream manager', disposeWorldStreamManager);
-  teardownStep('world compute worker', disposeWorldComputeWorker);
-  teardownStep('canvas first frame', invalidateCanvasFirstFrame);
-  teardownStep('GPU resources', () => disposeAllEngineGpuResources('engine'));
-
-  teardownStep('scene audio controller', disposeSceneAudioController);
-  teardownStep('music engine', disposeMusicEngine);
-  teardownStep('ambient engine', disposeAmbientEngine);
-  teardownStep('audio engine', disposeAudioEngine);
-  teardownStep('shared audio context', disposeSharedAudioContext);
-
-  teardownStep('global unmount cleanup', () => runGlobalUnmountCleanup(getSceneIdForCleanup()));
-  teardownStep('global cleanup registry', resetGlobalCleanupRegistry);
-
-  teardownStep('adaptive quality bridge', unbindAdaptiveQualityBridge);
-  teardownStep('session quality overrides', clearAllSessionQualityOverrides);
-  teardownStep('poem world event bridge', unbindPoemWorldEventBridge);
-  teardownStep('GPU resource baseline bridge', unbindGpuResourceBaselineBridge);
-  teardownStep('scene chunk GPU lifecycle', unbindSceneChunkGpuLifecycle);
-  teardownStep('interaction session listeners', unbindInteractionSessionListeners);
-  teardownStep('GPU context restore listener', unbindGpuContextRestoreListener);
-  teardownStep('free exploration hub listeners', unbindFreeExplorationHubListeners);
-  teardownStep('deferred combat listener', unbindDeferredCombatStartListener);
-  teardownStep('scene transition guard listeners', unbindSceneTransitionGuardListeners);
-  teardownStep('poem reading listeners', unbindPoemReadingCutsceneLifecycleListeners);
-  teardownStep('poem reveal listeners', unbindPoemRevealLifecycleListeners);
-  teardownStep('pending scene-loaded event', cancelPendingSceneLoaded);
-  teardownStep('transition director', disposeTransitionDirector);
-  teardownStep('cinematic timeline orchestrator', disposeCinematicTimelineOrchestrator);
-  // EventBus is deliberately last, after every owner had a chance to unsubscribe.
-  teardownStep('EventBus', disposeEventBus);
+  runEngineTeardownSteps([
+    { label: 'keyboard input', run: detachKeyboardListeners },
+    { label: 'runtime state', run: resetEngineModuleRuntimeState },
+    { label: 'frame visibility', run: disposeFrameVisibility },
+    { label: 'player external velocity', run: clearPlayerExternalVelocity },
+    { label: 'player rigid body', run: clearPlayerRigidBody },
+    { label: 'interaction session', run: resetInteractionSession },
+    { label: 'NPC registry', run: clearNpcRegistry },
+    { label: 'auto-close timers', run: suspendAutoCloseTimers },
+    { label: 'player XP batch', run: resetPlayerXpBatchFromEngine },
+    { label: 'combat system', run: disposeCombatSystemLazy },
+    { label: 'quest tracker', run: disposeQuestTracker },
+    { label: 'guided story manager', run: disposeGuidedStoryManager },
+    { label: 'world event director', run: disposeWorldEventDirector },
+    { label: 'nav mesh layer', run: disposeNavMeshLayer },
+    { label: 'world stream manager', run: disposeWorldStreamManager },
+    { label: 'world compute worker', run: disposeWorldComputeWorker },
+    { label: 'canvas first frame', run: invalidateCanvasFirstFrame },
+    { label: 'GPU resources', run: () => disposeAllEngineGpuResources('engine') },
+    { label: 'scene audio controller', run: disposeSceneAudioController },
+    { label: 'music engine', run: disposeMusicEngine },
+    { label: 'ambient engine', run: disposeAmbientEngine },
+    { label: 'audio engine', run: disposeAudioEngine },
+    { label: 'shared audio context', run: disposeSharedAudioContext },
+    { label: 'global unmount cleanup', run: () => runGlobalUnmountCleanup(getSceneIdForCleanup()) },
+    { label: 'global cleanup registry', run: resetGlobalCleanupRegistry },
+    { label: 'adaptive quality bridge', run: unbindAdaptiveQualityBridge },
+    { label: 'session quality overrides', run: clearAllSessionQualityOverrides },
+    { label: 'poem world event bridge', run: unbindPoemWorldEventBridge },
+    { label: 'GPU resource baseline bridge', run: unbindGpuResourceBaselineBridge },
+    { label: 'scene chunk GPU lifecycle', run: unbindSceneChunkGpuLifecycle },
+    { label: 'interaction session listeners', run: unbindInteractionSessionListeners },
+    { label: 'GPU context restore listener', run: unbindGpuContextRestoreListener },
+    { label: 'free exploration hub listeners', run: unbindFreeExplorationHubListeners },
+    { label: 'deferred combat listener', run: unbindDeferredCombatStartListener },
+    { label: 'scene transition guard listeners', run: unbindSceneTransitionGuardListeners },
+    { label: 'poem reading listeners', run: unbindPoemReadingCutsceneLifecycleListeners },
+    { label: 'poem reveal listeners', run: unbindPoemRevealLifecycleListeners },
+    { label: 'pending scene-loaded event', run: cancelPendingSceneLoaded },
+    { label: 'transition director', run: disposeTransitionDirector },
+    { label: 'cinematic timeline orchestrator', run: disposeCinematicTimelineOrchestrator },
+    // EventBus remains last, after every owner had a chance to unsubscribe.
+    { label: 'EventBus', run: disposeEventBus },
+  ]);
 }
 
 /**
