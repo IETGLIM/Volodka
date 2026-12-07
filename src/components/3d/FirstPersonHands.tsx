@@ -167,7 +167,7 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
     scope.on('combat:action', ({ action }) => {
       if (action === 'attack') playOneShot(attackActionRef.current);
       if (action === 'poem_power') playOneShot(pushActionRef.current ?? attackActionRef.current);
-      if (action === 'block') {
+      if (action === 'defend') {
         idleActionRef.current?.fadeOut(0.12);
         guardActionRef.current?.reset().fadeIn(0.12).play();
       }
