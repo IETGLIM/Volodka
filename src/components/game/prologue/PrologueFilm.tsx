@@ -1,13 +1,11 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { PerspectiveCamera } from '@react-three/drei';
-import { MathUtils, Vector3 } from 'three';
+import { Group, MathUtils, Points, Vector3 } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { VolodkaRoomVisual } from '@/components/3d/VolodkaRoomVisual';
 import { CesiumPlayerModel } from '@/components/3d/CesiumPlayerModel';
-import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
-import type { MutableRefObject } from 'react';
 
 type FilmScene = {
   id: 'city' | 'room' | 'corridor' | 'signal';
@@ -63,7 +61,7 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
 }
 
 function RainField() {
-  const points = useRef<THREE.Points>(null);
+  const points = useRef<Points>(null);
   const positions = useMemo(() => {
     const values = new Float32Array(260 * 3);
     for (let i = 0; i < 260; i++) {
@@ -196,7 +194,7 @@ function CorridorShot() {
 }
 
 function SignalShot() {
-  const rings = useRef<THREE.Group>(null);
+  const rings = useRef<Group>(null);
   useFrame(({ clock }) => {
     if (rings.current) {
       rings.current.rotation.z = clock.elapsedTime * 0.12;
