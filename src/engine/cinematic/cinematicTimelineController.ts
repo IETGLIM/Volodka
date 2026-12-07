@@ -183,7 +183,13 @@ function sampleActorKeyframes(
       from[2] + (to[2] - from[2]) * segT,
     );
   };
-  out.hasBodyPose = Boolean(a.torsoRotation || b.torsoRotation || a.leftArmRotation || b.leftArmRotation || a.rightArmRotation || b.rightArmRotation);
+  out.hasBodyPose = Boolean(
+    a.torsoRotation || b.torsoRotation ||
+    a.leftArmRotation || b.leftArmRotation ||
+    a.rightArmRotation || b.rightArmRotation ||
+    a.leftForearmRotation || b.leftForearmRotation ||
+    a.rightForearmRotation || b.rightForearmRotation
+  );
   blendPose(a.torsoRotation, b.torsoRotation, out.torsoRotation);
   blendPose(a.leftArmRotation, b.leftArmRotation, out.leftArmRotation);
   blendPose(a.rightArmRotation, b.rightArmRotation, out.rightArmRotation);
