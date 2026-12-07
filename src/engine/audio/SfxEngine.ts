@@ -31,6 +31,10 @@ class SfxEngineImpl {
     audioEngine.playDoorOpen();
   }
 
+  playWindowOpen(): void {
+    audioEngine.playWindowOpen();
+  }
+
   playDoorClose(): void {
     audioEngine.playDoorClose();
   }
@@ -40,6 +44,9 @@ class SfxEngineImpl {
     switch (type) {
       case 'door_open':
         this.playDoorOpen();
+        break;
+      case 'window_open':
+        this.playWindowOpen();
         break;
       case 'door_close':
         this.playDoorClose();
