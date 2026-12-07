@@ -30,33 +30,81 @@ const CAMERA_SHOTS = [
   { from: [0, 1.4, 8.5] as const, to: [0, 2.0, 0] as const, fov: 36 },
 ];
 
+type DirectedShot = {
+  camera: readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]];
+  focus: readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]];
+  fov: number;
+};
+
+const DIRECTED_SHOTS: DirectedShot[] = [
+  {
+    // Establish the rain-soaked city, then drift down toward one lit window.
+    camera: [[10, 5.2, 12], [5.4, 4.3, 10.1], [-3.2, 3.8, 8.8]],
+    focus: [[0, 1.7, 0], [0.2, 1.8, -1.4], [0.35, 1.75, -3.2]],
+    fov: 39,
+  },
+  {
+    // Enter the bedroom from a wide doorway angle and finish on Volodka.
+    camera: [[-0.8, 2.45, 5.8], [-0.15, 1.95, 4.25], [0.75, 1.52, 3.35]],
+    focus: [[1.1, 0.95, 2.1], [1.55, 0.9, 2.05], [1.78, 0.88, 2.05]],
+    fov: 43,
+  },
+  {
+    // A restrained corridor push: the empty building feels inhabited beyond frame.
+    camera: [[0, 2.1, 6.4], [0.16, 1.95, 5.6], [-0.12, 1.78, 4.65]],
+    focus: [[0, 1.45, -4.1], [0.08, 1.5, -5.2], [0, 1.52, -6.4]],
+    fov: 42,
+  },
+  {
+    // The signal is revealed as a detail, not a floating full-screen graphic.
+    camera: [[0, 1.4, 8.5], [1.15, 1.62, 5.7], [0.25, 1.82, 3.8]],
+    focus: [[0, 2, 0], [0.1, 1.85, -0.8], [0, 1.8, -1]],
+    fov: 36,
+  },
+];
+
 function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
-  const target = useMemo(() => new Vector3(), []);
-  const destination = useMemo(() => new Vector3(), []);
-  const look = useMemo(() => new Vector3(), []);
+  const shotStartedAt = useRef<number | null>(null);
+  const position = useMemo(() => new Vector3(), []);
+  const focus = useMemo(() => new Vector3(), []);
+  const from = useMemo(() => new Vector3(), []);
+  const control = useMemo(() => new Vector3(), []);
+  const to = useMemo(() => new Vector3(), []);
+  const focusFrom = useMemo(() => new Vector3(), []);
+  const focusControl = useMemo(() => new Vector3(), []);
+  const focusTo = useMemo(() => new Vector3(), []);
+
   useFrame(({ camera, clock }) => {
-    const shot = CAMERA_SHOTS[sceneIndex];
-    const t = Math.min(1, (clock.elapsedTime % (SHOT_MS / 1000)) / (SHOT_MS / 1000));
+    const shot = DIRECTED_SHOTS[sceneIndex];
+    if (shotStartedAt.current === null) shotStartedAt.current = clock.elapsedTime;
+    const raw = Math.min(1, Math.max(0, (clock.elapsedTime - shotStartedAt.current) / (SHOT_MS / 1000)));
+    const t = reducedMotion ? 0 : raw;
+    // Cubic smoothstep has zero velocity at both ends: every cut gets its own
+    // deliberate camera move instead of inheriting the previous shot's clock.
     const eased = t * t * (3 - 2 * t);
-    destination.set(
-      MathUtils.lerp(shot.from[0], shot.from[0] + (sceneIndex === 1 ? 1.2 : sceneIndex === 0 ? -3.2 : 0), eased),
-      MathUtils.lerp(shot.from[1], shot.from[1] + (sceneIndex === 1 ? -0.18 : sceneIndex === 0 ? -1.1 : -0.2), eased),
-      MathUtils.lerp(shot.from[2], shot.from[2] + (sceneIndex === 1 ? 1.8 : sceneIndex === 0 ? -2.4 : -1.4), eased),
-    );
-    target.set(...shot.from);
-    if (reducedMotion) destination.copy(target);
-    camera.position.lerp(destination, reducedMotion ? 1 : 0.035);
-    look.set(
-      shot.to[0] + (sceneIndex === 0 ? Math.sin(clock.elapsedTime * 0.18) * 0.12 : 0),
-      shot.to[1],
-      shot.to[2],
-    );
-    camera.lookAt(look);
+    from.set(...shot.camera[0]);
+    control.set(...shot.camera[1]);
+    to.set(...shot.camera[2]);
+    position.copy(from).multiplyScalar((1 - eased) * (1 - eased))
+      .addScaledVector(control, 2 * (1 - eased) * eased)
+      .addScaledVector(to, eased * eased);
+
+    focusFrom.set(...shot.focus[0]);
+    focusControl.set(...shot.focus[1]);
+    focusTo.set(...shot.focus[2]);
+    focus.copy(focusFrom).multiplyScalar((1 - eased) * (1 - eased))
+      .addScaledVector(focusControl, 2 * (1 - eased) * eased)
+      .addScaledVector(focusTo, eased * eased);
+
+    camera.position.copy(position);
+    camera.lookAt(focus);
     if (camera instanceof PerspectiveCamera) {
-      camera.fov = MathUtils.lerp(camera.fov, shot.fov, 0.04);
+      camera.fov = MathUtils.lerp(camera.fov, shot.fov, reducedMotion ? 1 : 0.08);
       camera.updateProjectionMatrix();
     }
   });
+
+  // sceneIndex changes remount the camera director, resetting shot-local time.
   return null;
 }
 
