@@ -1,13 +1,12 @@
 /* ─── Volodka RPG – AAA procedural audio engine ───
- *  Ambient music, spatial audio, UI sounds, footstep variety
- *  All procedural via Web Audio API — zero audio files required
+ *  Spatial ambience, SFX, footsteps and UI sounds.
+ *  Background music is owned exclusively by MusicEngine.
  */
 
 import type { SceneId } from '@/shared/types/game';
 import { resolveDerivedSceneId } from '@/config/sceneInheritance';
 import type {
   AmbientLayer,
-  AmbientMusicConfig,
   NoiseLayerDef,
   RandomSoundDef,
 } from './types';
@@ -15,13 +14,11 @@ import { safeStop } from './types';
 import { SFX_PRESETS, FOOTSTEP_PRESETS } from './sfxPresets';
 import {
   AMBIENT_CONFIGS,
-  AMBIENT_MUSIC_CONFIGS,
   REVERB_PRESETS,
   SCENE_REVERB_PRESETS,
 } from './ambientConfigs';
 import {
   getSharedAudioContext,
-  getReverbImpulse,
   getAmbientReverbImpulse,
   safeResume,
   whenAudioReady,
@@ -54,8 +51,8 @@ type FootstepVoice = {
 
 /**
  * AAA procedural audio engine using the Web Audio API.
- * Generates ambient music, SFX, footstep sounds, ambient drones, spatial audio,
- * door sounds, and UI feedback without any audio files.
+ * Generates SFX, footstep sounds, spatial ambience, door sounds,
+ * and UI feedback without requiring audio files.
  */
 class AudioEngine {
   private ctx: AudioContext | null = null;
@@ -93,25 +90,6 @@ class AudioEngine {
   private noiseLfoNodes: Array<OscillatorNode> = [];
   private noiseFilterNodes: Array<BiquadFilterNode> = [];
 
-  // Ambient music state
-  private musicNodes: Array<{
-    osc: OscillatorNode;
-    gain: GainNode;
-  }> = [];
-  private musicGain: GainNode | null = null;
-  private musicFilter: BiquadFilterNode | null = null;
-  private musicLfo: OscillatorNode | null = null;
-  private musicLfoGain: GainNode | null = null;
-  private currentMusicScene: SceneId | null = null;
-  private musicChordTimer: ReturnType<typeof setTimeout> | null = null;
-  private musicConvolver: ConvolverNode | null = null;
-  private musicConvolverGain: GainNode | null = null;
-  private musicDryGain: GainNode | null = null;
-  private textureOsc: OscillatorNode | null = null;
-  private textureGain: GainNode | null = null;
-  private textureLfo: OscillatorNode | null = null;
-  private textureLfoGain: GainNode | null = null;
-
   // Dialogue muffle filter state
   private ambientMuffleFilter: BiquadFilterNode | null = null;
   private muffleEnabled = false;
@@ -130,8 +108,6 @@ class AudioEngine {
   /** Deferred scene-teardown — flushed on the next scene change so buffers unload promptly */
   private pendingAmbientCleanupTimer: ReturnType<typeof setTimeout> | null = null;
   private pendingAmbientCleanup: (() => void) | null = null;
-  private pendingMusicCleanupTimer: ReturnType<typeof setTimeout> | null = null;
-  private pendingMusicCleanup: (() => void) | null = null;
 
   // Blur/focus handlers for audio context suspend/resume
   private _onBlur: (() => void) | null = null;
@@ -836,15 +812,6 @@ class AudioEngine {
     this.pendingAmbientCleanup = null;
   }
 
-  private flushPendingMusicCleanup(): void {
-    if (this.pendingMusicCleanupTimer) {
-      clearTimeout(this.pendingMusicCleanupTimer);
-      this.pendingMusicCleanupTimer = null;
-    }
-    this.pendingMusicCleanup?.();
-    this.pendingMusicCleanup = null;
-  }
-
   /** Stop all ambient sounds */
   stopAmbient(): void {
     this.clearRandomSoundLoops();
@@ -927,274 +894,9 @@ class AudioEngine {
     this.currentAmbientScene = null;
   }
 
-  /* ─── Ambient Music System ─── */
-
-  /**
-   * Play procedural ambient music for a scene.
-   * Creates evolving chord pads with LFO, filtering, and reverb.
-   * Stops any currently playing music before starting new.
-   * @param sceneId — the scene to play music for
-   */
-  playAmbientMusic(sceneId: SceneId): void {
-    if (this.disposed) return;
-    this.initContext();
-    this.resume();
-
-    // If same scene, do nothing
-    if (this.currentMusicScene === sceneId) return;
-
-    // Stop current music
-    this.stopAmbientMusic();
-
-    const config = AMBIENT_MUSIC_CONFIGS[sceneId];
-    if (!config) {
-      this.currentMusicScene = sceneId;
-      return;
-    }
-
-    const ctx = this.ctx;
-    const dest = this.masterGain;
-    if (!ctx || !dest) return;
-
-    const now = ctx.currentTime;
-
-    // ── Create convolver (reverb) — skipped when unsupported (dry path only) ──
-    this.musicConvolver = tryCreateConvolver(ctx, getReverbImpulse(ctx, config.reverbDecay));
-
-    this.musicConvolverGain = ctx.createGain();
-    this.musicDryGain = ctx.createGain();
-
-    if (this.musicConvolver) {
-      this.musicConvolverGain.gain.value = config.reverbMix;
-      this.musicDryGain.gain.value = 1 - config.reverbMix;
-      this.musicConvolver.connect(this.musicConvolverGain);
-    } else {
-      this.musicConvolverGain.gain.value = 0;
-      this.musicDryGain.gain.value = 1;
-    }
-
-    // ── Music master gain ──
-    this.musicGain = ctx.createGain();
-    this.musicGain.gain.setValueAtTime(0, now);
-    this.musicGain.gain.linearRampToValueAtTime(config.gain, now + 2); // 2s fade-in
-
-    // ── Filter for pad warmth ──
-    this.musicFilter = ctx.createBiquadFilter();
-    this.musicFilter.type = 'lowpass';
-    this.musicFilter.frequency.value = config.filterFreq;
-    this.musicFilter.Q.value = config.filterQ;
-
-    // ── LFO on filter cutoff for movement ──
-    this.musicLfo = ctx.createOscillator();
-    this.musicLfo.type = 'sine';
-    this.musicLfo.frequency.setValueAtTime(config.lfoFreq, now);
-
-    this.musicLfoGain = ctx.createGain();
-    this.musicLfoGain.gain.setValueAtTime(config.lfoDepth, now);
-
-    this.musicLfo.connect(this.musicLfoGain);
-    this.musicLfoGain.connect(this.musicFilter.frequency);
-
-    // ── Routing: pad oscs → filter → gain → (dry [+ wet]) → master ──
-    this.musicFilter.connect(this.musicGain);
-    this.musicGain.connect(this.musicDryGain);
-    if (this.musicConvolver) {
-      this.musicGain.connect(this.musicConvolver);
-    }
-    this.musicDryGain.connect(dest);
-    if (this.musicConvolver) {
-      this.musicConvolverGain.connect(dest);
-    }
-
-    this.musicLfo.start(now);
-
-    // ── Play first chord ──
-    this.playMusicChord(config, 0, now);
-
-    // ── Texture layer (detuned oscillator for richness) ──
-    if (config.textureLayer) {
-      const tl = config.textureLayer;
-      this.textureOsc = ctx.createOscillator();
-      this.textureOsc.type = tl.type;
-      // Use root frequency from first chord × multiplier
-      const rootFreq = config.chords[0].frequencies[0] * tl.freqMult;
-      this.textureOsc.frequency.setValueAtTime(rootFreq, now);
-
-      this.textureGain = ctx.createGain();
-      this.textureGain.gain.setValueAtTime(tl.gain, now);
-
-      // Texture LFO
-      this.textureLfo = ctx.createOscillator();
-      this.textureLfo.type = 'sine';
-      this.textureLfo.frequency.setValueAtTime(tl.lfoFreq, now);
-
-      this.textureLfoGain = ctx.createGain();
-      this.textureLfoGain.gain.setValueAtTime(tl.lfoDepth, now);
-
-      this.textureLfo.connect(this.textureLfoGain);
-      this.textureLfoGain.connect(this.textureOsc.frequency);
-
-      this.textureOsc.connect(this.textureGain);
-      this.textureGain.connect(this.musicFilter);
-
-      this.textureOsc.start(now);
-      this.textureLfo.start(now);
-    }
-
-    this.currentMusicScene = sceneId;
-  }
-
-  /** Play a single chord from the progression and schedule the next */
-  private playMusicChord(config: AmbientMusicConfig, chordIndex: number, startTime: number): void {
-    if (this.disposed || !this.ctx || !this.musicFilter) return;
-
-    const ctx = this.ctx;
-    const chord = config.chords[chordIndex % config.chords.length];
-    const now = startTime;
-
-    // Create an oscillator for each voice in the chord
-    for (const freq of chord.frequencies) {
-      const osc = ctx.createOscillator();
-      osc.type = config.padType;
-      osc.frequency.setValueAtTime(freq, now);
-
-      // Slight detuning per voice for richness (±3 cents)
-      osc.detune.setValueAtTime((Math.random() - 0.5) * 6, now);
-
-      const voiceGain = ctx.createGain();
-      // Gentle attack
-      voiceGain.gain.setValueAtTime(0.001, now);
-      voiceGain.gain.linearRampToValueAtTime(0.7 / chord.frequencies.length, now + 1.5);
-
-      osc.connect(voiceGain);
-      voiceGain.connect(this.musicFilter);
-
-      osc.start(now);
-      // Stop after chord duration + fade-out + buffer
-      safeStop(osc, now + chord.duration + 1);
-      osc.onended = () => {
-        this.disconnectOneShot(osc, voiceGain);
-      };
-
-      this.musicNodes.push({ osc, gain: voiceGain });
-    }
-
-    // Schedule fade-out of current voices near end of chord
-    const fadeTime = now + chord.duration - 1;
-    for (const node of this.musicNodes) {
-      try {
-        node.gain.gain.setValueAtTime(node.gain.gain.value, fadeTime);
-        node.gain.gain.linearRampToValueAtTime(0.001, fadeTime + 1);
-      } catch { /* node may already be stopping */ }
-    }
-
-    // Schedule next chord
-    this.musicChordTimer = this.scheduleEngineTimer(() => {
-      if (this.disposed || !this.ctx || !this.musicFilter) return;
-      // Clean up finished oscillators
-      this.musicNodes = this.musicNodes.filter((n) => {
-        try {
-          n.osc.stop();
-        } catch { /* already stopped */ }
-        this.disconnectOneShot(n.osc, n.gain);
-        return false;
-      });
-
-      // Schedule next chord
-      const nextIndex = (chordIndex + 1) % config.chords.length;
-      if (!this.disposed && this.currentMusicScene !== null) {
-        this.playMusicChord(config, nextIndex, ctx.currentTime);
-      }
-    }, chord.duration * 1000);
-  }
-
-  /** Stop all ambient music */
-  stopAmbientMusic(): void {
-    // Clear chord timer
-    this.clearTrackedTimer(this.musicChordTimer);
-    this.musicChordTimer = null;
-    this.flushPendingMusicCleanup();
-
-    const ctx = this.ctx;
-
-    // Fade out music gain
-    if (ctx && this.musicGain) {
-      const now = ctx.currentTime;
-      // Capture current nodes so the deferred cleanup doesn't kill newly-started ones
-      const nodesToStop = [...this.musicNodes];
-      const lfoToStop = this.musicLfo;
-      const textureOscToStop = this.textureOsc;
-      const textureLfoToStop = this.textureLfo;
-      const gainToDisconnect = this.musicGain;
-      const filterToDisconnect = this.musicFilter;
-      const convolverToDisconnect = this.musicConvolver;
-      const convolverGainToDisconnect = this.musicConvolverGain;
-      const dryGainToDisconnect = this.musicDryGain;
-
-      // Immediately clear instance refs so playAmbientMusic can set new ones
-      this.musicNodes = [];
-      this.musicGain = null;
-      this.musicFilter = null;
-      this.musicLfo = null;
-      this.musicLfoGain = null;
-      this.musicConvolver = null;
-      this.musicConvolverGain = null;
-      this.musicDryGain = null;
-      this.textureOsc = null;
-      this.textureGain = null;
-      this.textureLfo = null;
-      this.textureLfoGain = null;
-
-      const releaseCapturedMusic = () => {
-        for (const node of nodesToStop) {
-          try { node.osc.stop(); } catch { /* already stopped */ }
-          try { node.gain.disconnect(); } catch { /* ignore */ }
-        }
-
-        try { lfoToStop?.stop(); } catch { /* already stopped */ }
-
-        try { textureOscToStop?.stop(); } catch { /* already stopped */ }
-        try { textureLfoToStop?.stop(); } catch { /* already stopped */ }
-
-        try { gainToDisconnect.disconnect(); } catch { /* ignore */ }
-        try { filterToDisconnect?.disconnect(); } catch { /* ignore */ }
-        if (convolverToDisconnect) releaseConvolver(convolverToDisconnect);
-        try { convolverGainToDisconnect?.disconnect(); } catch { /* ignore */ }
-        try { dryGainToDisconnect?.disconnect(); } catch { /* ignore */ }
-      };
-
-      if (this.disposed) {
-        releaseCapturedMusic();
-      } else {
-        gainToDisconnect.gain.setValueAtTime(gainToDisconnect.gain.value, now);
-        gainToDisconnect.gain.linearRampToValueAtTime(0, now + 1);
-
-        this.pendingMusicCleanup = releaseCapturedMusic;
-        this.pendingMusicCleanupTimer = this.scheduleEngineTimer(() => {
-          this.pendingMusicCleanupTimer = null;
-          this.pendingMusicCleanup = null;
-          releaseCapturedMusic();
-        }, 1200);
-      }
-    } else {
-      this.musicNodes = [];
-      this.musicGain = null;
-      this.musicFilter = null;
-      this.musicLfo = null;
-      this.musicLfoGain = null;
-      this.musicConvolver = null;
-      this.musicConvolverGain = null;
-      this.musicDryGain = null;
-      this.textureOsc = null;
-      this.textureGain = null;
-      this.textureLfo = null;
-      this.textureLfoGain = null;
-    }
-
-    this.currentMusicScene = null;
-  }
-
   /* ─── Door Sounds ─── */
+
+
 
   /**
    * Play a door opening sound — metallic creak followed by thud.
@@ -2265,10 +1967,9 @@ class AudioEngine {
     return this.volume;
   }
 
-  /** Stop all audio immediately */
+  /** Stop this engine's ambience. Background music is exclusively owned by MusicEngine. */
   stop(): void {
     this.stopAmbient();
-    this.stopAmbientMusic();
   }
 
   dispose(): void {
@@ -2278,9 +1979,7 @@ class AudioEngine {
     this.clearFootstepVoices();
     this.footstepNoiseBuffers.clear();
     this.flushPendingAmbientCleanup();
-    this.flushPendingMusicCleanup();
     this.stopAmbient();
-    this.stopAmbientMusic();
 
     // Remove blur/focus handlers
     if (typeof window !== 'undefined' && this._onBlur) {
