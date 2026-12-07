@@ -77,9 +77,9 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
         keyframes: [
           { t: 0, position: [BED_POSITION.x, 0.55, BED_POSITION.z], rotation: [0, 0, 0], facingY: 0, headRotation: [0.08, 0.04, 0] },
           // Sit upright, stretch both arms, then let them fall naturally.
-          { t: 0.28, position: [BED_SIT_EDGE.x, 0.55, BED_SIT_EDGE.z], rotation: [0, 0, 0], facingY: Math.PI * 0.6, headRotation: [-0.08, 0.02, 0], torsoRotation: [-0.08, 0, 0], leftArmRotation: [-0.35, 0, -0.9], rightArmRotation: [-0.35, 0, 0.9] },
-          { t: 0.62, position: vec3(BED_SIT_EDGE), rotation: [0, 0, 0], facingY: Math.PI * 0.5, headRotation: [0.12, 0, 0], torsoRotation: [-0.12, 0, 0], leftArmRotation: [-0.5, 0, -1.18], rightArmRotation: [-0.5, 0, 1.18] },
-          { t: 1, position: vec3(BED_SIT_EDGE), rotation: [0, 0, 0], facingY: Math.PI * 0.5, headRotation: [0.02, -0.32, 0], torsoRotation: [0.02, 0, 0], leftArmRotation: [0.05, 0, -0.12], rightArmRotation: [0.05, 0, 0.12] },
+          { t: 0.28, position: [BED_SIT_EDGE.x, 0.55, BED_SIT_EDGE.z], rotation: [0, 0, 0], facingY: Math.PI * 0.6, headRotation: [-0.08, 0.02, 0], torsoRotation: [-0.08, 0, 0], leftArmRotation: [-0.35, 0, -0.9], rightArmRotation: [-0.35, 0, 0.9], leftForearmRotation: [0.72, 0, 0], rightForearmRotation: [0.72, 0, 0] },
+          { t: 0.62, position: vec3(BED_SIT_EDGE), rotation: [0, 0, 0], facingY: Math.PI * 0.5, headRotation: [0.12, 0, 0], torsoRotation: [-0.12, 0, 0], leftArmRotation: [-0.5, 0, -1.18], rightArmRotation: [-0.5, 0, 1.18], leftForearmRotation: [0.35, 0, 0], rightForearmRotation: [0.35, 0, 0] },
+          { t: 1, position: vec3(BED_SIT_EDGE), rotation: [0, 0, 0], facingY: Math.PI * 0.5, headRotation: [0.02, -0.32, 0], torsoRotation: [0.02, 0, 0], leftArmRotation: [0.05, 0, -0.12], rightArmRotation: [0.05, 0, 0.12], leftForearmRotation: [0, 0, 0], rightForearmRotation: [0, 0, 0] },
         ],
       },
       camera: { mode: 'waypoint', to: wpToData(WAKEUP_CAMERA_WAYPOINTS[1]) },
@@ -98,7 +98,7 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
         clip: 'sitting',
         keyframes: [
           { t: 0, position: vec3(BED_SIT_EDGE), rotation: [0, 0, 0], facingY: Math.PI * 0.5, headRotation: [0.02, -0.32, 0], torsoRotation: [0.02, 0, 0] },
-          { t: 0.55, position: [(BED_SIT_EDGE.x + BED_FLOOR_SPOT.x) / 2, 0.3, (BED_SIT_EDGE.z + BED_FLOOR_SPOT.z) / 2], rotation: [0, 0, 0], facingY: Math.PI * 0.65, headRotation: [0.08, -0.2, 0], torsoRotation: [0.08, 0, 0], leftArmRotation: [-0.3, 0, -0.25], rightArmRotation: [-0.3, 0, 0.25] },
+          { t: 0.55, position: [(BED_SIT_EDGE.x + BED_FLOOR_SPOT.x) / 2, 0.3, (BED_SIT_EDGE.z + BED_FLOOR_SPOT.z) / 2], rotation: [0, 0, 0], facingY: Math.PI * 0.65, headRotation: [0.08, -0.2, 0], torsoRotation: [0.08, 0, 0], leftArmRotation: [-0.3, 0, -0.25], rightArmRotation: [-0.3, 0, 0.25], leftForearmRotation: [0.42, 0, 0], rightForearmRotation: [0.42, 0, 0] },
           { t: 1, position: vec3(BED_FLOOR_SPOT), rotation: [0, 0, 0], facingY: Math.PI * 0.8, headRotation: [0, -0.35, 0] },
         ],
       },
