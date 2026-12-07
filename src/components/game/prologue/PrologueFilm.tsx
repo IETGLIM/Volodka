@@ -209,7 +209,7 @@ function SignalShot() {
       <pointLight position={[0, 0, 0]} intensity={16} distance={14} color="#58e3ca" />
       <group ref={rings} position={[0, 1.8, -1]}>
         {[1.2, 2.15, 3.1].map((radius, i) => (
-          <mesh key={radius} rotation-x={Math.PI / 2}>
+          <mesh key={radius}>
             <torusGeometry args={[radius, 0.018, 8, 96]} />
             <meshBasicMaterial color={i === 0 ? '#b1fff0' : '#4bcbb7'} transparent opacity={0.68 - i * 0.15} />
           </mesh>
