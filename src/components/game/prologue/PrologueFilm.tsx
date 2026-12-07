@@ -10,7 +10,7 @@ import { StreetVisual } from '@/components/3d/StreetVisual';
 import { CesiumPlayerModel } from '@/components/3d/CesiumPlayerModel';
 
 type FilmScene = {
-  id: 'city' | 'room' | 'corridor' | 'signal';
+  id: 'city' | 'corridor' | 'room' | 'signal' | 'reaction';
   place: string;
   time: string;
   line: string;
@@ -18,10 +18,11 @@ type FilmScene = {
 };
 
 const SCENES: FilmScene[] = [
-  { id: 'city', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: '06:41. Дождь смывает с улиц вчерашний день. В одном окне до сих пор горит свет.', accent: '#8bb6c7' },
-  { id: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ТИШИНА', line: 'Володька уснул за компьютером. Кофе остыл. На мониторе: «Скоро синк. Необходимо присутствие».', accent: '#d8ad72' },
-  { id: 'corridor', place: 'ДОМ · КОРИДОР', time: 'ЗА ТОНКОЙ СТЕНОЙ', line: 'За дверью просыпается дом: лифт, шаги, чужие голоса. У каждого здесь своё утро.', accent: '#b8a4c9' },
-  { id: 'signal', place: 'НЕИЗВЕСТНЫЙ УЗЕЛ', time: 'ВХОДЯЩИЙ СИГНАЛ', line: 'Терминал подаёт короткий сигнал. Обычный рабочий день начинается раньше, чем Володька открывает глаза.', accent: '#72d9c2' },
+  { id: 'city', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Дождь стирает ночные следы. В одном окне ещё горит свет.', accent: '#8bb6c7' },
+  { id: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:46 · ПЕРВЫЕ ШАГИ', line: 'Дом просыпается раньше своих жильцов: лифт вздыхает, шаги гулко проходят за дверью.', accent: '#b8a4c9' },
+  { id: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ТИШИНА', line: 'За столом спит Володька. На трёх мониторах продолжается его незаконченная работа.', accent: '#d8ad72' },
+  { id: 'signal', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'Один из экранов вспыхивает. Короткий сигнал разрезает тишину комнаты.', accent: '#72d9c2' },
+  { id: 'reaction', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПРОБУЖДЕНИЕ', line: 'Володька шевелится, медленно приходит в себя и пытается понять, что его разбудило.', accent: '#d8ad72' },
 ];
 
 const SHOT_MS = 4300;
@@ -33,28 +34,34 @@ type DirectedShot = {
 
 const DIRECTED_SHOTS: DirectedShot[] = [
   {
-    // Establish the rain-soaked city, then drift down toward one lit window.
+    // Establish the rain-soaked street, then descend toward the apartment block.
     camera: [[10, 5.2, 12], [5.4, 4.3, 10.1], [-3.2, 3.8, 8.8]],
     focus: [[0, 1.7, 0], [0.2, 1.8, -1.4], [0.35, 1.75, -3.2]],
     fov: 39,
   },
   {
-    // Enter the bedroom from a wide doorway angle and finish on Volodka.
-    camera: [[-0.8, 2.45, 5.8], [-0.15, 1.95, 4.25], [0.75, 1.52, 3.35]],
-    focus: [[1.1, 0.95, 2.1], [1.55, 0.9, 2.05], [1.78, 0.88, 2.05]],
-    fov: 43,
-  },
-  {
-    // A restrained corridor push: the empty building feels inhabited beyond frame.
+    // The corridor is an exterior sound bridge: an inhabited building beyond his door.
     camera: [[0, 2.1, 6.4], [0.16, 1.95, 5.6], [-0.12, 1.78, 4.65]],
     focus: [[0, 1.45, -4.1], [0.08, 1.5, -5.2], [0, 1.52, -6.4]],
     fov: 42,
   },
   {
-    // Match-cut into a close insert of the actual three-monitor workstation.
+    // Enter the bedroom from the doorway and settle on the sleeping character.
+    camera: [[-0.8, 2.45, 5.8], [-0.15, 1.95, 4.25], [0.75, 1.52, 3.35]],
+    focus: [[1.1, 0.95, 2.1], [1.55, 0.9, 2.05], [1.78, 0.88, 2.05]],
+    fov: 43,
+  },
+  {
+    // Match-cut to the real workstation, keeping its authored room coordinates.
     camera: [[0.85, 1.78, 0.65], [0.42, 1.52, 0.28], [0.12, 1.34, 0.08]],
     focus: [[0, 1.32, -2.5], [0, 1.3, -2.5], [0, 1.3, -2.5]],
     fov: 34,
+  },
+  {
+    // Cut back across the same room to catch the first movement after the alert.
+    camera: [[0.15, 1.55, 4.4], [0.95, 1.35, 3.8], [1.45, 1.25, 3.25]],
+    focus: [[1.78, 0.95, 2.05], [1.78, 1.05, 2.05], [1.78, 1.1, 2.05]],
+    fov: 39,
   },
 ];
 
@@ -135,16 +142,6 @@ function RoomShot() {
   const currentAnimRef = useRef('sleeping');
   const currentHSpeedRef = useRef(0);
   const rotationRef = useRef(-2.47);
-  const actionStartedAt = useRef<number | null>(null);
-
-  useFrame(({ clock }) => {
-    if (actionStartedAt.current === null) actionStartedAt.current = clock.elapsedTime;
-    const localTime = clock.elapsedTime - actionStartedAt.current;
-    // Keep the sleeping pose readable, then let the existing authored sit clip
-    // carry the first visible movement. Do not fake a root translation.
-    currentAnimRef.current = localTime < 3.05 ? 'sleeping' : 'sitting';
-    currentHSpeedRef.current = 0;
-  });
 
   return (
     <group>
@@ -187,9 +184,10 @@ function FilmWorld({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedM
       <PerspectiveCamera makeDefault position={[0, 2, 8]} fov={42} near={0.1} far={100} />
       <CameraDirector sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
       {sceneIndex === 0 && <CityShot />}
-      {sceneIndex === 1 && <RoomShot />}
-      {sceneIndex === 2 && <CorridorShot />}
+      {sceneIndex === 1 && <CorridorShot />}
+      {sceneIndex === 2 && <RoomShot />}
       {sceneIndex === 3 && <SignalShot />}
+      {sceneIndex === 4 && <ReactionShot />}
     </>
   );
 }
