@@ -1659,3 +1659,46 @@ From `config/performanceBudgets.json` + build gate:
 
 - Alias remap + Body/Hips root strip shipped; finger/slot fidelity and full Mixamo-download pipeline still interim.
 
+
+
+---
+
+# Production audit — 2026-12-08 (first-act scope)
+
+This section supersedes any implication that the older roadmap snapshot is a current verification. The ratings above are historical estimates, not a fresh acceptance test. The audit below separates source-confirmed architecture from behavior that still requires runtime validation.
+
+## Verified architecture map
+
+| Domain | Source-confirmed implementation | Current audit conclusion |
+|---|---|---|
+| Runtime phase | `shared/gamePhase.ts` derives menu / intro / combat / cutscene / exploration from phase flags; `gameStore.ts` is a facade over independent Zustand slice stores | One derived phase API exists, but slice-to-facade synchronization is a critical integration boundary |
+| Camera ownership | `cameraOwnerState.ts` arbitrates follow, transition, cinematic freeze, wake-up, timeline and cutscene owners by priority | Ownership is explicit; every camera writer and every acquire/release path still needs lifecycle verification |
+| Exploration camera | `FollowCamera.tsx` owns the follow-camera runtime and delegates orbit input, strategy selection, collision and camera-state transitions | Subsystems are separated, but the number of cooperating state machines makes regression testing essential |
+| Orbit input | `useCameraOrbitInput.ts` handles pointer drag, touch orbit/pinch, wheel zoom, pointer lock and inertial motion | Input is broad; behavior under interrupted gestures, focus loss, orientation changes and owner changes needs device testing |
+| Movement | `playerMainMovement.ts` combines keyboard and virtual input, camera-relative basis, Rapier KCC, stamina, weather and movement presentation | Shared movement path is a sound foundation; actual feel and collision behavior are not established by code inspection |
+| Touch movement | `virtualJoystickBridge.ts` forwards joystick state to shared virtual controls; `e2e/mobile-controls.spec.ts` covers simultaneous joystick + second-finger camera input | A useful regression test exists; it does not replace physical-device usability and portrait/landscape checks |
+| Perspective | `cinematicPresentation.ts` owns first-/third-person presentation mode; `FirstPersonHands` and the avatar are conditionally presented | Mode switching exists; camera continuity, hands alignment and all interaction states need end-to-end verification |
+| Prologue | `PrologueFilm.tsx` has five authored 3D shots using the street, corridor and room assets | Scene content is 3D, but the edit currently hard-cuts between conditionally mounted shots; the sequence is not yet a finished cinematic |
+| Prologue handoff | `useProloguePerfection.ts` owns boot → film → title → handoff and skip completion | Flow is centralized in the hook, but preload progress was artificially advanced with random increments and readiness refs were not consumed |
+| Audio | `AudioEngine.ts` is a compatibility export over focused audio modules; the prologue currently triggers a notification cue at the signal shot | A notification cue is present; a composed, synchronized prologue soundscape is not demonstrated |
+
+## Priority risks to resolve
+
+1. **Lifecycle ownership:** audit every camera owner acquisition/release pair, including unmount, skip, scene change and interrupted transitions. No stale owner may retain control.
+2. **State synchronization:** define and test the permitted write paths between slice stores, the combined facade, module-level presentation state and event-driven systems.
+3. **Input arbitration:** verify keyboard, gamepad, joystick, touch-look, pointer lock and UI focus cannot overwrite or strand one another's input state.
+4. **Cinematic continuity:** keep authored locations and actors, but add intentional transitions, shot-to-shot continuity, actor blocking and a sound bridge; do not disguise hard cuts as polished direction.
+5. **Truthful loading:** progress must represent completed preload work, never random animation masquerading as readiness.
+6. **Acceptance evidence:** distinguish source inspection, unit tests, browser automation, physical-device testing and visual review. A passing typecheck is not proof of playability or visual quality.
+
+## Iteration acceptance gates
+
+- **Iteration 1 — foundation:** architecture map; phase/store contracts; camera ownership audit; one consistent input path; no known lock/leak across transitions; mobile and desktop control checks.
+- **Iteration 2 — story and world:** authored narrative beats; real 3D prologue with motivated camera/edit/sound; location composition and performance parity.
+- **Iteration 3 — playability:** readable character performance; interactive objects; complete golden-path objectives and fail-safe quest progression.
+- **Iteration 4 — presentation:** coherent audio mix and music ownership; accessible responsive UI; cinematic finishing pass.
+- **Iteration 5 — release:** measured performance and memory; full route regression; documented known limitations; first-act acceptance checklist.
+
+## Quality rule
+
+No subsystem is marked complete because its component exists or because a commit was created. Completion requires an explicit acceptance criterion and evidence appropriate to that criterion. CI is not part of this workstream unless the user later requests it.
