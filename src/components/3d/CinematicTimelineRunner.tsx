@@ -729,23 +729,30 @@ export function CinematicTimelineRunner() {
     }
 
     const phase = state.def.phases[state.phaseIndex];
-    if (phase?.audioCue && audioCuePhaseRef.current !== phase.id) {
+    if (phase?.audioCue === 'footstep') {
+      // Footsteps are a phase-spanning cadence, not a one-shot cue. Reset on
+      // phase entry, then emit each crossed stride beat while the phase runs.
+      if (audioCuePhaseRef.current !== phase.id) {
+        audioCuePhaseRef.current = phase.id;
+        lastFootstepRef.current = -1;
+      }
+      const step = Math.min(4, Math.floor(Math.max(0, result.phaseLocalT) * 5));
+      if (step !== lastFootstepRef.current) {
+        lastFootstepRef.current = step;
+        audioEngine.playFootstep('wood');
+      }
+    } else if (phase?.audioCue === 'ui_open') {
+      // Do not consume the cue until the actor has reached the chair/desk beat.
+      if (audioCuePhaseRef.current !== phase.id && result.phaseLocalT > 0.55) {
+        audioCuePhaseRef.current = phase.id;
+        audioEngine.playSfx('ui_open');
+      }
+    } else if (phase?.audioCue && audioCuePhaseRef.current !== phase.id) {
       audioCuePhaseRef.current = phase.id;
       switch (phase.audioCue) {
         case 'notify':
           audioEngine.playSfx('notify');
           break;
-        case 'ui_open':
-          if (result.phaseLocalT > 0.55) audioEngine.playSfx('ui_open');
-          break;
-        case 'footstep': {
-          const step = Math.floor(result.phaseLocalT * 5);
-          if (step !== lastFootstepRef.current) {
-            lastFootstepRef.current = step;
-            audioEngine.playFootstep('wood');
-          }
-          break;
-        }
         case 'mystery':
           audioEngine.playStinger('mystery');
           break;
