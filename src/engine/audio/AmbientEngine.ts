@@ -142,6 +142,11 @@ export class AmbientSoundPlayer {
 
   /** Initialize the audio context (lazy, called on first play) */
   private initContext(): void {
+    if (this.ctx?.state === 'closed') {
+      // Drop all nodes owned by the dead context before rebuilding the bus.
+      this.dispose();
+      this.revive();
+    }
     if (this.ctx) return;
     this.ctx = getSharedAudioContext();
     if (this.ctx) {
