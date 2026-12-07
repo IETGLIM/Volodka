@@ -17,6 +17,28 @@ describe('cinematicTimelineController', () => {
     expect(getCinematicTimelineTotalDuration(INTRO_WAKE_TIMELINE)).toBeGreaterThan(10);
   });
 
+  it('applies the camera easing curve exactly once', () => {
+    const state = createCinematicTimelineState({
+      id: 'camera-easing-test',
+      phases: [{
+        id: 'push-in',
+        duration: 4,
+        actor: { mode: 'none' },
+        camera: {
+          mode: 'waypoint',
+          to: { position: [10, 1, 0], lookAt: [0, 1, 0], fov: 54, duration: 4 },
+        },
+      }],
+    });
+    startCinematicTimelineState(state);
+    const camera = new THREE.PerspectiveCamera();
+    for (let i = 0; i < 20; i++) updateCinematicTimelineState(state, 0.05, camera);
+
+    // At 25% of the shot, cubic ease-in-out is 0.0625.
+    // A second accidental easing would reduce this to ~0.00098.
+    expect(camera.position.x).toBeCloseTo(0.625, 5);
+  });
+
   it('interpolates head pose independently during a cinematic phase', () => {
     const state = createCinematicTimelineState({
       id: 'head-pose-test',
