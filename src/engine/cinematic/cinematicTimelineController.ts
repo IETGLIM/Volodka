@@ -183,13 +183,12 @@ function sampleActorKeyframes(
       from[2] + (to[2] - from[2]) * segT,
     );
   };
-  out.hasBodyPose = Boolean(
-    a.torsoRotation || b.torsoRotation ||
-    a.leftArmRotation || b.leftArmRotation ||
-    a.rightArmRotation || b.rightArmRotation ||
-    a.leftForearmRotation || b.leftForearmRotation ||
-    a.rightForearmRotation || b.rightForearmRotation
-  );
+  out.hasTorsoPose = Boolean(a.torsoRotation || b.torsoRotation);
+  out.hasLeftArmPose = Boolean(a.leftArmRotation || b.leftArmRotation);
+  out.hasRightArmPose = Boolean(a.rightArmRotation || b.rightArmRotation);
+  out.hasLeftForearmPose = Boolean(a.leftForearmRotation || b.leftForearmRotation);
+  out.hasRightForearmPose = Boolean(a.rightForearmRotation || b.rightForearmRotation);
+  out.hasBodyPose = out.hasTorsoPose || out.hasLeftArmPose || out.hasRightArmPose || out.hasLeftForearmPose || out.hasRightForearmPose;
   blendPose(a.torsoRotation, b.torsoRotation, out.torsoRotation);
   blendPose(a.leftArmRotation, b.leftArmRotation, out.leftArmRotation);
   blendPose(a.rightArmRotation, b.rightArmRotation, out.rightArmRotation);
@@ -225,7 +224,12 @@ function applyActorKeyframe(
   out.rightArmRotation.set(rightArm[0], rightArm[1], rightArm[2]);
   out.leftForearmRotation.set(leftForearm[0], leftForearm[1], leftForearm[2]);
   out.rightForearmRotation.set(rightForearm[0], rightForearm[1], rightForearm[2]);
-  out.hasBodyPose = Boolean(key.torsoRotation || key.leftArmRotation || key.rightArmRotation || key.leftForearmRotation || key.rightForearmRotation);
+  out.hasTorsoPose = Boolean(key.torsoRotation);
+  out.hasLeftArmPose = Boolean(key.leftArmRotation);
+  out.hasRightArmPose = Boolean(key.rightArmRotation);
+  out.hasLeftForearmPose = Boolean(key.leftForearmRotation);
+  out.hasRightForearmPose = Boolean(key.rightForearmRotation);
+  out.hasBodyPose = out.hasTorsoPose || out.hasLeftArmPose || out.hasRightArmPose || out.hasLeftForearmPose || out.hasRightForearmPose;
 }
 
 function resolveActorFrame(
@@ -249,6 +253,11 @@ function resolveActorFrame(
         leftForearmRotation: new Euler(),
         rightForearmRotation: new Euler(),
         hasBodyPose: false,
+        hasTorsoPose: false,
+        hasLeftArmPose: false,
+        hasRightArmPose: false,
+        hasLeftForearmPose: false,
+        hasRightForearmPose: false,
       };
     case 'in_place': {
       const frame: CinematicTimelineActorFrame = {
@@ -263,6 +272,11 @@ function resolveActorFrame(
         leftForearmRotation: new Euler(),
         rightForearmRotation: new Euler(),
         hasBodyPose: false,
+        hasTorsoPose: false,
+        hasLeftArmPose: false,
+        hasRightArmPose: false,
+        hasLeftForearmPose: false,
+        hasRightForearmPose: false,
       };
       sampleActorKeyframes(motion, localT, anchor, frame);
       return frame;
