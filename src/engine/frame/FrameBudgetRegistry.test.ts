@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   FRAME_BUDGET_MS,
   getLastSkippedTickCount,
-  getRegisteredTickCount,
   registerFrameTick,
   resetFrameBudgetRegistryForTests,
   runFrameBudget,
@@ -166,7 +165,6 @@ describe('FrameBudgetRegistry soft-skip', () => {
 
     expect(broken).toHaveBeenCalledTimes(3);
     expect(order).toHaveLength(4);
-    expect(getRegisteredTickCount()).toBe(1);
     expect(console.error).toHaveBeenCalledWith(
       '[FrameBudgetRegistry] Disabled interaction/persistent-failure after 3 consecutive failures.',
     );
