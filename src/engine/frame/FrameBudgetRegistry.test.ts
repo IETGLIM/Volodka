@@ -3,6 +3,7 @@ import {
   FRAME_BUDGET_MS,
   getLastSkippedTickCount,
   registerFrameTick,
+  setFrameTickEnabled,
   resetFrameBudgetRegistryForTests,
   runFrameBudget,
   runPostFrameBudget,
@@ -168,6 +169,25 @@ describe('FrameBudgetRegistry soft-skip', () => {
     expect(console.error).toHaveBeenCalledWith(
       '[FrameBudgetRegistry] Disabled interaction/persistent-failure after 3 consecutive failures.',
     );
+  });
+
+  it('resets the failure streak when a quarantined tick is explicitly re-enabled', () => {
+    const broken = vi.fn(() => { throw new Error('recoverable tick failure'); });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const id = registerFrameTick('interaction', broken, { label: 'recoverable' });
+
+    runFrameBudget(fakeCtx());
+    runFrameBudget(fakeCtx());
+    setFrameTickEnabled(id, false);
+    setFrameTickEnabled(id, true);
+    runFrameBudget(fakeCtx());
+    runFrameBudget(fakeCtx());
+
+    expect(broken).toHaveBeenCalledTimes(4);
+    runFrameBudget(fakeCtx());
+    expect(broken).toHaveBeenCalledTimes(5);
+    runFrameBudget(fakeCtx());
+    expect(broken).toHaveBeenCalledTimes(5);
   });
 
   it('unregister removes ticks from subsequent frames', () => {
