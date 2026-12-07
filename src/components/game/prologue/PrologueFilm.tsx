@@ -130,6 +130,43 @@ function CorridorShot() {
   );
 }
 
+function RoomShot() {
+  const playerPosition = useRef(new Vector3(1.78, 0.55, 2.05));
+  const currentAnimRef = useRef('sleeping');
+  const currentHSpeedRef = useRef(0);
+  const rotationRef = useRef(-2.47);
+  const actionStartedAt = useRef<number | null>(null);
+
+  useFrame(({ clock }) => {
+    if (actionStartedAt.current === null) actionStartedAt.current = clock.elapsedTime;
+    const localTime = clock.elapsedTime - actionStartedAt.current;
+    // Keep the sleeping pose readable, then let the existing authored sit clip
+    // carry the first visible movement. Do not fake a root translation.
+    currentAnimRef.current = localTime < 3.05 ? 'sleeping' : 'sitting';
+    currentHSpeedRef.current = 0;
+  });
+
+  return (
+    <group>
+      <color attach="background" args={['#17120f']} />
+      <fog attach="fog" args={['#17120f', 9, 25]} />
+      <VolodkaRoomVisual livePlayerPositionRef={playerPosition} />
+      <ambientLight intensity={0.48} color="#c6a98a" />
+      <pointLight position={[2.8, 2.35, 1.4]} intensity={1.7} distance={7} color="#ffca83" />
+      <pointLight position={[-2.2, 1.8, -1.6]} intensity={0.7} distance={5} color="#6d8eb8" />
+      <group position={playerPosition.current}>
+        <CesiumPlayerModel
+          modelScale={1}
+          karmaGlow="#00ffee"
+          currentAnimRef={currentAnimRef}
+          currentHSpeedRef={currentHSpeedRef}
+          rotationRef={rotationRef}
+        />
+      </group>
+    </group>
+  );
+}
+
 function SignalShot() {
   const rings = useRef<Group>(null);
   useFrame(({ clock }) => {
