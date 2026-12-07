@@ -43,6 +43,15 @@ export function getSharedAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!_userInteracted) return null;
 
+  // Browsers may close an AudioContext under resource pressure. Never hand a
+  // closed singleton back to engines: discard its capability/reverb caches and
+  // let the next audio request create a fresh shared context.
+  if (sharedCtx?.state === 'closed') {
+    sharedCtx = null;
+    resetAudioCapabilitiesCache();
+    clearReverbImpulseCache();
+  }
+
   if (!sharedCtx) {
     try {
       sharedCtx = new AudioContext({ latencyHint: 'interactive' });
