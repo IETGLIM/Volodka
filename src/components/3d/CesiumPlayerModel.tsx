@@ -211,20 +211,23 @@ function CesiumPlayerModelInner({
       const rightShoulder = bodyGroup.getObjectByName?.('mixamorigRightArm') || bodyGroup.getObjectByName?.('RightArm') || bodyGroup.getObjectByName?.('mixamorigRightShoulder') || bodyGroup.getObjectByName?.('RightShoulder');
 
       // Session 13 (ramp-tame): shoulder rotation multiplier 1.1 (was 1.55 → 129°).
-      if (leftShoulder) {
-        const pose = leftArmRotationRef?.current;
+      // Do not write to animated bones while idle or during authored clips.
+      // The mixer owns sleeping/sitting/working poses; procedural overrides are
+      // only layered while moving or when a cinematic keyframe explicitly asks.
+      const leftPose = leftArmRotationRef?.current;
+      const rightPose = rightArmRotationRef?.current;
+      if (leftShoulder && (leanT > 0.05 || leftPose)) {
         leftShoulder.rotation.set(
-          MathUtils.lerp(leftShoulder.rotation.x || 0, pose?.[0] ?? 0, 0.22),
-          MathUtils.lerp(leftShoulder.rotation.y || 0, pose?.[1] ?? 0, 0.22),
-          MathUtils.lerp(leftShoulder.rotation.z || 0, pose?.[2] ?? armSwing * 1.1, 0.28),
+          MathUtils.lerp(leftShoulder.rotation.x || 0, leftPose?.[0] ?? 0, 0.22),
+          MathUtils.lerp(leftShoulder.rotation.y || 0, leftPose?.[1] ?? 0, 0.22),
+          MathUtils.lerp(leftShoulder.rotation.z || 0, leftPose?.[2] ?? armSwing * 1.1, 0.28),
         );
       }
-      if (rightShoulder) {
-        const pose = rightArmRotationRef?.current;
+      if (rightShoulder && (leanT > 0.05 || rightPose)) {
         rightShoulder.rotation.set(
-          MathUtils.lerp(rightShoulder.rotation.x || 0, pose?.[0] ?? 0, 0.22),
-          MathUtils.lerp(rightShoulder.rotation.y || 0, pose?.[1] ?? 0, 0.22),
-          MathUtils.lerp(rightShoulder.rotation.z || 0, pose?.[2] ?? -armSwing * 1.1, 0.28),
+          MathUtils.lerp(rightShoulder.rotation.x || 0, rightPose?.[0] ?? 0, 0.22),
+          MathUtils.lerp(rightShoulder.rotation.y || 0, rightPose?.[1] ?? 0, 0.22),
+          MathUtils.lerp(rightShoulder.rotation.z || 0, rightPose?.[2] ?? -armSwing * 1.1, 0.28),
         );
       }
 
@@ -233,25 +236,23 @@ function CesiumPlayerModelInner({
 
       // Head lean forward + slight bob on sprint (very filmic "looking into the run")
       const head = bodyGroup.getObjectByName?.('mixamorigHead') || bodyGroup.getObjectByName?.('Head') || bodyGroup.children.find(c => c.name.toLowerCase().includes('head'));
-      if (head) {
-        // Session 13 (ramp-tame): head forward lean ~5° (was 0.31rad / 17.8°).
+      const cinematicHead = headRotationRef?.current;
+      if (head && (leanT > 0.05 || cinematicHead)) {
+        // Preserve the clip's authored head motion unless a cinematic pose or
+        // active locomotion explicitly layers a procedural adjustment.
         const headLean = -0.09 * leanT;
         const headBob = Math.sin(swingPhase * 1.8) * 0.055 * leanT;
-        const cinematicHead = headRotationRef?.current;
         head.rotation.x = MathUtils.lerp(head.rotation.x || 0, cinematicHead?.[0] ?? (headLean + headBob), cinematicHead ? 0.24 : 0.32);
         if (cinematicHead) {
           head.rotation.y = MathUtils.lerp(head.rotation.y || 0, cinematicHead[1], 0.24);
           head.rotation.z = MathUtils.lerp(head.rotation.z || 0, cinematicHead[2], 0.24);
-        } else {
-          head.rotation.y = MathUtils.lerp(head.rotation.y || 0, 0, 0.2);
-          head.rotation.z = MathUtils.lerp(head.rotation.z || 0, 0, 0.2);
         }
       }
 
       // AAA Phase B: knee / hip drive — the body "drives" the legs forward on sprint
       // Very visible weight transfer and power. HARDER
       const hip = bodyGroup.getObjectByName?.('mixamorigHips') || bodyGroup.getObjectByName?.('Hips');
-      if (hip) {
+      if (hip && leanT > 0.05) {
         const hipDrive = Math.sin(swingPhase * 1.3) * 0.105 * leanT;
         hip.rotation.x = MathUtils.lerp(hip.rotation.x || 0, hipDrive, 0.3);
       }
