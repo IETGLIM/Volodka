@@ -158,8 +158,10 @@ function CesiumPlayerModelInner({
     currentHSpeedRef,
   });
 
-  useFrameTick('player', () => {
+  useFrameTick('player', ({ delta, state }) => {
     if (!ready) return;
+    const frameDelta = Math.min(Math.max(delta, 0), 0.05);
+    const elapsedSeconds = state.clock.elapsedTime;
     if (yawRef.current) yawRef.current.rotation.y = rotationRef.current + FORWARD_OFFSET;
 
     // AAA Phase B: cinematic body lean + stride sway + torso breathing when sprinting
@@ -173,26 +175,28 @@ function CesiumPlayerModelInner({
     const bodyGroup = yawRef.current?.children?.[0] as Group | undefined;
     if (bodyGroup) {
       const targetLean = leanT > 0.05 ? bodyLean : 0;
-      bodyGroup.rotation.x = MathUtils.lerp(bodyGroup.rotation.x || 0, targetLean, 0.18);
+      bodyGroup.rotation.x = MathUtils.damp(bodyGroup.rotation.x || 0, targetLean, 8, frameDelta);
 
       // Rhythmic side sway (figure-8 gait) — matches camera lateral bob phase
-      const swayPhase = (performance.now() / 180) % (Math.PI * 2); // ~same frequency as bob
+      const swayPhase = ((elapsedSeconds * 1000 / 180) % (Math.PI * 2)); // ~same frequency as bob
       // Session 13 (ramp-tame): side sway ~2° max (was 0.085rad / 4.9°).
       const sideSway = Math.sin(swayPhase) * 0.035 * leanT;
-      bodyGroup.rotation.z = MathUtils.lerp(bodyGroup.rotation.z || 0, sideSway, 0.26);
+      bodyGroup.rotation.z = MathUtils.damp(bodyGroup.rotation.z || 0, sideSway, 10, frameDelta);
 
       // AAA Phase B: micro vertical compression on heavy sprint steps (weight pressing down)
       // Gives delicious "grounded" feel — the body squats slightly into each stride.
       // Session 13 (ramp-tame): vertical compression ~5% max (was 27.5% — avatar shrank to 72.5% height during sprint).
       const compression = 1 - (leanT * 0.05);
-      bodyGroup.scale.y = MathUtils.lerp(bodyGroup.scale.y || 1, compression, 0.42);
-      // Slight forward squash compensation so feet don't sink
-      bodyGroup.scale.x = MathUtils.lerp(bodyGroup.scale.x || 1, 1 + leanT * 0.032, 0.36);
+      const landingSquash = landingSquashRef.current;
+      const targetScaleY = compression * (1 - landingSquash);
+      const targetScaleXZ = (1 + leanT * 0.032) * (1 + landingSquash * 0.72);
+      bodyGroup.scale.y = MathUtils.damp(bodyGroup.scale.y || 1, targetScaleY, 12, frameDelta);
+      bodyGroup.scale.x = MathUtils.damp(bodyGroup.scale.x || 1, targetScaleXZ, 12, frameDelta);
       bodyGroup.scale.z = bodyGroup.scale.x;
 
       // Subtle torso breathing / head bob on the upper body (idle + sprint)
-      const breath = Math.sin(performance.now() / 420) * 0.013 * (1 + leanT * 0.9);
-      bodyGroup.position.y = MathUtils.lerp(bodyGroup.position.y || 0, breath, 0.4);
+      const breath = Math.sin(elapsedSeconds * 1000 / 420) * 0.013 * (1 + leanT * 0.9);
+      bodyGroup.position.y = MathUtils.damp(bodyGroup.position.y || 0, breath, 12, frameDelta);
 
       // Cinematic upper-body pose overrides are blended over the active body clip.
       const cinematicTorso = torsoRotationRef?.current;
@@ -204,7 +208,7 @@ function CesiumPlayerModelInner({
 
       // AAA Phase B: dynamic arm swing + shoulder roll + head lean (very visible cinematic weight)
       // Scales perfectly with speed + matches footstep cadence. HARDER
-      const swingPhase = (performance.now() / 165) % (Math.PI * 2);
+      const swingPhase = ((elapsedSeconds * 1000 / 165) % (Math.PI * 2));
       // Session 13 (ramp-tame): arm swing amplitude ~0.35rad / 20° (was 1.45rad / 83°).
       const swingAmp = leanT * 0.35;
       const armSwing = Math.sin(swingPhase) * swingAmp;
@@ -284,7 +288,13 @@ function CesiumPlayerModelInner({
         // Session 13 (ramp-tame): brake pitch ~7° max (was 0.48rad / 27.5°).
         const brakePitch = window.__brakeRecovery * 0.12;
         bodyGroup.rotation.x = MathUtils.lerp(bodyGroup.rotation.x || 0, brakePitch, 0.45);
-        window.__brakeRecovery = Math.max(0, window.__brakeRecovery - (1/60) * 4.1);
+        window.__brakeRecovery = Math.max(0, window.__brakeRecovery - frameDelta * 4.1);
+      }
+      // Decay in the same writer that composes locomotion scale. This keeps
+      // landing impact additive instead of letting a second tick reset scale.
+      if (landingSquashRef.current > 0) {
+        landingSquashRef.current *= Math.exp(-landingSquashDecayRef.current * frameDelta);
+        if (landingSquashRef.current < 0.002) landingSquashRef.current = 0;
       }
     }
   }, { label: 'PlayerAvatarYaw', phase: 'pre_render' });
@@ -328,32 +338,7 @@ function CesiumPlayerModelInner({
     return unsub;
   }, []);
 
-  useFrameTick('player', () => {
-    if (!ready) return;
-    const bodyGroup = yawRef.current?.children?.[0] as Group | undefined;
-    if (!bodyGroup) return;
 
-    // Apply decaying landing squash (adds delicious physical "thud" to the body)
-    const landingSquash = landingSquashRef.current;
-    const landingSquashDecay = landingSquashDecayRef.current;
-    if (landingSquash > 0.001) {
-      const currentY = bodyGroup.scale.y || 1;
-      const targetY = 1 - landingSquash;
-      bodyGroup.scale.y = MathUtils.lerp(currentY, targetY, 0.55);
-
-      // slight X/Z expansion on impact for volume preservation
-      const expand = 1 + landingSquash * 0.72;
-      bodyGroup.scale.x = MathUtils.lerp(bodyGroup.scale.x || 1, expand, 0.4);
-      bodyGroup.scale.z = bodyGroup.scale.x;
-
-      landingSquashRef.current = landingSquash * Math.exp(-landingSquashDecay * 0.016); // ~60fps decay
-      if (landingSquashRef.current < 0.002) {
-        landingSquashRef.current = 0;
-        // gently restore scale
-        bodyGroup.scale.set(1, 1, 1);
-      }
-    }
-  }, { label: 'PlayerAvatarLandingSquash', phase: 'pre_render' });
 
   // Stay mounted (invisible) while mixer warms — parent keeps lite silhouette.
   if (!ready) return null;
