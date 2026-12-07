@@ -1,0 +1,37 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { runEngineTeardownSteps } from './teardownRunner';
+
+describe('runEngineTeardownSteps', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('continues releasing later systems when one teardown action throws', () => {
+    const calls: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    runEngineTeardownSteps([
+      { label: 'first', run: () => { calls.push('first'); throw new Error('simulated failure'); } },
+      { label: 'second', run: () => { calls.push('second'); } },
+      { label: 'event bus', run: () => { calls.push('event bus'); } },
+    ]);
+
+    expect(calls).toEqual(['first', 'second', 'event bus']);
+    expect(console.error).toHaveBeenCalledWith(
+      '[disposeGameEngine] first teardown failed:',
+      expect.any(Error),
+    );
+  });
+
+  it('continues cleanup even if error logging itself throws', () => {
+    const calls: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation(() => { throw new Error('logger failure'); });
+
+    expect(() => runEngineTeardownSteps([
+      { label: 'broken', run: () => { throw new Error('cleanup failure'); } },
+      { label: 'last', run: () => { calls.push('last'); } },
+    ])).not.toThrow();
+
+    expect(calls).toEqual(['last']);
+  });
+});
