@@ -15,28 +15,28 @@ const SCENES: FilmScene[] = [
     id: 'city',
     place: 'ГОРОД',
     time: '06:41 · ДОЖДЬ',
-    line: 'Город не просыпается. Он просто меняет смену.',
+    line: '06:41. Дождь смывает с улиц вчерашний день. В одном окне до сих пор горит свет.',
     accent: '#8bb6c7',
   },
   {
     id: 'room',
     place: 'КОМНАТА ВОЛОДЬКИ',
     time: '06:47 · ТИШИНА',
-    line: 'На окраине, среди остывшего кофе и незаконченных строк, кто-то всё ещё пытается уснуть.',
+    line: 'Володька уснул за компьютером. Кофе остыл. На мониторе мигает уведомление: «Скоро синк. Необходимо присутствие».',
     accent: '#d8ad72',
   },
   {
     id: 'corridor',
     place: 'ДОМ · КОРИДОР',
     time: 'ЗА ТОНКОЙ СТЕНОЙ',
-    line: 'За дверями живут чужие истории. Некоторые однажды постучат и в твою.',
+    line: 'За дверью просыпается дом: лифт, шаги, чужие голоса. У каждого здесь своё утро.',
     accent: '#b8a4c9',
   },
   {
     id: 'signal',
     place: 'НЕИЗВЕСТНЫЙ УЗЕЛ',
     time: 'ВХОДЯЩИЙ СИГНАЛ',
-    line: 'Но сегодня утром что-то уже проснулось раньше него.',
+    line: 'Терминал подаёт короткий сигнал. Обычный рабочий день начинается раньше, чем Володька открывает глаза.',
     accent: '#72d9c2',
   },
 ];
@@ -195,6 +195,14 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
           >
             <SceneArtwork sceneId={scene.id} />
           </motion.div>
+          {scene.id === 'city' && (
+            <img
+              src="/menu/cinematic_night_plate.webp"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover opacity-[0.32] mix-blend-screen"
+              draggable={false}
+            />
+          )}
           <RainAtmosphere sceneId={scene.id} />
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-black/20" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.65)_100%)]" />
