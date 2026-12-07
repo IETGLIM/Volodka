@@ -368,6 +368,8 @@ interface SceneMusicConfig {
   /** Optional low-level evolving tonic/fifth drone for intimate ambient scenes. */
   ambientDroneGain?: number;
   ambientDroneLfoFreq?: number;
+  /** Warm fingerpicked acoustic guitar; enabled only for menu music. */
+  acousticGuitar?: boolean;
   /** Tempo in BPM (controls beat timing for bass and melody) */
   tempo: number;
   /** Master gain for the entire music layer (0.03-0.06 recommended) */
@@ -856,31 +858,29 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
 
 /* ──────────────────── Menu Music ──────────────────── */
 
-// FIX S13-21: Menu music config. Melancholic C-minor pentatonic, slower tempo
-// (52 BPM), warmer pad, sparser melody — sets the noir-cyberpunk tone before
-// the player starts the game. Same root as volodka_room (C3) for continuity
-// when transitioning menu → New Game → volodka_room.
+// Menu: warm country-blues fingerpicking over a restrained, woody harmonic bed.
 const MENU_MUSIC_CONFIG: SceneMusicConfig = {
   scale: SCALES.minor_pentatonic,
-  rootMidi: 48, // C3 — matches volodka_room for seamless menu→game transition
+  rootMidi: 45, // A2 — open, guitar-friendly register
   padType: 'triangle',
-  padFilterFreq: 420, // slightly darker than volodka_room (500) — more intimate
-  padFilterQ: 0.9,
-  padLfoFreq: 0.06, // slower LFO — dreamier
-  padLfoDepth: 35,
-  padReverbMix: 0.45, // more reverb — spacious, empty-city feel
-  padReverbDecay: 4,
-  chordChangeInterval: 10, // slower chord changes — contemplative
-  chordVoices: 3,
+  padFilterFreq: 680,
+  padFilterQ: 0.65,
+  padLfoFreq: 0.045,
+  padLfoDepth: 22,
+  padReverbMix: 0.24,
+  padReverbDecay: 2.4,
+  chordChangeInterval: 8,
+  chordVoices: 2,
   useSeventhChords: false,
-  useOpenFifths: true, // open fifths — unresolved, longing
+  useOpenFifths: true,
   bassType: 'sine',
-  bassGain: 0.012,
+  bassGain: 0.009,
   melodyType: 'triangle',
-  melodyGain: 0.006,
-  melodyChance: 0.03, // sparser melody — almost silent, occasional notes
-  tempo: 52,
+  melodyGain: 0.003,
+  melodyChance: 0.012,
+  tempo: 78,
   masterGain: 0.035,
+  acousticGuitar: true,
 };
 
 const MENU_MUSIC_SCENE_ID = '__menu__';
@@ -1008,6 +1008,8 @@ class MusicEngine {
   private ambientDroneGainNode: GainNode | null = null;
   private ambientDroneLfo: OscillatorNode | null = null;
   private ambientDroneLfoGain: GainNode | null = null;
+  private acousticGuitarBus: GainNode | null = null;
+  private acousticGuitarFilter: BiquadFilterNode | null = null;
   /** Current chord degree (index into scale) */
   private currentChordDegree = 0;
   /** v4.47.0: текущая прогрессия (ступени лада) и позиция в ней. */
@@ -1467,6 +1469,7 @@ class MusicEngine {
     this.guitarSeed = this.seedFromScene(sceneId);
     this.guitarPatternIndex = this.guitarSeed % 4;
     this.createGuitarBus(config, ctx.currentTime);
+    this.createAcousticGuitarBus(config, ctx.currentTime);
     // v4.47.0: старт со случайной прогрессии из пула — с первой же смены
     // аккорды идут гармоническим ходом, а не блужданием
     this.chordProgression = pickRandom(PROGRESSION_LIBRARY);
@@ -1843,7 +1846,7 @@ class MusicEngine {
     if (this.nextChordTime < now - GRID_STARVATION_EPSILON) {
       this.reanchorChordGrid(config, now);
     }
-    if (config.guitarStyle && this.nextGuitarTime < now - GRID_STARVATION_EPSILON) {
+    if ((config.guitarStyle || config.acousticGuitar) && this.nextGuitarTime < now - GRID_STARVATION_EPSILON) {
       const halfBeat = this.beatDurationSec(config) * 0.5;
       const missedSteps = Math.max(1, Math.ceil((now - this.nextGuitarTime) / halfBeat));
       this.nextGuitarTime += missedSteps * halfBeat;
@@ -1858,9 +1861,12 @@ class MusicEngine {
     }
 
     guard = 0;
-    while (config.guitarStyle && this.nextGuitarTime < now + ahead && guard++ < SCHEDULE_LOOP_GUARD_BEATS * 2) {
-      this.scheduleGuitarStep(config, this.nextGuitarTime, this.guitarStep);
-      if (config.guitarStyle === 'metal') this.scheduleMetalDrumStep(this.nextGuitarTime, this.guitarStep);
+    while ((config.guitarStyle || config.acousticGuitar) && this.nextGuitarTime < now + ahead && guard++ < SCHEDULE_LOOP_GUARD_BEATS * 2) {
+      if (config.acousticGuitar) this.scheduleAcousticGuitarStep(config, this.nextGuitarTime, this.guitarStep);
+      if (config.guitarStyle) {
+        this.scheduleGuitarStep(config, this.nextGuitarTime, this.guitarStep);
+        if (config.guitarStyle === 'metal') this.scheduleMetalDrumStep(this.nextGuitarTime, this.guitarStep);
+      }
       this.guitarStep++;
       this.nextGuitarTime += this.beatDurationSec(config) * 0.5;
     }
@@ -1898,6 +1904,98 @@ class MusicEngine {
     x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
     this.guitarSeed = x >>> 0;
     return this.guitarSeed / 4294967296;
+  }
+
+  /** Warm, clean guitar bus kept separate from the distorted rock signal path. */
+  private createAcousticGuitarBus(config: SceneMusicConfig, now: number): void {
+    const ctx = this.ctx;
+    const dest = this.masterGainNode;
+    if (!ctx || !dest || !config.acousticGuitar) return;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(4200, now);
+    filter.Q.value = 0.55;
+    const body = ctx.createBiquadFilter();
+    body.type = 'peaking';
+    body.frequency.value = 210;
+    body.Q.value = 0.8;
+    body.gain.value = 2.5;
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0, now);
+    bus.gain.linearRampToValueAtTime(0.13, now + 2.8);
+    filter.connect(body);
+    body.connect(bus);
+    bus.connect(dest);
+    this.acousticGuitarFilter = filter;
+    this.acousticGuitarBus = bus;
+  }
+
+  /** Fingerpicked country-blues arpeggio with a soft pick transient and decaying string partials. */
+  private scheduleAcousticGuitarStep(config: SceneMusicConfig, time: number, step: number): void {
+    const ctx = this.ctx;
+    const bus = this.acousticGuitarBus;
+    if (!ctx || !bus || !this.acousticGuitarFilter) return;
+    // Alternating bass notes and syncopated upper-string answers; a little space is intentional.
+    const pattern: ReadonlyArray<number | null> = [0, 2, 4, 2, 1, 4, 2, null, 0, 2, 5, 2, 1, 4, 3, null];
+    const degree = pattern[step % pattern.length];
+    if (degree === null) return;
+    const scale = config.scale.intervals;
+    const chordRoot = this.currentChordDegree;
+    const scaleIndex = (chordRoot + degree) % scale.length;
+    const octave = step % 4 === 0 ? -12 : 0;
+    const midi = config.rootMidi + scale[scaleIndex] + (chordRoot + degree >= scale.length ? 12 : 0) + octave + (step % 8 === 4 ? 12 : 0);
+    const start = Math.max(ctx.currentTime + 0.008, time);
+    const fundamental = midiToFreq(midi);
+    const velocity = 0.78 + this.nextGuitarRandom() * 0.2;
+    const voice = ctx.createGain();
+    voice.gain.setValueAtTime(0.0001, start);
+    voice.gain.exponentialRampToValueAtTime(0.17 * velocity, start + 0.009);
+    voice.gain.exponentialRampToValueAtTime(0.0001, start + (step % 4 === 0 ? 0.72 : 0.48));
+    const stringFilter = ctx.createBiquadFilter();
+    stringFilter.type = 'lowpass';
+    stringFilter.frequency.setValueAtTime(3600 - (step % 3) * 260, start);
+    stringFilter.Q.value = 0.65;
+    stringFilter.connect(voice);
+    voice.connect(this.acousticGuitarFilter);
+    // Fundamental plus quiet inharmonic upper partials gives a plucked, woody string colour.
+    const partials = [1, 2.006, 3.01];
+    const levels = [0.72, 0.22, 0.06];
+    const oscillators: OscillatorNode[] = [];
+    partials.forEach((partial, index) => {
+      const osc = ctx.createOscillator();
+      const partialGain = ctx.createGain();
+      osc.type = index === 2 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(fundamental * partial, start);
+      osc.detune.setValueAtTime((this.nextGuitarRandom() - 0.5) * 5, start);
+      partialGain.gain.value = levels[index];
+      osc.connect(partialGain);
+      partialGain.connect(stringFilter);
+      osc.start(start);
+      safeStop(osc, start + 0.82);
+      osc.onended = () => { try { osc.disconnect(); partialGain.disconnect(); } catch { /* released */ } };
+      oscillators.push(osc);
+    });
+    // Tiny broadband pick transient, filtered so it reads as string attack rather than noise.
+    const pick = ctx.createBufferSource();
+    const pickBuffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.018), ctx.sampleRate);
+    const data = pickBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (this.nextGuitarRandom() * 2 - 1) * (1 - i / data.length);
+    pick.buffer = pickBuffer;
+    const pickFilter = ctx.createBiquadFilter();
+    pickFilter.type = 'bandpass';
+    pickFilter.frequency.value = 2400;
+    pickFilter.Q.value = 0.8;
+    const pickGain = ctx.createGain();
+    pickGain.gain.setValueAtTime(0.0001, start);
+    pickGain.gain.exponentialRampToValueAtTime(0.018 * velocity, start + 0.001);
+    pickGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.025);
+    pick.connect(pickFilter);
+    pickFilter.connect(pickGain);
+    pickGain.connect(bus);
+    pick.start(start);
+    safeStop(pick, start + 0.03);
+    pick.onended = () => { try { pick.disconnect(); pickFilter.disconnect(); pickGain.disconnect(); } catch { /* released */ } };
+    void oscillators;
   }
 
   /** Build a distorted guitar bus only for scenes that explicitly request one. */
@@ -2394,6 +2492,12 @@ class MusicEngine {
 
     try { this.padDryGain?.disconnect(); } catch { /* ignore */ }
     this.padDryGain = null;
+
+    // Clean acoustic guitar bus
+    try { this.acousticGuitarFilter?.disconnect(); } catch { /* ignore */ }
+    this.acousticGuitarFilter = null;
+    try { this.acousticGuitarBus?.disconnect(); } catch { /* ignore */ }
+    this.acousticGuitarBus = null;
 
     // Optional ambient drone
     for (const osc of this.ambientDroneOscillators) {
