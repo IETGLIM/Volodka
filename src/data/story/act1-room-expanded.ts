@@ -248,7 +248,7 @@ export const ACT1_ROOM_EXPANDED_NODES: Record<string, StoryNode> = {
       'Город шумит, как серверная — постоянный гул, в котором нужно учиться различать сигналы от шума. Ты умеешь. Ты делал это всю жизнь.',
     ].join('\n'),
     contextNote: 'Окно приоткрыто. Холодный воздух, шум города.',
-    soundEffect: 'door_open',
+    soundEffect: 'window_open',
     speaker: 'narrator',
     sceneId: 'volodka_room',
     choices: [
