@@ -1,7 +1,7 @@
 
 /* ─── Volodka RPG – Corridor procedural 3D visual ─── */
 
-import { Suspense, useRef, useEffect, useMemo, type MutableRefObject } from 'react';
+import { Suspense, useRef, useMemo, type MutableRefObject } from 'react';
 import { CANONICAL_SHADOW_BIAS, CANONICAL_SHADOW_NORMAL_BIAS } from '@/components/3d/Lighting';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { BoxGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Group, MathUtils, PlaneGeometry, PointLight, RepeatWrapping, SphereGeometry, SRGBColorSpace, Vector3 } from 'three';
