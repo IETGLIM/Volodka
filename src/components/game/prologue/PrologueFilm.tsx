@@ -1,10 +1,12 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { PerspectiveCamera } from '@react-three/drei';
-import { Group, MathUtils, Points, Vector3 } from 'three';
+import { Group, MathUtils, Vector3 } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { VolodkaRoomVisual } from '@/components/3d/VolodkaRoomVisual';
+import { VolodkaCorridorVisual } from '@/components/3d/VolodkaCorridorVisual';
+import { StreetVisual } from '@/components/3d/StreetVisual';
 import { CesiumPlayerModel } from '@/components/3d/CesiumPlayerModel';
 
 type FilmScene = {
@@ -104,111 +106,14 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
   return null;
 }
 
-function RainField() {
-  const points = useRef<Points>(null);
-  const positions = useMemo(() => {
-    const values = new Float32Array(260 * 3);
-    for (let i = 0; i < 260; i++) {
-      values[i * 3] = (Math.random() - 0.5) * 18;
-      values[i * 3 + 1] = Math.random() * 9;
-      values[i * 3 + 2] = (Math.random() - 0.5) * 18;
-    }
-    return values;
-  }, []);
-  useFrame((_, delta) => {
-    const attr = points.current?.geometry.attributes.position;
-    if (!attr) return;
-    for (let i = 0; i < attr.count; i++) {
-      const y = attr.getY(i) - delta * (5.5 + (i % 7) * 0.45);
-      attr.setY(i, y < -0.5 ? 8 + (i % 5) : y);
-    }
-    attr.needsUpdate = true;
-  });
-  return (
-    <points ref={points}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-      </bufferGeometry>
-      <pointsMaterial color="#b9d8e6" size={0.035} transparent opacity={0.42} sizeAttenuation />
-    </points>
-  );
-}
-
 function CityShot() {
-  const buildings = useMemo(() => Array.from({ length: 28 }, (_, i) => ({
-    x: (i % 7 - 3) * 2.35,
-    z: -5 - Math.floor(i / 7) * 3.2,
-    w: 1.25 + (i % 3) * 0.28,
-    h: 3.2 + ((i * 7) % 8) * 0.55,
-  })), []);
   return (
     <group>
       <color attach="background" args={['#101923']} />
       <fog attach="fog" args={['#172633', 8, 29]} />
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.08} receiveShadow>
-        <planeGeometry args={[80, 80]} />
-        <meshStandardMaterial color="#111a22" roughness={0.24} metalness={0.42} />
-      </mesh>
-      {buildings.map((b, i) => (
-        <group key={i} position={[b.x, b.h / 2, b.z]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[b.w, b.h, 1.65 + (i % 2) * 0.5]} />
-            <meshStandardMaterial color={i % 4 === 0 ? '#33424b' : '#202d37'} roughness={0.88} />
-          </mesh>
-          {Array.from({ length: Math.floor(b.h / 0.65) }, (_, row) => (
-            <mesh key={row} position={[0, -b.h / 2 + 0.45 + row * 0.65, 0.84]}>
-              <planeGeometry args={[0.22, 0.28]} />
-              <meshBasicMaterial color={(i + row) % 5 === 0 ? '#d9a875' : '#7b9ba8'} transparent opacity={(i + row) % 5 === 0 ? 0.8 : 0.22} />
-            </mesh>
-          ))}
-        </group>
-      ))}
-      <mesh position={[0, 0.012, 2]} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[18, 30]} />
-        <meshStandardMaterial color="#263641" roughness={0.16} metalness={0.48} />
-      </mesh>
-      <RainField />
-      <ambientLight intensity={0.55} color="#9ab4c8" />
-      <directionalLight position={[-5, 9, 4]} intensity={1.4} color="#c2d5e0" />
-      <pointLight position={[5, 5, -8]} intensity={26} distance={20} color="#dca879" />
-    </group>
-  );
-}
-
-function RoomShot() {
-  const livePosition = useRef(new Vector3(1.78, 0.55, 2.05));
-  const anim = useRef('sleeping');
-  const speed = useRef(0);
-  const yaw = useRef(-2.47);
-  const shotStartedAt = useRef<number | null>(null);
-
-  useFrame(({ clock }) => {
-    if (shotStartedAt.current === null) shotStartedAt.current = clock.elapsedTime;
-    const localTime = clock.elapsedTime - shotStartedAt.current;
-    // The room beat has an actual character action: sleep holds through the
-    // establishing move, then the existing authored sitting clip begins.
-    anim.current = localTime < 3.05 ? 'sleeping' : 'sitting';
-    speed.current = 0;
-  });
-
-  return (
-    <group>
-      <color attach="background" args={['#080c12']} />
-      <fog attach="fog" args={['#101923', 9, 22]} />
-      <VolodkaRoomVisual livePlayerPositionRef={livePosition} />
-      <group position={[1.78, 0.55, 2.05]}>
-        <CesiumPlayerModel
-          modelScale={1}
-          karmaGlow="#8bb6c7"
-          currentAnimRef={anim}
-          currentHSpeedRef={speed}
-          rotationRef={yaw}
-        />
-      </group>
-      <ambientLight intensity={0.34} color="#a6b6c4" />
-      <directionalLight position={[-3, 5, 3]} intensity={0.62} color="#9fb4c5" />
-      <pointLight position={[0.2, 1.7, -1.2]} intensity={2.2} distance={6} color="#66d8bd" />
-      <pointLight position={[-2.2, 1.9, 2.4]} intensity={1.15} distance={5} color="#d49b69" />
+      <StreetVisual sceneId="street_night" />
+      <ambientLight intensity={0.42} color="#9ab4c8" />
+      <directionalLight position={[-5, 9, 4]} intensity={1.1} color="#c2d5e0" />
     </group>
   );
 }
@@ -218,32 +123,9 @@ function CorridorShot() {
     <group>
       <color attach="background" args={['#111018']} />
       <fog attach="fog" args={['#17151d', 7, 22]} />
-      <mesh rotation-x={-Math.PI / 2} position={[0, -0.03, 0]}>
-        <planeGeometry args={[7, 18]} />
-        <meshStandardMaterial color="#29252b" roughness={0.86} />
-      </mesh>
-      {[-3.4, 3.4].map((x) => (
-        <mesh key={x} position={[x, 1.5, -2]}>
-          <boxGeometry args={[0.16, 3, 14]} />
-          <meshStandardMaterial color="#332e35" roughness={0.95} />
-        </mesh>
-      ))}
-      <mesh position={[0, 1.5, -9]}>
-        <boxGeometry args={[7, 3, 0.18]} />
-        <meshStandardMaterial color="#201c24" />
-      </mesh>
-      <mesh position={[0, 1.42, -8.88]}>
-        <boxGeometry args={[1.45, 2.55, 0.06]} />
-        <meshStandardMaterial color="#493a35" roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 2.78, -2]}>
-        <boxGeometry args={[0.75, 0.05, 0.4]} />
-        <meshStandardMaterial color="#d4ae7b" emissive="#d4ae7b" emissiveIntensity={1.8} />
-      </mesh>
-      <pointLight position={[0, 2.55, -2]} intensity={4.5} distance={8} color="#d7a96d" />
-      <pointLight position={[0, 1.5, -8]} intensity={0.5} distance={5} color="#9a91a8" />
-      <ambientLight intensity={0.28} />
-      <RainField />
+      <VolodkaCorridorVisual />
+      <ambientLight intensity={0.34} color="#c2b5a8" />
+      <pointLight position={[0, 2.55, -2]} intensity={2.2} distance={8} color="#d7a96d" />
     </group>
   );
 }
