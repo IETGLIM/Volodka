@@ -63,7 +63,7 @@ export function CinematicTimelineRunner() {
   const stateRef = useRef<CinematicTimelineState | null>(null);
   const timelineIdRef = useRef<string | null>(null);
   const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const introWakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const introWakeTimerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
   const prologueTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prologueUnsubRef = useRef<(() => void) | null>(null);
   const prologueStoryOpenedRef = useRef(false);
