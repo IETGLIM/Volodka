@@ -231,8 +231,19 @@ function CesiumPlayerModelInner({
         );
       }
 
-      // Session 13 (ramp-tame): torso twist multiplier 0.35 (was 0.68 → 18° twist).
-      bodyGroup.rotation.y = MathUtils.lerp(bodyGroup.rotation.y || 0, shoulderRoll * 0.35, 0.25);
+      // Locomotion sway is a fallback layer, not an unconditional write.
+      // The previous unconditional assignment ran AFTER cinematicTorso above,
+      // overwriting its Y rotation every frame. That made authored wake-up
+      // turns/leans partly disappear even though the timeline supplied them.
+      // Keep the procedural gait twist only when no cinematic torso pose owns
+      // this channel; the cinematic value is already eased in the block above.
+      if (!cinematicTorso) {
+        bodyGroup.rotation.y = MathUtils.lerp(
+          bodyGroup.rotation.y || 0,
+          shoulderRoll * 0.35,
+          0.25,
+        );
+      }
 
       // Head lean forward + slight bob on sprint (very filmic "looking into the run")
       const head = bodyGroup.getObjectByName?.('mixamorigHead') || bodyGroup.getObjectByName?.('Head') || bodyGroup.children.find(c => c.name.toLowerCase().includes('head'));
