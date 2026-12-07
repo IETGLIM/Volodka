@@ -3,6 +3,8 @@ import { loadSceneExploreHubs } from '@/data/narrative/narrativePackRegistry';
 import { getCutsceneForNode } from '@/data/cutscenes';
 import { eventBus } from '@/engine/EventBus';
 import { dispatchGameAction } from '@/engine/GameActionDispatcher';
+import { getInteractionSession, isInteractionLocked } from '@/engine/interaction/interactionSession';
+import { resolvePlayerMovementLockContract } from '@/engine/player/playerLocomotionGate';
 import { openLinkedStory, tryOpenDialogue } from '@/engine/interaction/narrativeOpenHelpers';
 import {
   getPlayerRigidBody,
@@ -24,6 +26,7 @@ import {
 import type { SceneId } from '@/shared/types/game';
 import { getCombatState, getRngState } from '@/engine/CombatSystem';
 import { getPlayerMovementMode } from '@/engine/player/playerMovementMode';
+import { getGameSnapshot } from '@/engine/StateDispatcher';
 import { getFrameProfilerSnapshot as getFrameProfilerSnapshotE2E } from '@/engine/frame';
 import { sharedVirtualControlsRef, areSharedVirtualControlsWritable } from '@/engine/VirtualControlsState';
 import { joystickStore } from '@/hooks/useVirtualJoystick';
@@ -557,10 +560,25 @@ export function registerVolodkaE2EBridge(): void {
       return getFrameProfilerSnapshotE2E();
     },
     getInputDiagnostics() {
+      const game = getGameSnapshot();
+      const interaction = getInteractionSession();
+      const movementLock = resolvePlayerMovementLockContract(game);
       return {
         controlsWritable: areSharedVirtualControlsWritable(),
         virtualControls: { ...sharedVirtualControlsRef.current },
         joystick: { ...joystickStore.getState() },
+        gamePhase: game.mode,
+        showStoryOverlay: game.showStoryOverlay,
+        currentNodeId: game.currentNodeId,
+        diegeticNarrative: game.diegeticNarrative,
+        activeCutsceneId: game.activeCutsceneId,
+        interactionState: interaction.state,
+        interactionLocked: isInteractionLocked(),
+        interactionTargetNpcId: interaction.targetNpcId,
+        movementLockReasons: [
+          ...movementLock.reasons,
+          ...(isInteractionLocked() ? ['interaction_lock'] : []),
+        ],
       };
     },
     armDevTools() {
