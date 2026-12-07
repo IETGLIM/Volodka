@@ -261,12 +261,10 @@ function runTicks(
     }
 
     const tickStartMs = trackTiming ? performance.now() : 0;
-    let tickFailed = false;
     try {
       tick.callback(ctx);
       tick.consecutiveFailures = 0;
     } catch (error) {
-      tickFailed = true;
       tick.consecutiveFailures += 1;
       if (tick.consecutiveFailures === 1) {
         try {
@@ -311,9 +309,6 @@ function runTicks(
       }
     }
 
-    // Keep the local flag explicit: a failed tick still consumes frame budget,
-    // but does not prevent subsequent systems from running.
-    void tickFailed;
   }
 
   if (softSkip && !trackTiming) {
