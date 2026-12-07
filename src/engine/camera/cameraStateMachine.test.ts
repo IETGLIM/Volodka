@@ -4,9 +4,11 @@ import {
   reduceCameraState,
   initialCameraState,
   cleanupInFlightCameraTransitions,
+  applyExplorationSnap,
   type CameraRuntimeRefs,
   type CameraState,
 } from './cameraStateMachine';
+import { sharedCameraYawRef } from '@/engine/PlayerRotationState';
 import { createCutsceneController, createSceneTransitionState, startSceneTransition } from './cinematicCamera';
 
 describe('cameraStateMachine', () => {
@@ -58,6 +60,37 @@ describe('cameraStateMachine', () => {
     const to = new THREE.Vector3(1, 2, 3);
     state = reduceCameraState(state, { type: 'scene_transition_start', from, to });
     expect(state.mode).toBe('transition');
+  });
+
+  it('recenter override replaces a stale cinematic player yaw before locomotion resumes', () => {
+    const previousSharedYaw = sharedCameraYawRef.current;
+    const runtime = {
+      livePlayerRotation: { current: Math.PI },
+      livePlayerPosition: { current: new THREE.Vector3(0, 0, -1.15) },
+      orbit: {
+        yaw: { current: 0 },
+        pitch: { current: 0 },
+        distance: { current: 0 },
+        interactionDistance: { current: 0 },
+        currentSceneFov: { current: 0 },
+        initialized: { current: true },
+      },
+      subsystems: {
+        spring: { current: null },
+      },
+    } as unknown as CameraRuntimeRefs;
+
+    try {
+      applyExplorationSnap(runtime, 'volodka_room', undefined, false, false, false, 0);
+
+      expect(runtime.livePlayerRotation.current).toBe(0);
+      // Third-person orbit is behind a player facing +Z, so forward input
+      // resolves toward the room door rather than back toward the desk.
+      expect(runtime.orbit.yaw.current).toBeCloseTo(Math.PI);
+      expect(sharedCameraYawRef.current).toBeCloseTo(Math.PI);
+    } finally {
+      sharedCameraYawRef.current = previousSharedYaw;
+    }
   });
 
   it('cleanupInFlightCameraTransitions cancels active scene transition', () => {
