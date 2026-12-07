@@ -43,7 +43,7 @@ import {
   WALL_BUMP_COOLDOWN,
 } from '@/engine/player/playerConstants';
 import { lerpAngle, enforceFloor, clampHorizontalDisplacement } from '@/engine/player/playerMath';
-import { sharedPlayerCrouchRef, sharedPlayerBlockRef } from '@/engine/PlayerRotationState';
+import { sharedPlayerCrouchRef, sharedPlayerBlockRef, sharedCameraYawRef, sharedCameraFirstPersonRef } from '@/engine/PlayerRotationState';
 import { isSprintAllowedByStamina, tickPlayerStamina } from '@/engine/player/playerStamina';
 import { eventBus } from '@/engine/EventBus';
 import {
@@ -192,10 +192,18 @@ export function runMainPlayerMovement(deps: PlayerMovementDeps): boolean {
   const up = deps.tempUp.current;
   const moveDir = deps.tempMoveDir.current;
 
-  tickState.camera.getWorldDirection(camFwd);
-  camFwd.y = 0;
-  if (camFwd.length() > 0.001) camFwd.normalize();
-  else camFwd.set(0, 0, -1);
+  // Locomotion must use the player's orbit heading, not the rendered camera
+  // quaternion. The rendered camera includes spring lag, look-ahead and
+  // cinematic offsets; feeding that direction back into movement makes the
+  // controls drift as the camera catches up with the player.
+  // Third-person yaw points from the player toward the camera, so forward is
+  // the opposite vector. First-person yaw is the actual view direction.
+  const cameraForwardSign = sharedCameraFirstPersonRef.current ? 1 : -1;
+  camFwd.set(
+    Math.sin(sharedCameraYawRef.current) * cameraForwardSign,
+    0,
+    Math.cos(sharedCameraYawRef.current) * cameraForwardSign,
+  );
   camRight.crossVectors(camFwd, up).normalize();
 
   const keys = deps.controls.getKeys();
