@@ -62,9 +62,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
   }, [phase]);
 
   const titleSubtitle = useMemo(() => {
-    const now = new Date();
-    const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    return `Комната 3×4. ${time}. Кофе холодный. Снаружи — дождь.`;
+    return `Комната 3×4. 06:47. Кофе остыл. За окном — дождь.`;
   }, []);
 
   return (
