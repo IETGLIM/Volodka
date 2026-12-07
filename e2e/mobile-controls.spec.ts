@@ -1,0 +1,101 @@
+import { expect, test } from '@playwright/test';
+import {
+  advancePastAct1WakePrologue,
+  e2eBridge,
+  startNewGameFromMenu,
+  waitForExplorationInputReady,
+  waitForMenuReady,
+} from './helpers';
+
+type TouchPoint = {
+  id: number;
+  x: number;
+  y: number;
+  radiusX: number;
+  radiusY: number;
+  force: number;
+};
+
+function touchPoint(id: number, x: number, y: number): TouchPoint {
+  return { id, x, y, radiusX: 4, radiusY: 4, force: 1 };
+}
+
+test.describe('Mobile portrait controls', () => {
+  test('left-thumb movement and right-thumb camera look work simultaneously', async ({ page, context }) => {
+    test.setTimeout(180_000);
+    await waitForMenuReady(page);
+    await startNewGameFromMenu(page);
+    await advancePastAct1WakePrologue(page);
+    await waitForExplorationInputReady(page);
+
+    const joystick = page.getByTestId('virtual-joystick');
+    await expect(joystick).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('mobile-action-buttons')).toBeVisible();
+
+    const joystickBox = await joystick.boundingBox();
+    const canvasBox = await page.locator('canvas[data-engine]').boundingBox();
+    expect(joystickBox).toBeTruthy();
+    expect(canvasBox).toBeTruthy();
+
+    const leftX = joystickBox!.x + joystickBox!.width / 2;
+    const leftY = joystickBox!.y + joystickBox!.height / 2;
+    const rightX = canvasBox!.x + canvasBox!.width * 0.76;
+    const rightY = canvasBox!.y + canvasBox!.height * 0.46;
+
+    const beforePosition = await e2eBridge.getPlayerPosition(page);
+    const beforeHeading = await page.evaluate(() => window.__volodka_e2e?.getCameraHeading?.());
+    expect(beforeHeading).toBeTruthy();
+
+    const cdp = await context.newCDPSession(page);
+    try {
+      // First finger owns the fixed left joystick.
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [touchPoint(1, leftX, leftY)],
+      });
+      await page.waitForTimeout(100);
+
+      // Second finger lands on the canvas right half and owns camera look.
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [
+          touchPoint(1, leftX, leftY),
+          touchPoint(2, rightX, rightY),
+        ],
+      });
+      await page.waitForTimeout(100);
+
+      // Move both fingers in the same frame: left joystick drives KCC,
+      // right finger changes orbit yaw. This catches accidental gesture theft.
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [
+          touchPoint(1, leftX + 28, leftY - 58),
+          touchPoint(2, rightX + 72, rightY + 8),
+        ],
+      });
+      await page.waitForTimeout(1_100);
+    } finally {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await cdp.detach();
+    }
+
+    await page.waitForTimeout(350);
+    const afterPosition = await e2eBridge.getPlayerPosition(page);
+    const afterHeading = await page.evaluate(() => window.__volodka_e2e?.getCameraHeading?.());
+
+    const movedDistance = Math.hypot(
+      afterPosition.x - beforePosition.x,
+      afterPosition.z - beforePosition.z,
+    );
+    const yawDelta = Math.abs(
+      Math.atan2(
+        Math.sin((afterHeading?.yaw ?? 0) - beforeHeading!.yaw),
+        Math.cos((afterHeading?.yaw ?? 0) - beforeHeading!.yaw),
+      ),
+    );
+
+    expect(movedDistance, 'Left touch must move the player through the live KCC path').toBeGreaterThan(0.12);
+    expect(yawDelta, 'Right touch must rotate the live camera orbit').toBeGreaterThan(0.08);
+  });
+});
