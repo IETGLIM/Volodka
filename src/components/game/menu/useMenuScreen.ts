@@ -56,32 +56,9 @@ export function useMenuScreen({ loadGame, resetGame, musicEnabled, toggleMusic }
     (skipPrologue = false) => {
       if (isFadingOut) return;
       setIsFadingOut(true);
-      // FIX S15-MUSIC: явно резюмим AudioContext на user gesture — Chrome требует
-      // иначе ambientEngine и AudioEngine остаются suspended и музыка отсутствует
-      try {
-         
-        const mod = (window as any).__VOLODKA_AUDIO_CTX__ as { resume?: () => void } | undefined;
-        mod?.resume?.();
-      } catch {}
-      // Sync SFX on the gesture (cheap) — keep the click responsive.
+      // One confirm cue. SharedAudioContext owns the first-gesture unlock;
+      // duplicating a second deferred play here caused the menu cue to stack.
       safePlayMenuSfx(audioEngine.playSfx.bind(audioEngine), 'confirm');
-      // Defer the heavy dynamic imports + AudioContext resume to a microtask so
-      // they don't block the pointer event's INP. The browser can paint the
-      // fade-out immediately, then we resume audio + preload chunks off the
-      // critical interaction path.
-      queueMicrotask(() => {
-        try {
-          import('@/engine/SharedAudioContext').then(({ getSharedAudioContext, whenAudioReady }) => {
-            const ctx = getSharedAudioContext();
-            ctx?.resume?.();
-            whenAudioReady(() => {
-              import('@/engine/audio/AudioEngine').then(({ audioEngine }) => {
-                audioEngine.playSfx('confirm');
-              });
-            });
-          });
-        } catch {}
-      });
 
       window.setTimeout(() => {
         setIsFadingOut(false);
