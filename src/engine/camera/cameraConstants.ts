@@ -45,10 +45,11 @@ export const CAMERA_LAG_FACTOR = 0.08;
 /** Camera rotation inertia decay (higher = faster stop). */
 export const CAMERA_INERTIA_DECAY = 5.5;
 /** Camera rotation inertia gain (how much velocity builds per mouse delta).
- *  FIX v4.48.15: 0.6 → 0.35 — репорт «камера работает странно в связке с
- *  управлением»: после отпускания ЛКМ камера продолжала доворачивать заметно
- *  дольше, чем ожидал игрок (инерция вместо остановки). */
-export const CAMERA_INERTIA_GAIN = 0.35;
+ *  Keep the release tail subtle: the rAF integrator applies velocity at a
+ *  60 Hz reference rate, so larger gains multiply the drag distance several
+ *  times after release and make the camera feel uncontrolled.
+ */
+export const CAMERA_INERTIA_GAIN = 0.015;
 export const LOOK_HEIGHT = 1.32;
 export const WALL_MARGIN = 0.25;
 
@@ -152,10 +153,9 @@ export function getSceneSpecificFov(sceneId: SceneId): number {
   return Math.min(82, baseFov + (viewport.isPortrait ? 7 : viewport.isCompact ? 3 : 1.5));
 }
 
-/** Camera drag sensitivity tuned for touch screens, especially compact portrait phones. */
+/** Touch drag uses near 1:1 orbit sensitivity to keep short phone swipes precise. */
 export function getTouchCameraSensitivityScale(): number {
   const viewport = getViewportCameraProfile();
   if (!viewport.isTouch) return 1.5;
-  if (viewport.isPortrait && viewport.isCompact) return 1.8;
-  return viewport.isPortrait ? 1.65 : 1.5;
+  return 1.0;
 }
