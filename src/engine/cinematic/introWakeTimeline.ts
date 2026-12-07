@@ -36,6 +36,10 @@ function wpToData(wp: (typeof WAKEUP_CAMERA_WAYPOINTS)[number]): CameraWaypointD
   };
 }
 
+function holdAt(index: number) {
+  return { mode: 'hold' as const, at: wpToData(WAKEUP_CAMERA_WAYPOINTS[index]) };
+}
+
 const walkFacing = facingYBetween(STAND_POSITION, DESK_POSITION);
 const sitFacing = facingYBetween(DESK_POSITION, CHAIR_POSITION);
 
@@ -60,16 +64,7 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
           { t: 1, position: vec3(BED_POSITION), rotation: [0, 0, 0], facingY: facingYBetween(BED_POSITION, WAKEUP_CAMERA_WAYPOINTS[0].position), headRotation: [-0.04, 0.06, 0] },
         ],
       },
-      camera: {
-        mode: 'waypoint',
-        from: {
-          position: [WAKEUP_CAMERA_START.position.x, WAKEUP_CAMERA_START.position.y, WAKEUP_CAMERA_START.position.z],
-          lookAt: [WAKEUP_CAMERA_START.lookAt.x, WAKEUP_CAMERA_START.lookAt.y, WAKEUP_CAMERA_START.lookAt.z],
-          fov: WAKEUP_CAMERA_START.fov,
-          duration: 0,
-        },
-        to: wpToData(WAKEUP_CAMERA_WAYPOINTS[0]),
-      },
+      camera: holdAt(0),
       audioCue: 'notify',
     },
     {
@@ -107,7 +102,7 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
           { t: 1, position: vec3(BED_FLOOR_SPOT), rotation: [0, 0, 0], facingY: Math.PI * 0.8, headRotation: [0, -0.35, 0] },
         ],
       },
-      camera: { mode: 'waypoint', to: wpToData(WAKEUP_CAMERA_WAYPOINTS[2]) },
+      camera: holdAt(2),
     },
     {
       id: 'standing',
@@ -154,7 +149,7 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
           { t: 1, position: vec3(CHAIR_POSITION), facingY: sitFacing },
         ],
       },
-      camera: { mode: 'waypoint', to: wpToData(WAKEUP_CAMERA_WAYPOINTS[5]) },
+      camera: holdAt(5),
       audioCue: 'ui_open',
     },
     {
