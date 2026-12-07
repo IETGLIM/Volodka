@@ -115,10 +115,9 @@ const PRESENTATION_DUCK_GAIN: Record<PresentationDuckProfile, number> = {
  * 0.15–0.22 × 0.8 (−17…−13 дБ) — в 20–30 раз громче по амплитуде.
  * Итог для игрока: «музыка отсутствует» — слышны только SFX.
  *
- * Фикс: (а) padGain взводится ramp 0→1 за 2 с (атаки голосов и мастер-фейд
- * той же длительности дают плавный вход); (б) makeup-усиление шины ×6
- * (+15.6 дБ) в обоих местах расчёта effectiveGain; (в) лимитер перед
- * destination (threshold −6 дБ, ratio 12) — сумма слоёв не клиппует. */
+ * Фикс: (а) padGain взводится ramp 0→1 за 2 с; (б) единый makeup-gain
+ * применяется к мастер-шине и регулятору громкости; (в) лимитер перед
+ * destination удерживает суммарные пики при сложении инструментов. */
 
 /** Makeup-усиление музыкальной шины (линейно; ×30 ≈ +29.5 дБ).
  *
@@ -779,12 +778,10 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     masterGain: 0.035,
   },
   volodka_corridor: {
-    // D1 (S12-D): natural_minor + D3 root matches street_night — the corridor
-    // is the sonic bridge between volodka_room (C-minor pentatonic) and the
-    // noir street bed (D natural minor). Was SCALES.major (Bb) which created
-    // mood whiplash against the noir_street musicMood label + brighter than
-    // either neighbor. masterGain nudged 0.025→0.022 so the transitional
-    // corridor bed never outweighs the destination room/street beds.
+    // D1 (S12-D): the corridor keeps D as its tonal center but shifts to D natural
+    // minor, creating a deliberate darker modal handoff from the room's D major
+    // folk bed toward the noir street score. Its quieter master gain keeps the
+    // transitional corridor bed behind both destination scenes.
     scale: SCALES.natural_minor,
     rootMidi: 50, // D3 — same key as street_night
     padType: 'triangle',
@@ -1139,8 +1136,7 @@ class MusicEngine {
     if (this.ctx) {
       this.masterGainNode = this.ctx.createGain();
       this.masterGainNode.gain.value = 0; // Start silent, fade in
-      // v4.38.0: лимитер музыкальной шины — makeup ×6 и сумма слоёв
-      // (пэд + бас + мелодия) не должны клипповать на пиках.
+      // Лимитер музыкальной шины контролирует сумму всех инструментов.
       try {
         this.busLimiter = this.ctx.createDynamicsCompressor();
         this.busLimiter.threshold.value = -6;
@@ -2530,7 +2526,7 @@ class MusicEngine {
     if (!this.masterGainNode || !this.ctx) return;
 
     const duckMul = PRESENTATION_DUCK_GAIN[this.presentationDuckProfile] * this.cinematicTimelineDuckFactor;
-    // v4.38.0: makeup ×6 — согласовано с fade-in в startMusicForScene.
+    // Та же формула, что и при старте: регулятор не меняет относительный баланс слоёв.
     const effectiveGain = (this.currentConfig?.masterGain ?? 0.04) * MUSIC_BUS_MAKEUP_GAIN * this.musicVolume * duckMul;
     const now = this.ctx.currentTime;
     const safeRamp = Number.isFinite(rampSec) && rampSec > 0 ? rampSec : 0.45;
