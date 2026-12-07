@@ -50,6 +50,8 @@ export class SceneAudioController {
   private ambientContext: AmbientPlayContext = {};
   private storyAudio: HTMLAudioElement | null = null;
   private storyAudioFile: string | null = null;
+  /** Current application phase; prevents scene beds from overriding the menu. */
+  private currentPhase: GamePhase | null = null;
 
   init(): void {
     this.session.begin();
@@ -105,6 +107,7 @@ export class SceneAudioController {
     narrativeKind: NarrativeKind | null = null,
   ): void {
     if (!this.guard()) return;
+    this.currentPhase = phase;
     if (ambientContext) {
       this.ambientContext = ambientContext;
     }
@@ -138,6 +141,9 @@ export class SceneAudioController {
 
   onSceneEnter(sceneId: SceneId, timeOfDay: number, ambientContext?: AmbientPlayContext): void {
     if (!this.guard()) return;
+    // The store keeps the initial gameplay scene selected behind the menu.
+    // A scene:enter event during menu must never replace the menu soundtrack.
+    if (this.currentPhase === 'menu') return;
     if (ambientContext) {
       this.ambientContext = ambientContext;
     }
