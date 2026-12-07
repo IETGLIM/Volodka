@@ -96,18 +96,18 @@ export async function advancePastAct1WakePrologue(page: Page) {
     name: /Осмотреться по сторонам|Подняться и осмотреться/i,
   });
 
+  const startSpeaker = page.locator('#story-speaker-start, #diegetic-speaker-start');
   const deadline = Date.now() + 90_000;
   while (Date.now() < deadline) {
     const hudVisible = await gameHud.isVisible().catch(() => false);
     const hubOpen = await hubDialog.isVisible().catch(() => false);
     const diegeticOpen = await diegeticHud.isVisible().catch(() => false);
-    if (hudVisible && !hubOpen && !diegeticOpen) return;
+    const startBeatOpen = await startSpeaker.isVisible().catch(() => false);
+    if (hudVisible && !hubOpen && !diegeticOpen && !startBeatOpen) return;
 
     await dismissTitleCardIfPresent(page);
     await dismissLevelUpAndQuestOverlays(page);
     await dismissFirstReadingBeats(page);
-
-    const startSpeaker = page.locator('#story-speaker-start, #diegetic-speaker-start');
     if (
       await startSpeaker.isVisible({ timeout: 400 }).catch(() => false)
       || hubOpen
@@ -369,10 +369,15 @@ export async function waitForExplorationInputReady(page: Page) {
 
   const startSpeaker = page.locator('#story-speaker-start, #diegetic-speaker-start');
   if (await startSpeaker.isVisible({ timeout: 500 }).catch(() => false)) {
-    await skipStoryTypewriter(page);
     const exploreChoice = page.getByRole('button', {
       name: /Осмотреться по сторонам|Подняться и осмотреться/i,
     });
+    await waitForStoryChoices(
+      page,
+      /Осмотреться по сторонам|Подняться и осмотреться/i,
+      30_000,
+    );
+    await skipStoryTypewriter(page);
     await expect(exploreChoice).toBeVisible({ timeout: 5000 });
     await exploreChoice.click({ force: true });
     await page.waitForTimeout(800);
