@@ -12,7 +12,6 @@ export const PROLOGUE_PERFECTION = {
   // посимвольный typewriter игнорировал это значение и тянул ~34с,
   // репорт: «экран очень долгий и бесполезный»).
   bootTotalTargetMs: 2400,
-  filmDurationMs: 17200,
   // Retained for the legacy breath component; the film path no longer uses them.
   breathDurationMs: 1500,
   eyeOpenDurationMs: 1400,
