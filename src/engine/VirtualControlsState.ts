@@ -99,6 +99,17 @@ export function setSharedVirtualControlsWritable(next: boolean): void {
 }
 
 /**
+ * Reconcile the module-level input gate with the currently mounted player's
+ * authoritative lock snapshot. The gate outlives player components; a lock
+ * can close it just before a scene/player remount, leaving the new instance's
+ * local prev-lock ref at false. Always syncing the unlocked state is therefore
+ * required — a local false→true edge is not sufficient across remounts.
+ */
+export function syncSharedVirtualControlsWritable(isLocomotionLocked: boolean): void {
+  setSharedVirtualControlsWritable(!isLocomotionLocked);
+}
+
+/**
  * WoW-style both-mouse-buttons → forward.
  * Returns updated ownership; no-ops (and clears ownership) while write gate is closed.
  */
