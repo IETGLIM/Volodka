@@ -180,6 +180,17 @@ function RoomShot() {
   const anim = useRef('sleeping');
   const speed = useRef(0);
   const yaw = useRef(-2.47);
+  const shotStartedAt = useRef<number | null>(null);
+
+  useFrame(({ clock }) => {
+    if (shotStartedAt.current === null) shotStartedAt.current = clock.elapsedTime;
+    const localTime = clock.elapsedTime - shotStartedAt.current;
+    // The room beat has an actual character action: sleep holds through the
+    // establishing move, then the existing authored sitting clip begins.
+    anim.current = localTime < 3.05 ? 'sleeping' : 'sitting';
+    speed.current = 0;
+  });
+
   return (
     <group>
       <color attach="background" args={['#080c12']} />
