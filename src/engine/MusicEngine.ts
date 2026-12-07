@@ -1454,7 +1454,7 @@ class MusicEngine {
     this.currentConfig = config;
     this.guitarStep = 0;
     this.guitarSeed = this.seedFromScene(sceneId);
-    this.guitarPatternIndex = this.guitarSeed % 2;
+    this.guitarPatternIndex = this.guitarSeed % 4;
     this.createGuitarBus(config, ctx.currentTime);
     // v4.47.0: старт со случайной прогрессии из пула — с первой же смены
     // аккорды идут гармоническим ходом, а не блужданием
