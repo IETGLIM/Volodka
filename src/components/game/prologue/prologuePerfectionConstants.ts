@@ -12,9 +12,8 @@ export const PROLOGUE_PERFECTION = {
   // посимвольный typewriter игнорировал это значение и тянул ~34с,
   // репорт: «экран очень долгий и бесполезный»).
   bootTotalTargetMs: 2400,
-  breathDurationMs: 1500,
-  eyeOpenDurationMs: 1400,
-  titleCardDurationMs: 1900,
+  filmDurationMs: 17200,
+  titleCardDurationMs: 2800,
 
   innerMonologue: [
     'Система загружается... Память фрагментирована на 37%.',
@@ -35,4 +34,4 @@ export const PROLOGUE_PERFECTION = {
   scanlineOpacity: 0.04,
 } as const;
 
-export type ProloguePhase = 'boot' | 'breath' | 'eyeOpen' | 'title' | 'handoff';
+export type ProloguePhase = 'boot' | 'film' | 'breath' | 'eyeOpen' | 'title' | 'handoff';
