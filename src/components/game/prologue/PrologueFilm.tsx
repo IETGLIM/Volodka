@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { PROLOGUE_PERFECTION } from './prologuePerfectionConstants';
 
 type FilmScene = {
   id: string;
@@ -128,14 +129,15 @@ function SceneArtwork({ sceneId }: { sceneId: string }) {
 export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => void; reducedMotion: boolean }) {
   const [sceneIndex, setSceneIndex] = useState(0);
   const scene = SCENES[sceneIndex];
+  const shotDurationMs = reducedMotion ? 1800 : PROLOGUE_PERFECTION.filmDurationMs / SCENES.length;
 
   useEffect(() => {
     const timer = setTimeout(() => {
       if (sceneIndex >= SCENES.length - 1) onComplete();
       else setSceneIndex((index) => index + 1);
-    }, reducedMotion ? 1800 : 4300);
+    }, shotDurationMs);
     return () => clearTimeout(timer);
-  }, [sceneIndex, reducedMotion, onComplete]);
+  }, [sceneIndex, shotDurationMs, onComplete]);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#05080d]" aria-label="Кинематографический пролог Volodka">
@@ -152,7 +154,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
             className="absolute inset-0"
             initial={{ scale: 1.08, x: reducedMotion ? 0 : 12 }}
             animate={{ scale: reducedMotion ? 1 : 1.18, x: 0 }}
-            transition={{ duration: reducedMotion ? 1.8 : 4.6, ease: 'linear' }}
+            transition={{ duration: shotDurationMs / 1000, ease: 'linear' }}
           >
             <SceneArtwork sceneId={scene.id} />
           </motion.div>
@@ -172,7 +174,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         </motion.div>
       </AnimatePresence>
       <div className="absolute bottom-[8%] left-[8%] right-[8%] h-px bg-white/15">
-        <motion.div className="h-full origin-left" style={{ backgroundColor: scene.accent }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: reducedMotion ? 1.8 : 4.3, ease: 'linear' }} key={scene.id} />
+        <motion.div className="h-full origin-left" style={{ backgroundColor: scene.accent }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: shotDurationMs / 1000, ease: 'linear' }} key={scene.id} />
       </div>
       <div className="absolute inset-x-0 top-0 h-[12%] bg-gradient-to-b from-black/70 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-[18%] bg-gradient-to-t from-black/80 to-transparent" />
