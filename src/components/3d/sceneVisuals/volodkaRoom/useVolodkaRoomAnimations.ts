@@ -10,6 +10,7 @@ export interface VolodkaRoomAnimationRefs {
   ledTimeRef: React.MutableRefObject<number>;
   terminalTexRef: React.MutableRefObject<CanvasTexture | null>;
   zabbixAlertRef: React.RefObject<MeshStandardMaterial | null>;
+  neuroHologramMaterialRef: React.RefObject<MeshStandardMaterial | null>;
   roomDoorRef: React.RefObject<Group | null>;
   bedBlanketRef: React.RefObject<Group | null>;
   bedBlanketMeshRef: React.RefObject<Mesh | null>;
@@ -176,6 +177,20 @@ export function useVolodkaRoomAnimations(refs: VolodkaRoomAnimationRefs): void {
     if (refs.zabbixAlertRef.current) {
       const blink = (refs.ledTimeRef.current * 1.5) % 1;
       refs.zabbixAlertRef.current.emissiveIntensity = blink < 0.5 ? 3.2 : 0.4;
+    }
+
+    // The low-power NeuroSintez projection breathes unevenly and occasionally
+    // drops a scan band. The two-second clock wraps on exact phase boundaries,
+    // so the material never pops when a long-running room scene loops.
+    if (refs.neuroHologramMaterialRef.current) {
+      const t = refs.ledTimeRef.current;
+      const slowPulse = Math.sin(t * Math.PI);
+      const microPulse = Math.sin(t * Math.PI * 3 + 0.7);
+      const dropout = MathUtils.smoothstep(Math.sin(t * Math.PI * 7 + 1.1), 0.94, 0.995);
+      refs.neuroHologramMaterialRef.current.opacity =
+        0.58 * (0.93 + slowPulse * 0.07) * (1 - dropout * 0.55);
+      refs.neuroHologramMaterialRef.current.emissiveIntensity =
+        0.42 + microPulse * 0.08 - dropout * 0.26;
     }
 
     const states = useGameStore.getState().interactiveObjectStates;
