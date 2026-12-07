@@ -41,6 +41,29 @@ const SCENES: FilmScene[] = [
   },
 ];
 
+
+function RainAtmosphere({ sceneId }: { sceneId: string }) {
+  if (sceneId !== 'city' && sceneId !== 'room') return null;
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
+      {Array.from({ length: 42 }, (_, i) => {
+        const left = (i * 37.7) % 100;
+        const delay = (i * 0.173) % 2.8;
+        const duration = 1.1 + ((i * 13) % 10) / 10;
+        return (
+          <motion.span
+            key={i}
+            className="absolute top-[-18%] w-px h-10 bg-gradient-to-b from-transparent via-slate-200/30 to-transparent"
+            style={{ left: String(left) + '%', opacity: 0.16 + (i % 4) * 0.035 }}
+            animate={{ y: ['0vh', '125vh'], x: [0, -28] }}
+            transition={{ duration, delay, repeat: Infinity, ease: 'linear' }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 function SceneArtwork({ sceneId }: { sceneId: string }) {
   if (sceneId === 'city') {
     return (
@@ -57,6 +80,9 @@ function SceneArtwork({ sceneId }: { sceneId: string }) {
         {Array.from({ length: 34 }, (_, i) => <rect key={i} x={(i * 83) % 1160 + 10} y={250 + (i % 5) * 35} width="12" height="23" fill={i % 4 === 0 ? '#e5b47e' : '#9ac2ce'} opacity={i % 4 === 0 ? '.72' : '.22'} />)}
         {Array.from({ length: 22 }, (_, i) => <path key={i} d={`M${(i * 61) % 1200} ${80 + (i % 4) * 20} l-24 110`} stroke="#b9d4df" strokeOpacity=".22" strokeWidth="2" />)}
         <path d="M0 560 Q300 520 600 570 T1200 545" stroke="#9bbac6" strokeOpacity=".2" strokeWidth="3" fill="none" />
+        <path d="M0 430 L1200 390" stroke="#9bbac6" strokeOpacity=".12" strokeWidth="2" />
+        <path d="M70 470 H310 L355 482 H40Z M880 455 H1120 L1160 466 H850Z" fill="#e6b987" opacity=".12" />
+        <path d="M0 600 Q220 565 420 605 T850 600 T1200 590" stroke="#c2d8df" strokeOpacity=".12" strokeWidth="7" fill="none" />
       </svg>
     );
   }
@@ -82,6 +108,12 @@ function SceneArtwork({ sceneId }: { sceneId: string }) {
         <path d="M0 570 Q260 510 500 590 T1200 560 V680 H0Z" fill="#080b10" />
         <path d="M140 525 Q220 480 340 530 L390 600 H100Z" fill="#111820" />
         <path d="M190 505 Q245 470 305 515 L330 555 H170Z" fill="#65717a" opacity=".28" />
+        <path d="M115 535 Q185 485 275 520 L350 585 H80Z" fill="#10151d" stroke="#69717b" strokeOpacity=".22" strokeWidth="5" />
+        <path d="M160 525 Q205 488 260 516 L300 550 H140Z" fill="#8d969b" opacity=".3" />
+        <ellipse cx="222" cy="510" rx="31" ry="25" fill="#8e7567" opacity=".45" />
+        <path d="M188 510 Q196 474 235 482 Q264 486 258 516 Q235 498 188 510Z" fill="#17191e" />
+        <path d="M510 440 H1130" stroke="#c39b72" strokeOpacity=".28" strokeWidth="3" />
+        <rect x="715" y="410" width="42" height="7" fill="#d7ad78" opacity=".65" />
         <circle cx="540" cy="470" r="35" fill="#b68e6d" opacity=".18" />
       </svg>
     );
@@ -106,6 +138,9 @@ function SceneArtwork({ sceneId }: { sceneId: string }) {
         <path d="M70 200 H340 V610 H70Z" fill="#10121a" stroke="#7e7880" strokeOpacity=".25" strokeWidth="6" />
         <path d="M95 230 H315 M95 270 H315" stroke="#bcae9c" strokeOpacity=".2" strokeWidth="4" />
         <path d="M0 630 L420 470 M1200 630 L780 470" stroke="#bcae9c" strokeOpacity=".14" strokeWidth="3" />
+        <path d="M470 678 H730 L680 660 H520Z" fill="#d6a86e" opacity=".22" />
+        <path d="M500 675 V620 M700 675 V620" stroke="#a68b70" strokeOpacity=".18" strokeWidth="3" />
+        <rect x="0" y="0" width="1200" height="680" fill="none" stroke="#d0b38c" strokeOpacity=".06" strokeWidth="18" />
       </svg>
     );
   }
@@ -122,6 +157,8 @@ function SceneArtwork({ sceneId }: { sceneId: string }) {
       <path d="M600 0 V680 M0 340 H1200" stroke="#5edbc5" strokeOpacity=".08" strokeWidth="2" />
       <circle cx="600" cy="340" r="120" fill="none" stroke="#9af5e2" strokeOpacity=".5" strokeWidth="2" />
       <circle cx="600" cy="340" r="180" fill="none" stroke="#9af5e2" strokeOpacity=".18" strokeWidth="2" strokeDasharray="9 16" />
+      <path d="M390 340 H810 M600 130 V550" stroke="#9af5e2" strokeOpacity=".18" strokeWidth="1" />
+      <circle cx="600" cy="340" r="18" fill="none" stroke="#b4fff0" strokeOpacity=".75" strokeWidth="2" />
     </svg>
   );
 }
@@ -158,9 +195,11 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
           >
             <SceneArtwork sceneId={scene.id} />
           </motion.div>
+          <RainAtmosphere sceneId={scene.id} />
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-black/20" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.65)_100%)]" />
           {scene.id === 'city' && <div className="absolute inset-0 opacity-30 bg-[linear-gradient(110deg,transparent_0%,rgba(180,220,235,0.1)_48%,transparent_52%)] animate-pulse" />}
+          {scene.id === 'signal' && <motion.div className="absolute inset-0 bg-emerald-300/5 mix-blend-screen" animate={{ opacity: [0, 0.18, 0.03, 0.12, 0] }} transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }} /> }
           <div className="absolute left-[8%] right-[8%] bottom-[15%] z-10">
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 0.7, y: 0 }} transition={{ duration: 0.8, delay: 0.45 }} className="mb-3 font-mono text-[9px] sm:text-[10px] tracking-[0.32em] uppercase" style={{ color: scene.accent }}>
               {scene.time} <span className="mx-2 opacity-40">/</span> {scene.place}
