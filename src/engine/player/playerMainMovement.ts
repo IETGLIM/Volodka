@@ -66,6 +66,7 @@ import {
 } from '@/engine/player/playerLocomotionPresentation';
 import { syncResolvedMovementScratch } from '@/engine/player/playerScratchSync';
 import type { PlayerMovementDeps } from '@/engine/player/playerFrameTypes';
+import { setCameraRelativeMovementBasis } from '@/engine/player/playerCameraBasis';
 
 /* FIX (perf v4.22): погодный множитель скорости кэшируется по квантованному
  * ключу (флаг/сцена/час/интенсивность дождя). Раньше determineWeatherType +
@@ -192,19 +193,15 @@ export function runMainPlayerMovement(deps: PlayerMovementDeps): boolean {
   const up = deps.tempUp.current;
   const moveDir = deps.tempMoveDir.current;
 
-  // Locomotion must use the player's orbit heading, not the rendered camera
-  // quaternion. The rendered camera includes spring lag, look-ahead and
-  // cinematic offsets; feeding that direction back into movement makes the
-  // controls drift as the camera catches up with the player.
-  // Third-person yaw points from the player toward the camera, so forward is
-  // the opposite vector. First-person yaw is the actual view direction.
-  const cameraForwardSign = sharedCameraFirstPersonRef.current ? 1 : -1;
-  camFwd.set(
-    Math.sin(sharedCameraYawRef.current) * cameraForwardSign,
-    0,
-    Math.cos(sharedCameraYawRef.current) * cameraForwardSign,
+  // Locomotion follows the orbit heading, not the spring-lagged rendered
+  // camera. Keep the camera-relative basis in a pure helper with unit coverage.
+  setCameraRelativeMovementBasis(
+    sharedCameraYawRef.current,
+    sharedCameraFirstPersonRef.current,
+    camFwd,
+    camRight,
+    up,
   );
-  camRight.crossVectors(camFwd, up).normalize();
 
   const keys = deps.controls.getKeys();
   const virtual = sampleHeldVirtualControls(
