@@ -16,6 +16,11 @@ import { resolveSceneSpawn, requestSceneTransition } from '@/engine/scene/sceneT
 import { completeTutorial } from '@/store/actions/tutorialActions';
 import { getGameStore } from '@/store/gameStore';
 import { getLiveCurrentSceneId, getLivePlayerPosition } from '@/store/stores/explorationStore';
+import {
+  sharedCameraFirstPersonRef,
+  sharedCameraYawRef,
+  sharedPlayerRotationRef,
+} from '@/engine/PlayerRotationState';
 import type { SceneId } from '@/shared/types/game';
 import { getCombatState, getRngState } from '@/engine/CombatSystem';
 import { getPlayerMovementMode } from '@/engine/player/playerMovementMode';
@@ -30,6 +35,7 @@ export interface VolodkaE2EPosition {
 export interface VolodkaE2EBridge {
   setPlayerPosition: (x: number, y: number, z: number) => void;
   getPlayerPosition: () => VolodkaE2EPosition;
+  getCameraHeading: () => { yaw: number; firstPerson: boolean; playerRotation: number };
   interactTriggerZone: (zoneId: string) => void;
   visitStoryNode: (nodeId: string) => Promise<void>;
   visitDialogueNode: (nodeId: string) => Promise<void>;
@@ -252,6 +258,13 @@ export function registerVolodkaE2EBridge(): void {
       }
       const [px, py, pz] = getLivePlayerPosition();
       return { x: px, y: py, z: pz };
+    },
+    getCameraHeading() {
+      return {
+        yaw: sharedCameraYawRef.current,
+        firstPerson: sharedCameraFirstPersonRef.current,
+        playerRotation: sharedPlayerRotationRef.current,
+      };
     },
     interactTriggerZone(zoneId) {
       const sceneId = getLiveCurrentSceneId() as SceneId;
