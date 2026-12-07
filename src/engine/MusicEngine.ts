@@ -1084,9 +1084,22 @@ class MusicEngine {
     // pressure). Without this, this.ctx stays non-null but ctx.currentTime /
     // createGain() throw InvalidStateError → silent music with no error surfaced.
     if (this.ctx && this.ctx.state === 'closed') {
+      // The old graph cannot be resumed. Invalidate pending transitions and
+      // release every node before attaching the engine to a fresh shared ctx.
+      this.musicRequestGeneration++;
+      this.sceneGeneration++;
+      this.stopScheduler();
+      if (this.pendingStopCleanupTimer) {
+        clearTimeout(this.pendingStopCleanupTimer);
+        this.pendingStopCleanupTimer = null;
+      }
+      this.cleanupAllNodes();
+      this.currentScene = null;
+      this.currentConfig = null;
+      this.actMoodOverrideActive = null;
       this.ctx = null;
       this.masterGainNode = null;
-      // v4.38.0: лимитер мёртвого контекста тоже рвём (иначе узел течёт)
+      // The limiter belongs to the closed context and must not be reused.
       if (this.busLimiter) {
         try { this.busLimiter.disconnect(); } catch { /* ignore */ }
         this.busLimiter = null;
