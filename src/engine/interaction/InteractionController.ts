@@ -242,6 +242,11 @@ export class InteractionController {
 
     const snapshot = getGameSnapshot();
 
+    // A proximity event can outlive its scene while an interaction splash is
+    // playing. Never let a stale zone open narrative or apply effects in the
+    // destination scene.
+    if (zone.sceneId !== snapshot.exploration.currentSceneId) return;
+
     if (zone.requiredAct && snapshot.playerState.progression.currentAct < zone.requiredAct) {
       devWarn(
         `[InteractionController] Zone "${triggerZoneId}" requires act ${zone.requiredAct}, ` +
@@ -312,8 +317,11 @@ export class InteractionController {
     const executeZoneInteraction = (): void => {
       if (this.session.isDisposed()) return;
 
-      // Re-read snapshot after splash delay — player state may have changed
+      // Re-read snapshot after splash delay — player state may have changed.
+      // The scene check is essential: the interaction controller survives scene
+      // transitions, but the zone that started this delayed callback does not.
       const freshSnapshot = getGameSnapshot();
+      if (zone.sceneId !== freshSnapshot.exploration.currentSceneId) return;
 
       // Re-validate act gate
       if (zone.requiredAct && freshSnapshot.playerState.progression.currentAct < zone.requiredAct) return;
