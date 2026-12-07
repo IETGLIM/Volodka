@@ -383,6 +383,13 @@ export function useCameraOrbitInput(
       return undefined;
     };
 
+    // Mobile RPG convention: reserve the left half for movement and the right
+    // half for camera look. The joystick's visible hit area can be smaller
+    // than the movement zone (fixed-stick mode), so relying only on DOM
+    // overlay detection lets stray left-thumb drags rotate the camera.
+    const isCameraLookTouch = (touch: Touch): boolean =>
+      touch.clientX >= window.innerWidth * 0.5 && isCanvasAreaTarget(touch.target);
+
     const onTouchStart = (e: TouchEvent) => {
       if (shouldBlockOrbit()) return;
 
@@ -412,7 +419,7 @@ export function useCameraOrbitInput(
       // orbit simultaneously, regardless of which finger touched first.
       for (let i = 0; i < e.changedTouches.length; i += 1) {
         const touch = e.changedTouches.item(i);
-        if (!touch || !isCanvasAreaTarget(touch.target) || _isPinching) continue;
+        if (!touch || !isCameraLookTouch(touch) || _isPinching) continue;
         if (_cameraTouchId === null) {
           e.preventDefault();
           _cameraTouchId = touch.identifier;
@@ -485,7 +492,7 @@ export function useCameraOrbitInput(
           _pinchLastDist = 0;
           _pinchTouchIds = null;
           const remaining = e.touches.length === 1 ? e.touches.item(0) : null;
-          if (remaining && isCanvasAreaTarget(remaining.target) && !shouldBlockOrbit()) {
+          if (remaining && isCameraLookTouch(remaining) && !shouldBlockOrbit()) {
             _cameraTouchId = remaining.identifier;
             isDraggingRef.current = true;
             lastMouseRef.current = { x: remaining.clientX, y: remaining.clientY };
