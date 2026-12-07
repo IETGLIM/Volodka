@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { PerspectiveCamera } from '@react-three/drei';
-import { MathUtils, PointLight, Vector3 } from 'three';
+import { MathUtils, Vector3, type PointLight } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { VolodkaRoomVisual } from '@/components/3d/VolodkaRoomVisual';
@@ -19,11 +19,11 @@ type FilmScene = {
 };
 
 const SCENES: FilmScene[] = [
-  { id: 'city', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Дождь стирает ночные следы. В одном окне ещё горит свет.', accent: '#8bb6c7', durationMs: 4500 },
-  { id: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:46 · ПЕРВЫЕ ШАГИ', line: 'Дом просыпается раньше своих жильцов: лифт вздыхает, шаги гулко проходят за дверью.', accent: '#b8a4c9', durationMs: 3900 },
-  { id: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ТИШИНА', line: 'За столом спит Володька. На трёх мониторах продолжается его незаконченная работа.', accent: '#d8ad72', durationMs: 5100 },
-  { id: 'signal', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'Один из экранов вспыхивает. Короткий сигнал разрезает тишину комнаты.', accent: '#72d9c2', durationMs: 3900 },
-  { id: 'reaction', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПРОБУЖДЕНИЕ', line: 'Володька шевелится, медленно приходит в себя и пытается понять, что его разбудило.', accent: '#d8ad72', durationMs: 5200 },
+  { id: 'city', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: '06:41. Дождь. В одном окне всё ещё горит свет.', accent: '#8bb6c7', durationMs: 4500 },
+  { id: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:46 · ПЕРВЫЕ ШАГИ', line: 'За дверью №14 — тишина. В доме уже начинается утро.', accent: '#b8a4c9', durationMs: 3900 },
+  { id: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ТИШИНА', line: 'Володька уснул прямо за работой. Три монитора не погасли.', accent: '#d8ad72', durationMs: 5100 },
+  { id: 'signal', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов вспыхивает новое уведомление.', accent: '#72d9c2', durationMs: 3900 },
+  { id: 'reaction', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПРОБУЖДЕНИЕ', line: 'Он вздрагивает, медленно поднимает голову и ищет источник сигнала.', accent: '#d8ad72', durationMs: 5200 },
 ];
 
 type DirectedShot = {
@@ -308,7 +308,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
       <AnimatePresence mode="wait">
         <motion.div key={scene.id} className="absolute left-[8%] right-[8%] bottom-[15%] z-10" initial={{ opacity: 0, y: 18, filter: 'blur(7px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }} transition={{ duration: reducedMotion ? 0.15 : 0.85 }}>
           <p className="mb-3 font-mono text-[9px] sm:text-[10px] tracking-[0.32em] uppercase" style={{ color: scene.accent }}>{scene.time}<span className="mx-2 opacity-40">/</span>{scene.place}</p>
-          <p className="max-w-3xl font-serif text-xl sm:text-2xl md:text-4xl leading-[1.25] text-white/90 [text-shadow:0_2px_24px_rgba(0,0,0,0.9)]">{scene.line}</p>
+          <p className="max-w-3xl font-serif text-base sm:text-xl md:text-3xl leading-[1.3] text-white/90 [text-shadow:0_2px_24px_rgba(0,0,0,0.9)]">{scene.line}</p>
         </motion.div>
       </AnimatePresence>
       <div className="absolute top-[12%] left-[8%] font-mono text-[8px] tracking-[0.3em] text-white/35">VOLODKA <span className="text-white/15">/</span> ACT I</div>
