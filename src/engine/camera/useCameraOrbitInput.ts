@@ -215,6 +215,14 @@ export function useCameraOrbitInput(
       _inertiaPrevTime = 0; // dt baseline resets on (re)start
       _inertiaRaf = requestAnimationFrame(updateInertia);
     };
+    const stopInertia = () => {
+      _inertiaYawVel = 0;
+      _inertiaPitchVel = 0;
+      if (_inertiaRaf) cancelAnimationFrame(_inertiaRaf);
+      _inertiaRaf = 0;
+      _inertiaPrevTime = 0;
+      _inertiaLoopActive = false;
+    };
     // Start inertia loop on mount
     ensureInertiaLoop();
 
@@ -223,6 +231,7 @@ export function useCameraOrbitInput(
 
       // LMB drag-to-orbit — drag threshold preserves click-to-interact.
       if (e.button === 0 && isCanvasAreaTarget(e.target)) {
+        stopInertia();
         lmbDown = true;
         lmbLookActive = false;
         lmbStart = { x: e.clientX, y: e.clientY };
@@ -231,6 +240,7 @@ export function useCameraOrbitInput(
       }
 
       if (e.button === 2 || e.button === 1) {
+        stopInertia();
         if (e.button === 2) rmbDown = true;
         if (e.button === 1) mmbDown = true;
         isDraggingRef.current = true;
@@ -264,6 +274,7 @@ export function useCameraOrbitInput(
       mmbDown = false;
       lmbLookActive = false;
       isDraggingRef.current = false;
+      stopInertia();
       // Pinch-состояние тоже сбрасываем — иначе «залипший» pinch заблокирует
       // одиночный орбит после alt-tab посреди жеста.
       _isPinching = false;
@@ -391,8 +402,7 @@ export function useCameraOrbitInput(
             first.clientX - second.clientX,
             first.clientY - second.clientY,
           );
-          _inertiaYawVel = 0;
-          _inertiaPitchVel = 0;
+          stopInertia();
           return;
         }
       }
@@ -408,8 +418,7 @@ export function useCameraOrbitInput(
           _cameraTouchId = touch.identifier;
           isDraggingRef.current = true;
           lastMouseRef.current = { x: touch.clientX, y: touch.clientY };
-          _inertiaYawVel = 0;
-          _inertiaPitchVel = 0;
+          stopInertia();
         }
       }
     };
