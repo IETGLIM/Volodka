@@ -11,7 +11,7 @@ describe('EventMap compile-time contracts', () => {
   });
 
   it('payload types flow from EventMap', () => {
-    expectTypeOf<EventMap['camera:recenter']>().toEqualTypeOf<Record<string, never>>();
+    expectTypeOf<EventMap['camera:recenter']>().toEqualTypeOf<Record<string, never>>({});
     expectTypeOf<EventMap['combat:turn']>().toMatchTypeOf<{ turn: number; isPlayerTurn: boolean }>();
   });
 
