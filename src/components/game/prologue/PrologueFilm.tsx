@@ -140,7 +140,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   }, [sceneIndex, shotDurationMs, onComplete]);
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#05080d]" aria-label="Кинематографический пролог Volodka">
+    <div data-testid="prologue-film" className="absolute inset-0 overflow-hidden bg-[#05080d]" aria-label="Кинематографический пролог Volodka">
       <AnimatePresence mode="wait">
         <motion.div
           key={scene.id}
