@@ -173,7 +173,10 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
     'volodka_corridor:rainy-ceiling',
     createVolodkaCorridorRainySkyTexture,
   );
-  const doorplateTexture = useCachedCanvasTexture('volodka_corridor:doorplate-14', createCorridorDoorplateTexture);
+  const doorplateTexture = useCachedCanvasTexture(
+    'volodka_corridor:doorplate-14',
+    createCorridorDoorplateTexture,
+  );
   const rainIntensity = useGameStore((s) => s.rainIntensity);
   const spill = useMemo(
     () => getRainSpillInFloorBoost('volodka_corridor', rainIntensity),
@@ -255,7 +258,7 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
       // jumped instantly between 0.5 and 2.5. Replaced with smooth multi-sine flicker
       // (base 0.75 + two sines) for an organic broken-bulb feel, with occasional dips.
       const t = state.clock.elapsedTime;
-      const dip = Math.sin(t * 8) > 0.92 ? 0.35 : 1.0;
+      const dip = 1 - 0.65 * MathUtils.smoothstep(Math.sin(t * 8), 0.88, 0.98);
       const flicker = (0.75 + 0.18 * Math.sin(t * 7.3) + 0.07 * Math.sin(t * 23.1)) * dip;
       flickerLightRef.current.intensity = flicker * 18;
     }
