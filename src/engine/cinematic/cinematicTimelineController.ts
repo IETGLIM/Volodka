@@ -187,6 +187,8 @@ function sampleActorKeyframes(
   blendPose(a.torsoRotation, b.torsoRotation, out.torsoRotation);
   blendPose(a.leftArmRotation, b.leftArmRotation, out.leftArmRotation);
   blendPose(a.rightArmRotation, b.rightArmRotation, out.rightArmRotation);
+  blendPose(a.leftForearmRotation, b.leftForearmRotation, out.leftForearmRotation);
+  blendPose(a.rightForearmRotation, b.rightForearmRotation, out.rightForearmRotation);
 }
 
 function applyActorKeyframe(
@@ -210,10 +212,14 @@ function applyActorKeyframe(
   const torso = key.torsoRotation ?? [0, 0, 0];
   const leftArm = key.leftArmRotation ?? [0, 0, 0];
   const rightArm = key.rightArmRotation ?? [0, 0, 0];
+  const leftForearm = key.leftForearmRotation ?? [0, 0, 0];
+  const rightForearm = key.rightForearmRotation ?? [0, 0, 0];
   out.torsoRotation.set(torso[0], torso[1], torso[2]);
   out.leftArmRotation.set(leftArm[0], leftArm[1], leftArm[2]);
   out.rightArmRotation.set(rightArm[0], rightArm[1], rightArm[2]);
-  out.hasBodyPose = Boolean(key.torsoRotation || key.leftArmRotation || key.rightArmRotation);
+  out.leftForearmRotation.set(leftForearm[0], leftForearm[1], leftForearm[2]);
+  out.rightForearmRotation.set(rightForearm[0], rightForearm[1], rightForearm[2]);
+  out.hasBodyPose = Boolean(key.torsoRotation || key.leftArmRotation || key.rightArmRotation || key.leftForearmRotation || key.rightForearmRotation);
 }
 
 function resolveActorFrame(
@@ -234,6 +240,8 @@ function resolveActorFrame(
         torsoRotation: new Euler(),
         leftArmRotation: new Euler(),
         rightArmRotation: new Euler(),
+        leftForearmRotation: new Euler(),
+        rightForearmRotation: new Euler(),
         hasBodyPose: false,
       };
     case 'in_place': {
@@ -246,6 +254,8 @@ function resolveActorFrame(
         torsoRotation: new Euler(),
         leftArmRotation: new Euler(),
         rightArmRotation: new Euler(),
+        leftForearmRotation: new Euler(),
+        rightForearmRotation: new Euler(),
         hasBodyPose: false,
       };
       sampleActorKeyframes(motion, localT, anchor, frame);
