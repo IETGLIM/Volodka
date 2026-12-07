@@ -405,6 +405,8 @@ export function CesiumPlayerModel(props: ProceduralPlayerModelProps & {
   torsoRotationRef?: MutableRefObject<[number, number, number] | null>;
   leftArmRotationRef?: MutableRefObject<[number, number, number] | null>;
   rightArmRotationRef?: MutableRefObject<[number, number, number] | null>;
+  leftForearmRotationRef?: MutableRefObject<[number, number, number] | null>;
+  rightForearmRotationRef?: MutableRefObject<[number, number, number] | null>;
 }) {
   const [glbReady, setGlbReady] = useState(false);
 
