@@ -51,10 +51,10 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 42,
   },
   {
-    // The signal is revealed as a detail, not a floating full-screen graphic.
-    camera: [[0, 1.4, 8.5], [1.15, 1.62, 5.7], [0.25, 1.82, 3.8]],
-    focus: [[0, 2, 0], [0.1, 1.85, -0.8], [0, 1.8, -1]],
-    fov: 36,
+    // Match-cut into a close insert of the actual three-monitor workstation.
+    camera: [[0.85, 1.78, 0.65], [0.42, 1.52, 0.28], [0.12, 1.34, 0.08]],
+    focus: [[0, 1.32, -2.5], [0, 1.3, -2.5], [0, 1.3, -2.5]],
+    fov: 34,
   },
 ];
 
@@ -168,104 +168,15 @@ function RoomShot() {
 }
 
 function SignalShot() {
-  const alertPulse = useRef<Group>(null);
-  const screenGlow = useRef<Group>(null);
-
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    if (alertPulse.current) {
-      const pulse = 0.82 + Math.sin(t * 5.2) * 0.18;
-      alertPulse.current.scale.setScalar(pulse);
-    }
-    if (screenGlow.current) {
-      screenGlow.current.position.y = 1.58 + Math.sin(t * 1.7) * 0.012;
-    }
-  });
-
   return (
     <group>
-      <color attach="background" args={['#090d12']} />
-      <fog attach="fog" args={['#090d12', 8, 24]} />
-      <ambientLight intensity={0.28} color="#8ba5b6" />
-      <pointLight position={[0.2, 2.5, 2.2]} intensity={1.8} distance={7} color="#64c9b9" />
-
-      {/* A physical insert shot of the same workstation: no abstract floating HUD. */}
-      <mesh position={[0, 0.72, -0.12]} receiveShadow>
-        <boxGeometry args={[3.4, 0.14, 1.8]} />
-        <meshStandardMaterial color="#282522" roughness={0.82} />
-      </mesh>
-      <mesh position={[0, 1.58, -0.18]} castShadow>
-        <boxGeometry args={[2.45, 1.55, 0.16]} />
-        <meshStandardMaterial color="#171b20" metalness={0.48} roughness={0.38} />
-      </mesh>
-      <mesh position={[0, 1.58, -0.091]}>
-        <planeGeometry args={[2.27, 1.36]} />
-        <meshBasicMaterial color="#071a1d" />
-      </mesh>
-
-      <group ref={screenGlow} position={[0, 1.58, -0.078]}>
-        <mesh position={[0, 0.43, 0]}>
-          <planeGeometry args={[1.92, 0.035]} />
-          <meshBasicMaterial color="#4fc9b5" />
-        </mesh>
-        <mesh position={[-0.78, 0.29, 0]}>
-          <planeGeometry args={[0.34, 0.035]} />
-          <meshBasicMaterial color="#b4e9dc" />
-        </mesh>
-        <mesh position={[-0.56, 0.29, 0]}>
-          <planeGeometry args={[0.08, 0.035]} />
-          <meshBasicMaterial color="#e2b875" />
-        </mesh>
-        <mesh position={[0, 0.08, 0]}>
-          <planeGeometry args={[1.72, 0.012]} />
-          <meshBasicMaterial color="#426b70" transparent opacity={0.78} />
-        </mesh>
-        <mesh position={[-0.52, -0.12, 0]}>
-          <planeGeometry args={[0.68, 0.025]} />
-          <meshBasicMaterial color="#9bb6b4" />
-        </mesh>
-        <mesh position={[-0.38, -0.22, 0]}>
-          <planeGeometry args={[0.96, 0.018]} />
-          <meshBasicMaterial color="#527b7a" />
-        </mesh>
-        <mesh position={[-0.61, -0.34, 0]}>
-          <planeGeometry args={[0.5, 0.018]} />
-          <meshBasicMaterial color="#527b7a" />
-        </mesh>
-        <mesh position={[0.52, -0.2, 0]}>
-          <planeGeometry args={[0.48, 0.48]} />
-          <meshBasicMaterial color="#103c3b" />
-        </mesh>
-        <mesh position={[0.52, -0.2, 0.004]}>
-          <planeGeometry args={[0.39, 0.39]} />
-          <meshBasicMaterial color="#246b61" wireframe />
-        </mesh>
-      </group>
-
-      <mesh position={[0, 0.91, -0.18]}>
-        <boxGeometry args={[0.16, 0.34, 0.2]} />
-        <meshStandardMaterial color="#30343a" metalness={0.55} roughness={0.42} />
-      </mesh>
-      <mesh position={[0, 0.79, -0.08]}>
-        <boxGeometry args={[0.72, 0.06, 0.48]} />
-        <meshStandardMaterial color="#30343a" metalness={0.5} roughness={0.45} />
-      </mesh>
-
-      <group ref={alertPulse} position={[1.04, 2.18, -0.07]}>
-        <mesh>
-          <sphereGeometry args={[0.055, 16, 12]} />
-          <meshBasicMaterial color="#ffb45c" />
-        </mesh>
-        <pointLight intensity={0.8} distance={1.4} color="#ff9d48" />
-      </group>
-      <mesh position={[0, 0.805, 0.25]} rotation-x={-Math.PI / 2}>
-        <boxGeometry args={[1.2, 0.32, 0.018]} />
-        <meshStandardMaterial color="#171a1d" roughness={0.7} />
-      </mesh>
-      <mesh position={[0, 0.82, 0.25]} rotation-x={-Math.PI / 2}>
-        <boxGeometry args={[0.08, 0.22, 0.008]} />
-        <meshStandardMaterial color="#202a30" roughness={0.6} />
-      </mesh>
+      <color attach="background" args={['#11100e']} />
+      <fog attach="fog" args={['#17120f', 8, 24]} />
+      {/* Same room, same terminal texture and alert pulse as the wide shot. */}
+      <VolodkaRoomVisual />
+      <ambientLight intensity={0.3} color="#9ab2b8" />
+      <pointLight position={[0.2, 1.9, -1.2]} intensity={1.2} distance={4.5} color="#69c9b8" />
+      <pointLight position={[-0.8, 1.5, -2.2]} intensity={0.55} distance={2.8} color="#ffbd78" />
     </group>
   );
 }
