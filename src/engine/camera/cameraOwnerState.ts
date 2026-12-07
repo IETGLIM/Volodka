@@ -42,7 +42,7 @@ export function getCameraOwner(): CameraOwner {
 }
 
 export function acquireCameraOwnership(owner: CameraOwner): boolean {
-  if (activeOwners.has(owner)) return true;
+  if (activeOwners.has(owner)) return getCameraOwner() === owner;
 
   const currentOwner = getCameraOwner();
   if (OWNER_PRIORITY[owner] < OWNER_PRIORITY[currentOwner]) {
