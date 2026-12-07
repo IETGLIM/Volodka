@@ -23,13 +23,6 @@ const SCENES: FilmScene[] = [
 ];
 
 const SHOT_MS = 4300;
-const CAMERA_SHOTS = [
-  { from: [10, 5.2, 12] as const, to: [0, 1.7, 0] as const, fov: 39 },
-  { from: [0.15, 1.65, 0.35] as const, to: [1.78, 0.85, 2.05] as const, fov: 43 },
-  { from: [0, 2.1, 6.4] as const, to: [0, 1.45, -4.1] as const, fov: 42 },
-  { from: [0, 1.4, 8.5] as const, to: [0, 2.0, 0] as const, fov: 36 },
-];
-
 type DirectedShot = {
   camera: readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]];
   focus: readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]];
@@ -74,6 +67,10 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
   const focusControl = useMemo(() => new Vector3(), []);
   const focusTo = useMemo(() => new Vector3(), []);
 
+  useEffect(() => {
+    shotStartedAt.current = null;
+  }, [sceneIndex]);
+
   useFrame(({ camera, clock }) => {
     const shot = DIRECTED_SHOTS[sceneIndex];
     if (shotStartedAt.current === null) shotStartedAt.current = clock.elapsedTime;
@@ -104,7 +101,6 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
     }
   });
 
-  // sceneIndex changes remount the camera director, resetting shot-local time.
   return null;
 }
 
