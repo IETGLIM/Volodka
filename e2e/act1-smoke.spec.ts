@@ -153,14 +153,15 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
   // approach direction from the live orbit basis instead of assuming W still
   // points at the doorway after that movement.
   const heading = await page.evaluate(() => window.__volodka_e2e?.getCameraHeading?.());
+  const currentPosition = await e2eBridge.getPlayerPosition(page);
   expect(heading).toBeTruthy();
   const forwardSign = heading!.firstPerson ? 1 : -1;
   const forwardX = Math.sin(heading!.yaw) * forwardSign;
   const forwardZ = Math.cos(heading!.yaw) * forwardSign;
   const rightX = forwardZ;
   const rightZ = -forwardX;
-  const dx = -((await e2eBridge.getPlayerPosition(page)).x);
-  const dz = 4.128 - (await e2eBridge.getPlayerPosition(page)).z;
+  const dx = -currentPosition.x;
+  const dz = 4.128 - currentPosition.z;
   const approachKey = [
     { key: 'w', dot: dx * forwardX + dz * forwardZ },
     { key: 's', dot: -dx * forwardX - dz * forwardZ },
