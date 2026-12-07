@@ -80,6 +80,18 @@ export function createProceduralSoundscape(
   let running = false;
 
   const ensureCtx = () => {
+    if (ctx?.state === 'closed') {
+      try { source?.stop(); } catch { /* old context is already closed */ }
+      try { source?.disconnect(); } catch { /* ignore */ }
+      try { gainNode?.disconnect(); } catch { /* ignore */ }
+      try { analyser?.disconnect(); } catch { /* ignore */ }
+      source = null;
+      gainNode = null;
+      analyser = null;
+      freqData = null;
+      ctx = null;
+      running = false;
+    }
     if (!ctx) {
       ctx = getSharedAudioContext();
       if (!ctx) return null;
@@ -97,7 +109,7 @@ export function createProceduralSoundscape(
 
   return {
     async start() {
-      if (running) return;
+      if (running && ctx?.state !== 'closed') return;
       let c = ensureCtx();
       if (!c) {
         // FIX (v4.17.1): общий контекст доступен только после первого жеста
