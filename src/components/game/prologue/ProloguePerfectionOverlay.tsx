@@ -92,7 +92,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
         />
       </div>
 
-      {(phase === 'title' || phase === 'handoff') && <CinematicBars variant="intro" />}
+      {(phase === 'film' || phase === 'title' || phase === 'handoff') && <CinematicBars variant="intro" />}
 
       <AnimatePresence mode="wait">
         {phase === 'boot' && (
