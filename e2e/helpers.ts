@@ -114,19 +114,16 @@ export async function advancePastAct1WakePrologue(page: Page) {
     ) {
       await skipStoryTypewriter(page);
 
-      // The diegetic HUD does not render the legacy "Пропустить анимацию
-      // текста" button. Its text plate itself skips the typewriter on click.
-      // Click that dedicated surface instead of sending Enter: focus initially
-      // lands on the History button, where Enter would open a different panel.
-      if (hubOpen) {
-        const dialogueText = hubDialog.locator('button.hud-filmic-dialogue-reveal');
-        for (let attempt = 0; attempt < 4; attempt += 1) {
-          if (await exploreChoice.isVisible().catch(() => false)) break;
-          if (await dialogueText.isVisible().catch(() => false)) {
-            await dialogueText.click({ force: true });
-          }
-          await page.waitForTimeout(120);
+      // Both legacy and diegetic dialogue plates use the same reveal surface.
+      // Clicking it skips the typewriter without sending Enter to the focused
+      // History control (which would open an unrelated panel).
+      const dialogueText = page.locator('button.hud-filmic-dialogue-reveal').first();
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        if (await exploreChoice.isVisible().catch(() => false)) break;
+        if (await dialogueText.isVisible().catch(() => false)) {
+          await dialogueText.click({ force: true });
         }
+        await page.waitForTimeout(120);
       }
 
       if (await exploreChoice.isVisible({ timeout: 1200 }).catch(() => false)) {
@@ -373,12 +370,15 @@ export async function waitForExplorationInputReady(page: Page) {
     const exploreChoice = page.getByRole('button', {
       name: /Осмотреться по сторонам|Подняться и осмотреться/i,
     });
-    await waitForStoryChoices(
-      page,
-      /Осмотреться по сторонам|Подняться и осмотреться/i,
-      30_000,
-    );
-    await skipStoryTypewriter(page);
+    const dialogueText = page.locator('button.hud-filmic-dialogue-reveal').first();
+    const deadline = Date.now() + 30_000;
+    while (Date.now() < deadline && !(await exploreChoice.isVisible().catch(() => false))) {
+      await skipStoryTypewriter(page);
+      if (await dialogueText.isVisible().catch(() => false)) {
+        await dialogueText.click({ force: true });
+      }
+      await page.waitForTimeout(150);
+    }
     await expect(exploreChoice).toBeVisible({ timeout: 5000 });
     await exploreChoice.click({ force: true });
     await page.waitForTimeout(800);
