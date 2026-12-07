@@ -266,6 +266,28 @@ describe('AmbientSoundPlayer audible bus (v4.38.0)', () => {
     vi.useRealTimers();
   });
 
+  it('rebuilds its destination after the shared AudioContext is closed', () => {
+    const player = new AmbientSoundPlayer();
+    const oldContext = buildMockAudioContext();
+    const freshContext = buildMockAudioContext();
+    mockGetSharedAudioContext
+      .mockReturnValueOnce(oldContext)
+      .mockReturnValueOnce(freshContext);
+    const internal = player as unknown as {
+      initContext: () => void;
+      ctx: AudioContext | null;
+    };
+
+    internal.initContext();
+    expect(internal.ctx).toBe(oldContext);
+
+    (oldContext as unknown as { state: AudioContextState }).state = 'closed';
+    internal.initContext();
+
+    expect(internal.ctx).toBe(freshContext);
+    player.dispose();
+  });
+
   it('applies ×4 makeup to destination bus and refreshes it on setVolume', () => {
     const player = new AmbientSoundPlayer();
     const internal = player as unknown as {
