@@ -7,6 +7,8 @@ import { eventBus } from '@/engine/EventBus';
 import { musicEngine } from '@/engine/MusicEngine';
 import { applyAudioSettings } from './AudioSettings';
 import { registerHmrDispose } from '@/shared/dev/hmrDispose';
+import { isGameplayPhase } from '@/shared/gamePhase';
+import { getLiveGamePhase } from '@/store/stores/uiStore';
 
 let bound = false;
 let unsubs: Array<() => void> = [];
@@ -25,18 +27,23 @@ export function bindStoreMusicEvents(): void {
   );
 
   unsubs.push(
-    eventBus.on('ui:music_enabled', ({ enabled }) => {
-      // FIX S13-22: delegate to applyAudioSettings — it respects musicEnabled
-      // (volume=0 when disabled, normal volume when enabled). Previously this
-      // called stopMusic/playSceneMusic(sceneId) which broke menu music: when
-      // toggling music ON in the menu, it played volodka_room music instead of
-      // menu music (sceneId was volodka_room, not __menu__).
+    eventBus.on('ui:music_enabled', ({ enabled, sceneId }) => {
+      // Persist the same value AudioSettings reads, then apply it to every bus.
       if (!enabled) {
         musicEngine.stopMusic(1);
+        applyAudioSettings();
+        return;
       }
+
       applyAudioSettings();
-      // If enabled + music was stopped, the SceneAudioController.onModeChange
-      // will re-trigger playMenuMusic/playSceneMusic on the next phase sync.
+      // Re-enable immediately in the currently owned phase. Waiting for the
+      // next phase transition left the menu/game silent after toggling music on.
+      const phase = getLiveGamePhase();
+      if (phase === 'menu') {
+        musicEngine.playMenuMusic();
+      } else if (isGameplayPhase(phase)) {
+        musicEngine.resumeSceneMusic(sceneId);
+      }
     }),
   );
 }
