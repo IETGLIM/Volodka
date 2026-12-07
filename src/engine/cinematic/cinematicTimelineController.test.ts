@@ -39,6 +39,29 @@ describe('cinematicTimelineController', () => {
     expect(camera.position.x).toBeCloseTo(0.625, 5);
   });
 
+  it('turns the actor through the shortest yaw arc across the -PI/PI boundary', () => {
+    const state = createCinematicTimelineState({
+      id: 'shortest-facing-arc-test',
+      phases: [{
+        id: 'turn',
+        duration: 1,
+        actor: {
+          mode: 'in_place',
+          clip: 'idle',
+          keyframes: [
+            { t: 0, position: [0, 0, 0], facingY: 3.1 },
+            { t: 1, position: [0, 0, 0], facingY: -3.1 },
+          ],
+        },
+        camera: { mode: 'hold', at: { position: [0, 1, 3], lookAt: [0, 1, 0], fov: 54, duration: 1 } },
+      }],
+    });
+    startCinematicTimelineState(state);
+    const camera = new THREE.PerspectiveCamera();
+    const result = updateCinematicTimelineState(state, 0.5, camera);
+    expect(Math.abs(result!.actor!.facingY)).toBeCloseTo(Math.PI, 1);
+  });
+
   it('interpolates head pose independently during a cinematic phase', () => {
     const state = createCinematicTimelineState({
       id: 'head-pose-test',
