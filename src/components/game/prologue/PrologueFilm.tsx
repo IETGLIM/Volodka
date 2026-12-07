@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { PerspectiveCamera } from '@react-three/drei';
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils, PointLight, Vector3 } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { VolodkaRoomVisual } from '@/components/3d/VolodkaRoomVisual';
@@ -15,17 +15,17 @@ type FilmScene = {
   time: string;
   line: string;
   accent: string;
+  durationMs: number;
 };
 
 const SCENES: FilmScene[] = [
-  { id: 'city', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Дождь стирает ночные следы. В одном окне ещё горит свет.', accent: '#8bb6c7' },
-  { id: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:46 · ПЕРВЫЕ ШАГИ', line: 'Дом просыпается раньше своих жильцов: лифт вздыхает, шаги гулко проходят за дверью.', accent: '#b8a4c9' },
-  { id: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ТИШИНА', line: 'За столом спит Володька. На трёх мониторах продолжается его незаконченная работа.', accent: '#d8ad72' },
-  { id: 'signal', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'Один из экранов вспыхивает. Короткий сигнал разрезает тишину комнаты.', accent: '#72d9c2' },
-  { id: 'reaction', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПРОБУЖДЕНИЕ', line: 'Володька шевелится, медленно приходит в себя и пытается понять, что его разбудило.', accent: '#d8ad72' },
+  { id: 'city', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Дождь стирает ночные следы. В одном окне ещё горит свет.', accent: '#8bb6c7', durationMs: 4500 },
+  { id: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:46 · ПЕРВЫЕ ШАГИ', line: 'Дом просыпается раньше своих жильцов: лифт вздыхает, шаги гулко проходят за дверью.', accent: '#b8a4c9', durationMs: 3900 },
+  { id: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ТИШИНА', line: 'За столом спит Володька. На трёх мониторах продолжается его незаконченная работа.', accent: '#d8ad72', durationMs: 5100 },
+  { id: 'signal', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'Один из экранов вспыхивает. Короткий сигнал разрезает тишину комнаты.', accent: '#72d9c2', durationMs: 3900 },
+  { id: 'reaction', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПРОБУЖДЕНИЕ', line: 'Володька шевелится, медленно приходит в себя и пытается понять, что его разбудило.', accent: '#d8ad72', durationMs: 5200 },
 ];
 
-const SHOT_MS = 4300;
 type DirectedShot = {
   camera: readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]];
   focus: readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]];
@@ -80,10 +80,10 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
     shotStartedAt.current = null;
   }, [sceneIndex]);
 
-  useFrame(({ camera, clock }) => {
+  useFrame(({ camera, clock }, delta) => {
     const shot = DIRECTED_SHOTS[sceneIndex];
     if (shotStartedAt.current === null) shotStartedAt.current = clock.elapsedTime;
-    const raw = Math.min(1, Math.max(0, (clock.elapsedTime - shotStartedAt.current) / (SHOT_MS / 1000)));
+    const raw = Math.min(1, Math.max(0, (clock.elapsedTime - shotStartedAt.current) / (SCENES[sceneIndex].durationMs / 1000)));
     const t = reducedMotion ? 0 : raw;
     // Cubic smoothstep has zero velocity at both ends: every cut gets its own
     // deliberate camera move instead of inheriting the previous shot's clock.
@@ -105,7 +105,7 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
     camera.position.copy(position);
     camera.lookAt(focus);
     if (camera instanceof PerspectiveCamera) {
-      camera.fov = MathUtils.lerp(camera.fov, shot.fov, reducedMotion ? 1 : 0.08);
+      camera.fov = reducedMotion ? shot.fov : MathUtils.damp(camera.fov, shot.fov, 5, delta);
       camera.updateProjectionMatrix();
     }
   });
@@ -165,6 +165,19 @@ function RoomShot() {
 }
 
 function SignalShot() {
+  const signalLightRef = useRef<PointLight>(null);
+  const signalStartedAt = useRef<number | null>(null);
+
+  useFrame(({ clock }) => {
+    if (signalStartedAt.current === null) signalStartedAt.current = clock.elapsedTime;
+    const elapsed = clock.elapsedTime - signalStartedAt.current;
+    const firstPulse = Math.exp(-Math.pow((elapsed - 0.12) / 0.12, 2));
+    const secondPulse = Math.exp(-Math.pow((elapsed - 0.62) / 0.17, 2)) * 0.58;
+    if (signalLightRef.current) {
+      signalLightRef.current.intensity = 0.22 + (firstPulse + secondPulse) * 2.1;
+    }
+  });
+
   return (
     <group>
       <color attach="background" args={['#11100e']} />
@@ -172,7 +185,7 @@ function SignalShot() {
       {/* Same room, same terminal texture and alert pulse as the wide shot. */}
       <VolodkaRoomVisual />
       <ambientLight intensity={0.3} color="#9ab2b8" />
-      <pointLight position={[0.2, 1.9, -1.2]} intensity={1.2} distance={4.5} color="#69c9b8" />
+      <pointLight ref={signalLightRef} position={[0.2, 1.9, -1.2]} intensity={0.22} distance={4.5} color="#69c9b8" />
       <pointLight position={[-0.8, 1.5, -2.2]} intensity={0.55} distance={2.8} color="#ffbd78" />
     </group>
   );
@@ -233,6 +246,7 @@ function FilmWorld({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedM
 
 export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => void; reducedMotion: boolean }) {
   const [sceneIndex, setSceneIndex] = useState(0);
+  const [cutPhase, setCutPhase] = useState<'clear' | 'closing' | 'opening'>('clear');
   const scene = SCENES[sceneIndex];
 
   useEffect(() => {
@@ -242,12 +256,33 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   }, [scene.id]);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    if (reducedMotion) {
+      const timer = setTimeout(() => {
+        if (sceneIndex >= SCENES.length - 1) onComplete();
+        else setSceneIndex((index) => index + 1);
+      }, 1800);
+      return () => clearTimeout(timer);
+    }
+
+    const closeTimer = setTimeout(() => setCutPhase('closing'), scene.durationMs - 260);
+    const advanceTimer = setTimeout(() => {
       if (sceneIndex >= SCENES.length - 1) onComplete();
-      else setSceneIndex((index) => index + 1);
-    }, reducedMotion ? 1800 : SHOT_MS);
+      else {
+        setSceneIndex((index) => index + 1);
+        setCutPhase('opening');
+      }
+    }, scene.durationMs);
+    return () => {
+      clearTimeout(closeTimer);
+      clearTimeout(advanceTimer);
+    };
+  }, [sceneIndex, scene.durationMs, reducedMotion, onComplete]);
+
+  useEffect(() => {
+    if (cutPhase !== 'opening') return;
+    const timer = setTimeout(() => setCutPhase('clear'), 420);
     return () => clearTimeout(timer);
-  }, [sceneIndex, reducedMotion, onComplete]);
+  }, [cutPhase]);
 
   return (
     <div data-testid="prologue-film" className="absolute inset-0 overflow-hidden bg-[#05080d]" aria-label="Трёхмерный кинематографический пролог Volodka">
@@ -262,6 +297,13 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         </Suspense>
       </Canvas>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/35" />
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[30] bg-black"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: cutPhase === 'closing' ? 1 : 0 }}
+        transition={{ duration: cutPhase === 'closing' ? 0.26 : 0.42, ease: [0.76, 0, 0.24, 1] }}
+      />
       <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 34%, rgba(0,0,0,.62) 100%)' }} />
       <AnimatePresence mode="wait">
         <motion.div key={scene.id} className="absolute left-[8%] right-[8%] bottom-[15%] z-10" initial={{ opacity: 0, y: 18, filter: 'blur(7px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }} transition={{ duration: reducedMotion ? 0.15 : 0.85 }}>
@@ -270,9 +312,9 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         </motion.div>
       </AnimatePresence>
       <div className="absolute top-[12%] left-[8%] font-mono text-[8px] tracking-[0.3em] text-white/35">VOLODKA <span className="text-white/15">/</span> ACT I</div>
-      <div className="absolute top-[12%] right-[8%] font-mono text-[8px] tracking-[0.25em] text-white/35">{String(sceneIndex + 1).padStart(2, '0')} — 04</div>
+      <div className="absolute top-[12%] right-[8%] font-mono text-[8px] tracking-[0.25em] text-white/35">{String(sceneIndex + 1).padStart(2, '0')} — {String(SCENES.length).padStart(2, '0')}</div>
       <div className="absolute bottom-[8%] left-[8%] right-[8%] h-px bg-white/15">
-        <motion.div key={scene.id} className="h-full origin-left" style={{ backgroundColor: scene.accent }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: (reducedMotion ? 1.8 : SHOT_MS) / 1000, ease: 'linear' }} />
+        <motion.div key={scene.id} className="h-full origin-left" style={{ backgroundColor: scene.accent }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: (reducedMotion ? 1.8 : scene.durationMs) / 1000, ease: 'linear' }} />
       </div>
     </div>
   );
