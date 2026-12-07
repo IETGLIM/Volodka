@@ -195,8 +195,14 @@ export function CinematicTimelineRunner() {
         (ctrl as unknown as { onSceneEnter?: (id: unknown, n: number) => void }).onSceneEnter?.('volodka_room' as any, 0);
       });
     } catch {}
-    store.setCutscene(null, []);
+    // Publish the completed wake state BEFORE clearing intro_wakeup.
+    // setCutscene notifies Zustand subscribers synchronously; clearing it first
+    // briefly exposed currentNodeId='start' with woke_up=false and no active
+    // cutscene, allowing useCutsceneController to launch act1_prologue in the
+    // handoff gap and leave a second timeline holding locomotion.
     store.setFlag('woke_up', true);
+    store.markCutsceneTriggered('act1_prologue');
+    store.setCutscene(null, []);
     // NOTE: poem_2 and read_poem_2 are NO LONGER auto-granted on wake-up.
     // The player must interact with the desk (interacted_desk) and then
     // examine the bookshelf (which collects poem_2) to complete the
@@ -311,7 +317,6 @@ export function CinematicTimelineRunner() {
     // useCutsceneController её больше не запускал, и сразу открываем стартовый
     // бит — listener/9s-фоллбек больше не нужны (finishIntroWake и так вызывается
     // в момент завершения таймлайна).
-    store.markCutsceneTriggered('act1_prologue');
     store.setCurrentNodeId('start');
 
     // FIX v4.48.19 («стейджинг первой сцены»): раньше титр сцены
