@@ -164,11 +164,15 @@ function RoomShot() {
   );
 }
 
-function SignalShot() {
+function SignalShot({ reducedMotion }: { reducedMotion: boolean }) {
   const signalLightRef = useRef<PointLight>(null);
   const signalStartedAt = useRef<number | null>(null);
 
   useFrame(({ clock }) => {
+    if (reducedMotion) {
+      if (signalLightRef.current) signalLightRef.current.intensity = 0.55;
+      return;
+    }
     if (signalStartedAt.current === null) signalStartedAt.current = clock.elapsedTime;
     const elapsed = clock.elapsedTime - signalStartedAt.current;
     const firstPulse = Math.exp(-Math.pow((elapsed - 0.12) / 0.12, 2));
@@ -191,7 +195,7 @@ function SignalShot() {
   );
 }
 
-function ReactionShot() {
+function ReactionShot({ reducedMotion }: { reducedMotion: boolean }) {
   const playerPosition = useRef(new Vector3(1.78, 0.55, 2.05));
   const currentAnimRef = useRef('sleeping');
   const currentHSpeedRef = useRef(0);
@@ -206,7 +210,7 @@ function ReactionShot() {
     // timeline performs the actual sit-up, preventing the same wake from
     // being staged twice across the prologue → playable handoff.
     currentAnimRef.current = 'sleeping';
-    const signalAfterglow = Math.min(1, Math.max(0, (t - 0.2) / 1.1));
+    const signalAfterglow = reducedMotion ? 0 : Math.min(1, Math.max(0, (t - 0.2) / 1.1));
     headRotationRef.current = [0.008 * signalAfterglow, -0.025 * signalAfterglow, 0];
     currentHSpeedRef.current = 0;
   });
@@ -241,8 +245,8 @@ function FilmWorld({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedM
       {sceneIndex === 0 && <CityShot />}
       {sceneIndex === 1 && <CorridorShot />}
       {sceneIndex === 2 && <RoomShot />}
-      {sceneIndex === 3 && <SignalShot />}
-      {sceneIndex === 4 && <ReactionShot />}
+      {sceneIndex === 3 && <SignalShot reducedMotion={reducedMotion} />}
+      {sceneIndex === 4 && <ReactionShot reducedMotion={reducedMotion} />}
     </>
   );
 }
