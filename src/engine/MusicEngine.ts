@@ -365,6 +365,9 @@ interface SceneMusicConfig {
   guitarRootMidi?: number;
   guitarDrive?: number;
   guitarGain?: number;
+  /** Optional low-level evolving tonic/fifth drone for intimate ambient scenes. */
+  ambientDroneGain?: number;
+  ambientDroneLfoFreq?: number;
   /** Tempo in BPM (controls beat timing for bass and melody) */
   tempo: number;
   /** Master gain for the entire music layer (0.03-0.06 recommended) */
@@ -442,6 +445,8 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     melodyRestMaxSteps: 6,
     tempo: 72,
     masterGain: 0.04,
+    ambientDroneGain: 0.035,
+    ambientDroneLfoFreq: 0.037,
   },
   home_evening: {
     scale: SCALES.minor_pentatonic,
@@ -998,6 +1003,11 @@ class MusicEngine {
   private padConvolver: ConvolverNode | null = null;
   private padConvolverGain: GainNode | null = null;
   private padDryGain: GainNode | null = null;
+  private ambientDroneOscillators: OscillatorNode[] = [];
+  private ambientDroneFilter: BiquadFilterNode | null = null;
+  private ambientDroneGainNode: GainNode | null = null;
+  private ambientDroneLfo: OscillatorNode | null = null;
+  private ambientDroneLfoGain: GainNode | null = null;
   /** Current chord degree (index into scale) */
   private currentChordDegree = 0;
   /** v4.47.0: текущая прогрессия (ступени лада) и позиция в ней. */
@@ -1544,6 +1554,50 @@ class MusicEngine {
     }
 
     this.padLfo.start(now);
+
+    // ── Optional evolving room-tone drone: tonic + fifth, independently filtered ──
+    // Kept deliberately quiet; it adds a slow-moving harmonic floor without
+    // competing with the chord, bass, or melody layers.
+    if ((config.ambientDroneGain ?? 0) > 0) {
+      const droneFilter = ctx.createBiquadFilter();
+      droneFilter.type = 'bandpass';
+      droneFilter.frequency.setValueAtTime(190, now);
+      droneFilter.Q.value = 0.42;
+
+      const droneGain = ctx.createGain();
+      droneGain.gain.setValueAtTime(0.0001, now);
+      droneGain.gain.linearRampToValueAtTime(config.ambientDroneGain ?? 0, now + 5);
+      droneFilter.connect(droneGain);
+      droneGain.connect(this.padDryGain);
+
+      const droneNotes = [config.rootMidi - 24, config.rootMidi - 17];
+      for (const [index, midi] of droneNotes.entries()) {
+        const osc = ctx.createOscillator();
+        const voiceGain = ctx.createGain();
+        osc.type = index === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(midiToFreq(midi), now);
+        osc.detune.setValueAtTime(index === 0 ? -3 : 4, now);
+        voiceGain.gain.value = index === 0 ? 0.72 : 0.2;
+        osc.connect(voiceGain);
+        voiceGain.connect(droneFilter);
+        osc.start(now);
+        this.ambientDroneOscillators.push(osc);
+      }
+
+      const droneLfo = ctx.createOscillator();
+      const droneLfoGain = ctx.createGain();
+      droneLfo.type = 'sine';
+      droneLfo.frequency.setValueAtTime(config.ambientDroneLfoFreq ?? 0.035, now);
+      droneLfoGain.gain.setValueAtTime(48, now);
+      droneLfo.connect(droneLfoGain);
+      droneLfoGain.connect(droneFilter.frequency);
+      droneLfo.start(now);
+
+      this.ambientDroneFilter = droneFilter;
+      this.ambientDroneGainNode = droneGain;
+      this.ambientDroneLfo = droneLfo;
+      this.ambientDroneLfoGain = droneLfoGain;
+    }
 
     // ── Fade in master gain over 2 seconds ──
     // v4.38.0: makeup ×6 — без него шина лежит на −30…−48 дБ (неслышимо).
@@ -2340,6 +2394,22 @@ class MusicEngine {
 
     try { this.padDryGain?.disconnect(); } catch { /* ignore */ }
     this.padDryGain = null;
+
+    // Optional ambient drone
+    for (const osc of this.ambientDroneOscillators) {
+      try { osc.stop(); } catch { /* already stopped */ }
+      try { osc.disconnect(); } catch { /* ignore */ }
+    }
+    this.ambientDroneOscillators = [];
+    try { this.ambientDroneLfo?.stop(); } catch { /* already stopped */ }
+    try { this.ambientDroneLfo?.disconnect(); } catch { /* ignore */ }
+    this.ambientDroneLfo = null;
+    try { this.ambientDroneLfoGain?.disconnect(); } catch { /* ignore */ }
+    this.ambientDroneLfoGain = null;
+    try { this.ambientDroneFilter?.disconnect(); } catch { /* ignore */ }
+    this.ambientDroneFilter = null;
+    try { this.ambientDroneGainNode?.disconnect(); } catch { /* ignore */ }
+    this.ambientDroneGainNode = null;
 
     // Distorted guitar bus
     try { this.guitarShaper?.disconnect(); } catch { /* ignore */ }
