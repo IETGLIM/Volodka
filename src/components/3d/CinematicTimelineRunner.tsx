@@ -793,11 +793,11 @@ export function CinematicTimelineRunner() {
       currentAnimRef.current = result.actor.clip;
       modelRotationRef.current = result.actor.facingY;
       headRotationRef.current = result.actor.headRotation.toArray() as [number, number, number];
-      torsoRotationRef.current = result.actor.hasBodyPose ? result.actor.torsoRotation.toArray() as [number, number, number] : null;
-      leftArmRotationRef.current = result.actor.hasBodyPose ? result.actor.leftArmRotation.toArray() as [number, number, number] : null;
-      rightArmRotationRef.current = result.actor.hasBodyPose ? result.actor.rightArmRotation.toArray() as [number, number, number] : null;
-      leftForearmRotationRef.current = result.actor.hasBodyPose ? result.actor.leftForearmRotation.toArray() as [number, number, number] : null;
-      rightForearmRotationRef.current = result.actor.hasBodyPose ? result.actor.rightForearmRotation.toArray() as [number, number, number] : null;
+      torsoRotationRef.current = result.actor.hasTorsoPose ? result.actor.torsoRotation.toArray() as [number, number, number] : null;
+      leftArmRotationRef.current = result.actor.hasLeftArmPose ? result.actor.leftArmRotation.toArray() as [number, number, number] : null;
+      rightArmRotationRef.current = result.actor.hasRightArmPose ? result.actor.rightArmRotation.toArray() as [number, number, number] : null;
+      leftForearmRotationRef.current = result.actor.hasLeftForearmPose ? result.actor.leftForearmRotation.toArray() as [number, number, number] : null;
+      rightForearmRotationRef.current = result.actor.hasRightForearmPose ? result.actor.rightForearmRotation.toArray() as [number, number, number] : null;
       const group = playerGroupRef.current;
       group.position.copy(result.actor.position);
       if (result.actor.rotation) {
