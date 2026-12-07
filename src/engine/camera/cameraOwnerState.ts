@@ -1,6 +1,6 @@
 /**
  * Central camera ownership — who drives camera.position each frame.
- * Priority (high → low): cutscene > wakeUp > cinematicFreeze > transition > followCamera
+ * Priority (high → low): cutscene > wakeUp/timeline > cinematicFreeze > transition > followCamera
  */
 
 export type CameraOwner =
