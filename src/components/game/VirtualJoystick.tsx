@@ -25,6 +25,7 @@ import { useTouchDevice } from '@/hooks/useTouchDevice';
 import { UI_LAYERS } from '@/shared/constants/uiLayers';
 import { CYBER_CYAN_RGB } from '@/shared/constants/cyberPalette';
 import { hapticLight } from '@/shared/utils/hapticFeedback';
+import { getVirtualJoystickLayerZIndex } from './virtualJoystickLayout';
 
 /* ─── Constants ─── */
 
@@ -433,7 +434,7 @@ export function VirtualJoystick({ floating = true }: VirtualJoystickProps) {
     <div
       className="fixed inset-0"
       style={{
-        zIndex: UI_LAYERS.MOBILE_CONTROLS,
+        zIndex: getVirtualJoystickLayerZIndex(isFloating),
         pointerEvents: 'none',
         paddingLeft: 'env(safe-area-inset-left, 0px)',
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
