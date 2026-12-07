@@ -25,6 +25,9 @@ export function PrologueAudioDirector({ phase, reducedMotion }: Props) {
         case 'boot':
           audioEngine.playSfx('ui_open');
           break;
+        case 'film':
+          audioEngine.playStinger('emotional');
+          break;
         case 'breath':
           audioEngine.playSfx('notify');
           break;
@@ -32,7 +35,7 @@ export function PrologueAudioDirector({ phase, reducedMotion }: Props) {
           audioEngine.playSfx('ui_open');
           break;
         case 'title':
-          audioEngine.playStinger('mystery');
+          audioEngine.playSfx('notify');
           break;
         case 'handoff':
           audioEngine.playSfx('confirm');
