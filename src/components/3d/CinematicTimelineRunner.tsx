@@ -95,6 +95,8 @@ export function CinematicTimelineRunner() {
   const torsoRotationRef = useRef<[number, number, number] | null>(null);
   const leftArmRotationRef = useRef<[number, number, number] | null>(null);
   const rightArmRotationRef = useRef<[number, number, number] | null>(null);
+  const leftForearmRotationRef = useRef<[number, number, number] | null>(null);
+  const rightForearmRotationRef = useRef<[number, number, number] | null>(null);
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
 
   const clearFallback = (): void => {
@@ -794,6 +796,8 @@ export function CinematicTimelineRunner() {
       torsoRotationRef.current = result.actor.hasBodyPose ? result.actor.torsoRotation.toArray() as [number, number, number] : null;
       leftArmRotationRef.current = result.actor.hasBodyPose ? result.actor.leftArmRotation.toArray() as [number, number, number] : null;
       rightArmRotationRef.current = result.actor.hasBodyPose ? result.actor.rightArmRotation.toArray() as [number, number, number] : null;
+      leftForearmRotationRef.current = result.actor.hasBodyPose ? result.actor.leftForearmRotation.toArray() as [number, number, number] : null;
+      rightForearmRotationRef.current = result.actor.hasBodyPose ? result.actor.rightForearmRotation.toArray() as [number, number, number] : null;
       const group = playerGroupRef.current;
       group.position.copy(result.actor.position);
       if (result.actor.rotation) {
@@ -838,6 +842,8 @@ export function CinematicTimelineRunner() {
       torsoRotationRef={torsoRotationRef}
       leftArmRotationRef={leftArmRotationRef}
       rightArmRotationRef={rightArmRotationRef}
+      leftForearmRotationRef={leftForearmRotationRef}
+      rightForearmRotationRef={rightForearmRotationRef}
     />
   );
 }
