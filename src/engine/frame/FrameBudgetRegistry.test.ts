@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   FRAME_BUDGET_MS,
   getLastSkippedTickCount,
+  getRegisteredTickCount,
   registerFrameTick,
   resetFrameBudgetRegistryForTests,
   runFrameBudget,
@@ -132,6 +133,43 @@ describe('FrameBudgetRegistry soft-skip', () => {
 
     runPostFrameBudget(fakeCtx());
     expect(order).toEqual(['post-misc']);
+  });
+
+  it('isolates a throwing tick so later gameplay systems still run', () => {
+    const order: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    registerFrameTick('interaction', () => { throw new Error('simulated tick failure'); }, {
+      label: 'broken-interaction',
+    });
+    registerFrameTick('player', () => order.push('player'), { label: 'player' });
+    registerFrameTick('camera', () => order.push('camera'), { label: 'camera' });
+
+    expect(() => runFrameBudget(fakeCtx())).not.toThrow();
+    expect(order).toEqual(['player', 'camera']);
+    expect(console.error).toHaveBeenCalledWith(
+      '[FrameBudgetRegistry] interaction/broken-interaction tick failed:',
+      expect.any(Error),
+    );
+  });
+
+  it('quarantines a tick after three consecutive failures without stopping the frame loop', () => {
+    const order: string[] = [];
+    const broken = vi.fn(() => { throw new Error('persistent tick failure'); });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    registerFrameTick('interaction', broken, { label: 'persistent-failure' });
+    registerFrameTick('player', () => order.push('player'), { label: 'player' });
+
+    runFrameBudget(fakeCtx());
+    runFrameBudget(fakeCtx());
+    runFrameBudget(fakeCtx());
+    runFrameBudget(fakeCtx());
+
+    expect(broken).toHaveBeenCalledTimes(3);
+    expect(order).toHaveLength(4);
+    expect(getRegisteredTickCount()).toBe(1);
+    expect(console.error).toHaveBeenCalledWith(
+      '[FrameBudgetRegistry] Disabled interaction/persistent-failure after 3 consecutive failures.',
+    );
   });
 
   it('unregister removes ticks from subsequent frames', () => {
