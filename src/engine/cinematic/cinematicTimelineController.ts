@@ -362,8 +362,9 @@ export function updateCinematicTimelineState(
       _handoffFrom.fov = cameraOut.fov;
     }
     const targetWaypoint = waypointFromData(camSpec.handoffTarget!, state.anchor);
+    // applyHandoffCamera also owns its easing curve; pass normalized time.
     applyHandoffCamera(
-      easeInOutCubic(localT),
+      localT,
       _handoffFrom.position,
       _handoffFrom.lookAt,
       _handoffFrom.fov,
@@ -376,13 +377,15 @@ export function updateCinematicTimelineState(
     cameraFrame.lookAt.copy(cameraOut.position).add(_lookTarget);
     cameraFrame.fov = cameraOut.fov;
   } else if (camSpec.to) {
-    const segT = easeInOutCubic(localT);
+    // lerpWakeCamera owns the easing curve. Passing an already-eased
+    // value here applied easeInOutCubic twice and made every camera move
+    // crawl at the beginning/end of a shot.
     cameraFrame.fov = lerpWakeCamera(
       camSpec.from.position,
       camSpec.from.lookAt,
       camSpec.from.fov,
       camSpec.to,
-      segT,
+      localT,
       cameraOut.position,
       _lookTarget,
       state.def.id === 'intro_wakeup',
