@@ -35,6 +35,13 @@ export function scheduleMusicVolumeChanged(volume: number): void {
 }
 
 export function emitMusicEnabledChanged(enabled: boolean, sceneId: SceneId): void {
+  // AudioSettings reads this key as its persisted source of truth. Keep it in
+  // lockstep with the live Zustand toggle before listeners apply the snapshot.
+  try {
+    localStorage.setItem('volodka_music_enabled', String(enabled));
+  } catch {
+    /* private browsing */
+  }
   emitAppEvent('ui:music_enabled', { enabled, sceneId });
 }
 
