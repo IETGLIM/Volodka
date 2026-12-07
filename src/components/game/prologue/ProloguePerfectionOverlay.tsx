@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 import { UI_LAYERS } from '@/shared/constants/uiLayers';
 import { PrologueBootConsole } from './PrologueBootConsole';
-import { PrologueBreathVoid } from './PrologueBreathVoid';
+import { PrologueFilm } from './PrologueFilm';
 import { useProloguePerfection } from './useProloguePerfection';
 import { CinematicTitleCard } from '@/components/game/cinematic/CinematicTitleCard';
 import { CinematicBars } from '@/components/game/cinematic/CinematicBars';
@@ -109,6 +109,19 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
           </motion.div>
         )}
 
+        {phase === 'film' && (
+          <motion.div
+            key="film"
+            initial={{ opacity: 0, scale: 1.025 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.025 }}
+            transition={{ duration: reducedMotion ? 0.15 : 0.9, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute inset-0"
+          >
+            <PrologueFilm onComplete={goNext} reducedMotion={reducedMotion} />
+          </motion.div>
+        )}
+
         {phase === 'breath' && (
           <motion.div
             key="breath"
@@ -188,8 +201,8 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
       </motion.button>
 
       <div className="absolute top-7 left-1/2 -translate-x-1/2 z-30 flex items-center gap-[10px]">
-        {(['boot', 'breath', 'title'] as const).map((p) => {
-          const phases = ['boot', 'breath', 'eyeOpen', 'title', 'handoff'] as const;
+        {(['boot', 'film', 'title'] as const).map((p) => {
+          const phases = ['boot', 'film', 'breath', 'eyeOpen', 'title', 'handoff'] as const;
           const curIdx = phases.indexOf(phase);
           const thisIdx = phases.indexOf(p);
           const active = thisIdx === curIdx;
