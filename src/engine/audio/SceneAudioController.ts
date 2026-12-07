@@ -26,7 +26,7 @@ import { deriveSceneWeather } from '@/shared/weather/deriveSceneWeather';
 import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
 import { isPageVisible } from '@/engine/frame/frameVisibility';
 import type { SceneId } from '@/config/sceneDefinitions';
-import type { GamePhase } from '@/shared/gamePhase';
+import { isGameplayPhase, type GamePhase } from '@/shared/gamePhase';
 import type { NarrativeKind } from '@/shared/types/narrativeKind';
 import { ControllerSession } from '@/engine/controller/ControllerSession';
 import { AUDIO_SETTINGS_CHANGED } from './AudioSettings';
@@ -141,9 +141,10 @@ export class SceneAudioController {
 
   onSceneEnter(sceneId: SceneId, timeOfDay: number, ambientContext?: AmbientPlayContext): void {
     if (!this.guard()) return;
-    // The store keeps the initial gameplay scene selected behind the menu.
-    // A scene:enter event during menu must never replace the menu soundtrack.
-    if (this.currentPhase === 'menu') return;
+    // The store keeps a gameplay scene selected behind both the cold-boot
+    // matrix intro and the main menu. Scene events during either presentation
+    // must not claim music ownership from the menu/boot flow.
+    if (this.currentPhase !== null && !isGameplayPhase(this.currentPhase)) return;
     if (ambientContext) {
       this.ambientContext = ambientContext;
     }
