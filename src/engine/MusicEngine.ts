@@ -410,24 +410,24 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
   /* ─── 1. INDOOR/COZY ─── */
   volodka_room: {
     scale: SCALES.minor_pentatonic,
-    rootMidi: 48, // C3
+    rootMidi: 48, // C3 — restrained, slightly melancholic morning identity
     padType: 'triangle',
-    padFilterFreq: 500,
-    padFilterQ: 0.8,
-    padLfoFreq: 0.08,
-    padLfoDepth: 40,
-    padReverbMix: 0.4,
-    padReverbDecay: 3,
-    chordChangeInterval: 8,
+    padFilterFreq: 620,
+    padFilterQ: 0.72,
+    padLfoFreq: 0.065,
+    padLfoDepth: 34,
+    padReverbMix: 0.32,
+    padReverbDecay: 2.8,
+    chordChangeInterval: 6,
     chordVoices: 3,
-    useSeventhChords: false,
+    useSeventhChords: true,
     useOpenFifths: false,
     bassType: 'sine',
-    bassGain: 0.015,
-    melodyType: 'triangle',
-    melodyGain: 0.008,
-    melodyChance: 0.05,
-    tempo: 60,
+    bassGain: 0.018,
+    melodyType: 'sine',
+    melodyGain: 0.011,
+    melodyChance: 0.14,
+    tempo: 72,
     masterGain: 0.04,
   },
   home_evening: {
@@ -1828,7 +1828,7 @@ class MusicEngine {
     );
 
     // 50% — повтор прошлого мотива с вариацией (узнаваемость!), иначе новый
-    if (this.lastPhrase && this.lastPhrase.length > 0 && Math.random() < 0.5) {
+    if (this.lastPhrase && this.lastPhrase.length > 0 && Math.random() < 0.28) {
       let phrase = [...this.lastPhrase];
       const variant = Math.random();
       if (variant < 0.35) {
@@ -1852,7 +1852,7 @@ class MusicEngine {
 
     // После фразы — пауза 4–14 шагов (дыхание мелодии)
     // планируем от длины очереди: пауза начнётся, когда очередь опустеет
-    const extraRest = 4 + Math.floor(Math.random() * 11);
+    const extraRest = 2 + Math.floor(Math.random() * 5);
     this.phraseRestStepsPending = extraRest;
   }
 
