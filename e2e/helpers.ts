@@ -115,13 +115,16 @@ export async function advancePastAct1WakePrologue(page: Page) {
       await skipStoryTypewriter(page);
 
       // The diegetic HUD does not render the legacy "Пропустить анимацию
-      // текста" button. Its own keyboard contract is Enter/Space to finish
-      // the typewriter, followed by a real choice button. Advance that
-      // presentation through the same input path a player uses.
+      // текста" button. Its text plate itself skips the typewriter on click.
+      // Click that dedicated surface instead of sending Enter: focus initially
+      // lands on the History button, where Enter would open a different panel.
       if (hubOpen) {
+        const dialogueText = hubDialog.locator('button.hud-filmic-dialogue-reveal');
         for (let attempt = 0; attempt < 4; attempt += 1) {
           if (await exploreChoice.isVisible().catch(() => false)) break;
-          await page.keyboard.press('Enter');
+          if (await dialogueText.isVisible().catch(() => false)) {
+            await dialogueText.click({ force: true });
+          }
           await page.waitForTimeout(120);
         }
       }
