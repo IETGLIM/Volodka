@@ -83,6 +83,7 @@ export function registerFrameTick(
     phase: normalizeFrameTickPhase(options.phase),
     critical: isFrameSystemCritical(system, options.critical),
     callback,
+    consecutiveFailures: 0,
   });
   registeredTickCount = ticks.size;
   invalidateTickCache();
@@ -259,11 +260,39 @@ function runTicks(
       continue;
     }
 
-    if (trackTiming) {
-      const t0 = performance.now();
+    const tickStartMs = trackTiming ? performance.now() : 0;
+    let tickFailed = false;
+    try {
       tick.callback(ctx);
-      const elapsed = performance.now() - t0;
+      tick.consecutiveFailures = 0;
+    } catch (error) {
+      tickFailed = true;
+      tick.consecutiveFailures += 1;
+      if (tick.consecutiveFailures === 1) {
+        try {
+          console.error(
+            `[FrameBudgetRegistry] ${tick.system}/${tick.label} tick failed:`,
+            error,
+          );
+        } catch {
+          // A logging failure must not abort the rest of the frame.
+        }
+      }
+      if (tick.consecutiveFailures >= 3) {
+        tick.enabled = false;
+        invalidateTickCache();
+        try {
+          console.error(
+            `[FrameBudgetRegistry] Disabled ${tick.system}/${tick.label} after 3 consecutive failures.`,
+          );
+        } catch {
+          // Keep the frame loop alive even if diagnostics are unavailable.
+        }
+      }
+    }
 
+    const elapsed = trackTiming ? performance.now() - tickStartMs : 0;
+    if (trackTiming) {
       if (softSkip) {
         frameSoftSkipCumulativeMs += elapsed;
         if (frameSoftSkipCumulativeMs >= FRAME_BUDGET_MS) {
@@ -275,15 +304,16 @@ function runTicks(
         systemCpuMs[tick.system] += elapsed;
       }
       recordTickCpuMs(tickCpuKey(phase, tick), elapsed);
-    } else {
-      tick.callback(ctx);
-      if (softSkip) {
-        phaseElapsedMs = performance.now() - phaseStartMs;
-        if (frameSoftSkipCumulativeMs + phaseElapsedMs >= FRAME_BUDGET_MS) {
-          softSkipOverBudget = true;
-        }
+    } else if (softSkip) {
+      phaseElapsedMs = performance.now() - phaseStartMs;
+      if (frameSoftSkipCumulativeMs + phaseElapsedMs >= FRAME_BUDGET_MS) {
+        softSkipOverBudget = true;
       }
     }
+
+    // Keep the local flag explicit: a failed tick still consumes frame budget,
+    // but does not prevent subsequent systems from running.
+    void tickFailed;
   }
 
   if (softSkip && !trackTiming) {
