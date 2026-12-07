@@ -148,15 +148,33 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
   const initialDistance = await doorDistance();
   expect(initialDistance).toBeGreaterThan(1.9);
 
-  // The authored room spawn faces the door. Walk with real keyboard input
-  // until the player is inside the door's interaction radius.
-  await page.keyboard.down('w');
+  // assertExplorationMovement above deliberately leaves the player wherever
+  // the first traversable cardinal input took them. Recompute the world-space
+  // approach direction from the live orbit basis instead of assuming W still
+  // points at the doorway after that movement.
+  const heading = await page.evaluate(() => window.__volodka_e2e?.getCameraHeading?.());
+  expect(heading).toBeTruthy();
+  const forwardSign = heading!.firstPerson ? 1 : -1;
+  const forwardX = Math.sin(heading!.yaw) * forwardSign;
+  const forwardZ = Math.cos(heading!.yaw) * forwardSign;
+  const rightX = forwardZ;
+  const rightZ = -forwardX;
+  const dx = -((await e2eBridge.getPlayerPosition(page)).x);
+  const dz = 4.128 - (await e2eBridge.getPlayerPosition(page)).z;
+  const approachKey = [
+    { key: 'w', dot: dx * forwardX + dz * forwardZ },
+    { key: 's', dot: -dx * forwardX - dz * forwardZ },
+    { key: 'd', dot: dx * rightX + dz * rightZ },
+    { key: 'a', dot: -dx * rightX - dz * rightZ },
+  ].sort((a, b) => b.dot - a.dot)[0].key as 'w' | 'a' | 's' | 'd';
+
+  await page.keyboard.down(approachKey);
   try {
     await expect
       .poll(doorDistance, { timeout: 8_000, intervals: [150, 250, 400] })
       .toBeLessThan(1.65);
   } finally {
-    await page.keyboard.up('w');
+    await page.keyboard.up(approachKey);
   }
 
   const approachDistance = await doorDistance();
