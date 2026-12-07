@@ -883,7 +883,7 @@ const MENU_MUSIC_CONFIG: SceneMusicConfig = {
   acousticGuitar: true,
 };
 
-/** Four alternating fingerpicked patterns; cycle every bar for a living menu bed. */
+/** Four alternating fingerpicked patterns; cycle every two-bar phrase for a living menu bed. */
 const MENU_ACOUSTIC_PATTERNS: ReadonlyArray<ReadonlyArray<number | null>> = [
   [0, 2, 4, 2, 1, 4, 2, null, 0, 2, 5, 2, 1, 4, 3, null],
   [0, 4, 2, 4, 1, 2, 4, null, 0, 2, 4, 5, 2, 1, 4, null],
