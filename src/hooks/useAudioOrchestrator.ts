@@ -9,7 +9,7 @@ import { getSceneAudioController,
 } from '@/engine/audio/SceneAudioController';
 import { resolvePoemWorldEffect } from '@/engine/poemWorld/poemWorldEffectResolver';
 import { getStoryProceduralAmbientOverride, getStoryAmbientAudioFile } from '@/engine/audio/ambientPlayContext';
-import { getGamePhase } from '@/shared/gamePhase';
+import { getGamePhase, isGameplayPhase } from '@/shared/gamePhase';
 import type { SceneId } from '@/config/sceneDefinitions';
 
 function selectAudioPhase(state: ReturnType<typeof useGameStore.getState>) {
@@ -85,7 +85,7 @@ export function useAudioOrchestrator() {
       // The boot store already contains volodka_room while the main menu is
       // visible. Do not start that scene's bed in parallel with the menu bed.
       // The first real game phase transition below owns the initial scene enter.
-      if (sceneId && selectAudioPhase(state) !== 'menu') {
+      if (sceneId && isGameplayPhase(selectAudioPhase(state))) {
         initialSceneEnteredRef.current = true;
         const ambientContext = buildAmbientContext(state);
         ctrl.onSceneEnter(sceneId, state.exploration.timeOfDay, ambientContext);
@@ -220,7 +220,7 @@ export function useAudioOrchestrator() {
 
           // The initial scene is intentionally not entered while the menu is
           // active. Enter it exactly once when gameplay/intro takes ownership.
-          if (!initialSceneEnteredRef.current && selected.phase !== 'menu') {
+          if (!initialSceneEnteredRef.current && isGameplayPhase(selected.phase)) {
             initialSceneEnteredRef.current = true;
             ctrl.onSceneEnter(
               selected.sceneId as SceneId,
