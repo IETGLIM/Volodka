@@ -138,6 +138,11 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
   const initialDistance = await doorDistance();
   expect(initialDistance).toBeGreaterThan(1.9);
 
+  const cameraHeading = await page.evaluate(() => window.__volodka_e2e?.getCameraHeading?.());
+  expect(cameraHeading, `Unexpected wake handoff camera heading: ${JSON.stringify(cameraHeading)}`)
+    .toMatchObject({ firstPerson: false, playerRotation: 0 });
+  expect(cameraHeading?.yaw).toBeCloseTo(Math.PI, 1);
+
   // The authored room spawn faces the door. Walk with real keyboard input
   // until the player is inside the door's interaction radius.
   await page.keyboard.down('w');
