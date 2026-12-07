@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { PROLOGUE_PERFECTION } from './prologuePerfectionConstants';
+import { audioEngine } from '@/engine/AudioEngine';
 
 type FilmScene = {
   id: string;
@@ -22,7 +23,7 @@ const SCENES: FilmScene[] = [
     id: 'room',
     place: 'КОМНАТА ВОЛОДЬКИ',
     time: '06:47 · ТИШИНА',
-    line: 'Володька уснул за компьютером. Кофе остыл. На мониторе мигает уведомление: «Скоро синк. Необходимо присутствие».',
+    line: 'Володька уснул за компьютером. Кофе остыл. На мониторе: «Скоро синк. Необходимо присутствие».',
     accent: '#d8ad72',
   },
   {
@@ -169,6 +170,16 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   const shotDurationMs = reducedMotion ? 1800 : PROLOGUE_PERFECTION.filmDurationMs / SCENES.length;
 
   useEffect(() => {
+    if (scene.id === 'signal') {
+      try {
+        audioEngine.playSfx('notify');
+      } catch {
+        // Audio can remain unavailable until the browser accepts playback.
+      }
+    }
+  }, [scene.id]);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       if (sceneIndex >= SCENES.length - 1) onComplete();
       else setSceneIndex((index) => index + 1);
@@ -191,7 +202,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
             className="absolute inset-0"
             initial={{ scale: 1.08, x: reducedMotion ? 0 : 12 }}
             animate={{ scale: reducedMotion ? 1 : 1.18, x: 0 }}
-            transition={{ duration: shotDurationMs / 1000, ease: 'linear' }}
+            transition={{ duration: shotDurationMs / 1000, ease: [0.45, 0, 0.55, 1] }}
           >
             <SceneArtwork sceneId={scene.id} />
           </motion.div>
