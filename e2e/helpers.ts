@@ -72,6 +72,15 @@ export async function startNewGameFromMenu(page: Page, options: StartNewGameOpti
   const confirmTestId = path === 'skip' ? 'menu-skip-prologue' : 'menu-start-prologue';
   await expect(page.getByTestId(confirmTestId)).toBeVisible({ timeout: 10_000 });
   await page.getByTestId(confirmTestId).click();
+  if (path === 'prologue') {
+    // The opening film must play as a real part of the authored New Game path,
+    // not merely exist as an unmounted component.
+    await expect(page.getByTestId('prologue-film')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/Город не просыпается/)).toBeVisible();
+    await expect(
+      page.getByText(/Но сегодня утром что-то уже проснулось раньше него/),
+    ).toBeVisible({ timeout: 20_000 });
+  }
   await expect(page.locator('canvas[data-engine]')).toBeVisible({ timeout: canvasTimeoutMs });
 }
 
