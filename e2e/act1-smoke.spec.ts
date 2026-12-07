@@ -27,6 +27,16 @@ async function expectAct1FreeExploration(page: import('@playwright/test').Page) 
   await expect(gameHud).toContainText(/Комната Володьки|Комната небольшая|уютная/i, {
     timeout: 20_000,
   });
+
+  // Assert the cinematic-to-exploration handoff before any locomotion input.
+  // assertExplorationMovement intentionally turns the actor toward whichever
+  // cardinal direction is traversable, so checking the spawn yaw later would
+  // incorrectly treat valid player rotation as a wake-handoff regression.
+  const cameraHeading = await page.evaluate(() => window.__volodka_e2e?.getCameraHeading?.());
+  expect(cameraHeading, `Unexpected wake handoff camera heading: ${JSON.stringify(cameraHeading)}`)
+    .toMatchObject({ firstPerson: false });
+  expect(cameraHeading?.playerRotation).toBeCloseTo(0, 6);
+  expect(cameraHeading?.yaw).toBeCloseTo(Math.PI, 1);
 }
 
 /** The corridor must become playable through its authored entry beat — no hub promotion fallback. */
@@ -137,12 +147,6 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
   };
   const initialDistance = await doorDistance();
   expect(initialDistance).toBeGreaterThan(1.9);
-
-  const cameraHeading = await page.evaluate(() => window.__volodka_e2e?.getCameraHeading?.());
-  expect(cameraHeading, `Unexpected wake handoff camera heading: ${JSON.stringify(cameraHeading)}`)
-    .toMatchObject({ firstPerson: false });
-  expect(cameraHeading?.playerRotation).toBeCloseTo(0, 6);
-  expect(cameraHeading?.yaw).toBeCloseTo(Math.PI, 1);
 
   // The authored room spawn faces the door. Walk with real keyboard input
   // until the player is inside the door's interaction radius.
