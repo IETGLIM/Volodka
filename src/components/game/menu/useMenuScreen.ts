@@ -40,10 +40,16 @@ export function useMenuScreen({ loadGame, resetGame, musicEnabled, toggleMusic }
 
     const store = useGameStore.getState();
     store.setMainMenuOpen(false);
-    store.setCurrentNodeId('start');
     store.setPlayerPosition([1.78, 0.35, 2.05]);
     store.setPlayerRotation(Math.PI);
+    // The wake-up film replaces the legacy act1_prologue title-card cutscene.
+    // Mark it before publishing the start node, and publish intro_wakeup first:
+    // Zustand subscribers can react between individual writes, so setting the
+    // node first briefly allowed useCutsceneController to launch a second
+    // timeline before the wake-up cutscene became visible.
+    store.markCutsceneTriggered('act1_prologue');
     store.setCutscene('intro_wakeup', []);
+    store.setCurrentNodeId('start');
   }, [resetGame]);
 
   const handleNewGame = useCallback(
