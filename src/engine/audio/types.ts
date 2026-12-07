@@ -106,45 +106,6 @@ export interface AmbientConfig {
   randomSounds?: RandomSoundDef[];
 }
 
-/* ─── Ambient Music Configurations ─── */
-
-export interface MusicChord {
-  /** Frequencies for each voice in the chord */
-  frequencies: number[];
-  /** Duration in seconds for this chord */
-  duration: number;
-}
-
-export interface AmbientMusicConfig {
-  /** Chord progression that loops */
-  chords: MusicChord[];
-  /** Oscillator type for the pad voices */
-  padType: OscillatorType;
-  /** Master gain (0–1) — should be very quiet, typically 0.02–0.05 */
-  gain: number;
-  /** LFO modulation rate in Hz */
-  lfoFreq: number;
-  /** LFO depth in Hz */
-  lfoDepth: number;
-  /** Filter cutoff for pad warmth */
-  filterFreq: number;
-  /** Filter Q (resonance) */
-  filterQ: number;
-  /** Reverb wet/dry mix (0–1) */
-  reverbMix: number;
-  /** Seconds of artificial reverb tail */
-  reverbDecay: number;
-  /** Optional secondary oscillator layer for texture */
-  textureLayer?: {
-    type: OscillatorType;
-    /** Frequency multiplier relative to the root chord frequency */
-    freqMult: number;
-    gain: number;
-    lfoFreq: number;
-    lfoDepth: number;
-  };
-}
-
 /* ─── Ambient Reverb Presets ─── */
 
 export interface ReverbPresetConfig {
