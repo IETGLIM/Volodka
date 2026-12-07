@@ -161,6 +161,12 @@ class AudioEngine {
 
   /** Lazily get the shared AudioContext (P1-3.5 FIX) */
   private initContext(): void {
+    if (this.ctx?.state === 'closed') {
+      // Reuse the normal teardown path so SFX, ambient nodes, timers and
+      // footstep voices from the dead context cannot leak into the new graph.
+      this.dispose();
+      this.revive();
+    }
     if (this.ctx) return;
     this.ctx = getSharedAudioContext();
     if (this.ctx) {
