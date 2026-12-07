@@ -178,6 +178,45 @@ function SignalShot() {
   );
 }
 
+function ReactionShot() {
+  const playerPosition = useRef(new Vector3(1.78, 0.55, 2.05));
+  const currentAnimRef = useRef('sleeping');
+  const currentHSpeedRef = useRef(0);
+  const rotationRef = useRef(-2.47);
+  const headRotationRef = useRef<[number, number, number]>([0, 0, 0]);
+  const reactionStartedAt = useRef<number | null>(null);
+
+  useFrame(({ clock }) => {
+    if (reactionStartedAt.current === null) reactionStartedAt.current = clock.elapsedTime;
+    const t = clock.elapsedTime - reactionStartedAt.current;
+    currentAnimRef.current = t < 0.45 ? 'sleeping' : 'sitting';
+    const look = Math.min(1, Math.max(0, (t - 0.25) / 1.15));
+    headRotationRef.current = [0.035 * look, -0.16 * look, 0];
+    currentHSpeedRef.current = 0;
+  });
+
+  return (
+    <group>
+      <color attach="background" args={['#17120f']} />
+      <fog attach="fog" args={['#17120f', 9, 25]} />
+      <VolodkaRoomVisual livePlayerPositionRef={playerPosition} />
+      <ambientLight intensity={0.52} color="#c6a98a" />
+      <pointLight position={[2.8, 2.35, 1.4]} intensity={1.9} distance={7} color="#ffca83" />
+      <pointLight position={[0, 1.7, -2.2]} intensity={0.65} distance={4} color="#72d9c2" />
+      <group position={playerPosition.current}>
+        <CesiumPlayerModel
+          modelScale={1}
+          karmaGlow="#00ffee"
+          currentAnimRef={currentAnimRef}
+          currentHSpeedRef={currentHSpeedRef}
+          rotationRef={rotationRef}
+          headRotationRef={headRotationRef}
+        />
+      </group>
+    </group>
+  );
+}
+
 function FilmWorld({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
   return (
     <>
