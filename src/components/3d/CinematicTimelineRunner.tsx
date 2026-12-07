@@ -181,14 +181,6 @@ export function CinematicTimelineRunner() {
     store.setPlayerPosition([CHAIR_POSITION.x, CHAIR_POSITION.y, CHAIR_POSITION.z]);
     store.setPlayerRotation(0);
 
-    // The cinematic can leave the live physics rotation ref at the bed pose
-    // (π) even though the store now says the seated pose (0). Recenter with
-    // the authoritative handoff yaw so the camera-relative WASD basis faces
-    // the room door (+Z) immediately after the prologue choice. This also
-    // updates the live rotation ref inside cameraStateMachine before the
-    // delayed completeCinematicTimeline recenter runs.
-    eventBus.emit('camera:recenter', { playerRotation: 0 });
-
     // FIX S15-MUSIC: явно резюмим аудио и запускаем ambient после пробуждения
     // иначе музыка отсутствует после пролога из-за suspended AudioContext
     try {
@@ -216,6 +208,14 @@ export function CinematicTimelineRunner() {
     // of the orchestrator guard. The recenter handler preserves the spring
     // via the easeBackPending flag.
     setCinematicPresentationMode('third_person', { easeMs: 600 });
+
+    // The cinematic can leave the live physics rotation ref at the bed pose
+    // (π) even though the store now says the seated pose (0). Recenter with
+    // the authoritative handoff yaw so the camera-relative WASD basis faces
+    // the room door (+Z) immediately after the prologue choice. This also
+    // updates the live rotation ref inside cameraStateMachine before the
+    // delayed completeCinematicTimeline recenter runs.
+    eventBus.emit('camera:recenter', { playerRotation: 0 });
     // Session 12-B: removed the orphaned `intro:wakeup_complete` emit —
     // grep confirmed zero subscribers across the codebase (only the type
     // declaration in introEvents.ts existed). The cutscene:overlay_end +
