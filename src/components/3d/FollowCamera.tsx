@@ -30,7 +30,7 @@ import {
 } from '@/engine/camera/cameraConstants';
 import { isFirstPersonMode, shouldUseFirstPersonExploration } from '@/engine/camera/cinematicPresentation';
 import { eventBus } from '@/engine/EventBus';
-import { sharedCameraYawRef } from '@/engine/PlayerRotationState';
+import { sharedCameraYawRef, sharedCameraFirstPersonRef } from '@/engine/PlayerRotationState';
 import { SIM_DELTA_MAX } from '@/engine/player/playerOwnership';
 import { resolveCameraMode } from '@/engine/camera/strategies';
 import { useCameraOrbitInput } from '@/engine/camera/useCameraOrbitInput';
@@ -357,6 +357,7 @@ export function FollowCamera({
         && shouldKeepFirstPersonExplorationCamera()
       );
     firstPersonRef.current = useFirstPerson;
+    sharedCameraFirstPersonRef.current = useFirstPerson;
     if (useFirstPerson) {
       livePlayerRotationRef.current = yawRef.current;
     }
