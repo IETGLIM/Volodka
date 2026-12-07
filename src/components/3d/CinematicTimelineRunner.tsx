@@ -30,7 +30,10 @@ import {
   CHAIR_POSITION,
   WAKEUP_CAMERA_START,
 } from '@/engine/wakeup/wakeUpCinematic';
-import { shouldOpenAct1PrologueStory } from '@/engine/wakeup/shouldOpenAct1PrologueStory';
+import {
+  shouldOpenAct1PrologueStory,
+  shouldReassertAct1PrologueStory,
+} from '@/engine/wakeup/shouldOpenAct1PrologueStory';
 import {
   completeCinematicTimeline,
   getActiveCinematicTimelineId,
@@ -341,10 +344,13 @@ export function CinematicTimelineRunner() {
       // осознанный выбор не трогаем.
       window.setTimeout(() => {
         const s = getGameStore();
-        if (s.currentNodeId !== 'start' && s.currentNodeId !== 'explore_mode') return;
-        if (s.diegeticNarrative?.nodeId === 'start') return; // плашка жива
-        if (getActiveCinematicTimelineId() === 'intro_wakeup') return;
-        devWarn('[WakeStaging] start-plate lost in handoff — re-asserting');
+        if (!shouldReassertAct1PrologueStory({
+          currentNodeId: s.currentNodeId,
+          diegeticNarrativeNodeId: s.diegeticNarrative?.nodeId ?? null,
+          activeTimelineId: getActiveCinematicTimelineId(),
+          choiceLog: s.playerState.choiceLog,
+        })) return;
+        devWarn('[WakeStaging] start-plate lost before player choice — re-asserting');
         s.openDiegeticNarrative('start', 'story');
       }, 800);
       if (getActiveCinematicTimelineId() === 'intro_wakeup') {
