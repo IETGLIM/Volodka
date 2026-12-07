@@ -1883,8 +1883,23 @@ class MusicEngine {
     if (!ctx || !this.guitarShaper || !this.guitarFilter || !this.guitarGainNode) return;
     const metal = config.guitarStyle === 'metal';
     const patterns: ReadonlyArray<ReadonlyArray<number | null>> = metal
-      ? [[0, null, 0, 7, 0, null, 3, 0, 0, null, 0, 10, 7, null, 3, 0], [0, 0, null, 5, 0, null, 3, 0, 0, 7, null, 10, 7, 5, 3, null]]
-      : [[0, null, 0, 7, null, 3, 0, null, 0, null, 5, 3, null, 7, 5, 0], [0, null, 3, null, 5, 3, null, 0, 0, 7, null, 5, 3, null, 0, null]];
+      ? [
+          [0, null, 0, 7, 0, null, 3, 0, 0, null, 0, 10, 7, null, 3, 0],
+          [0, 0, null, 5, 0, null, 3, 0, 0, 7, null, 10, 7, 5, 3, null],
+          [0, null, 0, 0, 7, null, 0, 3, 0, null, 10, 7, 5, 3, 0, null],
+          [0, 0, 0, null, 3, 0, 5, null, 0, 7, 0, null, 10, 7, 3, 0],
+        ]
+      : [
+          [0, null, 0, 7, null, 3, 0, null, 0, null, 5, 3, null, 7, 5, 0],
+          [0, null, 3, null, 5, 3, null, 0, 0, 7, null, 5, 3, null, 0, null],
+          [0, null, 0, 5, null, 7, 5, null, 3, null, 0, 3, 5, null, 7, null],
+          [0, 3, null, 5, 7, null, 5, 3, 0, null, 3, 5, null, 7, 5, 0],
+        ];
+    // Each two-bar phrase can move to another riff; the seeded sequence is repeatable.
+    if (step > 0 && step % 16 === 0) {
+      const next = Math.floor(this.nextGuitarRandom() * (patterns.length - 1));
+      this.guitarPatternIndex = (this.guitarPatternIndex + 1 + next) % patterns.length;
+    }
     const pattern = patterns[this.guitarPatternIndex % patterns.length];
     const offset = pattern[step % pattern.length];
     if (offset === null) return;
