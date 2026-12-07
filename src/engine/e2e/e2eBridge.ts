@@ -5,6 +5,8 @@ import { eventBus } from '@/engine/EventBus';
 import { dispatchGameAction } from '@/engine/GameActionDispatcher';
 import { getInteractionSession, isInteractionLocked } from '@/engine/interaction/interactionSession';
 import { resolvePlayerMovementLockContract } from '@/engine/player/playerLocomotionGate';
+import { getActiveCinematicTimelineId, isCinematicTimelineActive } from '@/engine/cinematic/cinematicTimelineOrchestrator';
+import { isCinematicHoldActive } from '@/engine/camera/cinematicPresentation';
 import { openLinkedStory, tryOpenDialogue } from '@/engine/interaction/narrativeOpenHelpers';
 import {
   getPlayerRigidBody,
@@ -81,6 +83,9 @@ export interface VolodkaE2EBridge {
   /** Local-only input pipeline snapshot for diagnosing touch → virtual controls → KCC. */
   getInputDiagnostics: () => {
     controlsWritable: boolean;
+    activeTimelineId: string | null;
+    timelineActive: boolean;
+    cinematicHoldActive: boolean;
     virtualControls: import('@/hooks/useGamePhysics').VirtualControls;
     joystick: ReturnType<typeof joystickStore.getState>;
   };
@@ -565,6 +570,9 @@ export function registerVolodkaE2EBridge(): void {
       const movementLock = resolvePlayerMovementLockContract(game);
       return {
         controlsWritable: areSharedVirtualControlsWritable(),
+        activeTimelineId: getActiveCinematicTimelineId(),
+        timelineActive: isCinematicTimelineActive(),
+        cinematicHoldActive: isCinematicHoldActive(),
         virtualControls: { ...sharedVirtualControlsRef.current },
         joystick: { ...joystickStore.getState() },
         gamePhase: game.mode,
