@@ -28,6 +28,14 @@ test.describe('Mobile portrait controls', () => {
     await advancePastAct1WakePrologue(page);
     await waitForExplorationInputReady(page);
 
+    const viewport = await page.evaluate(() => ({
+      width: window.innerWidth,
+      height: window.innerHeight,
+    }));
+    expect(viewport.height, 'Mobile test must run in portrait orientation').toBeGreaterThan(viewport.width);
+    const movementMode = await page.evaluate(() => window.__volodka_e2e?.getMovementMode?.());
+    expect(movementMode).toBe('kcc');
+
     const joystick = page.getByTestId('virtual-joystick');
     await expect(joystick).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('mobile-action-buttons')).toBeVisible();
