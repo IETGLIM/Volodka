@@ -20,25 +20,42 @@ const OWNER_PRIORITY: Record<CameraOwner, number> = {
   followCamera: 1,
 };
 
-let currentOwner: CameraOwner = 'followCamera';
+// Keep pre-empted owners active so they can resume when a higher-priority
+// cinematic owner releases the camera. A denied acquisition is deliberately
+// not registered: it must not unexpectedly become active later.
+const activeOwners = new Set<CameraOwner>(['followCamera']);
 
 export function getCameraOwner(): CameraOwner {
-  return currentOwner;
+  let winner: CameraOwner = 'followCamera';
+  let winnerPriority = OWNER_PRIORITY.followCamera;
+
+  // >= preserves the established "latest equal-priority acquisition wins"
+  // behavior while allowing the previous owner to resume after release.
+  for (const owner of activeOwners) {
+    if (OWNER_PRIORITY[owner] >= winnerPriority) {
+      winner = owner;
+      winnerPriority = OWNER_PRIORITY[owner];
+    }
+  }
+
+  return winner;
 }
 
 export function acquireCameraOwnership(owner: CameraOwner): boolean {
-  if (currentOwner === owner) return true;
-  if (OWNER_PRIORITY[owner] >= OWNER_PRIORITY[currentOwner]) {
-    currentOwner = owner;
-    return true;
+  if (activeOwners.has(owner)) return true;
+
+  const currentOwner = getCameraOwner();
+  if (OWNER_PRIORITY[owner] < OWNER_PRIORITY[currentOwner]) {
+    return false;
   }
-  return false;
+
+  activeOwners.add(owner);
+  return true;
 }
 
 export function releaseCameraOwnership(owner: CameraOwner): void {
-  if (currentOwner === owner) {
-    currentOwner = 'followCamera';
-  }
+  if (owner === 'followCamera') return;
+  activeOwners.delete(owner);
 }
 
 export function canWriteCamera(owner: CameraOwner): boolean {
@@ -85,5 +102,6 @@ export function releaseCameraOwner(owner: CameraOwner): void {
 
 /** Test helper — reset module state between unit tests. */
 export function resetCameraOwnershipForTests(): void {
-  currentOwner = 'followCamera';
+  activeOwners.clear();
+  activeOwners.add('followCamera');
 }
