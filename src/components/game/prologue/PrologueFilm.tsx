@@ -19,11 +19,11 @@ type FilmScene = {
 };
 
 const SCENES: FilmScene[] = [
-  { id: 'city', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: '06:41. Дождь. В одном окне всё ещё горит свет.', accent: '#8bb6c7', durationMs: 4500 },
+  { id: 'city', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'В одном окне всё ещё горит свет.', accent: '#8bb6c7', durationMs: 4500 },
   { id: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:46 · ПЕРВЫЕ ШАГИ', line: 'За дверью №14 — тишина. В доме уже начинается утро.', accent: '#b8a4c9', durationMs: 3900 },
   { id: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ТИШИНА', line: 'Володька уснул прямо за работой. Три монитора не погасли.', accent: '#d8ad72', durationMs: 5100 },
   { id: 'signal', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов вспыхивает новое уведомление.', accent: '#72d9c2', durationMs: 3900 },
-  { id: 'reaction', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПРОБУЖДЕНИЕ', line: 'Свет экрана касается его лица. Володька едва заметно шевелится во сне.', accent: '#d8ad72', durationMs: 5200 },
+  { id: 'reaction', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПЕРЕД ПРОБУЖДЕНИЕМ', line: 'Свет экрана касается его лица. Володька едва заметно шевелится во сне.', accent: '#d8ad72', durationMs: 5200 },
 ];
 
 type DirectedShot = {
