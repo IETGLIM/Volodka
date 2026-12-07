@@ -158,7 +158,7 @@ describe('MusicEngine deferred music ownership', () => {
       fiddle: true,
       bassGain: 0.012,
       melodyGain: 0.0065,
-      padGainScale: 0.22,
+      padGainScale: 0.14,
       masterGain: 0.026,
     });
   });
