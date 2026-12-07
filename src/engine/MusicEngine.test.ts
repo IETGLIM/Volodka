@@ -58,12 +58,14 @@ function buildMockAudioContext() {
   } as unknown as AudioContext;
 }
 
-const { mockGetSharedAudioContext } = vi.hoisted(() => ({
+const { mockGetSharedAudioContext, mockWhenAudioReady } = vi.hoisted(() => ({
   mockGetSharedAudioContext: vi.fn(() => buildMockAudioContext()),
+  mockWhenAudioReady: vi.fn(),
 }));
 
 vi.mock('./SharedAudioContext', () => ({
   getSharedAudioContext: mockGetSharedAudioContext,
+  whenAudioReady: mockWhenAudioReady,
   safeResume: vi.fn(() => Promise.resolve()),
 }));
 
@@ -82,6 +84,69 @@ import {
 const VALID_QUALITIES: ReadonlySet<string> = new Set([
   'triad', 'seventh', 'sus2', 'sus4', 'add9', 'open5',
 ]);
+
+describe('MusicEngine deferred music ownership', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    resetAudioCapabilitiesCache();
+    mockGetSharedAudioContext.mockImplementation(() => buildMockAudioContext());
+    mockWhenAudioReady.mockReset();
+    reviveMusicEngine();
+  });
+
+  afterEach(() => {
+    disposeMusicEngine();
+    vi.useRealTimers();
+    resetAudioCapabilitiesCache();
+  });
+
+  it('only the latest request survives the browser autoplay queue', () => {
+    const queued: Array<() => void> = [];
+    mockGetSharedAudioContext.mockReturnValue(null);
+    mockWhenAudioReady.mockImplementation((callback: () => void) => queued.push(callback));
+    const internal = musicEngine as unknown as {
+      startMusicForScene: (sceneId: string, config: Record<string, unknown>) => void;
+    };
+    const startSpy = vi.spyOn(internal, 'startMusicForScene').mockImplementation(() => {});
+
+    musicEngine.playMenuMusic();
+    musicEngine.playSceneMusic('volodka_room');
+    expect(queued).toHaveLength(2);
+
+    mockGetSharedAudioContext.mockReturnValue(buildMockAudioContext());
+    queued.forEach((callback) => callback());
+    vi.advanceTimersByTime(10);
+
+    expect(startSpy).toHaveBeenCalledTimes(1);
+    expect(startSpy.mock.calls[0]?.[0]).toBe('volodka_room');
+  });
+
+  it('coalesces repeated menu requests and starts the dedicated acoustic menu bed', () => {
+    const queued: Array<() => void> = [];
+    mockGetSharedAudioContext.mockReturnValue(null);
+    mockWhenAudioReady.mockImplementation((callback: () => void) => queued.push(callback));
+    const internal = musicEngine as unknown as {
+      startMusicForScene: (sceneId: string, config: Record<string, unknown>) => void;
+    };
+    const startSpy = vi.spyOn(internal, 'startMusicForScene').mockImplementation(() => {});
+
+    musicEngine.playMenuMusic();
+    musicEngine.playMenuMusic();
+    expect(queued).toHaveLength(2);
+
+    mockGetSharedAudioContext.mockReturnValue(buildMockAudioContext());
+    queued.forEach((callback) => callback());
+    vi.advanceTimersByTime(10);
+
+    expect(startSpy).toHaveBeenCalledTimes(1);
+    expect(startSpy.mock.calls[0]?.[0]).toBe('__menu__');
+    expect(startSpy.mock.calls[0]?.[1]).toMatchObject({
+      rootMidi: 45,
+      tempo: 78,
+      acousticGuitar: true,
+    });
+  });
+});
 
 /* ─── v4.47.0: регресс-тесты музыкальной вариативности (прогрессии/фразы) ─── */
 describe('MusicEngine musical variety (v4.47.0)', () => {
