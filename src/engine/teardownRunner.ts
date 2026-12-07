@@ -4,17 +4,28 @@ export interface EngineTeardownStep {
   run: () => void;
 }
 
-export function runEngineTeardownSteps(steps: readonly EngineTeardownStep[]): void {
+function runLifecycleSteps(
+  operation: 'disposeGameEngine' | 'reviveGameEngine',
+  steps: readonly EngineTeardownStep[],
+): void {
   for (const { label, run } of steps) {
     try {
       run();
     } catch (error) {
-      // Teardown is best-effort: logging must not stop later cleanup actions.
+      // Lifecycle is best-effort: one subsystem must not block all remaining actions.
       try {
-        console.error(`[disposeGameEngine] ${label} teardown failed:`, error);
+        console.error(`[${operation}] ${label} lifecycle step failed:`, error);
       } catch {
-        // A broken logger must never interrupt resource cleanup.
+        // A broken logger must never interrupt resource cleanup or recovery.
       }
     }
   }
+}
+
+export function runEngineTeardownSteps(steps: readonly EngineTeardownStep[]): void {
+  runLifecycleSteps('disposeGameEngine', steps);
+}
+
+export function runEngineReviveSteps(steps: readonly EngineTeardownStep[]): void {
+  runLifecycleSteps('reviveGameEngine', steps);
 }
