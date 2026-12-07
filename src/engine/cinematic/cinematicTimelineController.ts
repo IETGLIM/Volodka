@@ -112,6 +112,11 @@ function resolvePhaseCamera(
   }
 }
 
+function lerpAngle(from: number, to: number, t: number): number {
+  const delta = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  return from + delta * t;
+}
+
 function sampleActorKeyframes(
   motion: Extract<CinematicActorMotion, { mode: 'in_place' }>,
   localT: number,
@@ -151,7 +156,7 @@ function sampleActorKeyframes(
   if (a.rotation && b.rotation) {
     _actorRot.set(
       a.rotation[0] + (b.rotation[0] - a.rotation[0]) * segT,
-      a.rotation[1] + (b.rotation[1] - a.rotation[1]) * segT,
+      lerpAngle(a.rotation[1], b.rotation[1], segT),
       a.rotation[2] + (b.rotation[2] - a.rotation[2]) * segT,
     );
     out.rotation.copy(_actorRot);
@@ -161,7 +166,7 @@ function sampleActorKeyframes(
 
   const facingA = a.facingY ?? a.rotation?.[1] ?? 0;
   const facingB = b.facingY ?? b.rotation?.[1] ?? facingA;
-  out.facingY = facingA + (facingB - facingA) * segT;
+  out.facingY = lerpAngle(facingA, facingB, segT);
   const headA = a.headRotation ?? [0, 0, 0];
   const headB = b.headRotation ?? headA;
   out.headRotation.set(
