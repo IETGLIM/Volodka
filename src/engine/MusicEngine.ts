@@ -883,6 +883,14 @@ const MENU_MUSIC_CONFIG: SceneMusicConfig = {
   acousticGuitar: true,
 };
 
+/** Four alternating fingerpicked patterns; cycle every bar for a living menu bed. */
+const MENU_ACOUSTIC_PATTERNS: ReadonlyArray<ReadonlyArray<number | null>> = [
+  [0, 2, 4, 2, 1, 4, 2, null, 0, 2, 5, 2, 1, 4, 3, null],
+  [0, 4, 2, 4, 1, 2, 4, null, 0, 2, 4, 5, 2, 1, 4, null],
+  [0, 2, 5, 2, 1, 4, 2, 3, 0, 4, 2, 4, 1, 2, 5, null],
+  [0, null, 4, 2, 1, 4, 2, 5, 0, 2, 4, null, 1, 3, 4, 2],
+];
+
 const MENU_MUSIC_SCENE_ID = '__menu__';
 
 /* ──────────────────── Chord Generation ──────────────────── */
@@ -1953,8 +1961,10 @@ class MusicEngine {
     const ctx = this.ctx;
     const bus = this.acousticGuitarBus;
     if (!ctx || !bus || !this.acousticGuitarFilter) return;
-    // Alternating bass notes and syncopated upper-string answers; a little space is intentional.
-    const pattern: ReadonlyArray<number | null> = [0, 2, 4, 2, 1, 4, 2, null, 0, 2, 5, 2, 1, 4, 3, null];
+    // Rotate four bass/treble fingerpicking phrases instead of looping one
+    // 16-step figure; the seed gives each scene a stable but distinct entry.
+    const bar = Math.floor(step / 16);
+    const pattern = MENU_ACOUSTIC_PATTERNS[(this.guitarPatternIndex + bar) % MENU_ACOUSTIC_PATTERNS.length]!;
     const degree = pattern[step % pattern.length];
     if (degree === null) return;
     const scale = config.scale.intervals;
@@ -1962,7 +1972,10 @@ class MusicEngine {
     const scaleIndex = (chordRoot + degree) % scale.length;
     const octave = step % 4 === 0 ? -12 : 0;
     const midi = config.rootMidi + scale[scaleIndex] + (chordRoot + degree >= scale.length ? 12 : 0) + octave + (step % 8 === 4 ? 12 : 0);
-    const start = Math.max(ctx.currentTime + 0.008, time);
+    // A restrained off-beat delay gives the thumb-and-finger part a country shuffle.
+    const shuffle = step % 2 === 1 ? 0.016 : 0;
+    const humanize = (this.nextGuitarRandom() - 0.5) * 0.006;
+    const start = Math.max(ctx.currentTime + 0.008, time + shuffle + humanize);
     const fundamental = midiToFreq(midi);
     const velocity = 0.78 + this.nextGuitarRandom() * 0.2;
     const voice = ctx.createGain();
