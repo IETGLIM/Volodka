@@ -93,7 +93,7 @@ import {
 } from '@/engine/scene/freeExplorationHub';
 import { detachKeyboardListeners } from '@/engine/keyboardInputState';
 import { clearNpcRegistry } from '@/engine/interaction/npcRegistry';
-import { runEngineTeardownSteps } from '@/engine/teardownRunner';
+import { runEngineReviveSteps, runEngineTeardownSteps } from '@/engine/teardownRunner';
 import type { SceneId } from '@/shared/types/game';
 
 let engineDisposed = false;
@@ -169,45 +169,42 @@ export function disposeGameEngine(): void {
  */
 export function reviveGameEngine(): void {
   engineDisposed = false;
-  resumeAutoCloseTimers();
 
-  reviveFrameVisibility();
-  reviveEventBus();
-  // FIX: биндеры модулей (которые могут переподписываться на eventBus)
-  // должны выполняться ПОСЛЕ reviveEventBus(), иначе on() на диспоузнутой
-  // шине срабатывает через auto-revive и шумит dev-предупреждением.
-  reviveModuleGlobalCleanupBindings();
-
-  bindSceneLoadedBridge();
-  bindInteractionSessionListeners();
-  bindGpuContextRestoreListener();
-  bindFreeExplorationHubListeners();
-  bindGpuResourceBaselineBridge();
-  bindSceneChunkGpuLifecycle();
-  bindSceneTransitionGuardListeners();
-  bindDeferredCombatStartListener();
-  bindCombatStartGateTimeout();
-  bindPoemResetListener();
-  bindPoemReadingCutsceneLifecycleListeners();
-  bindPoemRevealLifecycleListeners();
-  bindPoemWorldEventBridge();
-  bindAdaptiveQualityBridge();
-  bindSoftWorkBudget();
-
-  reviveQuestTracker();
-  reviveGuidedStoryManager();
-  reviveCombatSystemLazy();
-  reviveWorldEventDirector();
-  reviveNavMeshLayer();
-  reviveWorldStreamManager();
-  reviveWorldComputeWorker();
-
-  reviveSharedAudioContext();
-  reviveMusicEngine();
-  reviveAudioEngine();
-  reviveAmbientEngine();
-  reviveTransitionDirector();
-  getSceneAudioController().init();
+  runEngineReviveSteps([
+    { label: 'auto-close timers', run: resumeAutoCloseTimers },
+    { label: 'frame visibility', run: reviveFrameVisibility },
+    { label: 'EventBus', run: reviveEventBus },
+    // Module binders may subscribe to EventBus, so revive it before binders.
+    { label: 'module cleanup bindings', run: reviveModuleGlobalCleanupBindings },
+    { label: 'scene-loaded bridge', run: bindSceneLoadedBridge },
+    { label: 'interaction session listeners', run: bindInteractionSessionListeners },
+    { label: 'GPU context restore listener', run: bindGpuContextRestoreListener },
+    { label: 'free exploration hub listeners', run: bindFreeExplorationHubListeners },
+    { label: 'GPU resource baseline bridge', run: bindGpuResourceBaselineBridge },
+    { label: 'scene chunk GPU lifecycle', run: bindSceneChunkGpuLifecycle },
+    { label: 'scene transition guard listeners', run: bindSceneTransitionGuardListeners },
+    { label: 'deferred combat listener', run: bindDeferredCombatStartListener },
+    { label: 'combat start timeout', run: bindCombatStartGateTimeout },
+    { label: 'poem reset listener', run: bindPoemResetListener },
+    { label: 'poem reading listeners', run: bindPoemReadingCutsceneLifecycleListeners },
+    { label: 'poem reveal listeners', run: bindPoemRevealLifecycleListeners },
+    { label: 'poem world event bridge', run: bindPoemWorldEventBridge },
+    { label: 'adaptive quality bridge', run: bindAdaptiveQualityBridge },
+    { label: 'soft work budget', run: bindSoftWorkBudget },
+    { label: 'quest tracker', run: reviveQuestTracker },
+    { label: 'guided story manager', run: reviveGuidedStoryManager },
+    { label: 'combat system', run: reviveCombatSystemLazy },
+    { label: 'world event director', run: reviveWorldEventDirector },
+    { label: 'nav mesh layer', run: reviveNavMeshLayer },
+    { label: 'world stream manager', run: reviveWorldStreamManager },
+    { label: 'world compute worker', run: reviveWorldComputeWorker },
+    { label: 'shared audio context', run: reviveSharedAudioContext },
+    { label: 'music engine', run: reviveMusicEngine },
+    { label: 'audio engine', run: reviveAudioEngine },
+    { label: 'ambient engine', run: reviveAmbientEngine },
+    { label: 'transition director', run: reviveTransitionDirector },
+    { label: 'scene audio controller', run: () => getSceneAudioController().init() },
+  ]);
 }
 
 registerHmrDispose(disposeGameEngine);
