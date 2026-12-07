@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { runEngineTeardownSteps } from './teardownRunner';
+import { runEngineReviveSteps, runEngineTeardownSteps } from './teardownRunner';
 
 describe('runEngineTeardownSteps', () => {
   afterEach(() => {
@@ -18,7 +18,24 @@ describe('runEngineTeardownSteps', () => {
 
     expect(calls).toEqual(['first', 'second', 'event bus']);
     expect(console.error).toHaveBeenCalledWith(
-      '[disposeGameEngine] first teardown failed:',
+      '[disposeGameEngine] first lifecycle step failed:',
+      expect.any(Error),
+    );
+  });
+
+  it('continues re-arming later subsystems when one revive step fails', () => {
+    const calls: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    runEngineReviveSteps([
+      { label: 'broken binder', run: () => { calls.push('broken'); throw new Error('simulated failure'); } },
+      { label: 'quest tracker', run: () => { calls.push('quest tracker'); } },
+      { label: 'audio engine', run: () => { calls.push('audio engine'); } },
+    ]);
+
+    expect(calls).toEqual(['broken', 'quest tracker', 'audio engine']);
+    expect(console.error).toHaveBeenCalledWith(
+      '[reviveGameEngine] broken binder lifecycle step failed:',
       expect.any(Error),
     );
   });
