@@ -121,6 +121,24 @@ describe('MusicEngine deferred music ownership', () => {
     expect(startSpy.mock.calls[0]?.[0]).toBe('volodka_room');
   });
 
+  it('rebuilds the active bed when the shared AudioContext is closed', () => {
+    const oldContext = buildInstrumentedAudioContext().ctx;
+    const freshContext = buildInstrumentedAudioContext().ctx;
+    mockGetSharedAudioContext
+      .mockReturnValueOnce(oldContext)
+      .mockReturnValueOnce(freshContext);
+
+    musicEngine.playSceneMusic('volodka_room');
+    vi.advanceTimersByTime(10);
+    expect(musicEngine.getCurrentScene()).toBe('volodka_room');
+
+    (oldContext as unknown as { state: AudioContextState }).state = 'closed';
+    musicEngine.playSceneMusic('volodka_room');
+    vi.advanceTimersByTime(10);
+
+    expect(musicEngine.getCurrentScene()).toBe('volodka_room');
+  });
+
   it('coalesces repeated menu requests and starts the dedicated acoustic menu bed', () => {
     const queued: Array<() => void> = [];
     mockGetSharedAudioContext.mockReturnValue(null);
