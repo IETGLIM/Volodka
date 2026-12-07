@@ -76,7 +76,7 @@ export async function startNewGameFromMenu(page: Page, options: StartNewGameOpti
     // The opening film must play as a real part of the authored New Game path,
     // not merely exist as an unmounted component.
     await expect(page.getByTestId('prologue-film')).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText(/Город не просыпается/)).toBeVisible();
+    await expect(page.getByText(/Дождь смывает с улиц вчерашний день/)).toBeVisible();
     await expect(
       page.getByText(/Терминал подаёт короткий сигнал/),
     ).toBeVisible({ timeout: 20_000 });
