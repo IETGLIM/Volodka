@@ -148,4 +148,6 @@ export interface RegisteredFrameTick {
   phase: FrameTickPhase;
   critical: boolean;
   callback: FrameTickCallback;
+  /** Consecutive callback failures before automatic quarantine. */
+  consecutiveFailures: number;
 }
