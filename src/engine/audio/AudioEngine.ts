@@ -1263,6 +1263,77 @@ class AudioEngine {
     };
   }
 
+  /** Play a restrained old-window hinge and latch rattle. */
+  playWindowOpen(): void {
+    if (this.disposed) return;
+    whenAudioReady(() => {
+      this._playWindowOpenInternal();
+    });
+  }
+
+  private _playWindowOpenInternal(): void {
+    this.initContext();
+    this.resume();
+
+    const ctx = this.ctx;
+    if (!ctx || !this.masterGain) return;
+
+    const now = ctx.currentTime;
+
+    // Dry, rising hinge friction rather than the heavier door creak/slam.
+    const hinge = ctx.createOscillator();
+    hinge.type = 'triangle';
+    hinge.frequency.setValueAtTime(165, now);
+    hinge.frequency.exponentialRampToValueAtTime(430, now + 0.42);
+
+    const hingeFilter = ctx.createBiquadFilter();
+    hingeFilter.type = 'bandpass';
+    hingeFilter.frequency.setValueAtTime(520, now);
+    hingeFilter.frequency.linearRampToValueAtTime(1150, now + 0.38);
+    hingeFilter.Q.value = 2.1;
+
+    const hingeGain = ctx.createGain();
+    hingeGain.gain.setValueAtTime(0.001, now);
+    hingeGain.gain.linearRampToValueAtTime(0.038, now + 0.06);
+    hingeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+
+    hinge.connect(hingeFilter);
+    hingeFilter.connect(hingeGain);
+    this.connectSpatialOneShot(hingeGain);
+    hinge.start(now);
+    safeStop(hinge, now + 0.62);
+    hinge.onended = () => {
+      this.disconnectOneShot(hinge, hingeFilter, hingeGain);
+    };
+
+    // Short, quiet metallic chain/latch rattle at the end of the movement.
+    const rattleLength = Math.ceil(ctx.sampleRate * 0.18);
+    const rattleBuffer = ctx.createBuffer(1, rattleLength, ctx.sampleRate);
+    const samples = rattleBuffer.getChannelData(0);
+    for (let i = 0; i < rattleLength; i++) {
+      const t = i / rattleLength;
+      samples[i] = (Math.random() * 2 - 1) * Math.exp(-t * 13);
+    }
+
+    const rattle = ctx.createBufferSource();
+    rattle.buffer = rattleBuffer;
+    const rattleFilter = ctx.createBiquadFilter();
+    rattleFilter.type = 'highpass';
+    rattleFilter.frequency.value = 850;
+    const rattleGain = ctx.createGain();
+    rattleGain.gain.setValueAtTime(0.018, now + 0.34);
+    rattleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+
+    rattle.connect(rattleFilter);
+    rattleFilter.connect(rattleGain);
+    this.connectSpatialOneShot(rattleGain);
+    rattle.start(now + 0.34);
+    rattle.onended = () => {
+      releaseBufferSource(rattle);
+      this.disconnectOneShot(rattleFilter, rattleGain);
+    };
+  }
+
   /**
    * Play a door closing sound — slam followed by click.
    */
