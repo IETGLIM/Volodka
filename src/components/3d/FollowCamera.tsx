@@ -293,6 +293,7 @@ export function FollowCamera({
       ? FIRST_PERSON_FOV
       : getSceneSpecificFov(sceneId);
     firstPersonRef.current = mode === 'first_person';
+    sharedCameraFirstPersonRef.current = firstPersonRef.current;
     sharedCameraYawRef.current = yawRef.current;
     isDraggingRef.current = false;
     zoomSnapRef.current = 1;
