@@ -1790,8 +1790,9 @@ class MusicEngine {
     }
     if (config.guitarStyle && this.nextGuitarTime < now - GRID_STARVATION_EPSILON) {
       const halfBeat = this.beatDurationSec(config) * 0.5;
-      this.nextGuitarTime += Math.max(1, Math.ceil((now - this.nextGuitarTime) / halfBeat)) * halfBeat;
-      this.guitarStep = Math.ceil(this.guitarStep / 1);
+      const missedSteps = Math.max(1, Math.ceil((now - this.nextGuitarTime) / halfBeat));
+      this.nextGuitarTime += missedSteps * halfBeat;
+      this.guitarStep += missedSteps;
     }
 
     let guard = 0;
