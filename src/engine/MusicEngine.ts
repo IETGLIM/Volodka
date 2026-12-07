@@ -131,8 +131,10 @@ const MUSIC_BUS_MAKEUP_GAIN = 30;
  * (ниже порога слышимости) → ×12 ≈ −20 дБFS (осязаемый пульс). Мелодия
  * 0.006×0.7 = −47 дБ → ×10 ≈ −27 дБFS (далёкий лид). Шанс ноты 0.02–0.06
  * (нота раз в ~1 мин) → ×3 (нота каждые ~10–30 с). */
-const BASS_GAIN_BOOST = 12;
-const MELODY_GAIN_BOOST = 10;
+// Music volume is applied once at the shared master bus; these trims preserve
+// the previous 70% reference balance without attenuating individual stems twice.
+const BASS_GAIN_BOOST = 8.4;
+const MELODY_GAIN_BOOST = 7;
 const MELODY_CHANCE_BOOST = 3;
 
 const INTENSITY_TEMPO_MULTIPLIER: Record<MusicIntensityLayer, number> = {
@@ -454,9 +456,9 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     useSeventhChords: false,
     useOpenFifths: false,
     bassType: 'triangle',
-    bassGain: 0.016,
+    bassGain: 0.012,
     melodyType: 'sawtooth',
-    melodyGain: 0.0045,
+    melodyGain: 0.0065,
     melodyChance: 0.18,
     melodyRepeatChance: 0.58,
     melodyRestMinSteps: 3,
@@ -467,7 +469,7 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     ambientDroneLfoFreq: 0.032,
     acousticGuitar: true,
     fiddle: true,
-    padGainScale: 0.46,
+    padGainScale: 0.22,
   },
   home_evening: {
     scale: SCALES.minor_pentatonic,
@@ -2299,7 +2301,8 @@ class MusicEngine {
     }
 
     const beatDur = this.beatDurationSec(config);
-    const bassLevel = config.bassGain * this.musicVolume * BASS_GAIN_BOOST;
+    // The shared master bus owns user volume; do not multiply this stem twice.
+    const bassLevel = config.bassGain * BASS_GAIN_BOOST;
     try {
       bassGain.gain.setValueAtTime(0.001, t);
       bassGain.gain.linearRampToValueAtTime(bassLevel, t + 0.1);
@@ -2447,7 +2450,8 @@ class MusicEngine {
     const noteDuration = config.fiddle
       ? 2.4 + Math.random() * 1.6
       : 1.5 + Math.random() * 2;
-    const melodyLevel = config.melodyGain * this.musicVolume * MELODY_GAIN_BOOST;
+    // The shared master bus owns user volume; keep the fiddle/lead stem linear with it.
+    const melodyLevel = config.melodyGain * MELODY_GAIN_BOOST;
 
     const envGain = ctx.createGain();
     const attack = config.fiddle ? 0.22 : 0.3;
