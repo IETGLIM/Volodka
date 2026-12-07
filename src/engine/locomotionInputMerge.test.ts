@@ -4,7 +4,8 @@ import {
   areSharedVirtualControlsWritable,
   clearSharedVirtualControls,
   resetSharedVirtualControlsState,
-  setSharedVirtualControlsWritable,\n  syncSharedVirtualControlsWritable,
+  setSharedVirtualControlsWritable,
+  syncSharedVirtualControlsWritable,
   sharedVirtualControlsRef,
 } from '@/engine/VirtualControlsState';
 import { resolveMovementIntent } from '@/engine/player/playerLocomotionPresentation';
