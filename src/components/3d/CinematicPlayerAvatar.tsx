@@ -19,6 +19,8 @@ interface CinematicPlayerAvatarProps {
   torsoRotationRef?: MutableRefObject<[number, number, number] | null>;
   leftArmRotationRef?: MutableRefObject<[number, number, number] | null>;
   rightArmRotationRef?: MutableRefObject<[number, number, number] | null>;
+  leftForearmRotationRef?: MutableRefObject<[number, number, number] | null>;
+  rightForearmRotationRef?: MutableRefObject<[number, number, number] | null>;
 }
 
 function karmaGlowFromValue(karma: number): string {
@@ -36,6 +38,8 @@ export function CinematicPlayerAvatar({
   torsoRotationRef,
   leftArmRotationRef,
   rightArmRotationRef,
+  leftForearmRotationRef,
+  rightForearmRotationRef,
 }: CinematicPlayerAvatarProps) {
   const sceneId = useCurrentSceneId();
   const karma = useGameStore((s) => s.playerState.karma);
@@ -53,6 +57,8 @@ export function CinematicPlayerAvatar({
         torsoRotationRef={torsoRotationRef}
         leftArmRotationRef={leftArmRotationRef}
         rightArmRotationRef={rightArmRotationRef}
+        leftForearmRotationRef={leftForearmRotationRef}
+        rightForearmRotationRef={rightForearmRotationRef}
       />
     </group>
   );
