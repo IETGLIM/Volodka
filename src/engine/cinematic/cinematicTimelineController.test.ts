@@ -108,6 +108,10 @@ describe('cinematicTimelineController', () => {
     startCinematicTimelineState(state);
     const result = updateCinematicTimelineState(state, 0.5, new THREE.PerspectiveCamera());
     expect(result?.actor?.hasBodyPose).toBe(true);
+    expect(result?.actor?.hasLeftForearmPose).toBe(true);
+    expect(result?.actor?.hasRightForearmPose).toBe(true);
+    expect(result?.actor?.hasLeftArmPose).toBe(false);
+    expect(result?.actor?.hasRightArmPose).toBe(false);
     expect(result?.actor?.leftForearmRotation.x).toBeCloseTo(0.4, 5);
     expect(result?.actor?.rightForearmRotation.x).toBeCloseTo(0.4, 5);
   });
