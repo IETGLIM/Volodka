@@ -45,6 +45,18 @@ describe('cameraOwnerState', () => {
     expect(getCameraOwner()).toBe('followCamera');
   });
 
+  it('lets an active equal-priority owner reassert ownership', () => {
+    expect(acquireCameraOwnership('timeline')).toBe(true);
+    expect(acquireCameraOwnership('wakeUp')).toBe(true);
+    expect(getCameraOwner()).toBe('wakeUp');
+
+    expect(acquireCameraOwnership('timeline')).toBe(true);
+    expect(getCameraOwner()).toBe('timeline');
+
+    releaseCameraOwnership('timeline');
+    expect(getCameraOwner()).toBe('wakeUp');
+  });
+
   it('does not resurrect an owner whose acquisition was denied', () => {
     expect(acquireCameraOwnership('cinematicFreeze')).toBe(true);
     expect(acquireCameraOwnership('transition')).toBe(false);
