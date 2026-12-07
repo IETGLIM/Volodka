@@ -355,6 +355,11 @@ interface SceneMusicConfig {
   melodyGain: number;
   /** Chance per beat to play a melody note (0-1) */
   melodyChance: number;
+  /** Optional scene-specific chance to reuse the previous melodic motif. */
+  melodyRepeatChance?: number;
+  /** Optional scene-specific rest range after a complete melodic phrase. */
+  melodyRestMinSteps?: number;
+  melodyRestMaxSteps?: number;
   /** Tempo in BPM (controls beat timing for bass and melody) */
   tempo: number;
   /** Master gain for the entire music layer (0.03-0.06 recommended) */
@@ -427,6 +432,9 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     melodyType: 'sine',
     melodyGain: 0.011,
     melodyChance: 0.14,
+    melodyRepeatChance: 0.28,
+    melodyRestMinSteps: 2,
+    melodyRestMaxSteps: 6,
     tempo: 72,
     masterGain: 0.04,
   },
@@ -1827,8 +1835,9 @@ class MusicEngine {
       config.useOpenFifths,
     );
 
-    // 50% — повтор прошлого мотива с вариацией (узнаваемость!), иначе новый
-    if (this.lastPhrase && this.lastPhrase.length > 0 && Math.random() < 0.28) {
+    // Scene-specific motif reuse keeps a recognizable theme without a two-phrase loop.
+    const repeatChance = config.melodyRepeatChance ?? 0.5;
+    if (this.lastPhrase && this.lastPhrase.length > 0 && Math.random() < repeatChance) {
       let phrase = [...this.lastPhrase];
       const variant = Math.random();
       if (variant < 0.35) {
@@ -1850,9 +1859,10 @@ class MusicEngine {
       this.lastPhrase = [...this.melodyQueue];
     }
 
-    // После фразы — пауза 4–14 шагов (дыхание мелодии)
-    // планируем от длины очереди: пауза начнётся, когда очередь опустеет
-    const extraRest = 2 + Math.floor(Math.random() * 5);
+    // Scene-specific breathing room after a phrase; default preserves other scene beds.
+    const restMin = Math.max(0, config.melodyRestMinSteps ?? 4);
+    const restMax = Math.max(restMin, config.melodyRestMaxSteps ?? 14);
+    const extraRest = restMin + Math.floor(Math.random() * (restMax - restMin + 1));
     this.phraseRestStepsPending = extraRest;
   }
 
