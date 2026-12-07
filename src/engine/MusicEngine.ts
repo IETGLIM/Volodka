@@ -360,6 +360,11 @@ interface SceneMusicConfig {
   /** Optional scene-specific rest range after a complete melodic phrase. */
   melodyRestMinSteps?: number;
   melodyRestMaxSteps?: number;
+  /** Optional distorted rhythm-guitar identity for rock-oriented scenes. */
+  guitarStyle?: 'grunge' | 'metal' | 'alternative';
+  guitarRootMidi?: number;
+  guitarDrive?: number;
+  guitarGain?: number;
   /** Tempo in BPM (controls beat timing for bass and melody) */
   tempo: number;
   /** Master gain for the entire music layer (0.03-0.06 recommended) */
@@ -527,6 +532,10 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     melodyChance: 0.03,
     tempo: 50,
     masterGain: 0.03,
+    guitarStyle: 'grunge',
+    guitarRootMidi: 38, // D2 — low, rough street-rock pedal tone
+    guitarDrive: 58,
+    guitarGain: 0.012,
   },
   street_winter: {
     scale: SCALES.natural_minor,
@@ -549,6 +558,10 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     melodyChance: 0.03,
     tempo: 50,
     masterGain: 0.028,
+    guitarStyle: 'alternative',
+    guitarRootMidi: 38,
+    guitarDrive: 42,
+    guitarGain: 0.009,
   },
 
   /* ─── 3. TENSE/ACTION ─── */
@@ -1022,6 +1035,13 @@ class MusicEngine {
   private nextMelodyTime = 0;
   /** Абсолютное время (ctx) следующей смены аккорда. */
   private nextChordTime = 0;
+  /** Eighth-note grid for scene-specific guitar riffs. */
+  private nextGuitarTime = 0;
+  private guitarStep = 0;
+  private guitarSeed = 1;
+  private guitarShaper: WaveShaperNode | null = null;
+  private guitarFilter: BiquadFilterNode | null = null;
+  private guitarGainNode: GainNode | null = null;
   /** visibilitychange-обработчик планировщика (расширяет горизонт в скрытом табе). */
   private schedulerVisibilityHandler: (() => void) | null = null;
   private schedulerDocHidden = false;
@@ -1427,6 +1447,9 @@ class MusicEngine {
     this.cleanupAllNodes();
 
     this.currentConfig = config;
+    this.guitarStep = 0;
+    this.guitarSeed = this.seedFromScene(sceneId);
+    this.createGuitarBus(config, nowSafe(this.ctx));
     // v4.47.0: старт со случайной прогрессии из пула — с первой же смены
     // аккорды идут гармоническим ходом, а не блужданием
     this.chordProgression = pickRandom(PROGRESSION_LIBRARY);
@@ -1707,6 +1730,8 @@ class MusicEngine {
     this.stopScheduler();
 
     this.nextBeatTime = startTime;
+    this.nextGuitarTime = startTime;
+    this.guitarStep = 0;
     this.beatCounter = 0;
     this.nextMelodyTime = startTime;
     this.nextChordTime = startTime + this.chordIntervalSec(config);
@@ -1766,6 +1791,12 @@ class MusicEngine {
     }
 
     guard = 0;
+    while (config.guitarStyle && this.nextGuitarTime < now + ahead && guard++ < SCHEDULE_LOOP_GUARD_BEATS * 2) {
+      this.scheduleGuitarStep(config, this.nextGuitarTime, this.guitarStep++);
+      this.nextGuitarTime += this.beatDurationSec(config) * 0.5;
+    }
+
+    guard = 0;
     while (this.nextMelodyTime < now + ahead && guard++ < SCHEDULE_LOOP_GUARD_BEATS) {
       // v4.47.0: мелодия — фразы с паузами и повторами мотива вместо
       // одиноких случайных нот. Решение принимается в момент планирования,
@@ -1785,6 +1816,84 @@ class MusicEngine {
       }
       this.nextChordTime += this.chordIntervalSec(config);
     }
+  }
+
+  private seedFromScene(sceneId: string): number {
+    let seed = 2166136261;
+    for (let i = 0; i < sceneId.length; i++) seed = Math.imul(seed ^ sceneId.charCodeAt(i), 16777619);
+    return seed >>> 0 || 1;
+  }
+
+  private nextGuitarRandom(): number {
+    let x = this.guitarSeed >>> 0;
+    x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+    this.guitarSeed = x >>> 0;
+    return this.guitarSeed / 4294967296;
+  }
+
+  /** Build a distorted guitar bus only for scenes that explicitly request one. */
+  private createGuitarBus(config: SceneMusicConfig, now: number): void {
+    const ctx = this.ctx;
+    const dest = this.masterGainNode;
+    if (!ctx || !dest || !config.guitarStyle) return;
+    const shaper = ctx.createWaveShaper();
+    const drive = Math.max(0, Math.min(100, config.guitarDrive ?? 50));
+    const k = drive * 2.2;
+    const curve = new Float32Array(2048);
+    for (let i = 0; i < curve.length; i++) {
+      const x = (i * 2) / (curve.length - 1) - 1;
+      curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+    }
+    shaper.curve = curve;
+    shaper.oversample = config.guitarStyle === 'grunge' ? 'none' : '2x';
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = config.guitarStyle === 'metal' ? 1050 : 780;
+    filter.Q.value = config.guitarStyle === 'grunge' ? 0.8 : 1.15;
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = config.guitarStyle === 'metal' ? 4200 : 3200;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(config.guitarGain ?? 0.01, now + 1.4);
+    shaper.connect(filter);
+    filter.connect(lowpass);
+    lowpass.connect(gain);
+    gain.connect(dest);
+    this.guitarShaper = shaper;
+    this.guitarFilter = filter;
+    this.guitarGainNode = gain;
+  }
+
+  /** Seeded 16-step riff vocabulary; palm-muted low notes alternate with open accents. */
+  private scheduleGuitarStep(config: SceneMusicConfig, time: number, step: number): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.guitarShaper || !this.guitarFilter || !this.guitarGainNode) return;
+    const metal = config.guitarStyle === 'metal';
+    const patterns: ReadonlyArray<ReadonlyArray<number | null>> = metal
+      ? [[0, null, 0, 7, 0, null, 3, 0, 0, null, 0, 10, 7, null, 3, 0], [0, 0, null, 5, 0, null, 3, 0, 0, 7, null, 10, 7, 5, 3, null]]
+      : [[0, null, 0, 7, null, 3, 0, null, 0, null, 5, 3, null, 7, 5, 0], [0, null, 3, null, 5, 3, null, 0, 0, 7, null, 5, 3, null, 0, null]];
+    const pattern = patterns[Math.floor(this.nextGuitarRandom() * patterns.length)];
+    const offset = pattern[step % pattern.length];
+    if (offset === null) return;
+    const root = config.guitarRootMidi ?? config.rootMidi - 12;
+    const midi = root + offset + (step % 16 === 7 && !metal ? 12 : 0);
+    const start = Math.max(ctx.currentTime + 0.006, time);
+    const duration = metal ? 0.115 : config.guitarStyle === 'grunge' ? 0.19 : 0.26;
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(midiToFreq(midi), start);
+    const envelope = ctx.createGain();
+    const velocity = 0.72 + this.nextGuitarRandom() * 0.28;
+    const peak = (config.guitarGain ?? 0.01) * velocity * (offset === 0 ? 1 : 0.78);
+    envelope.gain.setValueAtTime(0.0001, start);
+    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), start + (metal ? 0.004 : 0.012));
+    envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(envelope);
+    envelope.connect(this.guitarShaper);
+    osc.start(start);
+    safeStop(osc, start + duration + 0.015);
+    osc.onended = () => { try { osc.disconnect(); envelope.disconnect(); } catch { /* already released */ } };
   }
 
   /** v4.47.0: планирование мелодии по фразам.
@@ -2151,6 +2260,14 @@ class MusicEngine {
 
     try { this.padDryGain?.disconnect(); } catch { /* ignore */ }
     this.padDryGain = null;
+
+    // Distorted guitar bus
+    try { this.guitarShaper?.disconnect(); } catch { /* ignore */ }
+    this.guitarShaper = null;
+    try { this.guitarFilter?.disconnect(); } catch { /* ignore */ }
+    this.guitarFilter = null;
+    try { this.guitarGainNode?.disconnect(); } catch { /* ignore */ }
+    this.guitarGainNode = null;
 
     // Bass
     try { this.bassOsc?.stop(); } catch { /* already stopped */ }
