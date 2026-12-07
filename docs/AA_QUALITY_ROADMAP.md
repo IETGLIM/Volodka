@@ -1702,3 +1702,31 @@ This section supersedes any implication that the older roadmap snapshot is a cur
 ## Quality rule
 
 No subsystem is marked complete because its component exists or because a commit was created. Completion requires an explicit acceptance criterion and evidence appropriate to that criterion. CI is not part of this workstream unless the user later requests it.
+
+
+## Production iteration 2 — story, cinematic staging, location composition (2026-12-08)
+
+### Implemented in source
+
+- Re-authored the five-beat prologue edit with per-shot timing (22.6s total): city establish → apartment corridor / door 14 → sleeping Volodka → workstation alert → sleeping Volodka reaction.
+- Reframed the city camera path toward an authored apartment facade and the corridor path toward the real doorplate before revealing the corridor depth. Both shots continue to use the shipped 3D location components rather than substitute primitives.
+- Added motivated exposure transitions: full dip-to-black between locations, restrained exposure dips for match cuts inside the same room, and a final black handoff.
+- Replaced frame-rate-dependent FOV interpolation with delta-based damping.
+- Added a two-beat screen-light pulse to the workstation insert; the room's existing terminal glitch and Zabbix alert animation remain the underlying authored screen behavior.
+- Tightened the five subtitle beats so the text supports what is visible instead of narrating every action. Shot counter is derived from the scene count rather than a stale literal.
+- Corrected an important story handoff: the film now ends with Volodka still asleep. The gameplay-owned `intro_wakeup` timeline performs the actual sit-up. This avoids playing a second wake-up immediately after the film had already shown him sitting.
+- Reduced-motion mode suppresses the signal pulse and actor micro-movement.
+- Removed the obsolete hard-coded film duration constant; shot durations now live with the shot definitions.
+
+### Acceptance status
+
+| Check | Status |
+|---|---|
+| Five authored 3D beats and per-shot durations present | Source-verified |
+| City/corridor camera framing aligned to authored facade / doorplate coordinates | Coordinate-reviewed; not visually reviewed |
+| Transition states and timer cleanup are present | Source-verified |
+| Workstation pulse and reduced-motion branch are present | Source-verified |
+| Film → gameplay wake-up is not duplicated | Source-verified against `useMenuScreen` and `CinematicTimelineRunner` handoff |
+| Actual visual composition, asset loading, frame pacing, sound mix | Not yet runtime-verified |
+
+**Remaining iteration-2 debt:** the 3D assets still load under the Canvas Suspense boundary; preloading currently reports story/physics/module work, not completion of every film GLB/texture decode. The film's notification cue is still a procedural one-shot, not an authored environmental soundscape. These are explicit follow-up items, not accepted as finished production audio/loading.
