@@ -1730,3 +1730,10 @@ No subsystem is marked complete because its component exists or because a commit
 | Actual visual composition, asset loading, frame pacing, sound mix | Not yet runtime-verified |
 
 **Remaining iteration-2 debt:** the 3D assets still load under the Canvas Suspense boundary; preloading currently reports story/physics/module work, not completion of every film GLB/texture decode. The film's notification cue is still a procedural one-shot, not an authored environmental soundscape. These are explicit follow-up items, not accepted as finished production audio/loading.
+
+
+### Iteration 2 follow-up — exterior weather staging
+
+- Added a lightweight, deterministic 220-streak 3D rain volume to the city establishing shot. Particle positions are updated in place; geometry and material remain declarative R3F resources so teardown follows the scene lifecycle.
+- The rain is a cinematic layer over the existing wet street and authored facade scene, not a replacement for the location.
+- Still requires visual review on desktop and a mid-range mobile device for rain readability, clipping, and GPU cost.
