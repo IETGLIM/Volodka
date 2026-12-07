@@ -67,14 +67,26 @@ test.describe('Mobile portrait controls', () => {
 
       // Move both fingers in the same frame: left joystick drives KCC,
       // right finger changes orbit yaw. This catches accidental gesture theft.
-      await cdp.send('Input.dispatchTouchEvent', {
-        type: 'touchMove',
-        touchPoints: [
-          touchPoint(1, leftX + 28, leftY - 58),
-          touchPoint(2, rightX + 72, rightY + 8),
-        ],
-      });
-      await page.waitForTimeout(1_100);
+      // Probe the four analog directions while the camera finger keeps
+      // moving. This avoids making the test depend on which side of the
+      // authored spawn happens to be unobstructed by furniture.
+      const directions = [
+        [0, -28],
+        [28, 0],
+        [0, 28],
+        [-28, 0],
+      ] as const;
+      for (let index = 0; index < directions.length; index += 1) {
+        const [dx, dy] = directions[index];
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [
+            touchPoint(1, leftX + dx, leftY + dy),
+            touchPoint(2, rightX + (index + 1) * 18, rightY + 4),
+          ],
+        });
+        await page.waitForTimeout(350);
+      }
     } finally {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await cdp.detach();
