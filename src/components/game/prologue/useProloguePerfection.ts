@@ -76,8 +76,9 @@ export function useProloguePerfection(onComplete: () => void): UseProloguePerfec
 
   const goNext = useCallback(() => {
     setPhase((prev) => {
-      if (prev === 'boot') return 'breath';
-      if (prev === 'breath') return 'title'; // единый источник: breath включает eye внутри
+      if (prev === 'boot') return 'film';
+      if (prev === 'film') return 'title';
+      if (prev === 'breath') return 'title'; // legacy fallback
       if (prev === 'title') return 'handoff';
       if (prev === 'eyeOpen') return 'title'; // legacy fallback
       return prev;
@@ -89,6 +90,10 @@ export function useProloguePerfection(onComplete: () => void): UseProloguePerfec
   }, [onComplete]);
 
   useEffect(() => {
+    if (phase === 'film') {
+      // PrologueFilm owns the four-shot edit and advances only after its final shot.
+      return;
+    }
     if (phase === 'eyeOpen') {
       const t = setTimeout(() => setPhase('title'), 1200);
       return () => clearTimeout(t);
