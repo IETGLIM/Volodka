@@ -74,6 +74,8 @@ interface CesiumPlayerModelInnerProps extends ProceduralPlayerModelProps {
   torsoRotationRef?: MutableRefObject<[number, number, number] | null>;
   leftArmRotationRef?: MutableRefObject<[number, number, number] | null>;
   rightArmRotationRef?: MutableRefObject<[number, number, number] | null>;
+  leftForearmRotationRef?: MutableRefObject<[number, number, number] | null>;
+  rightForearmRotationRef?: MutableRefObject<[number, number, number] | null>;
   onReadyChange?: (ready: boolean) => void;
 }
 
@@ -87,6 +89,8 @@ function CesiumPlayerModelInner({
   torsoRotationRef,
   leftArmRotationRef,
   rightArmRotationRef,
+  leftForearmRotationRef,
+  rightForearmRotationRef,
 }: CesiumPlayerModelInnerProps) {
   const { preset } = useGraphicsQuality();
   const gltf = useGLTF(PLAYER_MODEL_URL, true, true, extendLoader);
@@ -230,6 +234,12 @@ function CesiumPlayerModelInner({
           MathUtils.lerp(rightShoulder.rotation.z || 0, rightPose?.[2] ?? -armSwing * 1.1, 0.28),
         );
       }
+      const leftForearm = bodyGroup.getObjectByName?.('mixamorigLeftForeArm') || bodyGroup.getObjectByName?.('LeftForeArm') || bodyGroup.getObjectByName?.('mixamorig:LeftForeArm');
+      const rightForearm = bodyGroup.getObjectByName?.('mixamorigRightForeArm') || bodyGroup.getObjectByName?.('RightForeArm') || bodyGroup.getObjectByName?.('mixamorig:RightForeArm');
+      const leftElbowPose = leftForearmRotationRef?.current;
+      const rightElbowPose = rightForearmRotationRef?.current;
+      if (leftForearm && leftElbowPose) leftForearm.rotation.set(MathUtils.lerp(leftForearm.rotation.x || 0, leftElbowPose[0], 0.22), MathUtils.lerp(leftForearm.rotation.y || 0, leftElbowPose[1], 0.22), MathUtils.lerp(leftForearm.rotation.z || 0, leftElbowPose[2], 0.22));
+      if (rightForearm && rightElbowPose) rightForearm.rotation.set(MathUtils.lerp(rightForearm.rotation.x || 0, rightElbowPose[0], 0.22), MathUtils.lerp(rightForearm.rotation.y || 0, rightElbowPose[1], 0.22), MathUtils.lerp(rightForearm.rotation.z || 0, rightElbowPose[2], 0.22));
 
       // Locomotion sway is a fallback layer, not an unconditional write.
       // The previous unconditional assignment ran AFTER cinematicTorso above,
