@@ -3,6 +3,12 @@
 > Журнал ведёт каждый почасовой агент. Новые записи — СВЕРХУ.
 > Не дублируй уже сделанное: это источник истины о прогрессе.
 
+## Сессия 2026-12-07 00:20 UTC (guardian, 311a97a9) — ТРЕБУЕТ ВНИМАНИЯ
+- Проверки: poems sha256=OK, validate:protected=OK, typecheck=FAIL, validate:content=OK, vitest=OK
+- eslint --fix применён
+- poems.ts sha256: 6d95924da1651f6c18db8a05f3e5431486763fd8d2c29a24e4b84730c41c4c88
+- Дальше: см. docs/HOURLY_IMPROVEMENT.md §3
+
 ## Сессия 2026-12-06 17:57 UTC (guardian, b60cf976) — ТРЕБУЕТ ВНИМАНИЯ
 - Проверки: poems sha256=OK, validate:protected=OK, typecheck=FAIL, validate:content=OK, vitest=OK
 - eslint --fix применён
