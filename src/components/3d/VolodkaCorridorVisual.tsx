@@ -173,6 +173,7 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
     'volodka_corridor:rainy-ceiling',
     createVolodkaCorridorRainySkyTexture,
   );
+  const doorplateTexture = useCachedCanvasTexture('volodka_corridor:doorplate-14', createCorridorDoorplateTexture);
   const rainIntensity = useGameStore((s) => s.rainIntensity);
   const spill = useMemo(
     () => getRainSpillInFloorBoost('volodka_corridor', rainIntensity),
@@ -529,8 +530,10 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
           The plate now hangs on the wall beside Volodka's room door (unit 34 scratched over
           → 14); zone re-seated at [0.62,1.25,8.85] (reachable: d≈1.29 < range 1.35). */}
       <group position={[0.62, 1.45, D / 2 - 0.06]}>
-        <mesh geometry={geo_box_65} material={mat_33} />
-        {/* scratch diagonal — the ghost of the «3» under the «1» */}
+        <mesh geometry={geo_box_65}>
+          <meshStandardMaterial map={doorplateTexture} color="#ffffff" metalness={0.32} roughness={0.78} />
+        </mesh>
+        {/* Physical gouge catches the light over the printed, older «34». */}
         <mesh position={[0, 0, 0.007]} rotation={[0, 0, 0.6]} geometry={geo_box_69} material={mat_28} scale={[0.4, 1.6, 1]} />
       </group>
 
@@ -761,6 +764,62 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
           in volodka_room. DustMotes has player-wake response so it wins. */}
     </group>
   );
+}
+
+function createCorridorDoorplateTexture(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 384;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+
+  // Aged dark enamel, chipped brass rim and the old apartment number left
+  // faintly visible beneath the freshly scratched replacement.
+  ctx.fillStyle = '#292a2b';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const enamel = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  enamel.addColorStop(0, '#55504a');
+  enamel.addColorStop(0.48, '#343536');
+  enamel.addColorStop(1, '#1d2225');
+  ctx.fillStyle = enamel;
+  ctx.fillRect(12, 12, 360, 232);
+
+  ctx.strokeStyle = '#9b8052';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(10, 10, 364, 236);
+  ctx.strokeStyle = 'rgba(220,190,130,0.28)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(19, 19, 346, 218);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 142px Georgia, serif';
+  ctx.fillStyle = 'rgba(185,174,151,0.18)';
+  ctx.fillText('34', 192, 130);
+  ctx.font = 'bold 156px Georgia, serif';
+  ctx.fillStyle = '#d6c49b';
+  ctx.shadowColor = 'rgba(0,0,0,0.8)';
+  ctx.shadowBlur = 5;
+  ctx.fillText('14', 192, 128);
+  ctx.shadowBlur = 0;
+
+  ctx.font = 'bold 17px sans-serif';
+  ctx.fillStyle = 'rgba(205,190,160,0.72)';
+  ctx.fillText('КВАРТИРА', 192, 211);
+
+  // Deterministic enamel chips and oxidation keep the plate from reading
+  // as a clean UI label pasted onto the wall.
+  for (let i = 0; i < 42; i++) {
+    const x = (i * 83 + 17) % 360 + 12;
+    const y = (i * 47 + 29) % 232 + 12;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(190,150,90,0.22)' : 'rgba(8,12,14,0.2)';
+    ctx.fillRect(x, y, 1 + (i % 3), 1 + (i % 2));
+  }
+
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
 }
 
 function createCorridorFloorTexture(): CanvasTexture {
