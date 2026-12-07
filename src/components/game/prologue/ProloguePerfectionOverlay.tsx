@@ -10,6 +10,7 @@ import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 import { UI_LAYERS } from '@/shared/constants/uiLayers';
 import { PrologueBootConsole } from './PrologueBootConsole';
 import { PrologueFilm } from './PrologueFilm';
+import { PrologueBreathVoid } from './PrologueBreathVoid';
 import { useProloguePerfection } from './useProloguePerfection';
 import { CinematicTitleCard } from '@/components/game/cinematic/CinematicTitleCard';
 import { CinematicBars } from '@/components/game/cinematic/CinematicBars';
