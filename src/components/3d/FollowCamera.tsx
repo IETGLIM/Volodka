@@ -444,6 +444,7 @@ export function FollowCamera({
 
     const modeResult = resolveCameraMode(ctx);
     yawRef.current = ctx.yaw;
+    sharedCameraYawRef.current = yawRef.current;
     cutsceneActiveRef.current = ctx.cutsceneActive;
     npcCutsceneActiveRef.current = ctx.npcCutsceneActive;
 
