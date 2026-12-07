@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { runEngineReviveSteps, runEngineTeardownSteps } from './teardownRunner';
+import { runEngineLifecycleSteps, runEngineReviveSteps } from './teardownRunner';
 
 describe('runEngineTeardownSteps', () => {
   afterEach(() => {
@@ -10,7 +10,7 @@ describe('runEngineTeardownSteps', () => {
     const calls: string[] = [];
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    runEngineTeardownSteps([
+    runEngineLifecycleSteps([
       { label: 'first', run: () => { calls.push('first'); throw new Error('simulated failure'); } },
       { label: 'second', run: () => { calls.push('second'); } },
       { label: 'event bus', run: () => { calls.push('event bus'); } },
@@ -44,7 +44,7 @@ describe('runEngineTeardownSteps', () => {
     const calls: string[] = [];
     vi.spyOn(console, 'error').mockImplementation(() => { throw new Error('logger failure'); });
 
-    expect(() => runEngineTeardownSteps([
+    expect(() => runEngineLifecycleSteps([
       { label: 'broken', run: () => { throw new Error('cleanup failure'); } },
       { label: 'last', run: () => { calls.push('last'); } },
     ])).not.toThrow();
