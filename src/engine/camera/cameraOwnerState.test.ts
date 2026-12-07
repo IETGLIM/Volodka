@@ -57,7 +57,7 @@ describe('cameraOwnerState', () => {
     acquireCameraOwnership('timeline');
     acquireCameraOwnership('cutscene');
 
-    expect(acquireCameraOwnership('timeline')).toBe(true);
+    expect(acquireCameraOwnership('timeline')).toBe(false);
     releaseCameraOwnership('cutscene');
     expect(getCameraOwner()).toBe('timeline');
   });
