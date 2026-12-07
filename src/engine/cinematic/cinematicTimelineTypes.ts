@@ -31,6 +31,8 @@ export interface CinematicActorKeyframe {
   torsoRotation?: [number, number, number];
   leftArmRotation?: [number, number, number];
   rightArmRotation?: [number, number, number];
+  leftForearmRotation?: [number, number, number];
+  rightForearmRotation?: [number, number, number];
 }
 
 export type CinematicCameraMotion =
@@ -131,6 +133,8 @@ export interface CinematicTimelineActorFrame {
   torsoRotation: import('three').Euler;
   leftArmRotation: import('three').Euler;
   rightArmRotation: import('three').Euler;
+  leftForearmRotation: import('three').Euler;
+  rightForearmRotation: import('three').Euler;
   hasBodyPose: boolean;
 }
 
