@@ -100,6 +100,16 @@ describe('SceneAudioController', () => {
     expect(resumeSceneMusic).not.toHaveBeenCalled();
   });
 
+  it('does not let the cold-boot intro scene event start gameplay music', () => {
+    controller.onModeChange('intro', 'volodka_room', 12, false, undefined, null);
+    vi.clearAllMocks();
+
+    controller.onSceneEnter('volodka_room', 12);
+
+    expect(playSceneMusic).not.toHaveBeenCalled();
+    expect(resumeSceneMusic).not.toHaveBeenCalled();
+  });
+
   it('onModeChange resumes same-scene music after cutscene without skipping play', () => {
     controller.onModeChange('cutscene', 'volodka_room', 12, false, undefined, null);
     vi.clearAllMocks();
