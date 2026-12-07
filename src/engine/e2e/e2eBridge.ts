@@ -25,6 +25,8 @@ import type { SceneId } from '@/shared/types/game';
 import { getCombatState, getRngState } from '@/engine/CombatSystem';
 import { getPlayerMovementMode } from '@/engine/player/playerMovementMode';
 import { getFrameProfilerSnapshot as getFrameProfilerSnapshotE2E } from '@/engine/frame';
+import { sharedVirtualControlsRef, areSharedVirtualControlsWritable } from '@/engine/VirtualControlsState';
+import { joystickStore } from '@/hooks/useVirtualJoystick';
 
 export interface VolodkaE2EPosition {
   x: number;
@@ -73,6 +75,12 @@ export interface VolodkaE2EBridge {
   getCombatRngState: () => ReturnType<typeof getRngState> | null;
   /** Live frame-profiler snapshot (FPS budget, systems, top ticks) for e2e perf assertions. */
   getFrameProfilerSnapshot: () => import('@/engine/frame').FrameProfilerSnapshot;
+  /** Local-only input pipeline snapshot for diagnosing touch → virtual controls → KCC. */
+  getInputDiagnostics: () => {
+    controlsWritable: boolean;
+    virtualControls: import('@/hooks/useGamePhysics').VirtualControls;
+    joystick: ReturnType<typeof joystickStore.getState>;
+  };
   /** Arm devtools so FrameProfilerBridge mounts and publishes live metrics. */
   armDevTools: () => void;
 }
@@ -547,6 +555,13 @@ export function registerVolodkaE2EBridge(): void {
     },
     getFrameProfilerSnapshot() {
       return getFrameProfilerSnapshotE2E();
+    },
+    getInputDiagnostics() {
+      return {
+        controlsWritable: areSharedVirtualControlsWritable(),
+        virtualControls: { ...sharedVirtualControlsRef.current },
+        joystick: { ...joystickStore.getState() },
+      };
     },
     armDevTools() {
       getGameStore().armDevTools();
