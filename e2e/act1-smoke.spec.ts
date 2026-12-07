@@ -162,20 +162,32 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
   const rightZ = -forwardX;
   const dx = -currentPosition.x;
   const dz = 4.128 - currentPosition.z;
-  const approachKey = [
-    { key: 'w', dot: dx * forwardX + dz * forwardZ },
-    { key: 's', dot: -dx * forwardX - dz * forwardZ },
-    { key: 'd', dot: dx * rightX + dz * rightZ },
-    { key: 'a', dot: -dx * rightX - dz * rightZ },
-  ].sort((a, b) => b.dot - a.dot)[0].key as 'w' | 'a' | 's' | 'd';
+  const forwardProjection = dx * forwardX + dz * forwardZ;
+  const rightProjection = dx * rightX + dz * rightZ;
+  const approachKeys: Array<'w' | 'a' | 's' | 'd'> = [];
+  if (forwardProjection > 0.15) approachKeys.push('w');
+  else if (forwardProjection < -0.15) approachKeys.push('s');
+  if (rightProjection > 0.15) approachKeys.push('d');
+  else if (rightProjection < -0.15) approachKeys.push('a');
 
-  await page.keyboard.down(approachKey);
+  // A diagonal world-space target generally needs two simultaneous inputs.
+  // Choosing only the largest projection leaves the other coordinate
+  // unchanged, so the player can never enter the doorway's narrow radius.
+  if (approachKeys.length === 0) {
+    approachKeys.push(
+      Math.abs(forwardProjection) >= Math.abs(rightProjection)
+        ? (forwardProjection >= 0 ? 'w' : 's')
+        : (rightProjection >= 0 ? 'd' : 'a'),
+    );
+  }
+
+  for (const key of approachKeys) await page.keyboard.down(key);
   try {
     await expect
       .poll(doorDistance, { timeout: 8_000, intervals: [150, 250, 400] })
       .toBeLessThan(1.65);
   } finally {
-    await page.keyboard.up(approachKey);
+    for (const key of approachKeys) await page.keyboard.up(key);
   }
 
   const approachDistance = await doorDistance();
