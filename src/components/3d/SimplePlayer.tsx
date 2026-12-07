@@ -13,7 +13,7 @@ import { getLivePlayerPosition, getLivePlayerRotation } from '@/store/stores/exp
 import { getGameSnapshot } from '@/engine/StateDispatcher';
 import { useCurrentSceneId, usePlayerKarma } from '@/store/selectors';
 import { createFrameGameSnapshotMemo } from '@/engine/frame/frameGameSnapshot';
-import { setSharedVirtualControlsWritable } from '@/engine/VirtualControlsState';
+import { syncSharedVirtualControlsWritable } from '@/engine/VirtualControlsState';
 import { resetKeyboardInputState } from '@/engine/keyboardInputState';
 import { usePlayerControls, type VirtualControls } from '@/hooks/useGamePhysics';
 import {
@@ -175,15 +175,13 @@ export function SimplePlayer({
     });
     const isLocked = frameContract.lock.locked;
 
-    if (isLocked) {
-      if (frameContract.lock.shouldResetInputOnEnter && !prevLocomotionLockedRef.current) {
-        vel.set(0, 0, 0);
-        resetKeyboardInputState();
-      }
-      setSharedVirtualControlsWritable(false);
-    } else if (prevLocomotionLockedRef.current) {
-      setSharedVirtualControlsWritable(true);
+    if (isLocked && frameContract.lock.shouldResetInputOnEnter && !prevLocomotionLockedRef.current) {
+      vel.set(0, 0, 0);
+      resetKeyboardInputState();
     }
+    // Reconcile the module-level gate even when this player instance has no
+    // local lock edge (the previous owner may have closed it before remount).
+    syncSharedVirtualControlsWritable(isLocked);
     prevLocomotionLockedRef.current = isLocked;
 
     const shouldWatchStuckLock = currentMode === 'exploration' && frameContract.lock.shouldWatchStuckInteraction;
