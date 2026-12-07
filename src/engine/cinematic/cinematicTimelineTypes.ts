@@ -136,6 +136,11 @@ export interface CinematicTimelineActorFrame {
   leftForearmRotation: import('three').Euler;
   rightForearmRotation: import('three').Euler;
   hasBodyPose: boolean;
+  hasTorsoPose: boolean;
+  hasLeftArmPose: boolean;
+  hasRightArmPose: boolean;
+  hasLeftForearmPose: boolean;
+  hasRightForearmPose: boolean;
 }
 
 export interface CinematicTimelineUpdateResult {
