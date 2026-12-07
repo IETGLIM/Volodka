@@ -114,55 +114,62 @@ export function disposeGameEngine(): void {
   if (engineDisposed) return;
   engineDisposed = true;
 
-  try {
-    detachKeyboardListeners();
-    resetEngineModuleRuntimeState();
-    disposeFrameVisibility();
-    clearPlayerExternalVelocity();
-    clearPlayerRigidBody();
-    resetInteractionSession();
-    clearNpcRegistry();
-    suspendAutoCloseTimers();
-    resetPlayerXpBatchFromEngine();
+  // Each teardown action is isolated: one faulty subsystem must never prevent
+  // later systems (especially EventBus) from releasing their listeners/resources.
+  const teardownStep = (label: string, action: () => void): void => {
+    try {
+      action();
+    } catch (err) {
+      console.error(`[disposeGameEngine] ${label} teardown failed:`, err);
+    }
+  };
 
-    disposeCombatSystemLazy();
-    disposeQuestTracker();
-    disposeGuidedStoryManager();
-    disposeWorldEventDirector();
-    disposeNavMeshLayer();
-    disposeWorldStreamManager();
-    disposeWorldComputeWorker();
-    invalidateCanvasFirstFrame();
-    disposeAllEngineGpuResources('engine');
+  teardownStep('keyboard input', detachKeyboardListeners);
+  teardownStep('runtime state', resetEngineModuleRuntimeState);
+  teardownStep('frame visibility', disposeFrameVisibility);
+  teardownStep('player external velocity', clearPlayerExternalVelocity);
+  teardownStep('player rigid body', clearPlayerRigidBody);
+  teardownStep('interaction session', resetInteractionSession);
+  teardownStep('NPC registry', clearNpcRegistry);
+  teardownStep('auto-close timers', suspendAutoCloseTimers);
+  teardownStep('player XP batch', resetPlayerXpBatchFromEngine);
 
-    disposeSceneAudioController();
-    disposeMusicEngine();
-    disposeAmbientEngine();
-    disposeAudioEngine();
-    disposeSharedAudioContext();
+  teardownStep('combat system', disposeCombatSystemLazy);
+  teardownStep('quest tracker', disposeQuestTracker);
+  teardownStep('guided story manager', disposeGuidedStoryManager);
+  teardownStep('world event director', disposeWorldEventDirector);
+  teardownStep('nav mesh layer', disposeNavMeshLayer);
+  teardownStep('world stream manager', disposeWorldStreamManager);
+  teardownStep('world compute worker', disposeWorldComputeWorker);
+  teardownStep('canvas first frame', invalidateCanvasFirstFrame);
+  teardownStep('GPU resources', () => disposeAllEngineGpuResources('engine'));
 
-    runGlobalUnmountCleanup(getSceneIdForCleanup());
-    resetGlobalCleanupRegistry();
+  teardownStep('scene audio controller', disposeSceneAudioController);
+  teardownStep('music engine', disposeMusicEngine);
+  teardownStep('ambient engine', disposeAmbientEngine);
+  teardownStep('audio engine', disposeAudioEngine);
+  teardownStep('shared audio context', disposeSharedAudioContext);
 
-    unbindAdaptiveQualityBridge();
-    clearAllSessionQualityOverrides();
-    unbindPoemWorldEventBridge();
-    unbindGpuResourceBaselineBridge();
-    unbindSceneChunkGpuLifecycle();
-    unbindInteractionSessionListeners();
-    unbindGpuContextRestoreListener();
-    unbindFreeExplorationHubListeners();
-    unbindDeferredCombatStartListener();
-    unbindSceneTransitionGuardListeners();
-    unbindPoemReadingCutsceneLifecycleListeners();
-    unbindPoemRevealLifecycleListeners();
-    cancelPendingSceneLoaded();
-    disposeTransitionDirector();
-    disposeCinematicTimelineOrchestrator();
-    disposeEventBus();
-  } catch (err) {
-    console.error('[disposeGameEngine] teardown error:', err);
-  }
+  teardownStep('global unmount cleanup', () => runGlobalUnmountCleanup(getSceneIdForCleanup()));
+  teardownStep('global cleanup registry', resetGlobalCleanupRegistry);
+
+  teardownStep('adaptive quality bridge', unbindAdaptiveQualityBridge);
+  teardownStep('session quality overrides', clearAllSessionQualityOverrides);
+  teardownStep('poem world event bridge', unbindPoemWorldEventBridge);
+  teardownStep('GPU resource baseline bridge', unbindGpuResourceBaselineBridge);
+  teardownStep('scene chunk GPU lifecycle', unbindSceneChunkGpuLifecycle);
+  teardownStep('interaction session listeners', unbindInteractionSessionListeners);
+  teardownStep('GPU context restore listener', unbindGpuContextRestoreListener);
+  teardownStep('free exploration hub listeners', unbindFreeExplorationHubListeners);
+  teardownStep('deferred combat listener', unbindDeferredCombatStartListener);
+  teardownStep('scene transition guard listeners', unbindSceneTransitionGuardListeners);
+  teardownStep('poem reading listeners', unbindPoemReadingCutsceneLifecycleListeners);
+  teardownStep('poem reveal listeners', unbindPoemRevealLifecycleListeners);
+  teardownStep('pending scene-loaded event', cancelPendingSceneLoaded);
+  teardownStep('transition director', disposeTransitionDirector);
+  teardownStep('cinematic timeline orchestrator', disposeCinematicTimelineOrchestrator);
+  // EventBus is deliberately last, after every owner had a chance to unsubscribe.
+  teardownStep('EventBus', disposeEventBus);
 }
 
 /**
