@@ -1,11 +1,12 @@
 /* ─── Volodka RPG – AAA+ Procedural Ambient Music Engine ───
- *  Three-layer procedural music: Pad, Bass, Melody
+ *  Procedural soundtrack layers: Pad, Bass, Melody, and scene-specific instruments.
  *  All generated with Web Audio API — zero audio files required
  *
  *  Architecture:
- *  - PAD LAYER:   Sustained chords using multiple detuned oscillators (warm pad)
- *  - BASS LAYER:  Slow root note pulses with gain envelope
- *  - MELODY LAYER: Occasional random melody notes from scale (sparse, ambient)
+ *  - PAD LAYER: Sustained harmony using detuned oscillators
+ *  - BASS LAYER: Root-following pulses with a shaped envelope
+ *  - MELODY LAYER: Harmonic phrases; the Volodka room voices them as bowed fiddle
+ *  - ACOUSTIC LAYER: Scene-specific fingerpicked guitar routed through its own tone bus
  *
  *  All layers shaped by gain envelopes (slow attack/release for smooth transitions)
  */
@@ -127,10 +128,8 @@ const PRESENTATION_DUCK_GAIN: Record<PresentationDuckProfile, number> = {
  * эмбиент-бэд); выбросы сверх −6 дБ гасит лимитер шины (12:1). */
 const MUSIC_BUS_MAKEUP_GAIN = 30;
 
-/** v4.39.0: бусты слоёв против измеренной тишины. Бас 0.012×0.7 = −41 дБ
- * (ниже порога слышимости) → ×12 ≈ −20 дБFS (осязаемый пульс). Мелодия
- * 0.006×0.7 = −47 дБ → ×10 ≈ −27 дБFS (далёкий лид). Шанс ноты 0.02–0.06
- * (нота раз в ~1 мин) → ×3 (нота каждые ~10–30 с). */
+/** Stem trims calibrated at the 70% reference setting; user volume is applied
+ * once by the shared master bus so every instrument follows the same slider. */
 // Music volume is applied once at the shared master bus; these trims preserve
 // the previous 70% reference balance without attenuating individual stems twice.
 const BASS_GAIN_BOOST = 8.4;
@@ -389,7 +388,7 @@ interface SceneMusicConfig {
   padGainScale?: number;
   /** Tempo in BPM (controls beat timing for bass and melody) */
   tempo: number;
-  /** Master gain for the entire music layer (0.03-0.06 recommended) */
+  /** Master gain for the entire music layer, before the ×30 bus makeup */
   masterGain: number;
 }
 
