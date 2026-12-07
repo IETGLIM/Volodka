@@ -1291,8 +1291,8 @@ class MusicEngine {
   }
 
   /**
-   * FIX S13-21: Play menu music. Uses a dedicated MENU_MUSIC_CONFIG (melancholic
-   * C-minor pentatonic, slow tempo). Deferred via whenAudioReady so it starts
+   * Play the dedicated warm A-minor country-blues menu bed. Deferred via
+   * whenAudioReady so it starts
    * after the first user gesture (Chrome autoplay policy: AudioContext can't
    * start without a gesture). When the user clicks anywhere on the menu, the
    * gesture handler in SharedAudioContext creates + resumes the context, then
