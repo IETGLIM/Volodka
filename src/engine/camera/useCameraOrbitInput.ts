@@ -390,8 +390,16 @@ export function useCameraOrbitInput(
     // half for camera look. The joystick's visible hit area can be smaller
     // than the movement zone (fixed-stick mode), so relying only on DOM
     // overlay detection lets stray left-thumb drags rotate the camera.
-    const isCameraLookTouch = (touch: Touch): boolean =>
-      touch.clientX >= window.innerWidth * 0.5 && isCanvasAreaTarget(touch.target);
+    const isCameraLookTouch = (touch: Touch): boolean => {
+      if (!canvasEl || !isCanvasAreaTarget(touch.target)) return false;
+      const bounds = canvasEl.getBoundingClientRect();
+      return (
+        touch.clientX >= bounds.left + bounds.width * 0.5
+        && touch.clientX <= bounds.right
+        && touch.clientY >= bounds.top
+        && touch.clientY <= bounds.bottom
+      );
+    };
 
     const onTouchStart = (e: TouchEvent) => {
       if (shouldBlockOrbit()) return;
