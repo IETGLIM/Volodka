@@ -93,7 +93,7 @@ import {
 } from '@/engine/scene/freeExplorationHub';
 import { detachKeyboardListeners } from '@/engine/keyboardInputState';
 import { clearNpcRegistry } from '@/engine/interaction/npcRegistry';
-import { runEngineReviveSteps, runEngineTeardownSteps } from '@/engine/teardownRunner';
+import { runEngineLifecycleSteps, runEngineReviveSteps } from '@/engine/teardownRunner';
 import type { SceneId } from '@/shared/types/game';
 
 let engineDisposed = false;
@@ -117,7 +117,7 @@ export function disposeGameEngine(): void {
 
   // Each teardown action is isolated: one faulty subsystem must never prevent
   // later systems (especially EventBus) from releasing their listeners/resources.
-  runEngineTeardownSteps([
+  runEngineLifecycleSteps([
     { label: 'keyboard input', run: detachKeyboardListeners },
     { label: 'runtime state', run: resetEngineModuleRuntimeState },
     { label: 'frame visibility', run: disposeFrameVisibility },
