@@ -167,24 +167,36 @@ const PHRASE_START_MULT: Record<MusicIntensityLayer, number> = {
 /** Пул гармонических прогрессий в ступенях лада (0 = тоника).
  * Замена блужданию: реальные гармонические ходы с каденциями. */
 const PROGRESSION_LIBRARY: readonly (readonly number[])[] = [
-  [0, 5, 2, 6], // i – VI – III – VII (кинематографический минор)
-  [0, 3, 6, 4], // i – iv – VII – V (рок-баллада)
-  [0, 6, 5, 6], // i – VII – VI – VII (анданте)
-  [0, 3, 0, 4], // i – iv – i – V (каденция ямба)
-  [5, 4, 0, 3], // VI – V – i – iv (разворот)
-  [0, 2, 5, 3], // i – III – VI – iv (мажорный ход)
-  [0, 4, 5, 3], // i – V – VI – iv (эпик)
-  [3, 0, 6, 0], // iv – i – VII – i (остинатное покачивание)
+  [0, 5, 2, 6], // i – VI – III – VII (cinematic minor)
+  [0, 3, 6, 4], // i – iv – VII – V (rock ballad)
+  [0, 6, 5, 6], // i – VII – VI – VII
+  [0, 3, 0, 4], // i – iv – i – V
+  [5, 4, 0, 3], // VI – V – i – iv
+  [0, 2, 5, 3], // i – III – VI – iv
+  [0, 4, 5, 3], // i – V – VI – iv
+  [3, 0, 6, 0], // iv – i – VII – i
+];
+
+/** Open, familiar major-key cadences for acoustic folk arrangements. */
+const MAJOR_PROGRESSION_LIBRARY: readonly (readonly number[])[] = [
+  [0, 3, 4, 0], // I – IV – V – I
+  [0, 5, 3, 4], // I – vi – IV – V
+  [0, 4, 5, 3], // I – V – vi – IV
+  [0, 3, 1, 4], // I – IV – ii – V
+  [5, 3, 0, 4], // vi – IV – I – V
 ];
 
 /** Выбрать следующую прогрессию из пула (не равную текущей).
  * Повтор текущей допускается снаружи — для узнаваемости мотива. */
-function pickNextProgression(current: readonly number[]): readonly number[] {
-  if (PROGRESSION_LIBRARY.length <= 1) return current;
+function pickNextProgression(
+  current: readonly number[],
+  library: readonly (readonly number[])[] = PROGRESSION_LIBRARY,
+): readonly number[] {
+  if (library.length <= 1) return current;
   let next = current;
   let guard = 0;
   while (next === current && guard++ < 8) {
-    next = pickRandom(PROGRESSION_LIBRARY);
+    next = pickRandom(library);
   }
   return next;
 }
@@ -368,8 +380,12 @@ interface SceneMusicConfig {
   /** Optional low-level evolving tonic/fifth drone for intimate ambient scenes. */
   ambientDroneGain?: number;
   ambientDroneLfoFreq?: number;
-  /** Warm fingerpicked acoustic guitar; enabled only for menu music. */
+  /** Warm fingerpicked acoustic guitar for intimate folk-oriented scene beds. */
   acousticGuitar?: boolean;
+  /** Bowed fiddle timbre for the scene's melodic phrase layer. */
+  fiddle?: boolean;
+  /** Scene-local pad trim to balance sustained chords against featured instruments. */
+  padGainScale?: number;
   /** Tempo in BPM (controls beat timing for bass and melody) */
   tempo: number;
   /** Master gain for the entire music layer (0.03-0.06 recommended) */
@@ -424,31 +440,35 @@ function applyActMusicTint(config: SceneMusicConfig, sceneId?: string | SceneId)
 const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
   /* ─── 1. INDOOR/COZY ─── */
   volodka_room: {
-    scale: SCALES.minor_pentatonic,
-    rootMidi: 48, // C3 — restrained, slightly melancholic morning identity
+    // Warm country-folk in D major: fingerpicked acoustic guitar + bowed fiddle.
+    scale: SCALES.major,
+    rootMidi: 50, // D3 — fixed tonic, shared by every instrumental layer
     padType: 'triangle',
-    padFilterFreq: 620,
-    padFilterQ: 0.72,
-    padLfoFreq: 0.065,
-    padLfoDepth: 34,
-    padReverbMix: 0.32,
-    padReverbDecay: 2.8,
-    chordChangeInterval: 6,
+    padFilterFreq: 760,
+    padFilterQ: 0.62,
+    padLfoFreq: 0.045,
+    padLfoDepth: 22,
+    padReverbMix: 0.24,
+    padReverbDecay: 2.4,
+    chordChangeInterval: 5.2,
     chordVoices: 3,
-    useSeventhChords: true,
+    useSeventhChords: false,
     useOpenFifths: false,
-    bassType: 'sine',
-    bassGain: 0.018,
-    melodyType: 'sine',
-    melodyGain: 0.011,
-    melodyChance: 0.14,
-    melodyRepeatChance: 0.28,
-    melodyRestMinSteps: 2,
-    melodyRestMaxSteps: 6,
-    tempo: 72,
-    masterGain: 0.04,
-    ambientDroneGain: 0.035,
-    ambientDroneLfoFreq: 0.037,
+    bassType: 'triangle',
+    bassGain: 0.016,
+    melodyType: 'sawtooth',
+    melodyGain: 0.0045,
+    melodyChance: 0.18,
+    melodyRepeatChance: 0.58,
+    melodyRestMinSteps: 3,
+    melodyRestMaxSteps: 7,
+    tempo: 84,
+    masterGain: 0.026,
+    ambientDroneGain: 0.012,
+    ambientDroneLfoFreq: 0.032,
+    acousticGuitar: true,
+    fiddle: true,
+    padGainScale: 0.46,
   },
   home_evening: {
     scale: SCALES.minor_pentatonic,
@@ -1498,7 +1518,10 @@ class MusicEngine {
     this.createAcousticGuitarBus(config, ctx.currentTime);
     // v4.47.0: старт со случайной прогрессии из пула — с первой же смены
     // аккорды идут гармоническим ходом, а не блужданием
-    this.chordProgression = pickRandom(PROGRESSION_LIBRARY);
+    const progressionLibrary = config.scale.name === 'Major'
+      ? MAJOR_PROGRESSION_LIBRARY
+      : PROGRESSION_LIBRARY;
+    this.chordProgression = pickRandom(progressionLibrary);
     this.progressionPos = 0;
     this.currentChordDegree = this.chordProgression[0] % config.scale.intervals.length;
     this.padRestCountdown = 2 + Math.floor(Math.random() * 3);
@@ -1697,8 +1720,9 @@ class MusicEngine {
       const voiceGain = ctx.createGain();
       // Slow attack for pad smoothness
       voiceGain.gain.setValueAtTime(0.001, now);
+      const padScale = Math.max(0, Math.min(1, config.padGainScale ?? 1));
       voiceGain.gain.linearRampToValueAtTime(
-        0.5 / chordMidi.length, // Distribute gain across voices
+        (0.5 * padScale) / chordMidi.length,
         now + 2,
       );
 
@@ -1706,7 +1730,7 @@ class MusicEngine {
       voiceGain.connect(this.padFilter);
 
       osc.start(now);
-      this.padOscillators.push({ osc, gain: voiceGain, start: now, level: 0.5 / chordMidi.length, attackEnd: now + 2 });
+      this.padOscillators.push({ osc, gain: voiceGain, start: now, level: (0.5 * padScale) / chordMidi.length, attackEnd: now + 2 });
 
       // Detuned chorus voice (+7 cents for richness)
       const chorusOsc = ctx.createOscillator();
@@ -1717,7 +1741,7 @@ class MusicEngine {
       const chorusGain = ctx.createGain();
       chorusGain.gain.setValueAtTime(0.001, now);
       chorusGain.gain.linearRampToValueAtTime(
-        0.25 / chordMidi.length,
+        (0.25 * padScale) / chordMidi.length,
         now + 2.5,
       );
 
@@ -1725,7 +1749,7 @@ class MusicEngine {
       chorusGain.connect(this.padFilter);
 
       chorusOsc.start(now);
-      this.padOscillators.push({ osc: chorusOsc, gain: chorusGain, start: now, level: 0.25 / chordMidi.length, attackEnd: now + 2.5 });
+      this.padOscillators.push({ osc: chorusOsc, gain: chorusGain, start: now, level: (0.25 * padScale) / chordMidi.length, attackEnd: now + 2.5 });
     }
   }
 
@@ -2299,7 +2323,10 @@ class MusicEngine {
       this.progressionPos = 0;
       // 30% — та же прогрессия (узнаваемость), иначе новая из пула
       if (Math.random() >= 0.3) {
-        this.chordProgression = pickNextProgression(this.chordProgression);
+        const library = config.scale.name === 'Major'
+          ? MAJOR_PROGRESSION_LIBRARY
+          : PROGRESSION_LIBRARY;
+        this.chordProgression = pickNextProgression(this.chordProgression, library);
       }
       // «Дыхание» приурочено к границе прогрессий — структурно, а не случайно
       this.padRestCountdown--;
@@ -2415,28 +2442,42 @@ class MusicEngine {
     }
     const freq = midiToFreq(midiNote);
 
-    // Create oscillator
+    // The room's melody is a soft bowed fiddle; other scenes retain their original lead voice.
     const osc = ctx.createOscillator();
-    osc.type = config.melodyType;
+    osc.type = config.fiddle ? 'sawtooth' : config.melodyType;
     osc.frequency.setValueAtTime(freq, now);
-    // Gentle vibrato
-    osc.detune.setValueAtTime((Math.random() - 0.5) * 8, now);
+    osc.detune.setValueAtTime((Math.random() - 0.5) * (config.fiddle ? 3 : 8), now);
 
-    // Melody envelope: slow attack, sustain, slow release
-    const noteDuration = 1.5 + Math.random() * 2; // 1.5 - 3.5 seconds
+    const noteDuration = config.fiddle
+      ? 2.4 + Math.random() * 1.6
+      : 1.5 + Math.random() * 2;
     const melodyLevel = config.melodyGain * this.musicVolume * MELODY_GAIN_BOOST;
 
     const envGain = ctx.createGain();
+    const attack = config.fiddle ? 0.22 : 0.3;
     envGain.gain.setValueAtTime(0.001, now);
-    envGain.gain.linearRampToValueAtTime(melodyLevel, now + 0.3); // 300ms attack
-    envGain.gain.setValueAtTime(melodyLevel, now + noteDuration - 0.8); // sustain
-    envGain.gain.linearRampToValueAtTime(0.001, now + noteDuration); // 800ms release
+    envGain.gain.linearRampToValueAtTime(melodyLevel, now + attack);
+    envGain.gain.setValueAtTime(melodyLevel, now + noteDuration - (config.fiddle ? 0.45 : 0.8));
+    envGain.gain.linearRampToValueAtTime(0.001, now + noteDuration);
 
-    // Gentle filter for the melody
     const melodyFilter = ctx.createBiquadFilter();
     melodyFilter.type = 'lowpass';
-    melodyFilter.frequency.value = 2000;
-    melodyFilter.Q.value = 0.5;
+    melodyFilter.frequency.value = config.fiddle ? 2850 : 2000;
+    melodyFilter.Q.value = config.fiddle ? 0.85 : 0.5;
+
+    // A restrained 5.2 Hz bow vibrato gives the lead a violin/fiddle character.
+    let vibrato: OscillatorNode | null = null;
+    let vibratoDepth: GainNode | null = null;
+    if (config.fiddle) {
+      vibrato = ctx.createOscillator();
+      vibratoDepth = ctx.createGain();
+      vibrato.frequency.setValueAtTime(5.2, now);
+      vibratoDepth.gain.setValueAtTime(9, now);
+      vibrato.connect(vibratoDepth);
+      vibratoDepth.connect(osc.detune);
+      vibrato.start(now);
+      safeStop(vibrato, now + noteDuration + 0.12);
+    }
 
     osc.connect(melodyFilter);
     melodyFilter.connect(envGain);
@@ -2454,10 +2495,12 @@ class MusicEngine {
       if (this.disposed || this.sceneGeneration !== myGeneration) {
         try { melodyFilter.disconnect(); } catch { /* ignore */ }
         try { envGain.disconnect(); } catch { /* ignore */ }
+        try { vibrato?.disconnect(); vibratoDepth?.disconnect(); } catch { /* ignore */ }
         return;
       }
       try { melodyFilter.disconnect(); } catch { /* ignore */ }
       try { envGain.disconnect(); } catch { /* ignore */ }
+      try { vibrato?.disconnect(); vibratoDepth?.disconnect(); } catch { /* ignore */ }
     }, (startDelaySec + noteDuration + 0.5) * 1000);
   }
 
