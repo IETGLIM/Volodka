@@ -95,6 +95,26 @@ test.describe('Mobile portrait controls', () => {
         });
         await page.waitForTimeout(350);
       }
+      const inputDiagnostics = await page.evaluate(
+        () => window.__volodka_e2e?.getInputDiagnostics?.(),
+      );
+      expect(
+        inputDiagnostics?.joystick.active,
+        `Touch must activate the joystick. Diagnostics: ${JSON.stringify(inputDiagnostics)}`,
+      ).toBe(true);
+      expect(
+        inputDiagnostics?.controlsWritable,
+        `Virtual controls must be writable after wake handoff. Diagnostics: ${JSON.stringify(inputDiagnostics)}`,
+      ).toBe(true);
+      expect(
+        Math.max(
+          inputDiagnostics?.virtualControls.forward ?? 0,
+          inputDiagnostics?.virtualControls.backward ?? 0,
+          inputDiagnostics?.virtualControls.left ?? 0,
+          inputDiagnostics?.virtualControls.right ?? 0,
+        ),
+        `Joystick axes must reach the shared controls bridge. Diagnostics: ${JSON.stringify(inputDiagnostics)}`,
+      ).toBeGreaterThan(0.1);
     } finally {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await cdp.detach();
