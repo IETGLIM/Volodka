@@ -535,7 +535,7 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     guitarStyle: 'grunge',
     guitarRootMidi: 38, // D2 — low, rough street-rock pedal tone
     guitarDrive: 58,
-    guitarGain: 0.012,
+    guitarGain: 0.09,
   },
   street_winter: {
     scale: SCALES.natural_minor,
@@ -561,7 +561,7 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     guitarStyle: 'alternative',
     guitarRootMidi: 38,
     guitarDrive: 42,
-    guitarGain: 0.009,
+    guitarGain: 0.075,
   },
 
   /* ─── 3. TENSE/ACTION ─── */
@@ -586,6 +586,10 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     melodyChance: 0.06,
     tempo: 80,
     masterGain: 0.05,
+    guitarStyle: 'metal',
+    guitarRootMidi: 40, // E2 — palm-muted low-string riff
+    guitarDrive: 88,
+    guitarGain: 0.11,
   },
   office_day: {
     scale: SCALES.phrygian,
@@ -1039,6 +1043,7 @@ class MusicEngine {
   private nextGuitarTime = 0;
   private guitarStep = 0;
   private guitarSeed = 1;
+  private guitarPatternIndex = 0;
   private guitarShaper: WaveShaperNode | null = null;
   private guitarFilter: BiquadFilterNode | null = null;
   private guitarGainNode: GainNode | null = null;
@@ -1449,7 +1454,8 @@ class MusicEngine {
     this.currentConfig = config;
     this.guitarStep = 0;
     this.guitarSeed = this.seedFromScene(sceneId);
-    this.createGuitarBus(config, nowSafe(this.ctx));
+    this.guitarPatternIndex = this.guitarSeed % 2;
+    this.createGuitarBus(config, ctx.currentTime);
     // v4.47.0: старт со случайной прогрессии из пула — с первой же смены
     // аккорды идут гармоническим ходом, а не блужданием
     this.chordProgression = pickRandom(PROGRESSION_LIBRARY);
@@ -1782,6 +1788,11 @@ class MusicEngine {
     if (this.nextChordTime < now - GRID_STARVATION_EPSILON) {
       this.reanchorChordGrid(config, now);
     }
+    if (config.guitarStyle && this.nextGuitarTime < now - GRID_STARVATION_EPSILON) {
+      const halfBeat = this.beatDurationSec(config) * 0.5;
+      this.nextGuitarTime += Math.max(1, Math.ceil((now - this.nextGuitarTime) / halfBeat)) * halfBeat;
+      this.guitarStep = Math.ceil(this.guitarStep / 1);
+    }
 
     let guard = 0;
     while (this.nextBeatTime < now + ahead && guard++ < SCHEDULE_LOOP_GUARD_BEATS) {
@@ -1873,7 +1884,7 @@ class MusicEngine {
     const patterns: ReadonlyArray<ReadonlyArray<number | null>> = metal
       ? [[0, null, 0, 7, 0, null, 3, 0, 0, null, 0, 10, 7, null, 3, 0], [0, 0, null, 5, 0, null, 3, 0, 0, 7, null, 10, 7, 5, 3, null]]
       : [[0, null, 0, 7, null, 3, 0, null, 0, null, 5, 3, null, 7, 5, 0], [0, null, 3, null, 5, 3, null, 0, 0, 7, null, 5, 3, null, 0, null]];
-    const pattern = patterns[Math.floor(this.nextGuitarRandom() * patterns.length)];
+    const pattern = patterns[this.guitarPatternIndex % patterns.length];
     const offset = pattern[step % pattern.length];
     if (offset === null) return;
     const root = config.guitarRootMidi ?? config.rootMidi - 12;
@@ -1885,7 +1896,7 @@ class MusicEngine {
     osc.frequency.setValueAtTime(midiToFreq(midi), start);
     const envelope = ctx.createGain();
     const velocity = 0.72 + this.nextGuitarRandom() * 0.28;
-    const peak = (config.guitarGain ?? 0.01) * velocity * (offset === 0 ? 1 : 0.78);
+    const peak = velocity * (offset === 0 ? 0.82 : 0.64);
     envelope.gain.setValueAtTime(0.0001, start);
     envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), start + (metal ? 0.004 : 0.012));
     envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
