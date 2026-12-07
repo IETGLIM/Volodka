@@ -901,8 +901,8 @@ const MENU_MUSIC_CONFIG: SceneMusicConfig = {
   acousticGuitar: true,
 };
 
-/** Four alternating fingerpicked patterns; cycle every two-bar phrase for a living menu bed. */
-const MENU_ACOUSTIC_PATTERNS: ReadonlyArray<ReadonlyArray<number | null>> = [
+/** Four alternating fingerpicked patterns; cycle every two-bar phrase for a living acoustic bed. */
+const ACOUSTIC_FINGERPICK_PATTERNS: ReadonlyArray<ReadonlyArray<number | null>> = [
   [0, 2, 4, 2, 1, 4, 2, null, 0, 2, 5, 2, 1, 4, 3, null],
   [0, 4, 2, 4, 1, 2, 4, null, 0, 2, 4, 5, 2, 1, 4, null],
   [0, 2, 5, 2, 1, 4, 2, 3, 0, 4, 2, 4, 1, 2, 5, null],
@@ -1977,7 +1977,7 @@ class MusicEngine {
     this.acousticGuitarBus = bus;
   }
 
-  /** Fingerpicked country-blues arpeggio with a soft pick transient and decaying string partials. */
+  /** Fingerpicked country-folk arpeggio with a soft pick transient and decaying string partials. */
   private scheduleAcousticGuitarStep(config: SceneMusicConfig, time: number, step: number): void {
     const ctx = this.ctx;
     const bus = this.acousticGuitarBus;
@@ -1985,7 +1985,7 @@ class MusicEngine {
     // Rotate four bass/treble fingerpicking phrases instead of looping one
     // 16-step figure; the seed gives each scene a stable but distinct entry.
     const bar = Math.floor(step / 16);
-    const pattern = MENU_ACOUSTIC_PATTERNS[(this.guitarPatternIndex + bar) % MENU_ACOUSTIC_PATTERNS.length]!;
+    const pattern = ACOUSTIC_FINGERPICK_PATTERNS[(this.guitarPatternIndex + bar) % ACOUSTIC_FINGERPICK_PATTERNS.length]!;
     const degree = pattern[step % pattern.length];
     if (degree === null) return;
     const scale = config.scale.intervals;
