@@ -148,9 +148,19 @@ export function resolveDestinationBoneName(
   const alias = MIXAMO_TO_QUATERNIUS_BONE_ALIASES[normalizeBoneAliasKey(sourceBone)];
   const dottedKey = sourceBone.trim().toLowerCase();
   const dottedAlias = MIXAMO_TO_QUATERNIUS_BONE_ALIASES[dottedKey];
+  const destinationByLowercase = new Map<string, string>();
+  for (const destination of destinationBones) {
+    const key = destination.toLowerCase();
+    if (!destinationByLowercase.has(key)) destinationByLowercase.set(key, destination);
+  }
 
+  // Prefer exact alias spelling, then case-insensitive alias resolution. The
+  // AI3DGen export names its neck joint "neck", while Mixamo aliases resolve
+  // to "Neck"; without this second pass the neck animation silently vanished.
   for (const candidate of expandQuaterniusBoneCandidates(alias ?? dottedAlias ?? null)) {
     if (destinationBones.has(candidate)) return candidate;
+    const caseInsensitiveMatch = destinationByLowercase.get(candidate.toLowerCase());
+    if (caseInsensitiveMatch) return caseInsensitiveMatch;
   }
 
   // A few bundled clips use KayKit's hand slots / Rig_Medium naming. Prefer
@@ -162,14 +172,11 @@ export function resolveDestinationBoneName(
   // Also try expanding the raw source name (already-Quaternius tracks on mixed clips).
   for (const candidate of expandQuaterniusBoneCandidates(sourceBone)) {
     if (destinationBones.has(candidate)) return candidate;
+    const caseInsensitiveMatch = destinationByLowercase.get(candidate.toLowerCase());
+    if (caseInsensitiveMatch) return caseInsensitiveMatch;
   }
 
-  const lower = sourceBone.toLowerCase();
-  for (const dest of destinationBones) {
-    if (dest.toLowerCase() === lower) return dest;
-  }
-
-  return null;
+  return destinationByLowercase.get(sourceBone.toLowerCase()) ?? null;
 }
 
 /** `Shoulder.L` ↔ `ShoulderL`, `PT.L` ↔ `PTL` for modular vs classic Quaternius. */
