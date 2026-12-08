@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PrologueFilm } from './PrologueFilm';
+import { PrologueFilm, PROLOGUE_FILM_DURATION_MS } from './PrologueFilm';
 
 vi.mock('@/engine/AudioEngine', () => ({
   audioEngine: { playSfx: vi.fn() },
@@ -14,28 +14,36 @@ describe('PrologueFilm', () => {
     vi.clearAllMocks();
   });
 
-  it('plays the five authored 3D shots in order and completes after the final reaction', () => {
+  it('plays the complete three-minute twelve-shot story in editorial order', () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
 
+    expect(PROLOGUE_FILM_DURATION_MS).toBe(180_000);
     render(<PrologueFilm onComplete={onComplete} reducedMotion />);
 
-    expect(screen.getByText(/В одном окне всё ещё горит свет/)).toBeInTheDocument();
+    const beats = [
+      /Город ещё спит/,
+      /в одном окне свет не гаснет/,
+      /За стенами дома начинается обычное утро/,
+      /За дверью №14 не доносится ни звука/,
+      /Три монитора продолжают работать/,
+      /Он не слышит ни дождя, ни города/,
+      /появляется строка, которой здесь не было/,
+      /Строка исчезает/,
+      /Холодный свет медленно меняет/,
+      /Володька чувствует что-то даже сквозь сон/,
+      /На этот раз сигнал не исчезает/,
+      /Утро уже началось/,
+    ];
 
-    act(() => vi.advanceTimersByTime(1800));
-    expect(screen.getByText(/За дверью №14 — тишина/)).toBeInTheDocument();
-
-    act(() => vi.advanceTimersByTime(1800));
-    expect(screen.getByText(/Володька уснул прямо за работой/)).toBeInTheDocument();
-
-    act(() => vi.advanceTimersByTime(1800));
-    expect(screen.getByText(/На одном из экранов вспыхивает новое уведомление/)).toBeInTheDocument();
-    expect(audioEngine.playSfx).toHaveBeenCalledWith('notify');
-    expect(onComplete).not.toHaveBeenCalled();
-
-    act(() => vi.advanceTimersByTime(1800));
-    expect(screen.getByText(/Свет экрана касается его лица/)).toBeInTheDocument();
-    expect(onComplete).not.toHaveBeenCalled();
+    expect(screen.getByText(beats[0])).toBeInTheDocument();
+    for (let index = 1; index < beats.length; index += 1) {
+      act(() => vi.advanceTimersByTime(1800));
+      expect(screen.getByText(beats[index])).toBeInTheDocument();
+      if (index === 6) expect(audioEngine.playSfx).toHaveBeenCalledWith('notify');
+      if (index === 10) expect(audioEngine.playSfx).toHaveBeenCalledTimes(2);
+      expect(onComplete).not.toHaveBeenCalled();
+    }
 
     act(() => vi.advanceTimersByTime(1800));
     expect(onComplete).toHaveBeenCalledTimes(1);
