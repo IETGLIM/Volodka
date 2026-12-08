@@ -1861,3 +1861,11 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - Keyed captions and the progress wipe by shot index, not scene label. Consecutive shots that share a location/type now restart their own caption entrance and progress timing rather than appearing frozen.
 - Re-triggered the notification cue for each signal beat, including consecutive signal shots with the same scene label. The unit test now asserts all three signal cues across the film.
 - These are renderer/composition/source-level changes. No browser image review, GPU comparison, typecheck, build, or test execution has been performed; CI remains untouched.
+
+
+## Prologue actor performance — sleeping reaction (2026-12-08)
+
+- Added a restrained additive performance layer to the sleeping Volodka reaction shots: slow torso breathing, a tiny head response to the unexplained signal, and a gradual settle. The existing sleeping animation remains active; the layer uses the avatar's already-supported cinematic torso/head channels rather than replacing the clip or mutating the skeleton from a second writer.
+- Reduced-motion mode suppresses the procedural breathing and signal response.
+- The film still ends with Volodka asleep. The gameplay-owned `intro_wakeup` timeline remains the only system that performs the sit-up.
+- Source-reviewed the prop path into `CesiumPlayerModel` and its pre-render pose composition. No browser visual review, skeletal inspection in a running scene, typecheck, build, or test execution was performed; the amplitude and framing still require visual tuning.
