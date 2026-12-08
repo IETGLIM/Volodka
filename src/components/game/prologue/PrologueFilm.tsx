@@ -79,7 +79,8 @@ const DIRECTED_SHOTS: DirectedShot[] = [
   {
     // 05 — enter the bedroom and establish its geography.
     camera: [[-0.8, 2.45, 5.8], [-0.15, 1.95, 4.25], [0.75, 1.52, 3.35]],
-    focus: [[1.1, 0.95, 2.1], [1.55, 0.9, 2.05], [1.78, 0.88, 2.05]],
+    // Hold the hero in the near plane while the workstation remains readable behind him.
+    focus: [[0.85, 1.18, 0.15], [1.0, 1.1, -0.18], [1.12, 1.04, -0.48]],
     fov: 43,
   },
   {
@@ -109,7 +110,8 @@ const DIRECTED_SHOTS: DirectedShot[] = [
   {
     // 10 — snap back to the same bedroom geography after the dream fragment.
     camera: [[-0.25, 2.2, 5.3], [-0.05, 1.85, 4.15], [0.65, 1.55, 3.55]],
-    focus: [[1.25, 1.0, 1.95], [1.55, 0.98, 2.0], [1.78, 0.98, 2.05]],
+    // Re-establish the bedroom geography: sleeping hero foreground, three monitors beyond.
+    focus: [[0.9, 1.18, 0.18], [1.02, 1.1, -0.16], [1.14, 1.04, -0.46]],
     fov: 40,
   },
   {
