@@ -14,7 +14,6 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  copyFileSync,
   statSync,
   unlinkSync,
 } from 'node:fs';
@@ -53,7 +52,7 @@ function readGlbJson(file) {
     const end = start + length;
     if (end > bytes.length) throw new Error('GLB chunk extends beyond end of file.');
     if (type === 0x4e4f534a) {
-      return JSON.parse(bytes.toString('utf8', start, end).replace(/\\0+\\s*$/, ''));
+      return JSON.parse(bytes.toString('utf8', start, end));
     }
     offset = end;
   }
@@ -100,7 +99,7 @@ function run(args, label) {
   const local = path.join(ROOT, 'node_modules/.bin/gltf-transform');
   const command = existsSync(local) ? local : 'npx';
   const commandArgs = existsSync(local) ? args : ['--yes', '@gltf-transform/cli@4.4.1', ...args];
-  console.log(`\\n▶ ${label}`);
+  console.log(`\n▶ ${label}`);
   const result = spawnSync(command, commandArgs, {
     cwd: ROOT,
     stdio: 'inherit',
