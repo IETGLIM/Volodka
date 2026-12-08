@@ -1896,3 +1896,11 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - The terminal insert's light pulse now runs through the shared `useFrameTick('misc')` scheduler rather than a standalone frame callback.
 - Existing three notification cues, shot order, 180-second runtime, dreamscape, matrix screen and gameplay-owned wake-up handoff remain unchanged.
 - Source inspection only. Screen placement and typography have not been visually reviewed in a rendered browser frame; no build, typecheck, or tests were run. CI was not run.
+
+
+## Prologue signal sound and score escalation (2026-12-08)
+
+- Added a dedicated layered, descending-frequency signal voice for the first, repeat and final monitor transmissions. The motif uses two to four oscillator partials with stage-specific pitch, duration, low-pass filtering and restrained gain; it routes through the existing SFX bus, scene reverb and user volume.
+- Oscillators and intermediate gain/filter nodes are disconnected after playback, keeping the procedural cue bounded to its short envelope.
+- Signal beats now switch the music engine into its existing `tension` intensity layer; intervening shots restore the intensity captured when the film mounted, and unmount restores it again. The existing notification cue remains as a short transient on top of the designed motif.
+- The prologue test now checks the three escalating sound stages in editorial order. Source inspection only; audio was not auditioned, AudioContext behavior was not runtime-tested, and no build, typecheck or tests were run. CI was not run.
