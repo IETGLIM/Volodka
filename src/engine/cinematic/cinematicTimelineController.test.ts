@@ -106,7 +106,11 @@ describe('cinematicTimelineController', () => {
       }],
     });
     startCinematicTimelineState(state);
-    const result = updateCinematicTimelineState(state, 0.5, new THREE.PerspectiveCamera());
+    const camera = new THREE.PerspectiveCamera();
+    let result: ReturnType<typeof updateCinematicTimelineState> = null;
+    // The controller caps frame delta at 50ms; advance ten stable frames to
+    // sample the authored pose at 50% rather than asking one frame to jump.
+    for (let i = 0; i < 10; i++) result = updateCinematicTimelineState(state, 0.05, camera);
     expect(result?.actor?.hasBodyPose).toBe(true);
     expect(result?.actor?.hasLeftForearmPose).toBe(true);
     expect(result?.actor?.hasRightForearmPose).toBe(true);
