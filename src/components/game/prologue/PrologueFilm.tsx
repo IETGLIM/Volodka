@@ -447,12 +447,12 @@ function SignalShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reduced
   const signalLightRef = useRef<PointLight>(null);
   const signalStartedAt = useRef<number | null>(null);
 
-  useFrame(({ clock }) => {
+  useFrameTick('misc', ({ state }) => {
     if (reducedMotion) {
       if (signalLightRef.current) signalLightRef.current.intensity = 0.55;
       return;
     }
-    if (signalStartedAt.current === null) signalStartedAt.current = clock.elapsedTime;
+    if (signalStartedAt.current === null) signalStartedAt.current = state.clock.elapsedTime;
     const elapsed = clock.elapsedTime - signalStartedAt.current;
     const pulse = (at: number, width: number, strength: number) =>
       Math.exp(-Math.pow((elapsed - at) / width, 2)) * strength;
