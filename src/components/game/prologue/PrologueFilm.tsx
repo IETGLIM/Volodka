@@ -315,6 +315,39 @@ function useSleepingActorPerformance(sceneIndex: number, reducedMotion: boolean)
   return { headRotationRef, torsoRotationRef };
 }
 
+/**
+ * Bedroom lighting is motivated by visible sources: cool city/window fill,
+ * warm desk practical and restrained cyan monitor bounce. Only the monitor
+ * bounce breathes; the authored room's own practical fixtures remain intact.
+ */
+function CinematicBedroomLightRig({ signalActivity = false }: { signalActivity?: boolean }) {
+  const screenBounceRef = useRef<PointLight>(null);
+
+  useFrameTick('misc', ({ state }) => {
+    const elapsed = state.clock.elapsedTime;
+    const slowBreath = 0.5 + 0.5 * Math.sin(elapsed * 1.35);
+    const signalEnvelope = signalActivity
+      ? Math.exp(-Math.pow((elapsed % 5.8 - 1.1) / 0.72, 2))
+      : 0;
+    if (screenBounceRef.current) {
+      screenBounceRef.current.intensity = 0.22 + slowBreath * 0.07 + signalEnvelope * 0.42;
+    }
+  });
+
+  return (
+    <>
+      <ambientLight intensity={0.3} color="#aab5c2" />
+      {/* Cool dawn entering from the window, separating the room from the hero. */}
+      <pointLight position={[-2.35, 2.05, 2.65]} intensity={0.82} distance={6.5} color="#7899c5" />
+      {/* Warm desk practical keeps the workstation tactile, not neon-lit. */}
+      <pointLight position={[-0.55, 1.62, -2.12]} intensity={0.72} distance={3.8} color="#e7ad76" />
+      {/* A restrained cyan bounce gives the signal a physical presence on nearby surfaces. */}
+      <pointLight ref={screenBounceRef} position={[0.08, 1.36, -1.72]} intensity={0.25} distance={2.6} color="#72cfc2" />
+      <pointLight position={[2.8, 2.35, 1.4]} intensity={0.9} distance={7} color="#ffca83" />
+    </>
+  );
+}
+
 function RoomShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
   const { headRotationRef, torsoRotationRef } = useSleepingActorPerformance(sceneIndex, reducedMotion);
   const playerPosition = useRef(new Vector3(1.78, 0.55, 2.05));
@@ -327,9 +360,7 @@ function RoomShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMo
       <color attach="background" args={['#17120f']} />
       <fog attach="fog" args={['#17120f', 9, 25]} />
       <VolodkaRoomVisual livePlayerPositionRef={playerPosition} />
-      <ambientLight intensity={0.48} color="#c6a98a" />
-      <pointLight position={[2.8, 2.35, 1.4]} intensity={1.7} distance={7} color="#ffca83" />
-      <pointLight position={[-2.2, 1.8, -1.6]} intensity={0.7} distance={5} color="#6d8eb8" />
+      <CinematicBedroomLightRig signalActivity={sceneIndex >= 10} />
       <group position={playerPosition.current}>
         <CesiumPlayerModel
           modelScale={1}
@@ -371,9 +402,10 @@ function SignalShot({ reducedMotion }: { reducedMotion: boolean }) {
       <fog attach="fog" args={['#17120f', 8, 24]} />
       {/* Same room, same terminal texture and alert pulse as the wide shot. */}
       <VolodkaRoomVisual />
-      <ambientLight intensity={0.3} color="#9ab2b8" />
+      <ambientLight intensity={0.24} color="#9ab2b8" />
+      <pointLight position={[-2.35, 2.05, 2.65]} intensity={0.46} distance={6.5} color="#7899c5" />
       <pointLight ref={signalLightRef} position={[0.2, 1.9, -1.2]} intensity={0.22} distance={4.5} color="#69c9b8" />
-      <pointLight position={[-0.8, 1.5, -2.2]} intensity={0.55} distance={2.8} color="#ffbd78" />
+      <pointLight position={[-0.8, 1.5, -2.2]} intensity={0.72} distance={2.8} color="#ffbd78" />
     </group>
   );
 }
@@ -392,9 +424,7 @@ function ReactionShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reduc
       <color attach="background" args={['#17120f']} />
       <fog attach="fog" args={['#17120f', 9, 25]} />
       <VolodkaRoomVisual livePlayerPositionRef={playerPosition} />
-      <ambientLight intensity={0.52} color="#c6a98a" />
-      <pointLight position={[2.8, 2.35, 1.4]} intensity={1.9} distance={7} color="#ffca83" />
-      <pointLight position={[0, 1.7, -2.2]} intensity={0.65} distance={4} color="#72d9c2" />
+      <CinematicBedroomLightRig signalActivity />
       <group position={playerPosition.current}>
         <CesiumPlayerModel
           modelScale={1}
