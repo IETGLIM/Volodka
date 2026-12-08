@@ -1762,3 +1762,26 @@ No subsystem is marked complete because its component exists or because a commit
 | Typecheck, unit tests, browser/device regression, visual review | Not run in this workstream |
 
 **Remaining iteration-3 debt:** inspect and validate actual GLB clip coverage / retarget fidelity and first-person hand alignment in runtime; verify all room prompts are reachable and correctly prioritized on touch and desktop; execute the full first-act golden path with actual player input and save/load interruption. The current source graph and existing tests are not proof of end-to-end playability.
+
+## Production iteration 4 — presentation, audio ownership, responsive UI (2026-12-08)
+
+### Implemented in source
+
+- Gave the 3D prologue a temporary, explicit audio presentation scope: scene ambience crossfades from rain (city) to corridor ambience and then to the warm home room bed. The existing procedural notification remains the motivated signal cue.
+- Ducked the currently owned music bed while the film plays; on completion, skip, or unmount the film fades its ambience out and restores the music duck factor. The existing cinematic timeline remains the owner of the subsequent wake-up duck.
+- Confirmed the authored musical identities in `MusicEngine.ts`: the menu is a separate A-minor country-blues bed; `volodka_room` is D major with fingerpicked acoustic guitar and bowed-fiddle lead. The room's major-key progression pool is distinct from the minor-scene pool. These settings were inspected, not auditioned.
+- Made the settings dialog viewport-aware on small screens: safe outer padding, top alignment when vertical space is constrained, bounded panel height, and an independently scrollable content area.
+- Added safe-area offsets and live announcements for the prologue's changing caption so the cinematic text is less likely to collide with mobile system UI and is announced to assistive technology.
+
+### Source-level acceptance status
+
+| Check | Status |
+|---|---|
+| Menu A-minor bed and room D-major guitar/fiddle identity | Source-verified |
+| Film location ambience selection and crossfade | Source-verified |
+| Film music duck and unmount/skip restoration | Source-verified |
+| Settings panel bounded to viewport with internal scrolling | Source-verified |
+| Prologue captions use safe-area offsets and live announcement | Source-verified |
+| Actual loudness balance, timbre quality, browser autoplay, mobile layout and screen-reader behavior | Not runtime-verified |
+
+**Remaining iteration-4 debt:** listen to the menu/room/prologue on real output devices and measure instrument/SFX/ambience balance; visually inspect settings and captions on portrait and landscape mobile; verify skip/unmount audio cleanup in a running browser. No build, tests, browser/device checks, or CI were run in this workstream.
