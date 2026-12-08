@@ -36,6 +36,23 @@ test.describe('New game flow', () => {
     await expect(page.getByRole('dialog', { name: /Голос/i })).not.toBeVisible({ timeout: 5000 });
   });
 
+
+  test('skip button exits the 3D film and hands off to the playable scene', async ({ page }) => {
+    test.setTimeout(180_000);
+
+    await waitForMenuReady(page);
+    await startNewGameFromMenu(page, { path: 'prologue' });
+
+    const film = page.getByTestId('prologue-film');
+    await expect(film).toBeVisible({ timeout: 20_000 });
+    const skip = page.getByTestId('prologue-skip');
+    await expect(skip).toBeVisible({ timeout: 10_000 });
+    await skip.click();
+
+    await expect(film).not.toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('canvas[data-engine]')).toBeVisible({ timeout: 15_000 });
+  });
+
   test('start with prologue still mounts canvas from dialog', async ({ page }) => {
     await waitForMenuReady(page);
     await startNewGameFromMenu(page, { path: 'prologue' });
