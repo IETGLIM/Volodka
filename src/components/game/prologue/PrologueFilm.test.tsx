@@ -42,7 +42,8 @@ describe('PrologueFilm', () => {
       act(() => vi.advanceTimersByTime(1800));
       expect(screen.getByText(beats[index])).toBeInTheDocument();
       if (index === 6) expect(audioEngine.playSfx).toHaveBeenCalledWith('notify');
-      if (index === 11) expect(audioEngine.playSfx).toHaveBeenCalledTimes(2);
+      if (index === 7) expect(audioEngine.playSfx).toHaveBeenCalledTimes(2);
+      if (index === 11) expect(audioEngine.playSfx).toHaveBeenCalledTimes(3);
       expect(onComplete).not.toHaveBeenCalled();
     }
 
