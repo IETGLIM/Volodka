@@ -62,7 +62,6 @@ function readGlbJson(file) {
 function validateRig(file, { requireMeshopt = false } = {}) {
   const gltf = readGlbJson(file);
   const nodes = gltf.nodes ?? [];
-  const names = new Set(nodes.map((node) => node.name).filter(Boolean));
   const skins = gltf.skins ?? [];
   if (skins.length === 0) throw new Error(`${path.basename(file)} has no skin/skeleton.`);
 
@@ -218,7 +217,7 @@ const temporary = [
 
 try {
   const sourceInfo = validateRig(stagedSource);
-  console.log(`✓ Source rig: ${sourceInfo.joints} joints; ${sourceInfo.vertexCount.toLocaleString()} vertices; ${sourceInfo.triangleCount.toLocaleString()} triangles; ${sourceInfo.meshCount} mesh(es); clips: ${sourceInfo.clips.join(', ')}`);
+  console.log(`✓ Source rig: ${sourceInfo.joints} joints; ${sourceInfo.vertexCount.toLocaleString()} vertices; ${sourceInfo.triangleCount.toLocaleString()} triangles; ${sourceInfo.skinnedMeshCount} skinned mesh node(s); clips: ${sourceInfo.animationCoverage.map((clip) => `${clip.name} (${clip.joints}/${sourceInfo.joints} joints, ${clip.channels} channels)`).join(', ')}`);
 
   const [lod0, meshopt, lod1, lod2] = outputs.map((entry) => entry.stage);
   const lod1Simplified = `${OUT}_lod1.simplified.tmp.glb`;
