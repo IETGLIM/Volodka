@@ -4,6 +4,8 @@ import { PerspectiveCamera } from '@react-three/drei';
 import { MathUtils, Vector3, type BufferGeometry, type PointLight } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
+import { ambientEngine } from '@/engine/audio/AmbientEngine';
+import { musicEngine } from '@/engine/MusicEngine';
 import { VolodkaRoomVisual } from '@/components/3d/VolodkaRoomVisual';
 import { VolodkaCorridorVisual } from '@/components/3d/VolodkaCorridorVisual';
 import { StreetVisual } from '@/components/3d/StreetVisual';
@@ -315,6 +317,23 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   const [cutPhase, setCutPhase] = useState<'clear' | 'closing' | 'opening'>('clear');
   const scene = SCENES[sceneIndex];
 
+  // The film temporarily owns its sound bed: menu music is ducked under
+  // location ambience, then both are released cleanly on completion or skip.
+  useEffect(() => {
+    musicEngine.setMusicDuckFactor(0.3, 0.7);
+    return () => {
+      ambientEngine.fadeOutAll(700);
+      musicEngine.setMusicDuckFactor(1, 1.0);
+    };
+  }, []);
+
+  useEffect(() => {
+    const ambience = scene.id === 'city' ? 'rain' : scene.id === 'corridor' ? 'corridor' : 'home';
+    const reverb = scene.id === 'city' ? 'nature' : scene.id === 'corridor' ? 'corridor' : 'small_room';
+    ambientEngine.setReverbPreset(reverb);
+    ambientEngine.play(ambience, 900);
+  }, [scene.id]);
+
   useEffect(() => {
     if (scene.id === 'signal') {
       try { audioEngine.playSfx('notify'); } catch { /* Audio unlock may still be pending. */ }
@@ -372,14 +391,14 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
       />
       <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 34%, rgba(0,0,0,.62) 100%)' }} />
       <AnimatePresence mode="wait">
-        <motion.div key={scene.id} className="absolute left-[8%] right-[8%] bottom-[15%] z-10" initial={{ opacity: 0, y: 18, filter: 'blur(7px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }} transition={{ duration: reducedMotion ? 0.15 : 0.85 }}>
+        <motion.div key={scene.id} role="status" aria-live="polite" aria-atomic="true" className="absolute left-[8%] right-[8%] bottom-[max(15%,calc(env(safe-area-inset-bottom)+5.5rem))] z-10" initial={{ opacity: 0, y: 18, filter: 'blur(7px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }} transition={{ duration: reducedMotion ? 0.15 : 0.85 }}>
           <p className="mb-3 font-mono text-[9px] sm:text-[10px] tracking-[0.32em] uppercase" style={{ color: scene.accent }}>{scene.time}<span className="mx-2 opacity-40">/</span>{scene.place}</p>
           <p className="max-w-3xl font-serif text-base sm:text-xl md:text-3xl leading-[1.3] text-white/90 [text-shadow:0_2px_24px_rgba(0,0,0,0.9)]">{scene.line}</p>
         </motion.div>
       </AnimatePresence>
-      <div className="absolute top-[12%] left-[8%] font-mono text-[8px] tracking-[0.3em] text-white/35">VOLODKA <span className="text-white/15">/</span> ACT I</div>
-      <div className="absolute top-[12%] right-[8%] font-mono text-[8px] tracking-[0.25em] text-white/35">{String(sceneIndex + 1).padStart(2, '0')} — {String(SCENES.length).padStart(2, '0')}</div>
-      <div className="absolute bottom-[8%] left-[8%] right-[8%] h-px bg-white/15">
+      <div className="absolute top-[calc(env(safe-area-inset-top)+12%)] left-[8%] font-mono text-[8px] tracking-[0.3em] text-white/35">VOLODKA <span className="text-white/15">/</span> ACT I</div>
+      <div className="absolute top-[calc(env(safe-area-inset-top)+12%)] right-[8%] font-mono text-[8px] tracking-[0.25em] text-white/35">{String(sceneIndex + 1).padStart(2, '0')} — {String(SCENES.length).padStart(2, '0')}</div>
+      <div className="absolute bottom-[calc(env(safe-area-inset-bottom)+8%)] left-[8%] right-[8%] h-px bg-white/15">
         <motion.div key={scene.id} className="h-full origin-left" style={{ backgroundColor: scene.accent }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: (reducedMotion ? 1.8 : scene.durationMs) / 1000, ease: 'linear' }} />
       </div>
     </div>
