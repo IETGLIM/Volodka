@@ -22,6 +22,7 @@
     "assets:sync-shipped": "npx tsx --tsconfig tsconfig.json scripts/sync-asset-shipped-flags.ts",
     "assets:prepare": "npm run assets:bootstrap && npm run assets:polyhaven-models && npm run assets:process-catalog && npm run assets:sync-shipped",
     "assets:process-catalog": "node scripts/process-catalog-assets.mjs",
+    "assets:import-volodka": "node scripts/import-volodka-model.mjs",
     "assets:status": "npx tsx --tsconfig tsconfig.json scripts/assets-status.mjs",
     "assets:process": "node scripts/process-gltf-assets.mjs",
     "assets:polyhaven-models": "node scripts/download-polyhaven-models.mjs",
