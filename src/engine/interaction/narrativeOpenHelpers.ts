@@ -237,11 +237,15 @@ export async function openLinkedStory(nodeId: string): Promise<boolean> {
 
     armEntryBeatFromZone(nodeId);
     dispatchStateAction({ type: 'story/visitNode', nodeId });
+    // Publish the entry node before requesting the synchronous scene transition.
+    // SceneTransitionManager immediately calls triggerSceneEntryStoryIfNeeded;
+    // that handler must see this node and consume the zone-arm marker instead
+    // of launching a second openLinkedStory() for the same door beat.
+    dispatchStateAction({ type: 'story/setCurrentNodeId', nodeId });
     // Race #2: only request scene transition if scene hasn't changed during await.
     if (!sceneChanged && snapshot.exploration.currentSceneId !== storyNode.sceneId) {
       requestSceneTransition(storyNode.sceneId as SceneId);
     }
-    dispatchStateAction({ type: 'story/setCurrentNodeId', nodeId });
     // Skip VN present while arrival cinema is live — cutscene/hub path resumes after.
     if (!getCutsceneForNode(nodeId) && !cinemaBlocking) {
       safePresentNarrativeBeat(nodeId, 'story');
