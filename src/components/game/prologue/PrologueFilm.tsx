@@ -11,10 +11,11 @@ import { VolodkaRoomVisual } from '@/components/3d/VolodkaRoomVisual';
 import { VolodkaCorridorVisual } from '@/components/3d/VolodkaCorridorVisual';
 import { StreetVisual } from '@/components/3d/StreetVisual';
 import { CesiumPlayerModel } from '@/components/3d/CesiumPlayerModel';
+import { SleepDreamVisual } from '@/components/3d/SleepDreamVisual';
 
 type FilmScene = {
-  id: 'city' | 'corridor' | 'room' | 'signal' | 'reaction';
-  location: 'street' | 'corridor' | 'room';
+  id: 'city' | 'corridor' | 'room' | 'signal' | 'dream' | 'reaction';
+  location: 'street' | 'corridor' | 'room' | 'dream';
   place: string;
   time: string;
   line: string;
@@ -24,21 +25,22 @@ type FilmScene = {
 
 const RAIN_STREAK_COUNT = 220;
 
-// A three-minute, twelve-shot edit. Repeated locations are intentional:
-// they let the camera tell the story without loading a new world every cut.
+// A three-minute, thirteen-shot edit. The dream cut reveals a glimpse of the
+// authored subconscious world, then snaps back to the same physical bedroom.
 const SCENES: FilmScene[] = [
-  { id: 'city', location: 'street', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Город ещё спит. Дождь стирает следы прошедшей ночи.', accent: '#8bb6c7', durationMs: 16000 },
-  { id: 'city', location: 'street', place: 'ОДНО ОКНО', time: '06:42 · НЕОБЫЧНЫЙ СВЕТ', line: 'Но в одном окне свет не гаснет уже много часов.', accent: '#a8d1df', durationMs: 14000 },
-  { id: 'corridor', location: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:45 · УТРО', line: 'За стенами дома начинается обычное утро.', accent: '#b8a4c9', durationMs: 14000 },
-  { id: 'corridor', location: 'corridor', place: 'ДВЕРЬ №14', time: '06:46 · ТИШИНА', line: 'За дверью №14 не доносится ни звука.', accent: '#d1b4d9', durationMs: 12000 },
-  { id: 'room', location: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПОСЛЕ ДОЛГОЙ НОЧИ', line: 'Три монитора продолжают работать. Хозяин комнаты уснул прямо за столом.', accent: '#d8ad72', durationMs: 16000 },
-  { id: 'room', location: 'room', place: 'ВОЛОДЬКА', time: '06:47 · ПОСЛЕ ДОЛГОЙ НОЧИ', line: 'Он не слышит ни дождя, ни города. Кажется, ничто не может его разбудить.', accent: '#e3c18f', durationMs: 16000 },
-  { id: 'signal', location: 'room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов появляется строка, которой здесь не было.', accent: '#72d9c2', durationMs: 14000 },
-  { id: 'signal', location: 'room', place: 'НЕИЗВЕСТНЫЙ ИСТОЧНИК', time: '06:47 · ПОВТОР', line: 'Строка исчезает. Через несколько секунд возникает снова.', accent: '#91f0dc', durationMs: 18000 },
-  { id: 'room', location: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:48 · ОТБЛЕСК', line: 'Холодный свет медленно меняет привычные тени комнаты.', accent: '#d8ad72', durationMs: 16000 },
-  { id: 'reaction', location: 'room', place: 'ВОЛОДЬКА', time: '06:48 · НА ГРАНИ СНА', line: 'Володька чувствует что-то даже сквозь сон. Но пока не открывает глаз.', accent: '#e3c18f', durationMs: 18000 },
-  { id: 'signal', location: 'room', place: 'ЭКРАН', time: '06:48 · ТРЕТИЙ СИГНАЛ', line: 'На этот раз сигнал не исчезает. Он будто ждёт ответа.', accent: '#72d9c2', durationMs: 16000 },
-  { id: 'reaction', location: 'room', place: 'ПЕРЕД ПРОБУЖДЕНИЕМ', time: '06:48 · НАЧАЛО', line: 'Утро уже началось. И вместе с ним — история, в которую тебе предстоит войти.', accent: '#e3c18f', durationMs: 10000 },
+  { id: 'city', location: 'street', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Город ещё спит. Дождь стирает следы прошедшей ночи.', accent: '#8bb6c7', durationMs: 15000 },
+  { id: 'city', location: 'street', place: 'ОДНО ОКНО', time: '06:42 · НЕОБЫЧНЫЙ СВЕТ', line: 'Но в одном окне свет не гаснет уже много часов.', accent: '#a8d1df', durationMs: 13000 },
+  { id: 'corridor', location: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:45 · УТРО', line: 'За стенами дома начинается обычное утро.', accent: '#b8a4c9', durationMs: 13000 },
+  { id: 'corridor', location: 'corridor', place: 'ДВЕРЬ №14', time: '06:46 · ТИШИНА', line: 'За дверью №14 не доносится ни звука.', accent: '#d1b4d9', durationMs: 11000 },
+  { id: 'room', location: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПОСЛЕ ДОЛГОЙ НОЧИ', line: 'Три монитора продолжают работать. Хозяин комнаты уснул прямо за столом.', accent: '#d8ad72', durationMs: 15000 },
+  { id: 'room', location: 'room', place: 'ВОЛОДЬКА', time: '06:47 · ГЛУБОКИЙ СОН', line: 'Он не слышит ни дождя, ни города. Кажется, ничто не может его разбудить.', accent: '#e3c18f', durationMs: 15000 },
+  { id: 'signal', location: 'room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов появляется строка, которой здесь не было.', accent: '#72d9c2', durationMs: 13000 },
+  { id: 'signal', location: 'room', place: 'НЕИЗВЕСТНЫЙ ИСТОЧНИК', time: '06:47 · ПОВТОР', line: 'Строка исчезает. Через несколько секунд возникает снова.', accent: '#91f0dc', durationMs: 17000 },
+  { id: 'dream', location: 'dream', place: 'МЕЖДУ СНОМ И ЯВЬЮ', time: '06:47 · ПРОВАЛ СИГНАЛА', line: 'На одно мгновение мир за экраном оказывается больше, чем сама комната.', accent: '#b9a2ff', durationMs: 12000 },
+  { id: 'room', location: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:48 · ВОЗВРАЩЕНИЕ', line: 'Экран снова обычный. Но ощущение чужого присутствия не исчезает.', accent: '#d8ad72', durationMs: 15000 },
+  { id: 'reaction', location: 'room', place: 'ВОЛОДЬКА', time: '06:48 · НА ГРАНИ СНА', line: 'Володька чувствует что-то даже сквозь сон. Но пока не открывает глаз.', accent: '#e3c18f', durationMs: 17000 },
+  { id: 'signal', location: 'room', place: 'ЭКРАН', time: '06:48 · ТРЕТИЙ СИГНАЛ', line: 'На этот раз сигнал не исчезает. Он будто ждёт ответа.', accent: '#72d9c2', durationMs: 15000 },
+  { id: 'reaction', location: 'room', place: 'ПЕРЕД ПРОБУЖДЕНИЕМ', time: '06:48 · НАЧАЛО', line: 'Утро уже началось. И вместе с ним — история, в которую тебе предстоит войти.', accent: '#e3c18f', durationMs: 9000 },
 ];
 
 export const PROLOGUE_FILM_DURATION_MS = SCENES.reduce((total, shot) => total + shot.durationMs, 0);
@@ -99,25 +101,31 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 29,
   },
   {
-    // 09 — return to the whole room as the cold signal light changes the mood.
+    // 09 — surreal reveal of the game's authored dreamscape.
+    camera: [[-3, 5, 15], [-1, 6, 2], [6, 4.5, -9]],
+    focus: [[0, 5, -5], [2, 6, -6], [7, 5, -8]],
+    fov: 48,
+  },
+  {
+    // 10 — snap back to the same bedroom geography after the dream fragment.
     camera: [[-0.25, 2.2, 5.3], [-0.05, 1.85, 4.15], [0.65, 1.55, 3.55]],
     focus: [[1.25, 1.0, 1.95], [1.55, 0.98, 2.0], [1.78, 0.98, 2.05]],
     fov: 40,
   },
   {
-    // 10 — close reaction shot; the camera settles rather than rushing the reveal.
+    // 11 — close reaction shot; the camera settles rather than rushing the reveal.
     camera: [[0.15, 1.55, 4.4], [0.95, 1.35, 3.8], [1.45, 1.25, 3.25]],
     focus: [[1.78, 0.95, 2.05], [1.78, 1.05, 2.05], [1.78, 1.1, 2.05]],
     fov: 34,
   },
   {
-    // 11 — final signal insert, slightly off-axis to make the screen feel alive.
+    // 12 — final signal insert, slightly off-axis to make the screen feel alive.
     camera: [[1.15, 1.65, 0.95], [0.55, 1.45, 0.48], [0.18, 1.32, 0.16]],
     focus: [[0, 1.32, -2.5], [0, 1.32, -2.5], [0, 1.32, -2.5]],
     fov: 27,
   },
   {
-    // 12 — hold on the sleeping face; gameplay's wake-up timeline takes over.
+    // 13 — hold on the sleeping face; gameplay's wake-up timeline takes over.
     camera: [[0.42, 1.42, 3.95], [0.95, 1.25, 3.55], [1.28, 1.18, 3.35]],
     focus: [[1.78, 1.0, 2.05], [1.78, 1.06, 2.05], [1.78, 1.1, 2.05]],
     fov: 32,
@@ -449,7 +457,8 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
       {SCENES[sceneIndex].id === 'corridor' && <CorridorShot />}
       {SCENES[sceneIndex].id === 'room' && <RoomShot />}
       {SCENES[sceneIndex].id === 'signal' && <SignalShot reducedMotion={reducedMotion} />}
-      {SCENES[sceneIndex].id === 'reaction' && <ReactionShot reducedMotion={reducedMotion} />}
+      {SCENES[sceneIndex].id === 'dream' && <SleepDreamVisual />}
+      {SCENES[sceneIndex].id === 'reaction' && <ReactionShot reducedMotion={reducedMotion} />
     </>
   );
 }
@@ -478,7 +487,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
 
   useEffect(() => {
     const ambience = scene.location === 'street' ? 'rain' : scene.location === 'corridor' ? 'corridor' : 'home';
-    const reverb = scene.location === 'street' ? 'nature' : scene.location === 'corridor' ? 'corridor' : 'small_room';
+    const reverb = scene.location === 'street' || scene.location === 'dream' ? 'nature' : scene.location === 'corridor' ? 'corridor' : 'small_room';
     ambientEngine.setReverbPreset(reverb);
     ambientEngine.play(ambience, 900);
   }, [scene.location]);
