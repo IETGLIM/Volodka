@@ -263,7 +263,60 @@ function CorridorShot() {
   );
 }
 
-function RoomShot() {
+/**
+ * Restrained additive acting for the sleeping hero. The authored sleeping
+ * clip remains the pose owner; these offsets use the avatar's existing
+ * cinematic head/torso channels and yield to the shared frame budget.
+ */
+function useSleepingActorPerformance(sceneIndex: number, reducedMotion: boolean) {
+  const headRotationRef = useRef<[number, number, number]>([0, 0, 0]);
+  const torsoRotationRef = useRef<[number, number, number] | null>([0, 0, 0]);
+  const shotStartedAt = useRef<number | null>(null);
+
+  useEffect(() => {
+    shotStartedAt.current = null;
+    headRotationRef.current = [0, 0, 0];
+    torsoRotationRef.current = [0, 0, 0];
+  }, [sceneIndex]);
+
+  useFrameTick('misc', ({ state }) => {
+    if (shotStartedAt.current === null) shotStartedAt.current = state.clock.elapsedTime;
+    const elapsed = state.clock.elapsedTime - shotStartedAt.current;
+    const smooth = (value: number, start: number, end: number) => {
+      const t = Math.min(1, Math.max(0, (value - start) / (end - start)));
+      return t * t * (3 - 2 * t);
+    };
+
+    const breath = reducedMotion ? 0 : Math.sin((elapsed / 3.8) * Math.PI * 2);
+    let response = 0;
+    if (!reducedMotion && sceneIndex === 5) {
+      // A barely conscious glance toward the workstation, then stillness.
+      response = smooth(elapsed, 2.2, 5.2) * (1 - smooth(elapsed, 8.4, 12.2));
+    } else if (!reducedMotion && sceneIndex === 10) {
+      // The strange signal reaches him, but he never fully wakes in the film.
+      response = smooth(elapsed, 0.8, 2.5) * (1 - smooth(elapsed, 7.2, 11.4));
+    } else if (!reducedMotion && sceneIndex === 12) {
+      response = smooth(elapsed, 0.6, 3.4) * (1 - smooth(elapsed, 6.8, 8.8));
+    }
+
+    const head = headRotationRef.current;
+    head[0] = breath * 0.003 + response * 0.008;
+    head[1] = sceneIndex === 5 ? -response * 0.034 : -response * 0.022;
+    head[2] = breath * 0.0015;
+
+    const torso = torsoRotationRef.current;
+    if (torso) {
+      torso[0] = breath * 0.008 + response * 0.0025;
+      torso[1] = 0;
+      torso[2] = breath * 0.0018;
+    }
+  });
+
+  return { headRotationRef, torsoRotationRef };
+}
+
+function RoomShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
+  const { headRotationRef, torsoRotationRef } = useSleepingActorPerformance(sceneIndex, reducedMotion);
   const playerPosition = useRef(new Vector3(1.78, 0.55, 2.05));
   const currentAnimRef = useRef('sleeping');
   const currentHSpeedRef = useRef(0);
@@ -284,6 +337,8 @@ function RoomShot() {
           currentAnimRef={currentAnimRef}
           currentHSpeedRef={currentHSpeedRef}
           rotationRef={rotationRef}
+          headRotationRef={headRotationRef}
+          torsoRotationRef={torsoRotationRef}
         />
       </group>
     </group>
@@ -323,34 +378,15 @@ function SignalShot({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
-function ReactionShot({ reducedMotion }: { reducedMotion: boolean }) {
+function ReactionShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
+  const { headRotationRef, torsoRotationRef } = useSleepingActorPerformance(sceneIndex, reducedMotion);
   const playerPosition = useRef(new Vector3(1.78, 0.55, 2.05));
   const currentAnimRef = useRef('sleeping');
   const currentHSpeedRef = useRef(0);
   const rotationRef = useRef(-2.47);
-  const headRotationRef = useRef<[number, number, number]>([0, 0, 0]);
-  const torsoRotationRef = useRef<[number, number, number] | null>([0, 0, 0]);
-  const reactionStartedAt = useRef<number | null>(null);
 
-  useFrame(({ clock }) => {
-    if (reactionStartedAt.current === null) reactionStartedAt.current = clock.elapsedTime;
-    const t = clock.elapsedTime - reactionStartedAt.current;
-    // The actor stays asleep: only an involuntary breath and a tiny response
-    // to the signal are staged here. The gameplay-owned intro_wakeup timeline
-    // remains the sole owner of the actual sit-up after the film handoff.
-    currentAnimRef.current = 'sleeping';
-    const breath = reducedMotion ? 0 : Math.sin((t / 3.6) * Math.PI * 2);
-    const signalAfterglow = reducedMotion ? 0 : Math.min(1, Math.max(0, (t - 0.2) / 1.1));
-    const settle = Math.exp(-Math.max(0, t - 2.2) * 0.42);
-    torsoRotationRef.current = [breath * 0.009 + signalAfterglow * settle * 0.003, 0, breath * 0.002];
-    headRotationRef.current = [
-      breath * 0.003 + signalAfterglow * settle * 0.006,
-      -signalAfterglow * settle * 0.018,
-      breath * 0.0015,
-    ];
-    currentHSpeedRef.current = 0;
-  });
-
+  // The film ends on the sleeping actor. The gameplay-owned intro_wakeup
+  // timeline remains the sole owner of the actual sit-up after handoff.
   return (
     <group>
       <color attach="background" args={['#17120f']} />
@@ -464,10 +500,10 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
       <CameraDirector sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
       {SCENES[sceneIndex].id === 'city' && <CityShot />}
       {SCENES[sceneIndex].id === 'corridor' && <CorridorShot />}
-      {SCENES[sceneIndex].id === 'room' && <RoomShot />}
+      {SCENES[sceneIndex].id === 'room' && <RoomShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
       {SCENES[sceneIndex].id === 'signal' && <SignalShot reducedMotion={reducedMotion} />}
       {SCENES[sceneIndex].id === 'dream' && <SleepDreamVisual />}
-      {SCENES[sceneIndex].id === 'reaction' && <ReactionShot reducedMotion={reducedMotion} />}
+      {SCENES[sceneIndex].id === 'reaction' && <ReactionShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
     </>
   );
 }
