@@ -131,7 +131,7 @@ const AI3DGEN_BONE_FALLBACKS: Readonly<Record<string, string>> = {
   handr: 'RightHand',
   handslotl: 'LeftHand',
   handslotr: 'RightHand',
-  rig_medium: 'Armature',
+  rigmedium: 'Armature',
 };
 
 /**
@@ -155,7 +155,8 @@ export function resolveDestinationBoneName(
 
   // A few bundled clips use KayKit's hand slots / Rig_Medium naming. Prefer
   // the classic Quaternius aliases above, then fall back to the AI3DGen rig.
-  const ai3dgenFallback = AI3DGEN_BONE_FALLBACKS[normalizeBoneAliasKey(sourceBone)];
+  const fallbackKey = normalizeBoneAliasKey(sourceBone).replace(/[._]/g, '');
+  const ai3dgenFallback = AI3DGEN_BONE_FALLBACKS[fallbackKey];
   if (ai3dgenFallback && destinationBones.has(ai3dgenFallback)) return ai3dgenFallback;
 
   // Also try expanding the raw source name (already-Quaternius tracks on mixed clips).
