@@ -66,6 +66,33 @@ export const MIXAMO_TO_QUATERNIUS_BONE_ALIASES: Readonly<Record<string, string>>
   righthandpinky2: 'Pinky2.R',
   righthandpinky3: 'Pinky3.R',
 
+  // Reverse aliases for the AI3DGen man-base rig used by the Volodka hero.
+  // Existing animation GLBs are authored on the Quaternius/Mixamo-style names
+  // (Abdomen, UpperArm.L, Wrist.R, ...), while this rig exposes LeftArm,
+  // LeftForeArm, LeftHand, Spine01, etc. Without these aliases almost every
+  // imported clip is filtered down to a partial/static pose.
+  body: 'Hips',
+  abdomen: 'Spine',
+  torso: 'Spine01',
+  chest: 'Spine02',
+  'shoulder.l': 'LeftShoulder',
+  'shoulder.r': 'RightShoulder',
+  'upperarm.l': 'LeftArm',
+  'upperarm.r': 'RightArm',
+  'lowerarm.l': 'LeftForeArm',
+  'lowerarm.r': 'RightForeArm',
+  'wrist.l': 'LeftHand',
+  'wrist.r': 'RightHand',
+  'upperleg.l': 'LeftUpLeg',
+  'upperleg.r': 'RightUpLeg',
+  'lowerleg.l': 'LeftLeg',
+  'lowerleg.r': 'RightLeg',
+  'foot.l': 'LeftFoot',
+  'foot.r': 'RightFoot',
+  'pt.l': 'LeftToeBase',
+  'pt.r': 'RightToeBase',
+  root: 'Armature',
+
   // Underscore Mixamo variants
   left_arm: 'UpperArm.L',
   right_arm: 'UpperArm.R',
