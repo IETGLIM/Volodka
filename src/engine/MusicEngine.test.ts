@@ -38,6 +38,14 @@ function buildMockAudioContext() {
     createBuffer: (_channels: number, length: number, _sampleRate: number) => ({
       getChannelData: () => new Float32Array(length),
     }),
+    createBufferSource: () => ({
+      buffer: null as AudioBuffer | null,
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      start: vi.fn(),
+      stop: vi.fn(),
+      onended: null as (() => void) | null,
+    }),
     createConvolver: () => ({
       buffer: {} as AudioBuffer,
       connect: vi.fn(),
