@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { PerspectiveCamera } from '@react-three/drei';
@@ -301,7 +301,13 @@ function ReactionShot({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
-function FilmWorld({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
+function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; reducedMotion: boolean; onReady: (index: number) => void }) {
+  // This effect runs only after the Suspense subtree has actually mounted.
+  // The parent uses it as the start signal for the authored shot clock.
+  useEffect(() => {
+    onReady(sceneIndex);
+  }, [sceneIndex, onReady]);
+
   return (
     <>
       <PerspectiveCamera makeDefault position={[0, 2, 8]} fov={42} near={0.1} far={100} />
@@ -317,8 +323,10 @@ function FilmWorld({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedM
 
 export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => void; reducedMotion: boolean }) {
   const [sceneIndex, setSceneIndex] = useState(0);
+  const [readySceneIndex, setReadySceneIndex] = useState(-1);
   const [cutPhase, setCutPhase] = useState<'clear' | 'closing' | 'opening'>('clear');
   const scene = SCENES[sceneIndex];
+  const handleSceneReady = useCallback((index: number) => setReadySceneIndex(index), []);
 
   // The film temporarily owns its sound bed: menu music is ducked under
   // location ambience, then both are released cleanly on completion or skip.
@@ -344,6 +352,9 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   }, [scene.id]);
 
   useEffect(() => {
+    // Do not consume a shot's runtime while its 3D assets are still suspended.
+    if (readySceneIndex !== sceneIndex) return;
+
     if (reducedMotion) {
       const timer = setTimeout(() => {
         if (sceneIndex >= SCENES.length - 1) onComplete();
@@ -364,7 +375,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
       clearTimeout(closeTimer);
       clearTimeout(advanceTimer);
     };
-  }, [sceneIndex, scene.durationMs, reducedMotion, onComplete]);
+  }, [sceneIndex, readySceneIndex, scene.durationMs, reducedMotion, onComplete]);
 
   useEffect(() => {
     if (cutPhase !== 'opening') return;
@@ -381,7 +392,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         camera={{ position: [0, 2, 8], fov: 42, near: 0.1, far: 100 }}
       >
         <Suspense fallback={null}>
-          <FilmWorld sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
+          <FilmWorld sceneIndex={sceneIndex} reducedMotion={reducedMotion} onReady={handleSceneReady} />
         </Suspense>
       </Canvas>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/35" />
