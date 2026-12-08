@@ -48,6 +48,27 @@ describe('mixamoQuaterniusBoneMap', () => {
     expect(resolveDestinationBoneName('UnknownBone', dest)).toBeNull();
   });
 
+  it('resolves existing animation-pack bones onto the AI3DGen hero rig', () => {
+    const dest = new Set([
+      'Armature', 'Hips', 'Spine', 'Spine01', 'Spine02',
+      'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm',
+      'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand',
+      'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg',
+      'LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase',
+    ]);
+    expect(resolveDestinationBoneName('Root', dest)).toBe('Armature');
+    expect(resolveDestinationBoneName('Abdomen', dest)).toBe('Spine');
+    expect(resolveDestinationBoneName('Torso', dest)).toBe('Spine01');
+    expect(resolveDestinationBoneName('Chest', dest)).toBe('Spine02');
+    expect(resolveDestinationBoneName('UpperArm.L', dest)).toBe('LeftArm');
+    expect(resolveDestinationBoneName('LowerArm.R', dest)).toBe('RightForeArm');
+    expect(resolveDestinationBoneName('Wrist.L', dest)).toBe('LeftHand');
+    expect(resolveDestinationBoneName('UpperLeg.R', dest)).toBe('RightUpLeg');
+    expect(resolveDestinationBoneName('LowerLeg.L', dest)).toBe('LeftLeg');
+    expect(resolveDestinationBoneName('Foot.R', dest)).toBe('RightFoot');
+    expect(resolveDestinationBoneName('PT.L', dest)).toBe('LeftToeBase');
+  });
+
   it('resolves Mixamo aliases onto undotted modular _rigs bones', () => {
     const dest = new Set([
       'Hips',
@@ -106,6 +127,35 @@ describe('remapClipTracksToSkeleton', () => {
     ]);
     const filtered = filterClipTracksToExistingNodes(remapped, root);
     expect(filtered.tracks.map((t) => t.name)).toEqual(['Wrist.L.quaternion']);
+  });
+
+  it('retargets Quaternius animation tracks to the AI3DGen hero skeleton', () => {
+    const root = new THREE.Object3D();
+    for (const name of [
+      'Armature', 'Hips', 'Spine', 'Spine01', 'Spine02',
+      'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm',
+      'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand',
+      'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg',
+      'LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase',
+    ]) root.add(bone(name));
+
+    const tracks = [
+      'Abdomen', 'Torso', 'Chest', 'Shoulder.L', 'UpperArm.L',
+      'LowerArm.L', 'Wrist.L', 'UpperLeg.R', 'LowerLeg.R', 'Foot.R', 'PT.L',
+    ].map((name) => new THREE.QuaternionKeyframeTrack(
+      `${name}.quaternion`,
+      [0, 1],
+      [0, 0, 0, 1, 0, 0, 0, 1],
+    ));
+    const clip = new THREE.AnimationClip('walking', 1, tracks);
+    const remapped = remapClipTracksToSkeleton(clip, root);
+    const filtered = filterClipTracksToExistingNodes(remapped, root);
+    expect(filtered.tracks.map((track) => track.name)).toEqual([
+      'Spine.quaternion', 'Spine01.quaternion', 'Spine02.quaternion',
+      'LeftShoulder.quaternion', 'LeftArm.quaternion', 'LeftForeArm.quaternion',
+      'LeftHand.quaternion', 'RightUpLeg.quaternion', 'RightLeg.quaternion',
+      'RightFoot.quaternion', 'LeftToeBase.quaternion',
+    ]);
   });
 
   it('remaps classic Mixamo LeftArm onto UpperArm.L', () => {
