@@ -1,4 +1,9 @@
 import { describe, expect, it, beforeEach } from 'vitest';
+import { eventBus } from '@/engine/EventBus';
+import {
+  resetCinematicTimelineOrchestratorForTests,
+  startCinematicTimeline,
+} from '@/engine/cinematic/cinematicTimelineOrchestrator';
 import {
   armEntryBeatFromZone,
   getEntryBeatPhase,
@@ -15,6 +20,7 @@ import {
 describe('useCutsceneController entry beat contract', () => {
   beforeEach(() => {
     resetEntryBeatState();
+    resetCinematicTimelineOrchestratorForTests();
   });
 
   it('hub promotion clears in-flight state so cleanup may cancel stale sessions', () => {
@@ -41,6 +47,21 @@ describe('useCutsceneController skipActiveCutscene', () => {
 });
 
 describe('useCutsceneController timeline wiring', () => {
+  it('receives synchronous completion from reduced-motion timelines when subscribed before start', async () => {
+    const { cutsceneDefToTimeline } = await import('@/engine/cinematic/cutsceneToTimeline');
+    const { CUTSCENES } = await import('@/data/cutscenes');
+    const timeline = cutsceneDefToTimeline(CUTSCENES.corridor_door);
+    const completed: string[] = [];
+    const unsubscribe = eventBus.on('cinematic:timeline_complete', ({ timelineId }) => {
+      if (timelineId === timeline.id) completed.push(timelineId);
+    });
+
+    startCinematicTimeline({ def: timeline, options: { skipMotion: true } });
+
+    expect(completed).toEqual([timeline.id]);
+    unsubscribe();
+  });
+
   it('cutsceneDefToTimeline ids match story cutscene playback contract', async () => {
     const { cutsceneDefToTimeline } = await import('@/engine/cinematic/cutsceneToTimeline');
     const { CUTSCENES } = await import('@/data/cutscenes');
