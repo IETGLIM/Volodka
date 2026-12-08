@@ -1810,3 +1810,10 @@ No subsystem is marked complete because its component exists or because a commit
 - Added a stable test id and explicit accessible name to the prologue's visible skip control.
 - Added a Playwright golden-path case that starts the actual prologue, waits for the authored 3D film to be present, activates the skip control, and asserts that the film unmounts while the gameplay canvas remains mounted.
 - This is a new regression guard for the user-visible skip path. It has not been executed in this session; no runtime pass is claimed.
+
+
+## Post-iteration hardening — truthful prologue preload diagnostics (2026-12-08)
+
+- Corrected boot-console stage labels to match the actual sequential work: story-node prefetch, physics runtime initialization, and first-reading presentation module import. Removed claims that WASM decoding, world-chunk streaming, volumetric lighting, and dust particles were being completed by those progress increments.
+- A preload exception now sets an explicit degraded-mode flag. The film may still proceed using available assets so the player is not stranded, but the boot console visibly reports the failure instead of presenting the fallback as a successful preload.
+- Source-verified the hook → overlay → boot-console state path and the three stage labels. Build, typecheck, unit tests, browser playback, and failure injection were not run.
