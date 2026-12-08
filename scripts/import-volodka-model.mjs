@@ -63,23 +63,92 @@ function validateRig(file, { requireMeshopt = false } = {}) {
   const gltf = readGlbJson(file);
   const nodes = gltf.nodes ?? [];
   const names = new Set(nodes.map((node) => node.name).filter(Boolean));
+  const skins = gltf.skins ?? [];
+  if (skins.length === 0) throw new Error(`${path.basename(file)} has no skin/skeleton.`);
+
+  const skin = skins[0];
+  const jointIndices = skin.joints ?? [];
+  if (!Array.isArray(jointIndices) || jointIndices.length < 20) {
+    throw new Error(`${path.basename(file)} contains an incomplete skin joint list.`);
+  }
+  if (new Set(jointIndices).size !== jointIndices.length) {
+    throw new Error(`${path.basename(file)} contains duplicate skin joint references.`);
+  }
+  const invalidJoint = jointIndices.find((index) => !Number.isInteger(index) || index < 0 || index >= nodes.length);
+  if (invalidJoint !== undefined) {
+    throw new Error(`${path.basename(file)} references missing skin joint node ${invalidJoint}.`);
+  }
+
+  const jointNames = new Set(jointIndices.map((index) => nodes[index]?.name).filter(Boolean));
   const required = [
     'Hips', 'Spine', 'Head',
     'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm',
     'LeftHand', 'RightHand', 'LeftUpLeg', 'RightUpLeg',
   ];
-  const missing = required.filter((name) => !names.has(name));
-  const clips = (gltf.animations ?? []).map((clip) => clip.name ?? '');
-  const skins = gltf.skins ?? [];
+  const missing = required.filter((name) => !jointNames.has(name));
+  if (missing.length) {
+    throw new Error(`${path.basename(file)} is missing required skin joints: ${missing.join(', ')}`);
+  }
 
-  if (skins.length === 0) throw new Error(`${path.basename(file)} has no skin/skeleton.`);
-  if (missing.length) throw new Error(`${path.basename(file)} is missing required bones: ${missing.join(', ')}`);
-  if (!clips.some((name) => /walk/i.test(name)) || !clips.some((name) => /run/i.test(name))) {
-    throw new Error(`${path.basename(file)} lost required walk/run clips; found: ${clips.join(', ') || 'none'}`);
+  const clips = gltf.animations ?? [];
+  const clipNames = clips.map((clip) => clip.name ?? '');
+  const accessors = gltf.accessors ?? [];
+  const meshes = gltf.meshes ?? [];
+  const skinnedMeshNodes = nodes.filter((node) => node.mesh !== undefined && node.skin !== undefined);
+  if (skinnedMeshNodes.length === 0) {
+    throw new Error(`${path.basename(file)} has a skin but no node binds a mesh to it.`);
   }
-  if (skins.some((skin) => !Array.isArray(skin.joints) || skin.joints.length < 20)) {
-    throw new Error(`${path.basename(file)} contains an incomplete skin joint list.`);
+
+  for (const node of skinnedMeshNodes) {
+    if (!Number.isInteger(node.mesh) || !meshes[node.mesh]) {
+      throw new Error(`${path.basename(file)} has a skinned node with an invalid mesh reference.`);
+    }
+    if (!Number.isInteger(node.skin) || !skins[node.skin]) {
+      throw new Error(`${path.basename(file)} has a mesh node with an invalid skin reference.`);
+    }
+    for (const [primitiveIndex, primitive] of (meshes[node.mesh].primitives ?? []).entries()) {
+      const attributes = primitive.attributes ?? {};
+      const positionAccessor = accessors[attributes.POSITION];
+      const jointsAccessor = accessors[attributes.JOINTS_0];
+      const weightsAccessor = accessors[attributes.WEIGHTS_0];
+      if (!positionAccessor || !jointsAccessor || !weightsAccessor) {
+        throw new Error(`${path.basename(file)} skinned mesh primitive ${primitiveIndex} is missing POSITION, JOINTS_0 or WEIGHTS_0.`);
+      }
+      if (jointsAccessor.count !== positionAccessor.count || weightsAccessor.count !== positionAccessor.count) {
+        throw new Error(`${path.basename(file)} skinned mesh primitive ${primitiveIndex} has mismatched vertex/skin attribute counts.`);
+      }
+    }
   }
+
+  const animationCoverage = clips.map((clip) => {
+    const targets = new Set();
+    for (const channel of clip.channels ?? []) {
+      const target = channel.target;
+      if (!target || !Number.isInteger(target.node) || target.node < 0 || target.node >= nodes.length) {
+        throw new Error(`${path.basename(file)} animation "${clip.name ?? 'unnamed'}" targets an invalid node.`);
+      }
+      if (!['translation', 'rotation', 'scale', 'weights'].includes(target.path)) {
+        throw new Error(`${path.basename(file)} animation "${clip.name ?? 'unnamed'}" has unsupported target path "${target.path}".`);
+      }
+      if (jointIndices.includes(target.node)) targets.add(target.node);
+    }
+    return {
+      name: clip.name ?? '',
+      channels: (clip.channels ?? []).length,
+      joints: targets.size,
+    };
+  });
+
+  const minimumAnimatedJoints = Math.max(12, Math.ceil(jointIndices.length * 0.5));
+  for (const requiredClip of ['walk', 'run']) {
+    const coverage = animationCoverage.find((clip) => new RegExp(requiredClip, 'i').test(clip.name));
+    if (!coverage || coverage.joints < minimumAnimatedJoints) {
+      throw new Error(
+        `${path.basename(file)} is missing a usable ${requiredClip} clip; expected at least ${minimumAnimatedJoints} animated skin joints, found ${coverage?.joints ?? 0}.`,
+      );
+    }
+  }
+
   if (requireMeshopt) {
     const extensions = new Set([...(gltf.extensionsUsed ?? []), ...(gltf.extensionsRequired ?? [])]);
     if (!extensions.has('EXT_meshopt_compression')) {
@@ -87,8 +156,7 @@ function validateRig(file, { requireMeshopt = false } = {}) {
     }
   }
 
-  const accessors = gltf.accessors ?? [];
-  const triangleCount = (gltf.meshes ?? []).reduce((total, mesh) => total + (mesh.primitives ?? []).reduce((meshTotal, primitive) => {
+  const triangleCount = meshes.reduce((total, mesh) => total + (mesh.primitives ?? []).reduce((meshTotal, primitive) => {
     if ((primitive.mode ?? 4) !== 4) return meshTotal;
     const accessor = primitive.indices === undefined
       ? accessors[primitive.attributes?.POSITION]
@@ -97,15 +165,16 @@ function validateRig(file, { requireMeshopt = false } = {}) {
   }, 0), 0);
 
   return {
-    joints: Math.max(...skins.map((skin) => skin.joints.length)),
-    clips,
-    meshCount: (gltf.meshes ?? []).length,
+    joints: jointIndices.length,
+    clips: clipNames,
+    animationCoverage,
+    skinnedMeshCount: skinnedMeshNodes.length,
+    meshCount: meshes.length,
     triangleCount,
-    vertexCount: (gltf.meshes ?? []).reduce((total, mesh) => total + (mesh.primitives ?? []).reduce((sum, primitive) => sum + (accessors[primitive.attributes?.POSITION]?.count ?? 0), 0), 0),
+    vertexCount: meshes.reduce((total, mesh) => total + (mesh.primitives ?? []).reduce((sum, primitive) => sum + (accessors[primitive.attributes?.POSITION]?.count ?? 0), 0), 0),
     extensions: gltf.extensionsUsed ?? [],
   };
 }
-
 function run(args, label) {
   const local = path.join(ROOT, 'node_modules/.bin/gltf-transform');
   const command = existsSync(local) ? local : 'npx';
