@@ -1887,3 +1887,12 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - Reframed the room-establishing and post-dream return camera focus between the sleeping protagonist and the three-monitor workstation. The portrait and terminal insert shots retain their separate close-up compositions.
 - Preserved the 13-shot / 180-second edit, matrix screen, and sleeping-to-gameplay wake-up ownership.
 - Source inspection only. No rendered-frame review, GPU/performance comparison, build, typecheck, or test execution was performed; CI was not run.
+
+
+## Prologue terminal anomaly reveal (2026-12-08)
+
+- Added a diegetic message layer aligned to the center workstation monitor during the three signal inserts. The translucent display preserves the underlying terminal texture while revealing a distinct incoming transmission and escalating message across the first, second, and final appearances.
+- Added a restrained moving scan sweep and low-amplitude screen flicker; reduced-motion mode disables the sweep and holds a steady display.
+- The terminal insert's light pulse now runs through the shared `useFrameTick('misc')` scheduler rather than a standalone frame callback.
+- Existing three notification cues, shot order, 180-second runtime, dreamscape, matrix screen and gameplay-owned wake-up handoff remain unchanged.
+- Source inspection only. Screen placement and typography have not been visually reviewed in a rendered browser frame; no build, typecheck, or tests were run. CI was not run.
