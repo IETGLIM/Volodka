@@ -14,6 +14,7 @@ import { CesiumPlayerModel } from '@/components/3d/CesiumPlayerModel';
 
 type FilmScene = {
   id: 'city' | 'corridor' | 'room' | 'signal' | 'reaction';
+  location: 'street' | 'corridor' | 'room';
   place: string;
   time: string;
   line: string;
@@ -23,13 +24,24 @@ type FilmScene = {
 
 const RAIN_STREAK_COUNT = 220;
 
+// A three-minute, twelve-shot edit. Repeated locations are intentional:
+// they let the camera tell the story without loading a new world every cut.
 const SCENES: FilmScene[] = [
-  { id: 'city', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'В одном окне всё ещё горит свет.', accent: '#8bb6c7', durationMs: 4500 },
-  { id: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:46 · ПЕРВЫЕ ШАГИ', line: 'За дверью №14 — тишина. В доме уже начинается утро.', accent: '#b8a4c9', durationMs: 3900 },
-  { id: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ТИШИНА', line: 'Володька уснул прямо за работой. Три монитора не погасли.', accent: '#d8ad72', durationMs: 5100 },
-  { id: 'signal', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов вспыхивает новое уведомление.', accent: '#72d9c2', durationMs: 3900 },
-  { id: 'reaction', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПЕРЕД ПРОБУЖДЕНИЕМ', line: 'Свет экрана касается его лица. Володька едва заметно шевелится во сне.', accent: '#d8ad72', durationMs: 5200 },
+  { id: 'city', location: 'street', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Город ещё спит. Дождь стирает следы прошедшей ночи.', accent: '#8bb6c7', durationMs: 16000 },
+  { id: 'city', location: 'street', place: 'ОДНО ОКНО', time: '06:42 · НЕОБЫЧНЫЙ СВЕТ', line: 'Но в одном окне свет не гаснет уже много часов.', accent: '#a8d1df', durationMs: 14000 },
+  { id: 'corridor', location: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:45 · УТРО', line: 'За стенами дома начинается обычное утро.', accent: '#b8a4c9', durationMs: 14000 },
+  { id: 'corridor', location: 'corridor', place: 'ДВЕРЬ №14', time: '06:46 · ТИШИНА', line: 'За дверью №14 — ни звука. Только слабый свет под порогом.', accent: '#d1b4d9', durationMs: 12000 },
+  { id: 'room', location: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · 03:47 НА ЧАСАХ', line: 'Три монитора продолжают работать. Хозяин комнаты уснул прямо за столом.', accent: '#d8ad72', durationMs: 16000 },
+  { id: 'room', location: 'room', place: 'ВОЛОДЬКА', time: '06:47 · ПОСЛЕ ДОЛГОЙ НОЧИ', line: 'Он не слышит ни дождя, ни города. Кажется, ничто не может его разбудить.', accent: '#e3c18f', durationMs: 16000 },
+  { id: 'signal', location: 'room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов появляется строка, которой здесь не было.', accent: '#72d9c2', durationMs: 14000 },
+  { id: 'signal', location: 'room', place: 'НЕИЗВЕСТНЫЙ ИСТОЧНИК', time: '06:47 · ПОВТОР', line: 'Строка исчезает. Через несколько секунд возникает снова.', accent: '#91f0dc', durationMs: 18000 },
+  { id: 'room', location: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:48 · ОТБЛЕСК', line: 'Холодный свет медленно меняет привычные тени комнаты.', accent: '#d8ad72', durationMs: 16000 },
+  { id: 'reaction', location: 'room', place: 'ВОЛОДЬКА', time: '06:48 · НА ГРАНИ СНА', line: 'Володька чувствует что-то даже сквозь сон. Но пока не открывает глаз.', accent: '#e3c18f', durationMs: 18000 },
+  { id: 'signal', location: 'room', place: 'ЭКРАН', time: '06:48 · ТРЕТИЙ СИГНАЛ', line: 'На этот раз сигнал не исчезает. Он будто ждёт ответа.', accent: '#72d9c2', durationMs: 16000 },
+  { id: 'reaction', location: 'room', place: 'ПЕРЕД ПРОБУЖДЕНИЕМ', time: '06:48 · НАЧАЛО', line: 'Утро уже началось. И вместе с ним — история, в которую тебе предстоит войти.', accent: '#e3c18f', durationMs: 10000 },
 ];
+
+export const PROLOGUE_FILM_DURATION_MS = SCENES.reduce((total, shot) => total + shot.durationMs, 0);
 
 type DirectedShot = {
   camera: readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]];
@@ -39,34 +51,76 @@ type DirectedShot = {
 
 const DIRECTED_SHOTS: DirectedShot[] = [
   {
-    // Establish the rain-soaked street, then descend toward the apartment block.
+    // 01 — aerial-scale establish, descending toward the inhabited block.
     camera: [[4.5, 5.6, 8.5], [-1.4, 4.2, 1.2], [-8.2, 3.1, -8.1]],
     focus: [[-6.2, 2.0, -7.4], [-9.1, 2.0, -11.8], [-12.0, 2.0, -15.6]],
     fov: 41,
   },
   {
-    // The corridor is an exterior sound bridge: an inhabited building beyond his door.
+    // 02 — lower, tighter approach; the lit window becomes the visual anchor.
+    camera: [[-4.8, 3.7, -3.2], [-7.2, 2.8, -7.8], [-9.8, 2.35, -11.8]],
+    focus: [[-8.5, 2.0, -10.4], [-10.2, 2.0, -13.1], [-12.0, 2.0, -15.6]],
+    fov: 34,
+  },
+  {
+    // 03 — corridor reveal, moving from the threshold into its depth.
     camera: [[1.45, 1.78, 8.05], [0.75, 1.92, 6.25], [0.12, 1.8, 4.55]],
     focus: [[0.62, 1.45, 8.9], [0.18, 1.5, 1.4], [0, 1.52, -5.8]],
     fov: 42,
   },
   {
-    // Enter the bedroom from the doorway and settle on the sleeping character.
+    // 04 — intimate insert on the apartment's doorplate / threshold.
+    camera: [[1.05, 1.68, 8.45], [0.82, 1.58, 8.1], [0.48, 1.48, 7.72]],
+    focus: [[0.62, 1.45, 8.9], [0.62, 1.45, 8.9], [0.62, 1.45, 8.9]],
+    fov: 31,
+  },
+  {
+    // 05 — enter the bedroom and establish its geography.
     camera: [[-0.8, 2.45, 5.8], [-0.15, 1.95, 4.25], [0.75, 1.52, 3.35]],
     focus: [[1.1, 0.95, 2.1], [1.55, 0.9, 2.05], [1.78, 0.88, 2.05]],
     fov: 43,
   },
   {
-    // Match-cut to the real workstation, keeping its authored room coordinates.
+    // 06 — slow portrait push toward the sleeping protagonist.
+    camera: [[-0.25, 1.75, 4.25], [0.42, 1.45, 3.75], [1.08, 1.22, 3.28]],
+    focus: [[1.78, 0.88, 2.05], [1.78, 0.95, 2.05], [1.78, 1.02, 2.05]],
+    fov: 36,
+  },
+  {
+    // 07 — first workstation insert, framed like an interruption.
     camera: [[0.85, 1.78, 0.65], [0.42, 1.52, 0.28], [0.12, 1.34, 0.08]],
     focus: [[0, 1.32, -2.5], [0, 1.3, -2.5], [0, 1.3, -2.5]],
     fov: 34,
   },
   {
-    // Cut back across the same room to catch the first movement after the alert.
+    // 08 — tighter terminal angle; the alert has room to breathe.
+    camera: [[0.72, 1.55, 0.9], [0.36, 1.42, 0.52], [0.08, 1.32, 0.22]],
+    focus: [[0, 1.32, -2.5], [0, 1.32, -2.5], [0, 1.32, -2.5]],
+    fov: 29,
+  },
+  {
+    // 09 — return to the whole room as the cold signal light changes the mood.
+    camera: [[-0.25, 2.2, 5.3], [-0.05, 1.85, 4.15], [0.65, 1.55, 3.55]],
+    focus: [[1.25, 1.0, 1.95], [1.55, 0.98, 2.0], [1.78, 0.98, 2.05]],
+    fov: 40,
+  },
+  {
+    // 10 — close reaction shot; the camera settles rather than rushing the reveal.
     camera: [[0.15, 1.55, 4.4], [0.95, 1.35, 3.8], [1.45, 1.25, 3.25]],
     focus: [[1.78, 0.95, 2.05], [1.78, 1.05, 2.05], [1.78, 1.1, 2.05]],
-    fov: 39,
+    fov: 34,
+  },
+  {
+    // 11 — final signal insert, slightly off-axis to make the screen feel alive.
+    camera: [[1.15, 1.65, 0.95], [0.55, 1.45, 0.48], [0.18, 1.32, 0.16]],
+    focus: [[0, 1.32, -2.5], [0, 1.32, -2.5], [0, 1.32, -2.5]],
+    fov: 27,
+  },
+  {
+    // 12 — hold on the sleeping face; gameplay's wake-up timeline takes over.
+    camera: [[0.42, 1.42, 3.95], [0.95, 1.25, 3.55], [1.28, 1.18, 3.35]],
+    focus: [[1.78, 1.0, 2.05], [1.78, 1.06, 2.05], [1.78, 1.1, 2.05]],
+    fov: 32,
   },
 ];
 
@@ -389,21 +443,26 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
     <>
       <PerspectiveCamera makeDefault position={[0, 2, 8]} fov={42} near={0.1} far={100} />
       <CameraDirector sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
-      {sceneIndex === 0 && <CityShot />}
-      {sceneIndex === 1 && <CorridorShot />}
-      {sceneIndex === 2 && <RoomShot />}
-      {sceneIndex === 3 && <SignalShot reducedMotion={reducedMotion} />}
-      {sceneIndex === 4 && <ReactionShot reducedMotion={reducedMotion} />}
+      {SCENES[sceneIndex].id === 'city' && <CityShot />}
+      {SCENES[sceneIndex].id === 'corridor' && <CorridorShot />}
+      {SCENES[sceneIndex].id === 'room' && <RoomShot />}
+      {SCENES[sceneIndex].id === 'signal' && <SignalShot reducedMotion={reducedMotion} />}
+      {SCENES[sceneIndex].id === 'reaction' && <ReactionShot reducedMotion={reducedMotion} />}
     </>
   );
 }
 
 export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => void; reducedMotion: boolean }) {
   const [sceneIndex, setSceneIndex] = useState(0);
-  const [readySceneIndex, setReadySceneIndex] = useState(-1);\n  const [failedSceneIndex, setFailedSceneIndex] = useState(-1);
+  const [readySceneIndex, setReadySceneIndex] = useState(-1);
+  const [failedSceneIndex, setFailedSceneIndex] = useState(-1);
   const [cutPhase, setCutPhase] = useState<'clear' | 'closing' | 'opening'>('clear');
   const scene = SCENES[sceneIndex];
-  const handleSceneReady = useCallback((index: number) => setReadySceneIndex(index), []);\n  const handleSceneError = useCallback((index: number, error: Error) => {\n    console.error(`[PrologueFilm] Scene ${index} failed to load; continuing with 3D fallback.`, error);\n    setFailedSceneIndex(index);\n  }, []);
+  const handleSceneReady = useCallback((index: number) => setReadySceneIndex(index), []);
+  const handleSceneError = useCallback((index: number, error: Error) => {
+    console.error(`[PrologueFilm] Scene ${index} failed to load; continuing with 3D fallback.`, error);
+    setFailedSceneIndex(index);
+  }, []);
 
   // The film temporarily owns its sound bed: menu music is ducked under
   // location ambience, then both are released cleanly on completion or skip.
@@ -416,11 +475,11 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   }, []);
 
   useEffect(() => {
-    const ambience = scene.id === 'city' ? 'rain' : scene.id === 'corridor' ? 'corridor' : 'home';
-    const reverb = scene.id === 'city' ? 'nature' : scene.id === 'corridor' ? 'corridor' : 'small_room';
+    const ambience = scene.location === 'street' ? 'rain' : scene.location === 'corridor' ? 'corridor' : 'home';
+    const reverb = scene.location === 'street' ? 'nature' : scene.location === 'corridor' ? 'corridor' : 'small_room';
     ambientEngine.setReverbPreset(reverb);
     ambientEngine.play(ambience, 900);
-  }, [scene.id]);
+  }, [scene.location]);
 
   useEffect(() => {
     if (scene.id === 'signal') {
@@ -469,7 +528,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         camera={{ position: [0, 2, 8], fov: 42, near: 0.1, far: 100 }}
       >
         <FilmSceneErrorBoundary
-          key={sceneIndex}
+          key={scene.id}
           onError={(error) => handleSceneError(sceneIndex, error)}
           fallback={<FilmFailureScene sceneIndex={sceneIndex} onReady={handleSceneReady} />}
         >
@@ -483,7 +542,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         aria-hidden
         className="pointer-events-none absolute inset-0 z-[30] bg-black"
         initial={{ opacity: 0 }}
-        animate={{ opacity: cutPhase === 'closing' ? (sceneIndex >= 2 && sceneIndex < SCENES.length - 1 ? 0.32 : 1) : 0 }}
+        animate={{ opacity: cutPhase === 'closing' ? (sceneIndex > 0 && SCENES[sceneIndex - 1].location === scene.location ? 0.32 : 1) : 0 }}
         transition={{ duration: cutPhase === 'closing' ? 0.26 : 0.42, ease: [0.76, 0, 0.24, 1] }}
       />
       <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 34%, rgba(0,0,0,.62) 100%)' }} />
