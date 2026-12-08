@@ -1804,3 +1804,9 @@ No subsystem is marked complete because its component exists or because a commit
 
 - The authored prologue had moved from four legacy captions/shots to five current shots, but the focused unit test and the shared Playwright new-game helper still asserted the retired copy and four-shot sequence. Updated both to assert the current city → corridor → room → signal → reaction sequence and the current signal caption.
 - This closes a source-confirmed test/implementation drift. The unit and Playwright suites were not executed; the updates are source-reviewed only.
+
+### Iteration 5 follow-up — prologue skip handoff coverage
+
+- Added a stable test id and explicit accessible name to the prologue's visible skip control.
+- Added a Playwright golden-path case that starts the actual prologue, waits for the authored 3D film to be present, activates the skip control, and asserts that the film unmounts while the gameplay canvas remains mounted.
+- This is a new regression guard for the user-visible skip path. It has not been executed in this session; no runtime pass is claimed.
