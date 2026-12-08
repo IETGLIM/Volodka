@@ -20,6 +20,9 @@ export interface StoreLifecycleHost {
   /** v4.48: источник флагов для locomotionFailsafe (опционально —
    * старые биндинги в тестах не обязаны его предоставлять). */
   readLocomotionGateSnapshot?(): LocomotionGateSnapshot | null;
+  /** Live phase reader for event-time audio decisions; unlike the combined facade,
+   * this must reflect the UI/cutscene stores synchronously. */
+  readLiveGamePhase?(): GamePhase | null;
   /** v4.48.13: движковая установка/сброс катсцены (терминальный созвон)
    * без импорта @/store из engine-слоя. Опционально для старых биндингов. */
   setActiveCutscene?(cutsceneId: string | null): void;
@@ -33,6 +36,15 @@ export function bindStoreLifecycleHost(next: StoreLifecycleHost): void {
 
 export function resetPlayerXpBatchFromEngine(): void {
   host?.resetPlayerXpBatch();
+}
+
+/** Read the live phase synchronously without importing store modules into engine. */
+export function readLiveGamePhaseFromEngine(): GamePhase | null {
+  try {
+    return host?.readLiveGamePhase?.() ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** v4.48: доступ движка к стор-флагам локомоции без импорта @/store. */
