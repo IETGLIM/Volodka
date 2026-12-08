@@ -1912,3 +1912,12 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - Reset the signal-light clock whenever the editorial shot index changes. The consecutive first/repeat inserts no longer share one elapsed-time origin.
 - Authored pulse schedules are now scoped to each of the three signal inserts and fit inside their respective 13 s / 17 s / 15 s shot durations; the previous schedule contained events beyond the visible shot window.
 - This is a source-level correction. Build, TypeScript, unit tests, browser playback, and audio/visual review have not been run; CI was not run.
+
+
+## Volodka replacement rig — import pipeline prepared (2026-12-08)
+
+- Inspected the user-supplied `man-base-character-rigged.glb`: GLB 2.0, one skinned mesh, 24 joints, 262,348 triangles, three embedded texture images, and embedded `walk` / `run` clips. Required gameplay bone names (`Hips`, `Spine`, `Head`, arms, hands and upper legs) are present.
+- Added `scripts/import-volodka-model.mjs` and `npm run assets:import-volodka -- --source <path>`. The importer validates the skeleton and locomotion clips before staging the source, then creates optimized LOD0 and Meshopt-compressed skinned variants with 512px / 256px texture levels.
+- Important pipeline correction: the repository's `optimize-models.mjs` explicitly reserves Meshopt for skinned rigs and warns against Draco for those assets. Although the generic catalog processor currently creates Draco variants for hero LODs, the dedicated replacement importer intentionally follows the rig-specific Meshopt guidance. KTX2 is not forced onto this source; it remains optional and should be evaluated against the actual textures and target devices.
+- The old player manifest and asset were deliberately left active. The binary source has not yet been added to the repository, and switching the manifest or deleting the old model before the generated replacement files are committed would break deployed builds.
+- Source/GLB structure inspected; import script and package command committed. The gltf-transform processing command itself has not been run in a project checkout, and no build, animation retarget test, browser review, mobile performance test, or CI run has been performed.
