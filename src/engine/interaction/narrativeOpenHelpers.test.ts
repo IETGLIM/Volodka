@@ -131,6 +131,24 @@ describe('triggerSceneEntryStoryIfNeeded', () => {
     });
   });
 
+  it('publishes the zone entry node before the synchronous scene transition', async () => {
+    mockSnapshot.currentNodeId = 'explore_mode';
+    mockSnapshot.exploration.currentSceneId = 'volodka_room';
+    requestSceneTransition.mockImplementation(() => {
+      // SceneTransitionManager calls triggerSceneEntryStoryIfNeeded inline.
+      // It must observe corridor_door already selected, so it consumes the
+      // existing zone arm instead of starting a duplicate async story open.
+      expect(dispatchStateAction).toHaveBeenLastCalledWith({
+        type: 'story/setCurrentNodeId',
+        nodeId: 'corridor_door',
+      });
+    });
+
+    await openLinkedStory('corridor_door');
+
+    expect(requestSceneTransition).toHaveBeenCalledWith('volodka_corridor');
+  });
+
   it('skips hub re-arm when openLinkedStory armed corridor_door from zone', async () => {
     mockSnapshot.currentNodeId = 'explore_mode';
     mockSnapshot.exploration.currentSceneId = 'volodka_room';
