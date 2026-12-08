@@ -447,20 +447,29 @@ function TerminalAnomaly({ sceneIndex, reducedMotion }: { sceneIndex: number; re
 function SignalShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
   const signalLightRef = useRef<PointLight>(null);
   const signalStartedAt = useRef<number | null>(null);
+  const activeShotIndex = useRef(sceneIndex);
 
   useFrameTick('misc', ({ state }) => {
+    if (activeShotIndex.current !== sceneIndex) {
+      activeShotIndex.current = sceneIndex;
+      signalStartedAt.current = state.clock.elapsedTime;
+    }
     if (reducedMotion) {
       if (signalLightRef.current) signalLightRef.current.intensity = 0.55;
       return;
     }
     if (signalStartedAt.current === null) signalStartedAt.current = state.clock.elapsedTime;
-    const elapsed = clock.elapsedTime - signalStartedAt.current;
+    const elapsed = state.clock.elapsedTime - signalStartedAt.current;
     const pulse = (at: number, width: number, strength: number) =>
       Math.exp(-Math.pow((elapsed - at) / width, 2)) * strength;
-    const signal = pulse(0.18, 0.14, 1.0) + pulse(0.72, 0.18, 0.62)
-      + pulse(5.4, 0.3, 0.78) + pulse(11.8, 0.42, 1.0)
-      + pulse(19.2, 0.34, 0.86) + pulse(26.4, 0.46, 1.15)
-      + pulse(31.1, 0.22, 0.72);
+    // Each editorial insert owns its own pulse clock. Never schedule pulses
+    // beyond the current shot's duration or carry the previous insert's clock.
+    const pulses = sceneIndex === 6
+      ? [[0.18, 0.14, 1.0], [0.72, 0.18, 0.62], [5.4, 0.3, 0.78], [11.8, 0.42, 1.0]]
+      : sceneIndex === 7
+        ? [[0.18, 0.14, 1.0], [0.72, 0.18, 0.62], [5.4, 0.3, 0.78], [11.8, 0.42, 1.0], [15.2, 0.34, 0.86]]
+        : [[0.18, 0.14, 1.0], [0.72, 0.18, 0.62], [5.4, 0.3, 0.9], [11.8, 0.42, 1.15]];
+    const signal = pulses.reduce((sum, [at, width, strength]) => sum + pulse(at, width, strength), 0);
     if (signalLightRef.current) signalLightRef.current.intensity = 0.18 + signal * 2.0;
   });
 
