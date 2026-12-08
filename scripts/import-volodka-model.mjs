@@ -101,6 +101,7 @@ function validateRig(file, { requireMeshopt = false } = {}) {
     clips,
     meshCount: (gltf.meshes ?? []).length,
     triangleCount,
+    vertexCount: (gltf.meshes ?? []).reduce((total, mesh) => total + (mesh.primitives ?? []).reduce((sum, primitive) => sum + (accessors[primitive.attributes?.POSITION]?.count ?? 0), 0), 0),
     extensions: gltf.extensionsUsed ?? [],
   };
 }
@@ -148,7 +149,7 @@ const temporary = [
 
 try {
   const sourceInfo = validateRig(stagedSource);
-  console.log(`✓ Source rig: ${sourceInfo.joints} joints; ${sourceInfo.meshCount} meshes; clips: ${sourceInfo.clips.join(', ')}`);
+  console.log(`✓ Source rig: ${sourceInfo.joints} joints; ${sourceInfo.vertexCount.toLocaleString()} vertices; ${sourceInfo.triangleCount.toLocaleString()} triangles; ${sourceInfo.meshCount} mesh(es); clips: ${sourceInfo.clips.join(', ')}`);
 
   const [lod0, meshopt, lod1, lod2] = outputs.map((entry) => entry.stage);
   const lod1Simplified = `${OUT}_lod1.simplified.tmp.glb`;
@@ -161,17 +162,17 @@ try {
   run(['copy', stagedSource, lod0], 'stage source → LOD0');
   run(['meshopt', lod0, meshopt], 'Meshopt-compress skinned hero LOD0');
 
-  run(['simplify', lod0, lod1Simplified, '--ratio', '0.7', '--error', '0.005'], 'simplify LOD1 geometry to ~70%');
+  run(['simplify', lod0, lod1Simplified, '--ratio', '0.5', '--error', '0.005'], 'simplify LOD1 geometry to ~50%');
   run(['resize', lod1Simplified, lod1Resize, '--width', '512', '--height', '512'], 'resize LOD1 textures to 512px');
   run(['meshopt', lod1Resize, lod1], 'Meshopt-compress LOD1');
 
-  run(['simplify', lod0, lod2Simplified, '--ratio', '0.4', '--error', '0.01'], 'simplify LOD2 geometry to ~40%');
+  run(['simplify', lod0, lod2Simplified, '--ratio', '0.2', '--error', '0.015'], 'simplify LOD2 geometry to ~20%');
   run(['resize', lod2Simplified, lod2Resize, '--width', '256', '--height', '256'], 'resize LOD2 textures to 256px');
   run(['meshopt', lod2Resize, lod2], 'Meshopt-compress LOD2');
 
   for (const entry of outputs) {
     const info = validateRig(entry.stage, { requireMeshopt: entry.label !== 'LOD0 source-quality' });
-    console.log(`✓ ${entry.label}: ${info.joints} joints; ${info.triangleCount.toLocaleString()} triangles; clips preserved; ${info.extensions.join(', ') || 'no extensions'}`);
+    console.log(`✓ ${entry.label}: ${info.joints} joints; ${info.vertexCount.toLocaleString()} vertices / ${info.triangleCount.toLocaleString()} triangles; clips preserved; ${info.extensions.join(', ') || 'no extensions'}`);
   }
 
   const lod0Info = validateRig(lod0);
