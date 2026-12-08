@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PrologueFilm, PROLOGUE_FILM_DURATION_MS } from './PrologueFilm';
 
 vi.mock('@/engine/AudioEngine', () => ({
-  audioEngine: { playSfx: vi.fn() },
+  audioEngine: { playSfx: vi.fn(), playCinematicSignal: vi.fn() },
 }));
 
 import { audioEngine } from '@/engine/AudioEngine';
@@ -41,9 +41,16 @@ describe('PrologueFilm', () => {
     for (let index = 1; index < beats.length; index += 1) {
       act(() => vi.advanceTimersByTime(1800));
       expect(screen.getByText(beats[index])).toBeInTheDocument();
-      if (index === 6) expect(audioEngine.playSfx).toHaveBeenCalledWith('notify');
+      if (index === 6) {
+        expect(audioEngine.playSfx).toHaveBeenCalledWith('notify');
+        expect(audioEngine.playCinematicSignal).toHaveBeenLastCalledWith('first');
+      }
+      if (index === 7) expect(audioEngine.playCinematicSignal).toHaveBeenLastCalledWith('repeat');
       if (index === 7) expect(audioEngine.playSfx).toHaveBeenCalledTimes(2);
-      if (index === 11) expect(audioEngine.playSfx).toHaveBeenCalledTimes(3);
+      if (index === 11) {
+        expect(audioEngine.playSfx).toHaveBeenCalledTimes(3);
+        expect(audioEngine.playCinematicSignal).toHaveBeenLastCalledWith('final');
+      }
       expect(onComplete).not.toHaveBeenCalled();
     }
 
