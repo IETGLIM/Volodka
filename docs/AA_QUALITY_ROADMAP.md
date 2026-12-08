@@ -1904,3 +1904,11 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - Oscillators and intermediate gain/filter nodes are disconnected after playback, keeping the procedural cue bounded to its short envelope.
 - Signal beats now switch the music engine into its existing `tension` intensity layer; intervening shots restore the intensity captured when the film mounted, and unmount restores it again. The existing notification cue remains as a short transient on top of the designed motif.
 - The prologue test now checks the three escalating sound stages in editorial order. Source inspection only; audio was not auditioned, AudioContext behavior was not runtime-tested, and no build, typecheck or tests were run. CI was not run.
+
+
+## Prologue director's audit — signal timing correction (2026-12-08)
+
+- Fixed a runtime reference defect in `SignalShot`: the pulse clock now reads the frame callback's `state.clock.elapsedTime`, rather than an undeclared `clock` identifier.
+- Reset the signal-light clock whenever the editorial shot index changes. The consecutive first/repeat inserts no longer share one elapsed-time origin.
+- Authored pulse schedules are now scoped to each of the three signal inserts and fit inside their respective 13 s / 17 s / 15 s shot durations; the previous schedule contained events beyond the visible shot window.
+- This is a source-level correction. Build, TypeScript, unit tests, browser playback, and audio/visual review have not been run; CI was not run.
