@@ -50,7 +50,11 @@ describe('useCutsceneController timeline wiring', () => {
   it('receives synchronous completion from reduced-motion timelines when subscribed before start', async () => {
     const { cutsceneDefToTimeline } = await import('@/engine/cinematic/cutsceneToTimeline');
     const { CUTSCENES } = await import('@/data/cutscenes');
-    const timeline = cutsceneDefToTimeline(CUTSCENES.corridor_door);
+    const corridorCutscene = Object.values(CUTSCENES).find(
+      (def) => def.triggerStoryNode === 'corridor_door',
+    );
+    expect(corridorCutscene).toBeDefined();
+    const timeline = cutsceneDefToTimeline(corridorCutscene!);
     const completed: string[] = [];
     const unsubscribe = eventBus.on('cinematic:timeline_complete', ({ timelineId }) => {
       if (timelineId === timeline.id) completed.push(timelineId);
