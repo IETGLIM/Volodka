@@ -688,7 +688,7 @@ function SettingsPanelContent({ onClose }: { onClose: () => void }) {
   return (
     <FocusTrap initialFocusRef={closeButtonRef}>
     <motion.div
-      className="relative z-10 my-auto w-full max-w-lg mx-4"
+      className="relative z-10 my-auto w-[calc(100%-1rem)] max-w-lg mx-auto max-h-[calc(100dvh-1rem)] overflow-hidden"
       initial={{ scale: 0.9, opacity: 0, y: 30 }}
       animate={{ scale: 1, opacity: 1, y: 0 }}
       exit={{ scale: 0.9, opacity: 0, y: 30 }}
@@ -759,7 +759,7 @@ function SettingsPanelContent({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* ── Tab Content ── */}
-        <div className="px-5 py-4 min-h-[260px] max-h-[55vh] overflow-y-auto custom-scrollbar">
+        <div className="min-h-0 px-4 sm:px-5 py-3 sm:py-4 min-h-[220px] max-h-[min(55dvh,420px)] overflow-y-auto overscroll-contain custom-scrollbar">
           <AnimatePresence mode="wait">{renderContent()}</AnimatePresence>
         </div>
 
@@ -819,7 +819,7 @@ export function SettingsPanel({ open, onClose }: SettingsPanelProps) {
     <AnimatePresence mode="wait">
       {open && (
         <motion.div
-          className="fixed inset-0 flex items-center justify-center overflow-y-auto"
+          className="fixed inset-0 flex items-start sm:items-center justify-center overflow-y-auto overscroll-contain p-2 sm:p-4"
           style={{ zIndex: UI_LAYERS.MENU }}
           data-testid="settings-panel"
           initial={{ opacity: 0 }}
