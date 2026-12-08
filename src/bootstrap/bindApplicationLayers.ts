@@ -9,6 +9,7 @@ import { bindStoreLifecycleHost } from '@/shared/gameBridge/storeLifecycleHost';
 import { resetPlayerXpBatch } from '@/store/playerXpBatch';
 import { getGameStore } from '@/store/gameStore';
 import { useCutsceneStore } from '@/store/stores/cutsceneStore';
+import { getLiveGamePhase } from '@/store/stores/uiStore';
 import { readGamePhase } from '@/shared/gamePhase';
 import { requestSceneTransition } from '@/engine/scene/sceneTransition';
 import { resetGuidedStoryManager, canStartQuest } from '@/engine/GuidedStoryManager';
@@ -43,6 +44,7 @@ export function bindApplicationLayers(): void {
     resetPlayerXpBatch,
     /* v4.48: поставщик флагов для locomotionFailsafe (движок не импортирует
      * @/store — архитектурное правило enforced eslint'ом). */
+    readLiveGamePhase: () => getLiveGamePhase(),
     readLocomotionGateSnapshot: () => {
       try {
         const s = getGameStore();
