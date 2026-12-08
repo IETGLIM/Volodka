@@ -11,7 +11,7 @@
  * This script deliberately does not delete the previous hero asset: that is a
  * separate cleanup step after the new binaries are committed and verified.
  */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -99,7 +99,7 @@ run(['resize', lod0, lod2Resize, '--width', '256', '--height', '256'], 'prepare 
 run(['meshopt', lod2Resize, lod2], 'Meshopt-compress LOD2');
 
 for (const file of [optimized, lod1Resize, lod2Resize]) {
-  try { (await import('node:fs')).unlinkSync(file); } catch {}
+  try { unlinkSync(file); } catch {}
 }
 for (const file of [lod0, meshopt, lod1, lod2]) {
   console.log(`✓ ${path.relative(ROOT, file)} — ${(statSync(file).size / 1024 / 1024).toFixed(2)} MB`);
