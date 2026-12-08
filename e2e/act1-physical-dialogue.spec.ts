@@ -57,17 +57,8 @@ test.describe('Act I physical dialogue path', () => {
     }
 
     await dismissTitleCardIfPresent(page);
-    const corridorDeadline = Date.now() + 45_000;
-    while (Date.now() < corridorDeadline) {
-      const hudCopy = await page.getByTestId('game-hud').textContent().catch(() => '');
-      if (/Коридор коммуналки/i.test(hudCopy ?? '')) break;
-      await page.evaluate(async () => {
-        await window.__volodka_e2e?.promoteClosedOverlayHub('corridor_explore_mode', 'volodka_corridor');
-      });
-      await page.waitForTimeout(1200);
-      await dismissTitleCardIfPresent(page);
-    }
-
+    // Production must promote the entry beat to free exploration by itself.
+    // Never use the E2E bridge here: doing so would conceal a broken handoff.
     await expect(page.getByTestId('game-hud')).toContainText(/Коридор коммуналки/i, {
       timeout: 45_000,
     });
