@@ -1825,3 +1825,9 @@ No subsystem is marked complete because its component exists or because a commit
 - Added a scene-ready signal from the mounted FilmWorld subtree. Because that subtree is inside the Canvas Suspense boundary, its effect runs only after the scene has resolved and mounted. Shot duration and reduced-motion advancement now begin only after the matching scene index reports ready.
 - Readiness is keyed by scene index so a late completion from an earlier scene cannot start the next shot's timer.
 - Source-reviewed the state flow and effect dependencies. Runtime asset-delay simulation, browser playback, build, and tests were not run; the current Suspense fallback remains visually empty while a scene is loading, but the authored shot will no longer silently expire during that wait.
+
+## Post-iteration hardening — visible 3D asset-wait scene (2026-12-08)
+
+- Replaced the prologue Canvas Suspense `null` fallback with a small procedural 3D hold scene: restrained orbital rings, a central geometric light object, and low-cost lighting. It requires no GLB or texture assets, so it can render while the authored location is suspended.
+- This is only a loading bridge, not a replacement for any of the five authored film shots and not a return to a 2D slideshow. The existing scene-ready gate still starts each shot's duration only after the actual location subtree mounts.
+- Source-reviewed the fallback placement and its dependency-free geometry. Browser rendering, WebGL compatibility, transition appearance, build and tests remain unverified; CI was not run.
