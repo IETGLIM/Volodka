@@ -1785,3 +1785,17 @@ No subsystem is marked complete because its component exists or because a commit
 | Actual loudness balance, timbre quality, browser autoplay, mobile layout and screen-reader behavior | Not runtime-verified |
 
 **Remaining iteration-4 debt:** listen to the menu/room/prologue on real output devices and measure instrument/SFX/ambience balance; visually inspect settings and captions on portrait and landscape mobile; verify skip/unmount audio cleanup in a running browser. No build, tests, browser/device checks, or CI were run in this workstream.
+
+## Production iteration 5 — performance, regression and acceptance (2026-12-08)
+
+### Performance pass
+
+- Prologue rain streak simulation now registers in the shared `misc` frame-budget phase through `useFrameTick`. It can be soft-skipped when the frame budget is exhausted rather than running as an unconditional raw R3F frame callback alongside critical player, camera and physics work.
+- The cinematic camera director, signal pulse and actor reaction remain direct frame callbacks because they are time-critical authored presentation; decorative rain is not.
+- No particle-count reduction or visual-quality downgrade was made.
+
+### Regression / acceptance status
+
+- Source inspection confirms the prologue still has five authored 3D shots, its rain geometry remains updated in place, and the gameplay wake-up remains owned by the `intro_wakeup` timeline.
+- This is not a full-route runtime acceptance. Browser playback, skip/handoff, physical mobile devices, GPU/heap profiling, audio listening, build and test execution remain unverified in this environment.
+- CI was intentionally not run.
