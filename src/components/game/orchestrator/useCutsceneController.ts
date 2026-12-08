@@ -179,11 +179,6 @@ export function useCutsceneController() {
 
     store.setCutscene(cutscene.id, resolvedWaypoints);
 
-    // Single playback path: timeline orchestrator + CinematicTimelineRunner
-    // (camera + overlay). Legacy camera:cutscene_* remains for skip fallback
-    // and any non-timeline consumers.
-    startCinematicTimeline({ def: timeline });
-
     if (cutscene.type === 'revelation') {
       audioEngine.playStinger('discovery');
     } else if (cutscene.type === 'character_intro') {
@@ -228,12 +223,17 @@ export function useCutsceneController() {
       }
     };
 
-    // Orchestrator emits overlay_end on complete/stop; also listen for
-    // timeline_complete so skipMotion / orphan-watchdog paths still finish.
+    // Subscribe before starting: skipMotion/reduced-motion timelines emit
+    // timeline_complete synchronously from startCinematicTimeline(). Starting
+    // first loses that event and strands entry beats before their explore hub.
     unsubOverlayEnd = eventBus.on('cutscene:overlay_end', finishCutsceneBeat);
     unsubTimelineComplete = eventBus.on('cinematic:timeline_complete', ({ timelineId }) => {
       if (timelineId === timeline.id) finishCutsceneBeat();
     });
+
+    // Single playback path: timeline orchestrator + CinematicTimelineRunner.
+    // Completion listeners are already armed for both animated and instant runs.
+    startCinematicTimeline({ def: timeline });
 
     // Safety fallback if neither complete nor overlay_end fires.
     cutsceneSessionRef.current.schedule(
