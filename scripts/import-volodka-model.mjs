@@ -189,7 +189,7 @@ try {
     unlinkSync(entry.stage);
     console.log(`✓ ${path.relative(ROOT, entry.final)} — ${(statSync(entry.final).size / 1024 / 1024).toFixed(2)} MB`);
   }
-  console.log('\nImport complete. LOD1/LOD2 currently reduce texture resolution, not triangle count.');
+  console.log('\nImport complete. LOD1/LOD2 reduce skinned geometry and texture resolution.');
   console.log('Keep the existing player manifest active until runtime skeleton, animation, visual and device-performance checks pass.');
 } finally {
   for (const file of temporary) {
