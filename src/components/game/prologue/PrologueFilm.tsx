@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { ambientEngine } from '@/engine/audio/AmbientEngine';
 import { musicEngine } from '@/engine/MusicEngine';
+import type { MusicIntensityLayer } from '@/engine/audio/musicIntensityLayers';
 import { VolodkaRoomVisual } from '@/components/3d/VolodkaRoomVisual';
 import { VolodkaCorridorVisual } from '@/components/3d/VolodkaCorridorVisual';
 import { StreetVisual } from '@/components/3d/StreetVisual';
@@ -611,6 +612,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   const [readySceneIndex, setReadySceneIndex] = useState(-1);
   const [failedSceneIndex, setFailedSceneIndex] = useState(-1);
   const [cutPhase, setCutPhase] = useState<'clear' | 'closing' | 'opening'>('clear');
+  const previousMusicIntensityRef = useRef<MusicIntensityLayer>('exploration');
   const scene = SCENES[sceneIndex];
   const handleSceneReady = useCallback((index: number) => setReadySceneIndex(index), []);
   const handleSceneError = useCallback((index: number, error: Error) => {
@@ -621,10 +623,12 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   // The film temporarily owns its sound bed: menu music is ducked under
   // location ambience, then both are released cleanly on completion or skip.
   useEffect(() => {
+    previousMusicIntensityRef.current = musicEngine.getIntensityLayer();
     musicEngine.setMusicDuckFactor(0.3, 0.7);
     return () => {
       ambientEngine.fadeOutAll(700);
       musicEngine.setMusicDuckFactor(1, 1.0);
+      musicEngine.setIntensityLayer(previousMusicIntensityRef.current);
     };
   }, []);
 
@@ -637,7 +641,14 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
 
   useEffect(() => {
     if (scene.id === 'signal') {
-      try { audioEngine.playSfx('notify'); } catch { /* Audio unlock may still be pending. */ }
+      const stage = sceneIndex === 6 ? 'first' : sceneIndex === 7 ? 'repeat' : 'final';
+      musicEngine.setIntensityLayer('tension');
+      try {
+        audioEngine.playCinematicSignal(stage);
+        audioEngine.playSfx('notify');
+      } catch { /* Audio unlock may still be pending. */ }
+    } else {
+      musicEngine.setIntensityLayer(previousMusicIntensityRef.current);
     }
   }, [scene.id, sceneIndex]);
 
