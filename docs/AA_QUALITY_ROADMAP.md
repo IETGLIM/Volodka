@@ -1837,3 +1837,17 @@ No subsystem is marked complete because its component exists or because a commit
 - Added a scene-scoped React error boundary inside the prologue Canvas, outside the scene's Suspense boundary. A rejected GLB/texture/render subtree now falls back to the same lightweight in-Canvas 3D hold scene instead of blanking or crashing the entire prologue.
 - The failed shot reports a concise degraded-assets notice, signals readiness from the fallback scene, and allows the authored sequence to continue. The boundary is keyed by scene index so one failed shot does not poison subsequent scenes.
 - This is graceful degradation, not asset repair: missing location geometry is not reconstructed. Source-reviewed boundary placement, fallback renderer compatibility, and readiness handoff; no injected asset failure, browser playback, build, or tests were run. CI was not run.
+
+
+## Prologue re-edit — three-minute cinematic structure (2026-12-08)
+
+- Replaced the former 22.6-second five-shot assembly with a 180-second, twelve-shot 3D edit. The sequence now has a deliberate visual progression: rain-soaked city establish → one lit window → corridor geography → apartment door 14 → bedroom reveal → sleeping protagonist → first workstation anomaly → repeated signal → room-wide light change → protagonist reaction → persistent third signal → handoff into the playable wake-up.
+- Added a distinct authored camera path and focal progression for every shot. Repeated shots in the same authored location keep their scene component mounted across the cut, avoiding needless teardown/reload; the error boundary is keyed by shot identity rather than every camera cut.
+- Added location-aware editorial transitions: match cuts within the same physical location use a restrained exposure dip; changes of location use a full dip. Ambient sound ownership now follows the physical location rather than the narrative insert label.
+- Expanded the workstation signal from a single two-pulse cue into a recurring light motif across the two-part signal passage. The story deliberately withholds an explanation; the player enters the game with a concrete unanswered question.
+- Added a duration invariant (PROLOGUE_FILM_DURATION_MS equals 180000) and updated the focused unit test to assert all twelve story beats in order, the repeated notification cue, and completion after the final beat.
+- Preserved the matrix screen and existing menu identity; this edit does not replace the menu screen or use a 2D slideshow. The last film frame remains Volodka asleep so the gameplay-owned intro_wakeup timeline performs the actual wake-up exactly once.
+
+### Acceptance boundary
+
+This is a substantial screenplay/edit/camera-structure upgrade in source, not a claim that the result already looks like a blockbuster. The 3D assets and their current fidelity have not been replaced by new cinematic-grade assets; camera coordinates, actor framing, lighting, animation, color grade, and the actual matrix/monitor image still require a running visual review and iteration. The 180-second invariant and twelve-beat test have been authored but not executed. Build, typecheck, browser playback, device performance, and audio audition have not been run. CI was not run.
