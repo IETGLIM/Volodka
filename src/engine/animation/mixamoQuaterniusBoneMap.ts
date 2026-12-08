@@ -125,6 +125,15 @@ export function normalizeBoneAliasKey(boneName: string): string {
   return boneName.trim().replace(/^mixamorig:?/i, '').replace(/\s+/g, '').toLowerCase();
 }
 
+/** Additional aliases used by the bundled KayKit sleep clip and AI3DGen armature. */
+const AI3DGEN_BONE_FALLBACKS: Readonly<Record<string, string>> = {
+  handl: 'LeftHand',
+  handr: 'RightHand',
+  handslotl: 'LeftHand',
+  handslotr: 'RightHand',
+  rig_medium: 'Armature',
+};
+
 /**
  * Resolve a source track bone name to a destination skeleton bone, or null if none.
  * Prefers exact match on the destination, then alias map, then case-insensitive match.
@@ -143,6 +152,11 @@ export function resolveDestinationBoneName(
   for (const candidate of expandQuaterniusBoneCandidates(alias ?? dottedAlias ?? null)) {
     if (destinationBones.has(candidate)) return candidate;
   }
+
+  // A few bundled clips use KayKit's hand slots / Rig_Medium naming. Prefer
+  // the classic Quaternius aliases above, then fall back to the AI3DGen rig.
+  const ai3dgenFallback = AI3DGEN_BONE_FALLBACKS[normalizeBoneAliasKey(sourceBone)];
+  if (ai3dgenFallback && destinationBones.has(ai3dgenFallback)) return ai3dgenFallback;
 
   // Also try expanding the raw source name (already-Quaternius tracks on mixed clips).
   for (const candidate of expandQuaterniusBoneCandidates(sourceBone)) {
