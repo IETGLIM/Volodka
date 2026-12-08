@@ -11,6 +11,7 @@ import { devWarn } from '@/shared/utils/devLog';
 interface UseProloguePerfectionReturn {
   phase: ProloguePhase;
   progress: number;
+  preloadFailed: boolean;
   innerText: string;
   goNext: () => void;
   skipAll: () => void;
@@ -19,6 +20,7 @@ interface UseProloguePerfectionReturn {
 export function useProloguePerfection(onComplete: () => void): UseProloguePerfectionReturn {
   const [phase, setPhase] = useState<ProloguePhase>('boot');
   const [progress, setProgress] = useState(0);
+  const [preloadFailed, setPreloadFailed] = useState(false);
   const [innerIdx, setInnerIdx] = useState(0);
   const progressRef = useRef(progress);
   const bootAdvancePendingRef = useRef(false);
@@ -48,6 +50,9 @@ export function useProloguePerfection(onComplete: () => void): UseProloguePerfec
       } catch (e) {
         devWarn('[ProloguePerfection] preload failed, will fallback', e);
         if (!cancelled) {
+          // Allow the authored film to continue in degraded mode, but never
+          // present a failed preload as a successful load to the player.
+          setPreloadFailed(true);
           setProgress(1);
         }
       }
@@ -119,6 +124,7 @@ export function useProloguePerfection(onComplete: () => void): UseProloguePerfec
   return {
     phase,
     progress,
+    preloadFailed,
     innerText,
     goNext,
     skipAll,
