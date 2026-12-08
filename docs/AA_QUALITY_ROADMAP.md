@@ -1878,3 +1878,12 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - Updates are routed through `useFrameTick('misc')` and mutate preallocated tuple refs to avoid per-frame array allocation.
 - The final film pose remains asleep; `intro_wakeup` remains the only owner of the sit-up.
 - Source inspection only. No browser capture, animation/rig visual review, build, typecheck, or test execution was performed; CI was not run.
+
+
+## Prologue bedroom composition and motivated lighting pass (2026-12-08)
+
+- Added a film-only bedroom light rig organized around visible practical sources: cool dawn/window fill, warm desk-lamp illumination, and a restrained cyan monitor bounce. The bounce breathes subtly and responds to signal activity; existing room fixtures and materials remain in place.
+- Rebalanced the signal insert with lower ambient fill and clearer cool/warm separation so the terminal pulse reads against the room rather than flattening the scene.
+- Reframed the room-establishing and post-dream return camera focus between the sleeping protagonist and the three-monitor workstation. The portrait and terminal insert shots retain their separate close-up compositions.
+- Preserved the 13-shot / 180-second edit, matrix screen, and sleeping-to-gameplay wake-up ownership.
+- Source inspection only. No rendered-frame review, GPU/performance comparison, build, typecheck, or test execution was performed; CI was not run.
