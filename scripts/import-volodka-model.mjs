@@ -87,10 +87,20 @@ function validateRig(file, { requireMeshopt = false } = {}) {
     }
   }
 
+  const accessors = gltf.accessors ?? [];
+  const triangleCount = (gltf.meshes ?? []).reduce((total, mesh) => total + (mesh.primitives ?? []).reduce((meshTotal, primitive) => {
+    if ((primitive.mode ?? 4) !== 4) return meshTotal;
+    const accessor = primitive.indices === undefined
+      ? accessors[primitive.attributes?.POSITION]
+      : accessors[primitive.indices];
+    return meshTotal + Math.floor((accessor?.count ?? 0) / 3);
+  }, 0), 0);
+
   return {
     joints: Math.max(...skins.map((skin) => skin.joints.length)),
     clips,
     meshCount: (gltf.meshes ?? []).length,
+    triangleCount,
     extensions: gltf.extensionsUsed ?? [],
   };
 }
@@ -129,7 +139,8 @@ const outputs = [
   { final: `${OUT}_lod2.meshopt.glb`, stage: `${OUT}_lod2.meshopt.staging.glb`, label: 'LOD2 256px textures + Meshopt' },
 ];
 const temporary = [
-  `${OUT}_optimized.tmp.glb`,
+  `${OUT}_lod1.simplified.tmp.glb`,
+  `${OUT}_lod2.simplified.tmp.glb`,
   `${OUT}_lod1.resize.tmp.glb`,
   `${OUT}_lod2.resize.tmp.glb`,
   ...outputs.map((entry) => entry.stage),
@@ -140,26 +151,38 @@ try {
   console.log(`✓ Source rig: ${sourceInfo.joints} joints; ${sourceInfo.meshCount} meshes; clips: ${sourceInfo.clips.join(', ')}`);
 
   const [lod0, meshopt, lod1, lod2] = outputs.map((entry) => entry.stage);
-  const optimized = `${OUT}_optimized.tmp.glb`;
+  const lod1Simplified = `${OUT}_lod1.simplified.tmp.glb`;
+  const lod2Simplified = `${OUT}_lod2.simplified.tmp.glb`;
   const lod1Resize = `${OUT}_lod1.resize.tmp.glb`;
   const lod2Resize = `${OUT}_lod2.resize.tmp.glb`;
 
+  // Keep LOD0 byte-for-byte source-quality apart from the lossless Meshopt
+  // encoding. Simplification is isolated to LOD1/LOD2.
   run(['copy', stagedSource, lod0], 'stage source → LOD0');
-  run(['optimize', lod0, optimized, '--texture-compress', 'false'], 'optimize without changing texture encoding');
-  copyFileSync(optimized, lod0);
-
   run(['meshopt', lod0, meshopt], 'Meshopt-compress skinned hero LOD0');
-  run(['resize', lod0, lod1Resize, '--width', '512', '--height', '512'], 'resize LOD1 textures to 512px');
+
+  run(['simplify', lod0, lod1Simplified, '--ratio', '0.7', '--error', '0.005'], 'simplify LOD1 geometry to ~70%');
+  run(['resize', lod1Simplified, lod1Resize, '--width', '512', '--height', '512'], 'resize LOD1 textures to 512px');
   run(['meshopt', lod1Resize, lod1], 'Meshopt-compress LOD1');
-  run(['resize', lod0, lod2Resize, '--width', '256', '--height', '256'], 'resize LOD2 textures to 256px');
+
+  run(['simplify', lod0, lod2Simplified, '--ratio', '0.4', '--error', '0.01'], 'simplify LOD2 geometry to ~40%');
+  run(['resize', lod2Simplified, lod2Resize, '--width', '256', '--height', '256'], 'resize LOD2 textures to 256px');
   run(['meshopt', lod2Resize, lod2], 'Meshopt-compress LOD2');
 
   for (const entry of outputs) {
     const info = validateRig(entry.stage, { requireMeshopt: entry.label !== 'LOD0 source-quality' });
-    console.log(`✓ ${entry.label}: ${info.joints} joints; clips preserved; ${info.extensions.join(', ') || 'no extensions'}`);
+    console.log(`✓ ${entry.label}: ${info.joints} joints; ${info.triangleCount.toLocaleString()} triangles; clips preserved; ${info.extensions.join(', ') || 'no extensions'}`);
   }
 
-  // Promote only after every variant passes structural and animation checks.
+  const lod0Info = validateRig(lod0);
+  const lod1Info = validateRig(lod1, { requireMeshopt: true });
+  const lod2Info = validateRig(lod2, { requireMeshopt: true });
+  if (!(lod0Info.triangleCount > lod1Info.triangleCount && lod1Info.triangleCount > lod2Info.triangleCount)) {
+    throw new Error(`Geometry LOD validation failed: LOD0=${lod0Info.triangleCount}, LOD1=${lod1Info.triangleCount}, LOD2=${lod2Info.triangleCount} triangles.`);
+  }
+
+  // Promote only after every variant passes structural, animation and
+  // monotonically decreasing geometry checks.
   for (const entry of outputs) {
     copyFileSync(entry.stage, entry.final);
     unlinkSync(entry.stage);
