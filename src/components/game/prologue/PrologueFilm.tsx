@@ -30,8 +30,8 @@ const SCENES: FilmScene[] = [
   { id: 'city', location: 'street', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Город ещё спит. Дождь стирает следы прошедшей ночи.', accent: '#8bb6c7', durationMs: 16000 },
   { id: 'city', location: 'street', place: 'ОДНО ОКНО', time: '06:42 · НЕОБЫЧНЫЙ СВЕТ', line: 'Но в одном окне свет не гаснет уже много часов.', accent: '#a8d1df', durationMs: 14000 },
   { id: 'corridor', location: 'corridor', place: 'ДОМ · КОРИДОР', time: '06:45 · УТРО', line: 'За стенами дома начинается обычное утро.', accent: '#b8a4c9', durationMs: 14000 },
-  { id: 'corridor', location: 'corridor', place: 'ДВЕРЬ №14', time: '06:46 · ТИШИНА', line: 'За дверью №14 — ни звука. Только слабый свет под порогом.', accent: '#d1b4d9', durationMs: 12000 },
-  { id: 'room', location: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · 03:47 НА ЧАСАХ', line: 'Три монитора продолжают работать. Хозяин комнаты уснул прямо за столом.', accent: '#d8ad72', durationMs: 16000 },
+  { id: 'corridor', location: 'corridor', place: 'ДВЕРЬ №14', time: '06:46 · ТИШИНА', line: 'За дверью №14 не доносится ни звука.', accent: '#d1b4d9', durationMs: 12000 },
+  { id: 'room', location: 'room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПОСЛЕ ДОЛГОЙ НОЧИ', line: 'Три монитора продолжают работать. Хозяин комнаты уснул прямо за столом.', accent: '#d8ad72', durationMs: 16000 },
   { id: 'room', location: 'room', place: 'ВОЛОДЬКА', time: '06:47 · ПОСЛЕ ДОЛГОЙ НОЧИ', line: 'Он не слышит ни дождя, ни города. Кажется, ничто не может его разбудить.', accent: '#e3c18f', durationMs: 16000 },
   { id: 'signal', location: 'room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов появляется строка, которой здесь не было.', accent: '#72d9c2', durationMs: 14000 },
   { id: 'signal', location: 'room', place: 'НЕИЗВЕСТНЫЙ ИСТОЧНИК', time: '06:47 · ПОВТОР', line: 'Строка исчезает. Через несколько секунд возникает снова.', accent: '#91f0dc', durationMs: 18000 },
@@ -293,11 +293,13 @@ function SignalShot({ reducedMotion }: { reducedMotion: boolean }) {
     }
     if (signalStartedAt.current === null) signalStartedAt.current = clock.elapsedTime;
     const elapsed = clock.elapsedTime - signalStartedAt.current;
-    const firstPulse = Math.exp(-Math.pow((elapsed - 0.12) / 0.12, 2));
-    const secondPulse = Math.exp(-Math.pow((elapsed - 0.62) / 0.17, 2)) * 0.58;
-    if (signalLightRef.current) {
-      signalLightRef.current.intensity = 0.22 + (firstPulse + secondPulse) * 2.1;
-    }
+    const pulse = (at: number, width: number, strength: number) =>
+      Math.exp(-Math.pow((elapsed - at) / width, 2)) * strength;
+    const signal = pulse(0.18, 0.14, 1.0) + pulse(0.72, 0.18, 0.62)
+      + pulse(5.4, 0.3, 0.78) + pulse(11.8, 0.42, 1.0)
+      + pulse(19.2, 0.34, 0.86) + pulse(26.4, 0.46, 1.15)
+      + pulse(31.1, 0.22, 0.72);
+    if (signalLightRef.current) signalLightRef.current.intensity = 0.18 + signal * 2.0;
   });
 
   return (
