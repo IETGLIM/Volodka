@@ -1183,6 +1183,10 @@ class MusicEngine {
   }
 
   /** Adaptive tempo / chord pacing from exploration → tension → combat. */
+  getIntensityLayer(): MusicIntensityLayer {
+    return this.intensityLayer;
+  }
+
   setIntensityLayer(layer: MusicIntensityLayer): void {
     if (this.intensityLayer === layer) return;
     this.intensityLayer = layer;
