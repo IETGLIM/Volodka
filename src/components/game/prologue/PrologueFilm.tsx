@@ -2,7 +2,7 @@ import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState,
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { PerspectiveCamera } from '@react-three/drei';
-import { MathUtils, Vector3, type BufferGeometry, type Mesh, type PointLight } from 'three';
+import { ACESFilmicToneMapping, MathUtils, SRGBColorSpace, Vector3, type BufferGeometry, type Mesh, type PointLight } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { ambientEngine } from '@/engine/audio/AmbientEngine';
@@ -458,7 +458,7 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
       {SCENES[sceneIndex].id === 'room' && <RoomShot />}
       {SCENES[sceneIndex].id === 'signal' && <SignalShot reducedMotion={reducedMotion} />}
       {SCENES[sceneIndex].id === 'dream' && <SleepDreamVisual />}
-      {SCENES[sceneIndex].id === 'reaction' && <ReactionShot reducedMotion={reducedMotion} />
+      {SCENES[sceneIndex].id === 'reaction' && <ReactionShot reducedMotion={reducedMotion} />}
     </>
   );
 }
@@ -496,7 +496,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
     if (scene.id === 'signal') {
       try { audioEngine.playSfx('notify'); } catch { /* Audio unlock may still be pending. */ }
     }
-  }, [scene.id]);
+  }, [scene.id, sceneIndex]);
 
   useEffect(() => {
     // Do not consume a shot's runtime while its 3D assets are still suspended.
@@ -536,6 +536,11 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         dpr={[1, 1.6]}
         shadows
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => {
+          gl.toneMapping = ACESFilmicToneMapping;
+          gl.toneMappingExposure = 1.12;
+          gl.outputColorSpace = SRGBColorSpace;
+        }}
         camera={{ position: [0, 2, 8], fov: 42, near: 0.1, far: 100 }}
       >
         <FilmSceneErrorBoundary
@@ -557,8 +562,11 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         transition={{ duration: cutPhase === 'closing' ? 0.26 : 0.42, ease: [0.76, 0, 0.24, 1] }}
       />
       <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 34%, rgba(0,0,0,.62) 100%)' }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-20" style={{ background: 'linear-gradient(112deg, rgba(20,38,58,.12), transparent 48%, rgba(115,66,35,.10))', mixBlendMode: 'soft-light' }} />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[5.2vh] bg-black shadow-[0_1px_18px_rgba(0,0,0,.45)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[5.2vh] bg-black shadow-[0_-1px_18px_rgba(0,0,0,.45)]" />
       <AnimatePresence mode="wait">
-        <motion.div key={scene.id} role="status" aria-live="polite" aria-atomic="true" className="absolute left-[8%] right-[8%] bottom-[max(15%,calc(env(safe-area-inset-bottom)+5.5rem))] z-10" initial={{ opacity: 0, y: 18, filter: 'blur(7px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }} transition={{ duration: reducedMotion ? 0.15 : 0.85 }}>
+        <motion.div key={sceneIndex} role="status" aria-live="polite" aria-atomic="true" className="absolute left-[8%] right-[8%] bottom-[max(15%,calc(env(safe-area-inset-bottom)+5.5rem))] z-10" initial={{ opacity: 0, y: 18, filter: 'blur(7px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }} transition={{ duration: reducedMotion ? 0.15 : 0.85 }}>
           <p className="mb-3 font-mono text-[9px] sm:text-[10px] tracking-[0.32em] uppercase" style={{ color: scene.accent }}>{scene.time}<span className="mx-2 opacity-40">/</span>{scene.place}</p>
           <p className="max-w-3xl font-serif text-base sm:text-xl md:text-3xl leading-[1.3] text-white/90 [text-shadow:0_2px_24px_rgba(0,0,0,0.9)]">{scene.line}</p>
           {failedSceneIndex === sceneIndex && (
@@ -571,7 +579,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
       <div className="absolute top-[calc(env(safe-area-inset-top)+12%)] left-[8%] font-mono text-[8px] tracking-[0.3em] text-white/35">VOLODKA <span className="text-white/15">/</span> ACT I</div>
       <div className="absolute top-[calc(env(safe-area-inset-top)+12%)] right-[8%] font-mono text-[8px] tracking-[0.25em] text-white/35">{String(sceneIndex + 1).padStart(2, '0')} — {String(SCENES.length).padStart(2, '0')}</div>
       <div className="absolute bottom-[calc(env(safe-area-inset-bottom)+8%)] left-[8%] right-[8%] h-px bg-white/15">
-        <motion.div key={scene.id} className="h-full origin-left" style={{ backgroundColor: scene.accent }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: (reducedMotion ? 1.8 : scene.durationMs) / 1000, ease: 'linear' }} />
+        <motion.div key={sceneIndex} className="h-full origin-left" style={{ backgroundColor: scene.accent }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: (reducedMotion ? 1.8 : scene.durationMs) / 1000, ease: 'linear' }} />
       </div>
     </div>
   );
