@@ -195,7 +195,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
         )}
       </AnimatePresence>
 
-      <motion.button type="button" onClick={skipAll} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 0.58, y: 0 }} whileHover={{ opacity: 1, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ delay: 1.4, duration: 0.6 }} className="absolute top-[calc(7dvh+12px)] right-[8%] z-30 px-5 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.10] border border-white/10 hover:border-white/15 text-[11px] tracking-[0.18em] uppercase text-stone-300/75 hover:text-stone-100 backdrop-blur-[16px] shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)] transition-all">
+      <motion.button data-testid="prologue-skip" type="button" aria-label="Пропустить пролог" onClick={skipAll} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 0.58, y: 0 }} whileHover={{ opacity: 1, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ delay: 1.4, duration: 0.6 }} className="absolute top-[calc(7dvh+12px)] right-[8%] z-30 px-5 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.10] border border-white/10 hover:border-white/15 text-[11px] tracking-[0.18em] uppercase text-stone-300/75 hover:text-stone-100 backdrop-blur-[16px] shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)] transition-all">
         <span className="flex items-center gap-2">Пропустить<span className="px-[6px] py-[2px] rounded bg-white/10 text-[9px] tracking-[0.1em] border border-white/10">Esc</span></span>
       </motion.button>
 
