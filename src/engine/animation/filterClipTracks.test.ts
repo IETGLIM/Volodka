@@ -57,6 +57,8 @@ describe('mixamoQuaterniusBoneMap', () => {
       'LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase',
     ]);
     expect(resolveDestinationBoneName('mixamorig:Neck', dest)).toBe('neck');
+    expect(resolveDestinationBoneName('mixamorig:LeftArm', dest)).toBe('LeftArm');
+    expect(resolveDestinationBoneName('mixamorig:Spine', dest)).toBe('Spine');
     expect(resolveDestinationBoneName('Root', dest)).toBe('Armature');
     expect(resolveDestinationBoneName('Abdomen', dest)).toBe('Spine');
     expect(resolveDestinationBoneName('Torso', dest)).toBe('Spine01');
