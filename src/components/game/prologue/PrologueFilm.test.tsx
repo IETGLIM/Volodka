@@ -14,7 +14,7 @@ describe('PrologueFilm', () => {
     vi.clearAllMocks();
   });
 
-  it('plays the complete three-minute twelve-shot story in editorial order', () => {
+  it('plays the complete three-minute thirteen-shot story in editorial order', () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
 
