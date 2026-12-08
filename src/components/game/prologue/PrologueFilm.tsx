@@ -329,17 +329,25 @@ function ReactionShot({ reducedMotion }: { reducedMotion: boolean }) {
   const currentHSpeedRef = useRef(0);
   const rotationRef = useRef(-2.47);
   const headRotationRef = useRef<[number, number, number]>([0, 0, 0]);
+  const torsoRotationRef = useRef<[number, number, number] | null>([0, 0, 0]);
   const reactionStartedAt = useRef<number | null>(null);
 
   useFrame(({ clock }) => {
     if (reactionStartedAt.current === null) reactionStartedAt.current = clock.elapsedTime;
     const t = clock.elapsedTime - reactionStartedAt.current;
-    // The film ends on the sleeping actor. The gameplay-owned intro_wakeup
-    // timeline performs the actual sit-up, preventing the same wake from
-    // being staged twice across the prologue → playable handoff.
+    // The actor stays asleep: only an involuntary breath and a tiny response
+    // to the signal are staged here. The gameplay-owned intro_wakeup timeline
+    // remains the sole owner of the actual sit-up after the film handoff.
     currentAnimRef.current = 'sleeping';
+    const breath = reducedMotion ? 0 : Math.sin((t / 3.6) * Math.PI * 2);
     const signalAfterglow = reducedMotion ? 0 : Math.min(1, Math.max(0, (t - 0.2) / 1.1));
-    headRotationRef.current = [0.008 * signalAfterglow, -0.025 * signalAfterglow, 0];
+    const settle = Math.exp(-Math.max(0, t - 2.2) * 0.42);
+    torsoRotationRef.current = [breath * 0.009 + signalAfterglow * settle * 0.003, 0, breath * 0.002];
+    headRotationRef.current = [
+      breath * 0.003 + signalAfterglow * settle * 0.006,
+      -signalAfterglow * settle * 0.018,
+      breath * 0.0015,
+    ];
     currentHSpeedRef.current = 0;
   });
 
@@ -359,6 +367,7 @@ function ReactionShot({ reducedMotion }: { reducedMotion: boolean }) {
           currentHSpeedRef={currentHSpeedRef}
           rotationRef={rotationRef}
           headRotationRef={headRotationRef}
+          torsoRotationRef={torsoRotationRef}
         />
       </group>
     </group>
