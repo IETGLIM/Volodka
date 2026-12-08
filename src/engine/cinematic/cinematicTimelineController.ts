@@ -43,6 +43,9 @@ export interface CinematicTimelineState {
   npcId?: string;
   skipMotion: boolean;
   prevCamera: { position: Vector3; lookAt: Vector3; fov: number };
+  /** Immutable camera origin for the currently active phase. */
+  phaseCameraStart: { position: Vector3; lookAt: Vector3; fov: number };
+  cameraPhaseIndex: number;
   handoffCaptured: boolean;
   lastOverlayPhaseId: string | null;
 }
@@ -307,6 +310,12 @@ export function createCinematicTimelineState(
       lookAt: new Vector3(0, 1, 0),
       fov: 54,
     },
+    phaseCameraStart: {
+      position: new Vector3(),
+      lookAt: new Vector3(0, 1, -1),
+      fov: 54,
+    },
+    cameraPhaseIndex: -1,
     handoffCaptured: false,
     lastOverlayPhaseId: null,
   };
@@ -318,6 +327,7 @@ export function startCinematicTimelineState(state: CinematicTimelineState): void
   state.isPlaying = true;
   state.isComplete = false;
   state.handoffCaptured = false;
+  state.cameraPhaseIndex = -1;
   state.lastOverlayPhaseId = null;
 }
 
@@ -379,13 +389,25 @@ export function updateCinematicTimelineState(
   state.phaseIndex = index;
   const phase = phases[index];
 
+  // Capture the camera origin once per phase. Using prevCamera here caused
+  // every frame to become the next frame's interpolation origin, producing
+  // exponential easing and camera movement that never reached its authored
+  // waypoint on time.
+  if (state.cameraPhaseIndex !== index) {
+    state.cameraPhaseIndex = index;
+    state.phaseCameraStart.position.copy(cameraOut.position);
+    cameraOut.getWorldDirection(_lookTarget);
+    state.phaseCameraStart.lookAt.copy(cameraOut.position).add(_lookTarget);
+    state.phaseCameraStart.fov = cameraOut.fov;
+  }
+
   const cameraFrame: CinematicTimelineCameraFrame = {
     position: cameraOut.position,
     lookAt: _lookTarget,
     fov: cameraOut.fov,
   };
 
-  const camSpec = resolvePhaseCamera(phase, state.anchor, state.prevCamera);
+  const camSpec = resolvePhaseCamera(phase, state.anchor, state.phaseCameraStart);
   const isHandoff = phase.camera.mode === 'handoff';
 
   if (isHandoff) {
