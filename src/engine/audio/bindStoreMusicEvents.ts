@@ -43,7 +43,7 @@ export function bindStoreMusicEvents(): void {
       const phase = readLiveGamePhaseFromEngine();
       if (phase === 'menu') {
         musicEngine.playMenuMusic();
-      } else if (isGameplayPhase(phase)) {
+      } else if (phase && isGameplayPhase(phase)) {
         musicEngine.resumeSceneMusic(sceneId);
       }
     }),
