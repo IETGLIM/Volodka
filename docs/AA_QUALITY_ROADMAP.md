@@ -1869,3 +1869,12 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - Reduced-motion mode suppresses the procedural breathing and signal response.
 - The film still ends with Volodka asleep. The gameplay-owned `intro_wakeup` timeline remains the only system that performs the sit-up.
 - Source-reviewed the prop path into `CesiumPlayerModel` and its pre-render pose composition. No browser visual review, skeletal inspection in a running scene, typecheck, build, or test execution was performed; the amplitude and framing still require visual tuning.
+
+
+## Prologue actor performance pass (2026-12-08)
+
+- Added a shared, low-priority sleeping-actor performance layer for the room portrait and reaction shots. It uses the existing `CesiumPlayerModel` head and torso cinematic channels rather than changing the authored sleeping clip or the gameplay wake-up timeline.
+- The actor now has restrained breath-synchronized upper-body motion and shot-specific micro-reactions toward the workstation; the movement settles before the final handoff. Reduced-motion mode suppresses the added acting offsets.
+- Updates are routed through `useFrameTick('misc')` and mutate preallocated tuple refs to avoid per-frame array allocation.
+- The final film pose remains asleep; `intro_wakeup` remains the only owner of the sit-up.
+- Source inspection only. No browser capture, animation/rig visual review, build, typecheck, or test execution was performed; CI was not run.
