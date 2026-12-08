@@ -1799,3 +1799,8 @@ No subsystem is marked complete because its component exists or because a commit
 - Source inspection confirms the prologue still has five authored 3D shots, its rain geometry remains updated in place, and the gameplay wake-up remains owned by the `intro_wakeup` timeline.
 - This is not a full-route runtime acceptance. Browser playback, skip/handoff, physical mobile devices, GPU/heap profiling, audio listening, build and test execution remain unverified in this environment.
 - CI was intentionally not run.
+
+### Regression audit follow-up
+
+- The authored prologue had moved from four legacy captions/shots to five current shots, but the focused unit test and the shared Playwright new-game helper still asserted the retired copy and four-shot sequence. Updated both to assert the current city → corridor → room → signal → reaction sequence and the current signal caption.
+- This closes a source-confirmed test/implementation drift. The unit and Playwright suites were not executed; the updates are source-reviewed only.
