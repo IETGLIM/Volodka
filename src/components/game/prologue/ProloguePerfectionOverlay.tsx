@@ -23,7 +23,7 @@ interface Props {
 
 export function ProloguePerfectionOverlay({ onComplete }: Props) {
   const reducedMotion = useEffectiveReducedMotion();
-  const { phase, progress, innerText, goNext, skipAll } = useProloguePerfection(onComplete);
+  const { phase, progress, preloadFailed, innerText, goNext, skipAll } = useProloguePerfection(onComplete);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -104,7 +104,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="absolute inset-0"
           >
-            <PrologueBootConsole onComplete={goNext} loadingProgress={progress} />
+            <PrologueBootConsole onComplete={goNext} loadingProgress={progress} preloadFailed={preloadFailed} />
           </motion.div>
         )}
 
