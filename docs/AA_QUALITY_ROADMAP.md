@@ -1817,3 +1817,11 @@ No subsystem is marked complete because its component exists or because a commit
 - Corrected boot-console stage labels to match the actual sequential work: story-node prefetch, physics runtime initialization, and first-reading presentation module import. Removed claims that WASM decoding, world-chunk streaming, volumetric lighting, and dust particles were being completed by those progress increments.
 - A preload exception now sets an explicit degraded-mode flag. The film may still proceed using available assets so the player is not stranded, but the boot console visibly reports the failure instead of presenting the fallback as a successful preload.
 - Source-verified the hook → overlay → boot-console state path and the three stage labels. Build, typecheck, unit tests, browser playback, and failure injection were not run.
+
+
+## Post-iteration hardening — suspend-aware cinematic timing (2026-12-08)
+
+- The prologue's per-shot timer previously began as soon as the React parent rendered, even while the 3D scene subtree was suspended waiting for models/textures. A slow asset could therefore consume most or all of a shot duration behind a blank Canvas fallback and then appear only as the film was cutting away.
+- Added a scene-ready signal from the mounted FilmWorld subtree. Because that subtree is inside the Canvas Suspense boundary, its effect runs only after the scene has resolved and mounted. Shot duration and reduced-motion advancement now begin only after the matching scene index reports ready.
+- Readiness is keyed by scene index so a late completion from an earlier scene cannot start the next shot's timer.
+- Source-reviewed the state flow and effect dependencies. Runtime asset-delay simulation, browser playback, build, and tests were not run; the current Suspense fallback remains visually empty while a scene is loading, but the authored shot will no longer silently expire during that wait.
