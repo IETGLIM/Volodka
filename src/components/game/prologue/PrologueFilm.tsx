@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { PerspectiveCamera } from '@react-three/drei';
 import { MathUtils, Vector3, type BufferGeometry, type PointLight } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -135,7 +136,9 @@ function RainStreaks() {
     return values;
   }, []);
 
-  useFrame((_, delta) => {
+  // Rain is decorative work: route it through the shared frame budget so it
+  // yields under load instead of competing with player, camera and physics.
+  useFrameTick('misc', ({ delta }) => {
     const attribute = geometryRef.current?.getAttribute('position');
     if (!attribute) return;
     const values = attribute.array as Float32Array;
