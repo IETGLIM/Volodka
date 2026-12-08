@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { PerspectiveCamera } from '@react-three/drei';
-import { MathUtils, Vector3, type BufferGeometry, type PointLight } from 'three';
+import { MathUtils, Mesh, Vector3, type BufferGeometry, type PointLight } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { ambientEngine } from '@/engine/audio/AmbientEngine';
@@ -301,6 +301,45 @@ function ReactionShot({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
+function AssetLoadingScene() {
+  const ringRef = useRef<Mesh>(null);
+
+  // A lightweight in-engine 3D hold frame while the authored location assets
+  // resolve. It is deliberately independent of the suspended scene subtree.
+  useFrame((_, delta) => {
+    if (ringRef.current) ringRef.current.rotation.z += delta * 0.48;
+  });
+
+  return (
+    <group>
+      <color attach="background" args={['#080d13']} />
+      <fog attach="fog" args={['#080d13', 8, 18]} />
+      <ambientLight intensity={0.28} color="#8ba8ba" />
+      <pointLight position={[0, 1.8, 2.5]} intensity={1.6} distance={8} color="#72d9c2" />
+      <mesh ref={ringRef} rotation={[0.72, 0.18, 0]}>
+        <torusGeometry args={[0.82, 0.012, 8, 96]} />
+        <meshBasicMaterial color="#82c7c7" transparent opacity={0.72} />
+      </mesh>
+      <mesh rotation={[0.72, 0.18, Math.PI / 3]}>
+        <torusGeometry args={[0.66, 0.006, 6, 72]} />
+        <meshBasicMaterial color="#d2b58b" transparent opacity={0.34} />
+      </mesh>
+      <mesh>
+        <icosahedronGeometry args={[0.12, 1]} />
+        <meshStandardMaterial color="#b4d7d4" emissive="#376c70" emissiveIntensity={0.8} roughness={0.32} metalness={0.28} />
+      </mesh>
+      <mesh position={[1.05, 0.2, 0]}>
+        <sphereGeometry args={[0.035, 12, 12]} />
+        <meshBasicMaterial color="#d2b58b" />
+      </mesh>
+      <mesh position={[-0.86, -0.48, 0.12]}>
+        <sphereGeometry args={[0.025, 12, 12]} />
+        <meshBasicMaterial color="#72d9c2" />
+      </mesh>
+    </group>
+  );
+}
+
 function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; reducedMotion: boolean; onReady: (index: number) => void }) {
   // This effect runs only after the Suspense subtree has actually mounted.
   // The parent uses it as the start signal for the authored shot clock.
@@ -391,7 +430,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         camera={{ position: [0, 2, 8], fov: 42, near: 0.1, far: 100 }}
       >
-        <Suspense fallback={null}>
+        <Suspense fallback={<AssetLoadingScene />}>
           <FilmWorld sceneIndex={sceneIndex} reducedMotion={reducedMotion} onReady={handleSceneReady} />
         </Suspense>
       </Canvas>
