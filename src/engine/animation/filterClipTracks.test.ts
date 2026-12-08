@@ -67,6 +67,9 @@ describe('mixamoQuaterniusBoneMap', () => {
     expect(resolveDestinationBoneName('LowerLeg.L', dest)).toBe('LeftLeg');
     expect(resolveDestinationBoneName('Foot.R', dest)).toBe('RightFoot');
     expect(resolveDestinationBoneName('PT.L', dest)).toBe('LeftToeBase');
+    expect(resolveDestinationBoneName('hand.l', dest)).toBe('LeftHand');
+    expect(resolveDestinationBoneName('handslot.r', dest)).toBe('RightHand');
+    expect(resolveDestinationBoneName('Rig_Medium', dest)).toBe('Armature');
   });
 
   it('resolves Mixamo aliases onto undotted modular _rigs bones', () => {
