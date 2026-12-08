@@ -1921,3 +1921,11 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - Important pipeline correction: the repository's `optimize-models.mjs` explicitly reserves Meshopt for skinned rigs and warns against Draco for those assets. Although the generic catalog processor currently creates Draco variants for hero LODs, the dedicated replacement importer intentionally follows the rig-specific Meshopt guidance. KTX2 is not forced onto this source; it remains optional and should be evaluated against the actual textures and target devices.
 - The old player manifest and asset were deliberately left active. The binary source has not yet been added to the repository, and switching the manifest or deleting the old model before the generated replacement files are committed would break deployed builds.
 - Source/GLB structure inspected; import script and package command committed. The gltf-transform processing command itself has not been run in a project checkout, and no build, animation retarget test, browser review, mobile performance test, or CI run has been performed.
+
+
+## Uploaded Volodka rig located in repository (2026-12-08)
+
+- Found the exact original filename at both repository root (`man-base-character-rigged.glb`) and `assets-source/ai3dgen/npcs/man-base-character-rigged.glb`.
+- GitHub reports the same blob SHA for both paths (`84edfbd8923f1194ca312ba301f5ddec50fa501c`), so these are byte-identical copies, not two different model versions.
+- Updated the dedicated importer default to consume the existing `assets-source/ai3dgen/npcs/man-base-character-rigged.glb` directly; no rename or extra source copy is required.
+- The model is now present in the repository. The generated optimized LOD files have not yet been produced; manifest migration and removal of the previous model remain gated on successful local processing and animation validation.
