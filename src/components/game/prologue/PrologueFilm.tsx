@@ -2,7 +2,7 @@ import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState,
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { PerspectiveCamera } from '@react-three/drei';
-import { ACESFilmicToneMapping, MathUtils, SRGBColorSpace, Vector3, type BufferGeometry, type Mesh, type PointLight } from 'three';
+import { ACESFilmicToneMapping, CanvasTexture, MathUtils, MeshBasicMaterial, SRGBColorSpace, Vector3, type BufferGeometry, type Mesh, type PointLight } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { ambientEngine } from '@/engine/audio/AmbientEngine';
@@ -378,7 +378,72 @@ function RoomShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMo
   );
 }
 
-function SignalShot({ reducedMotion }: { reducedMotion: boolean }) {
+/**
+ * A diegetic message rendered on the center terminal during the film inserts.
+ * The translucent glass keeps the original terminal texture visible beneath it.
+ */
+function TerminalAnomaly({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
+  const sweepRef = useRef<Mesh>(null);
+  const materialRef = useRef<MeshBasicMaterial>(null);
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 288;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = 'rgba(1, 10, 14, 0.78)';
+    ctx.fillRect(0, 0, 512, 288);
+    ctx.strokeStyle = 'rgba(105, 235, 214, 0.72)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(8, 8, 496, 272);
+    ctx.fillStyle = '#7cebd8';
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText('VOL // INCOMING', 28, 42);
+    ctx.fillStyle = 'rgba(124, 235, 216, 0.58)';
+    ctx.font = '14px monospace';
+    ctx.fillText('SOURCE: UNRESOLVED', 28, 76);
+    ctx.fillText('ROUTE: NONE', 28, 101);
+    ctx.fillText('TIME: 06:47:13', 28, 126);
+    ctx.fillStyle = '#d7fff7';
+    ctx.font = 'bold 28px monospace';
+    ctx.fillText(sceneIndex >= 11 ? 'НЕ ОТВЕЧАЙ' : sceneIndex === 7 ? 'ТЫ УЖЕ ЗДЕСЬ' : 'КТО-ТО В СЕТИ', 28, 190);
+    ctx.fillStyle = 'rgba(105, 235, 214, 0.8)';
+    ctx.font = '13px monospace';
+    ctx.fillText('> ' + (sceneIndex >= 11 ? 'WAITING FOR RESPONSE_' : 'PACKET RECEIVED_'), 28, 238);
+    const tex = new CanvasTexture(canvas);
+    tex.colorSpace = SRGBColorSpace;
+    return tex;
+  }, [sceneIndex]);
+
+  useEffect(() => () => texture.dispose(), [texture]);
+
+  useFrameTick('misc', ({ state }) => {
+    const elapsed = state.clock.elapsedTime;
+    if (materialRef.current) {
+      const flicker = reducedMotion ? 1 : 0.88 + 0.12 * Math.sin(elapsed * 17.5);
+      materialRef.current.opacity = flicker;
+    }
+    if (sweepRef.current) {
+      const phase = reducedMotion ? 0.5 : (elapsed * 0.22) % 1;
+      sweepRef.current.position.y = 1.08 + (0.115 - phase * 0.23);
+      sweepRef.current.visible = !reducedMotion;
+    }
+  });
+
+  return (
+    <group>
+      <mesh position={[0, 1.08, -2.525]} renderOrder={12}>
+        <planeGeometry args={[0.46, 0.26]} />
+        <meshBasicMaterial ref={materialRef} map={texture} transparent opacity={0.92} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh ref={sweepRef} position={[0, 1.08, -2.518]} renderOrder={13}>
+        <planeGeometry args={[0.445, 0.0025]} />
+        <meshBasicMaterial color="#9dfff0" transparent opacity={0.68} depthWrite={false} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function SignalShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
   const signalLightRef = useRef<PointLight>(null);
   const signalStartedAt = useRef<number | null>(null);
 
@@ -404,6 +469,7 @@ function SignalShot({ reducedMotion }: { reducedMotion: boolean }) {
       <fog attach="fog" args={['#17120f', 8, 24]} />
       {/* Same room, same terminal texture and alert pulse as the wide shot. */}
       <VolodkaRoomVisual />
+      <TerminalAnomaly sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
       <ambientLight intensity={0.24} color="#9ab2b8" />
       <pointLight position={[-2.35, 2.05, 2.65]} intensity={0.46} distance={6.5} color="#7899c5" />
       <pointLight ref={signalLightRef} position={[0.2, 1.9, -1.2]} intensity={0.22} distance={4.5} color="#69c9b8" />
@@ -533,7 +599,7 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
       {SCENES[sceneIndex].id === 'city' && <CityShot />}
       {SCENES[sceneIndex].id === 'corridor' && <CorridorShot />}
       {SCENES[sceneIndex].id === 'room' && <RoomShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
-      {SCENES[sceneIndex].id === 'signal' && <SignalShot reducedMotion={reducedMotion} />}
+      {SCENES[sceneIndex].id === 'signal' && <SignalShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
       {SCENES[sceneIndex].id === 'dream' && <SleepDreamVisual />}
       {SCENES[sceneIndex].id === 'reaction' && <ReactionShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
     </>
