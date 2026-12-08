@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_SOURCE = path.join(ROOT, 'assets-source/ai3dgen/npcs/volodka_custom.glb');
+const DEFAULT_SOURCE = path.join(ROOT, 'assets-source/ai3dgen/npcs/man-base-character-rigged.glb');
 const SOURCE_DIR = path.join(ROOT, 'assets-source/ai3dgen/npcs');
 const OUT_DIR = path.join(ROOT, 'public/models/characters/volodka');
 const OUT = path.join(OUT_DIR, 'volodka');
@@ -71,14 +71,14 @@ const sourceArg = argValue('--source');
 const source = path.resolve(sourceArg ?? DEFAULT_SOURCE);
 if (!existsSync(source)) {
   console.error('Missing input GLB:', source);
-  console.error('Place the approved model at assets-source/ai3dgen/npcs/volodka_custom.glb or pass --source <file>.');
+  console.error('The approved file is expected at assets-source/ai3dgen/npcs/man-base-character-rigged.glb; alternatively pass --source <file>.');
   process.exit(1);
 }
 
 validateRig(source);
 mkdirSync(SOURCE_DIR, { recursive: true });
 mkdirSync(OUT_DIR, { recursive: true });
-const stagedSource = path.join(SOURCE_DIR, 'volodka_custom.glb');
+const stagedSource = path.join(SOURCE_DIR, 'man-base-character-rigged.glb');
 if (path.resolve(source) !== path.resolve(stagedSource)) copyFileSync(source, stagedSource);
 
 const lod0 = `${OUT}_lod0.glb`;
