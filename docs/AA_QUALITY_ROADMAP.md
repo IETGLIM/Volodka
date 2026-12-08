@@ -1831,3 +1831,9 @@ No subsystem is marked complete because its component exists or because a commit
 - Replaced the prologue Canvas Suspense `null` fallback with a small procedural 3D hold scene: restrained orbital rings, a central geometric light object, and low-cost lighting. It requires no GLB or texture assets, so it can render while the authored location is suspended.
 - This is only a loading bridge, not a replacement for any of the five authored film shots and not a return to a 2D slideshow. The existing scene-ready gate still starts each shot's duration only after the actual location subtree mounts.
 - Source-reviewed the fallback placement and its dependency-free geometry. Browser rendering, WebGL compatibility, transition appearance, build and tests remain unverified; CI was not run.
+
+## Post-iteration hardening — cinematic scene asset failure containment (2026-12-08)
+
+- Added a scene-scoped React error boundary inside the prologue Canvas, outside the scene's Suspense boundary. A rejected GLB/texture/render subtree now falls back to the same lightweight in-Canvas 3D hold scene instead of blanking or crashing the entire prologue.
+- The failed shot reports a concise degraded-assets notice, signals readiness from the fallback scene, and allows the authored sequence to continue. The boundary is keyed by scene index so one failed shot does not poison subsequent scenes.
+- This is graceful degradation, not asset repair: missing location geometry is not reconstructed. Source-reviewed boundary placement, fallback renderer compatibility, and readiness handoff; no injected asset failure, browser playback, build, or tests were run. CI was not run.
