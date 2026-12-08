@@ -262,6 +262,64 @@ class AudioEngine {
     });
   }
 
+  /**
+   * Layered diegetic signal used by the opening film. Each recurrence gains
+   * weight and descends in pitch; nodes share the normal SFX bus, scene reverb,
+   * user volume and AudioContext lifecycle.
+   */
+  playCinematicSignal(stage: 'first' | 'repeat' | 'final'): void {
+    if (this.disposed) return;
+    whenAudioReady(() => this._playCinematicSignalInternal(stage));
+  }
+
+  private _playCinematicSignalInternal(stage: 'first' | 'repeat' | 'final'): void {
+    this.initContext();
+    this.resume();
+    const ctx = this.ctx;
+    if (!ctx || !this.masterGain) return;
+
+    const profiles = {
+      first: { duration: 0.82, peak: 0.075, voices: [[196, 174, 'sine', 1], [392, 349, 'triangle', 0.2]] as const, cutoff: 1500 },
+      repeat: { duration: 1.18, peak: 0.09, voices: [[174, 130.81, 'sawtooth', 0.55], [261.63, 196, 'sine', 0.8], [523.25, 392, 'triangle', 0.16]] as const, cutoff: 1150 },
+      final: { duration: 1.85, peak: 0.105, voices: [[130.81, 98, 'sawtooth', 0.48], [196, 146.83, 'sine', 0.9], [49, 36.71, 'triangle', 0.42], [392, 293.66, 'sine', 0.12]] as const, cutoff: 900 },
+    } as const;
+    const profile = profiles[stage];
+    const now = ctx.currentTime;
+    const filter = ctx.createBiquadFilter();
+    const envelope = ctx.createGain();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(profile.cutoff, now);
+    filter.Q.value = 0.8;
+    envelope.gain.setValueAtTime(0.0001, now);
+    envelope.gain.linearRampToValueAtTime(profile.peak, now + 0.075);
+    envelope.gain.exponentialRampToValueAtTime(0.001, now + profile.duration);
+    filter.connect(envelope);
+    this.connectSpatialOneShot(envelope);
+
+    const oscillators: OscillatorNode[] = [];
+    for (const [startHz, endHz, type, level] of profile.voices) {
+      const oscillator = ctx.createOscillator();
+      const voiceGain = ctx.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(startHz, now);
+      oscillator.frequency.exponentialRampToValueAtTime(endHz, now + profile.duration * 0.88);
+      voiceGain.gain.value = level;
+      oscillator.connect(voiceGain);
+      voiceGain.connect(filter);
+      oscillator.start(now);
+      safeStop(oscillator, now + profile.duration + 0.025);
+      oscillators.push(oscillator);
+    }
+
+    let ended = 0;
+    const cleanup = () => {
+      ended += 1;
+      if (ended !== oscillators.length) return;
+      this.disconnectOneShot(...oscillators, filter, envelope);
+    };
+    for (const oscillator of oscillators) oscillator.onended = cleanup;
+  }
+
   private _playSfxInternal(type: string): void {
     this.initContext();
     this.resume();
