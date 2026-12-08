@@ -8,7 +8,7 @@ import { musicEngine } from '@/engine/MusicEngine';
 import { applyAudioSettings } from './AudioSettings';
 import { registerHmrDispose } from '@/shared/dev/hmrDispose';
 import { isGameplayPhase } from '@/shared/gamePhase';
-import { readLocomotionGateSnapshotFromEngine } from '@/shared/gameBridge/storeLifecycleHost';
+import { readLiveGamePhaseFromEngine } from '@/shared/gameBridge/storeLifecycleHost';
 
 let bound = false;
 let unsubs: Array<() => void> = [];
@@ -40,7 +40,7 @@ export function bindStoreMusicEvents(): void {
       // next phase transition left the menu/game silent after toggling music on.
       // Read the phase through the shared store→engine bridge. This keeps the
       // engine independent from store slices and remains safe during HMR/tests.
-      const phase = readLocomotionGateSnapshotFromEngine()?.phase;
+      const phase = readLiveGamePhaseFromEngine();
       if (phase === 'menu') {
         musicEngine.playMenuMusic();
       } else if (isGameplayPhase(phase)) {
