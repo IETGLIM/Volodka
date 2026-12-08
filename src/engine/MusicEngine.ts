@@ -1105,11 +1105,12 @@ class MusicEngine {
 
   /** Lazily get the shared AudioContext (P1-3.5 FIX) */
   private initContext(): void {
-    // Drop stale references to a closed context (can happen after HMR dispose
-    // of SharedAudioContext, or if the browser closed the context under memory
-    // pressure). Without this, this.ctx stays non-null but ctx.currentTime /
-    // createGain() throw InvalidStateError → silent music with no error surfaced.
-    if (this.ctx && this.ctx.state === 'closed') {
+    // The shared audio owner may replace its context without the old instance
+    // reporting "closed" (for example after an autoplay/HMR recovery). Always
+    // compare identities before reusing this engine's graph; otherwise new
+    // scene requests can keep scheduling into an orphaned, still-running ctx.
+    const sharedContext = getSharedAudioContext();
+    if (this.ctx && (this.ctx.state === 'closed' || (sharedContext && this.ctx !== sharedContext))) {
       // The old graph cannot be resumed. Invalidate pending transitions and
       // release every node before attaching the engine to a fresh shared ctx.
       this.musicRequestGeneration++;
@@ -1133,7 +1134,7 @@ class MusicEngine {
       }
     }
     if (this.ctx) return;
-    this.ctx = getSharedAudioContext();
+    this.ctx = sharedContext;
     if (this.ctx) {
       this.masterGainNode = this.ctx.createGain();
       this.masterGainNode.gain.value = 0; // Start silent, fade in
