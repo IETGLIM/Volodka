@@ -1841,11 +1841,11 @@ No subsystem is marked complete because its component exists or because a commit
 
 ## Prologue re-edit — three-minute cinematic structure (2026-12-08)
 
-- Replaced the former 22.6-second five-shot assembly with a 180-second, twelve-shot 3D edit. The sequence now has a deliberate visual progression: rain-soaked city establish → one lit window → corridor geography → apartment door 14 → bedroom reveal → sleeping protagonist → first workstation anomaly → repeated signal → room-wide light change → protagonist reaction → persistent third signal → handoff into the playable wake-up.
-- Added a distinct authored camera path and focal progression for every shot. Repeated shots in the same authored location keep their scene component mounted across the cut, avoiding needless teardown/reload; the error boundary is keyed by scene identity rather than every camera cut.
+- Replaced the former 22.6-second five-shot assembly with a 180-second, thirteen-shot 3D edit. The sequence now has a deliberate visual progression: rain-soaked city establish → one lit window → corridor geography → apartment door 14 → bedroom reveal → sleeping protagonist → first workstation anomaly → repeated signal → brief vision of the existing authored dreamscape → snap back to the bedroom → protagonist reaction → persistent third signal → handoff into the playable wake-up.
+- Added a distinct authored camera path and focal progression for every shot, including a wide glide through the existing procedural SleepDreamVisual landscape. Repeated shots in the same authored location keep their scene component mounted across the cut, avoiding needless teardown/reload; the error boundary is keyed by scene identity rather than every camera cut.
 - Added location-aware editorial transitions: match cuts within the same physical location use a restrained exposure dip; changes of location use a full dip. Ambient sound ownership now follows the physical location rather than the narrative insert label.
 - Expanded the workstation signal from a single two-pulse cue into a recurring light motif across the two-part signal passage. The story deliberately withholds an explanation; the player enters the game with a concrete unanswered question.
-- Added a duration invariant (PROLOGUE_FILM_DURATION_MS equals 180000) and updated the focused unit test to assert all twelve story beats in order, the repeated notification cue, and completion after the final beat.
+- Added a duration invariant (PROLOGUE_FILM_DURATION_MS equals 180000) and updated the focused unit test to assert all thirteen story beats in order, the repeated notification cue, and completion after the final beat.
 - Preserved the matrix screen and existing menu identity; this edit does not replace the menu screen or use a 2D slideshow. The last film frame remains Volodka asleep so the gameplay-owned intro_wakeup timeline performs the actual wake-up exactly once.
 
 ### Acceptance boundary
