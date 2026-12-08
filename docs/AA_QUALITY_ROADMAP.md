@@ -1851,3 +1851,13 @@ No subsystem is marked complete because its component exists or because a commit
 ### Acceptance boundary
 
 This is a substantial screenplay/edit/camera-structure upgrade in source, not a claim that the result already looks like a blockbuster. The 3D assets and their current fidelity have not been replaced by new cinematic-grade assets; camera coordinates, actor framing, lighting, animation, color grade, and the actual matrix/monitor image still require a running visual review and iteration. The 180-second invariant and twelve-beat test have been authored but not executed. Build, typecheck, browser playback, device performance, and audio audition have not been run. CI was not run.
+
+
+## Prologue visual pipeline hardening (2026-12-08)
+
+- Fixed a JSX closure defect in the final reaction-shot branch discovered during source review; without this correction the film component would not parse.
+- Configured the prologue renderer with ACES filmic tone mapping, explicit exposure, and sRGB output to give authored lights and emissive materials a consistent display transform.
+- Added restrained cinematic letterbox bars and a cool-to-warm soft-light grade while preserving the existing vignette and legible caption safe area.
+- Keyed captions and the progress wipe by shot index, not scene label. Consecutive shots that share a location/type now restart their own caption entrance and progress timing rather than appearing frozen.
+- Re-triggered the notification cue for each signal beat, including consecutive signal shots with the same scene label. The unit test now asserts all three signal cues across the film.
+- These are renderer/composition/source-level changes. No browser image review, GPU comparison, typecheck, build, or test execution has been performed; CI remains untouched.
