@@ -14,23 +14,27 @@ describe('PrologueFilm', () => {
     vi.clearAllMocks();
   });
 
-  it('plays the four authored shots in order and completes after the terminal signal', () => {
+  it('plays the five authored 3D shots in order and completes after the final reaction', () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
 
     render(<PrologueFilm onComplete={onComplete} reducedMotion />);
 
-    expect(screen.getByText(/Дождь смывает с улиц вчерашний день/)).toBeInTheDocument();
+    expect(screen.getByText(/В одном окне всё ещё горит свет/)).toBeInTheDocument();
 
     act(() => vi.advanceTimersByTime(1800));
-    expect(screen.getByText(/Володька уснул за компьютером/)).toBeInTheDocument();
+    expect(screen.getByText(/За дверью №14 — тишина/)).toBeInTheDocument();
 
     act(() => vi.advanceTimersByTime(1800));
-    expect(screen.getByText(/За дверью просыпается дом/)).toBeInTheDocument();
+    expect(screen.getByText(/Володька уснул прямо за работой/)).toBeInTheDocument();
 
     act(() => vi.advanceTimersByTime(1800));
-    expect(screen.getByText(/Терминал подаёт короткий сигнал/)).toBeInTheDocument();
+    expect(screen.getByText(/На одном из экранов вспыхивает новое уведомление/)).toBeInTheDocument();
     expect(audioEngine.playSfx).toHaveBeenCalledWith('notify');
+    expect(onComplete).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(1800));
+    expect(screen.getByText(/Свет экрана касается его лица/)).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
 
     act(() => vi.advanceTimersByTime(1800));
