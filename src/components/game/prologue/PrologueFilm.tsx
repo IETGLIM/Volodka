@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { PerspectiveCamera } from '@react-three/drei';
@@ -340,6 +340,44 @@ function AssetLoadingScene() {
   );
 }
 
+function FilmFailureScene({ sceneIndex, onReady }: { sceneIndex: number; onReady: (index: number) => void }) {
+  useEffect(() => {
+    onReady(sceneIndex);
+  }, [sceneIndex, onReady]);
+
+  return <AssetLoadingScene />;
+}
+
+interface FilmSceneErrorBoundaryProps {
+  children: ReactNode;
+  fallback: ReactNode;
+  onError: (error: Error) => void;
+}
+
+interface FilmSceneErrorBoundaryState {
+  hasError: boolean;
+}
+
+/** Keep a failed location asset from taking down the entire cinematic Canvas. */
+class FilmSceneErrorBoundary extends Component<FilmSceneErrorBoundaryProps, FilmSceneErrorBoundaryState> {
+  constructor(props: FilmSceneErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): FilmSceneErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error): void {
+    this.props.onError(error);
+  }
+
+  render(): ReactNode {
+    return this.state.hasError ? this.props.fallback : this.props.children;
+  }
+}
+
 function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; reducedMotion: boolean; onReady: (index: number) => void }) {
   // This effect runs only after the Suspense subtree has actually mounted.
   // The parent uses it as the start signal for the authored shot clock.
@@ -362,10 +400,10 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
 
 export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => void; reducedMotion: boolean }) {
   const [sceneIndex, setSceneIndex] = useState(0);
-  const [readySceneIndex, setReadySceneIndex] = useState(-1);
+  const [readySceneIndex, setReadySceneIndex] = useState(-1);\n  const [failedSceneIndex, setFailedSceneIndex] = useState(-1);
   const [cutPhase, setCutPhase] = useState<'clear' | 'closing' | 'opening'>('clear');
   const scene = SCENES[sceneIndex];
-  const handleSceneReady = useCallback((index: number) => setReadySceneIndex(index), []);
+  const handleSceneReady = useCallback((index: number) => setReadySceneIndex(index), []);\n  const handleSceneError = useCallback((index: number, error: Error) => {\n    console.error(`[PrologueFilm] Scene ${index} failed to load; continuing with 3D fallback.`, error);\n    setFailedSceneIndex(index);\n  }, []);
 
   // The film temporarily owns its sound bed: menu music is ducked under
   // location ambience, then both are released cleanly on completion or skip.
@@ -430,9 +468,15 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         camera={{ position: [0, 2, 8], fov: 42, near: 0.1, far: 100 }}
       >
-        <Suspense fallback={<AssetLoadingScene />}>
-          <FilmWorld sceneIndex={sceneIndex} reducedMotion={reducedMotion} onReady={handleSceneReady} />
-        </Suspense>
+        <FilmSceneErrorBoundary
+          key={sceneIndex}
+          onError={(error) => handleSceneError(sceneIndex, error)}
+          fallback={<FilmFailureScene sceneIndex={sceneIndex} onReady={handleSceneReady} />}
+        >
+          <Suspense fallback={<AssetLoadingScene />}>
+            <FilmWorld sceneIndex={sceneIndex} reducedMotion={reducedMotion} onReady={handleSceneReady} />
+          </Suspense>
+        </FilmSceneErrorBoundary>
       </Canvas>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/35" />
       <motion.div
@@ -447,6 +491,11 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         <motion.div key={scene.id} role="status" aria-live="polite" aria-atomic="true" className="absolute left-[8%] right-[8%] bottom-[max(15%,calc(env(safe-area-inset-bottom)+5.5rem))] z-10" initial={{ opacity: 0, y: 18, filter: 'blur(7px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }} transition={{ duration: reducedMotion ? 0.15 : 0.85 }}>
           <p className="mb-3 font-mono text-[9px] sm:text-[10px] tracking-[0.32em] uppercase" style={{ color: scene.accent }}>{scene.time}<span className="mx-2 opacity-40">/</span>{scene.place}</p>
           <p className="max-w-3xl font-serif text-base sm:text-xl md:text-3xl leading-[1.3] text-white/90 [text-shadow:0_2px_24px_rgba(0,0,0,0.9)]">{scene.line}</p>
+          {failedSceneIndex === sceneIndex && (
+            <p className="mt-3 font-mono text-[9px] tracking-[0.18em] text-amber-200/75" role="status">
+              ЧАСТЬ 3D-РЕСУРСОВ НЕДОСТУПНА · ПРОЛОГ ПРОДОЛЖАЕТСЯ
+            </p>
+          )}
         </motion.div>
       </AnimatePresence>
       <div className="absolute top-[calc(env(safe-area-inset-top)+12%)] left-[8%] font-mono text-[8px] tracking-[0.3em] text-white/35">VOLODKA <span className="text-white/15">/</span> ACT I</div>
