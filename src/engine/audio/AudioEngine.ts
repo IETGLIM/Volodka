@@ -297,6 +297,7 @@ class AudioEngine {
     this.connectSpatialOneShot(envelope);
 
     const oscillators: OscillatorNode[] = [];
+    const voiceGains: GainNode[] = [];
     for (const [startHz, endHz, type, level] of profile.voices) {
       const oscillator = ctx.createOscillator();
       const voiceGain = ctx.createGain();
@@ -306,6 +307,7 @@ class AudioEngine {
       voiceGain.gain.value = level;
       oscillator.connect(voiceGain);
       voiceGain.connect(filter);
+      voiceGains.push(voiceGain);
       oscillator.start(now);
       safeStop(oscillator, now + profile.duration + 0.025);
       oscillators.push(oscillator);
@@ -315,7 +317,7 @@ class AudioEngine {
     const cleanup = () => {
       ended += 1;
       if (ended !== oscillators.length) return;
-      this.disconnectOneShot(...oscillators, filter, envelope);
+      this.disconnectOneShot(...oscillators, ...voiceGains, filter, envelope);
     };
     for (const oscillator of oscillators) oscillator.onended = cleanup;
   }
