@@ -14,7 +14,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  renameSync,
+  copyFileSync,
   statSync,
   unlinkSync,
 } from 'node:fs';
@@ -162,7 +162,8 @@ try {
 
   // Promote only after every variant passes structural and animation checks.
   for (const entry of outputs) {
-    renameSync(entry.stage, entry.final);
+    copyFileSync(entry.stage, entry.final);
+    unlinkSync(entry.stage);
     console.log(`✓ ${path.relative(ROOT, entry.final)} — ${(statSync(entry.final).size / 1024 / 1024).toFixed(2)} MB`);
   }
   console.log('\\nImport complete. LOD1/LOD2 currently reduce texture resolution, not triangle count.');
