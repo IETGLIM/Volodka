@@ -18,13 +18,14 @@ import { PROLOGUE_PERFECTION } from './prologuePerfectionConstants';
 
 interface Props {
   onComplete: () => void;
-  loadingProgress: number; // 0-1, из preload hook
+  loadingProgress: number; // completed preload stages, 0-1
+  preloadFailed: boolean;
 }
 
 /** Шаг тика reveal-цикла. 40мс ≈ 25fps — глазу читается как быстрый поток. */
 const REVEAL_TICK_MS = 40;
 
-export function PrologueBootConsole({ onComplete, loadingProgress }: Props) {
+export function PrologueBootConsole({ onComplete, loadingProgress, preloadFailed }: Props) {
   const reducedMotion = useEffectiveReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -185,12 +186,21 @@ export function PrologueBootConsole({ onComplete, loadingProgress }: Props) {
             <span>{Math.round(loadingProgress * 100)}%</span>
           </div>
           <div className="text-[10px] text-stone-600/50 tracking-[0.16em]">
-            {loadingProgress < 0.3
-              ? 'DECODING WASM... STREAMING COMPILE (external /rapier/ + immutable)'
-              : loadingProgress < 0.7
-                ? 'WORLD CHUNKS + STORY NODES PREFETCH (start, explore_mode)'
-                : 'VOLUMETRIC LIGHT + DUST PARTICLES READY'}
+            {preloadFailed
+              ? 'PRELOAD DEGRADED · CONTINUING WITH AVAILABLE ASSETS'
+              : loadingProgress < 0.35
+                ? 'PREFETCHING AUTHORED STORY NODES'
+                : loadingProgress < 0.75
+                  ? 'INITIALIZING PHYSICS RUNTIME'
+                  : loadingProgress < 1
+                    ? 'LOADING FIRST-READING PRESENTATION MODULE'
+                    : 'PRELOAD TASKS COMPLETE'}
           </div>
+          {preloadFailed && (
+            <div role="status" className="text-[10px] tracking-[0.12em] text-amber-300/75">
+              Some preload work failed. The film will continue using available assets.
+            </div>
+          )}
           {deviceInfo && (
             <div className="text-[9px] text-stone-700/40 tracking-[0.14em] font-mono flex flex-wrap gap-x-3 gap-y-1">
               <span>GPU: {deviceInfo.gpu}</span>
