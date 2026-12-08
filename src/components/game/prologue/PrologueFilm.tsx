@@ -662,9 +662,9 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   }, [scene.id, sceneIndex]);
 
   useEffect(() => {
-    // Do not consume a shot's runtime while its 3D assets are still suspended.
-    if (readySceneIndex !== sceneIndex) return;
-
+    // Reduced-motion playback is a text-first editorial mode. It must not
+    // wait for WebGL/Suspense readiness: a device with unavailable graphics
+    // should still be able to watch and finish the complete story.
     if (reducedMotion) {
       const timer = setTimeout(() => {
         if (sceneIndex >= SCENES.length - 1) onComplete();
@@ -672,6 +672,9 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
       }, 1800);
       return () => clearTimeout(timer);
     }
+
+    // Full cinematic timing begins only when the authored 3D shot is mounted.
+    if (readySceneIndex !== sceneIndex) return;
 
     const closeTimer = setTimeout(() => setCutPhase('closing'), scene.durationMs - 260);
     const advanceTimer = setTimeout(() => {
