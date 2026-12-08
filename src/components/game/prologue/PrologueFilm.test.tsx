@@ -30,7 +30,8 @@ describe('PrologueFilm', () => {
       /Он не слышит ни дождя, ни города/,
       /появляется строка, которой здесь не было/,
       /Строка исчезает/,
-      /Холодный свет медленно меняет/,
+      /На одно мгновение мир за экраном оказывается больше/,
+      /Экран снова обычный/,
       /Володька чувствует что-то даже сквозь сон/,
       /На этот раз сигнал не исчезает/,
       /Утро уже началось/,
@@ -41,7 +42,7 @@ describe('PrologueFilm', () => {
       act(() => vi.advanceTimersByTime(1800));
       expect(screen.getByText(beats[index])).toBeInTheDocument();
       if (index === 6) expect(audioEngine.playSfx).toHaveBeenCalledWith('notify');
-      if (index === 10) expect(audioEngine.playSfx).toHaveBeenCalledTimes(2);
+      if (index === 11) expect(audioEngine.playSfx).toHaveBeenCalledTimes(2);
       expect(onComplete).not.toHaveBeenCalled();
     }
 
