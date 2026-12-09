@@ -80,7 +80,7 @@ export async function startNewGameFromMenu(page: Page, options: StartNewGameOpti
     // anomaly is a later insert (~82 s into normal-speed playback), so this
     // startup helper verifies the opening shot without waiting through half
     // the film or relying on dialogue copy from the retired five-shot edit.
-    await expect(page.getByText(/в одном окне свет не гаснет уже много часов/i)).toBeVisible({
+    await expect(page.getByText(/На шестом этаже горит одно окно/i)).toBeVisible({
       timeout: 35_000,
     });
   }
