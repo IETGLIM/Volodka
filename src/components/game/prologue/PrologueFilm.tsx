@@ -13,6 +13,7 @@ import { VolodkaCorridorVisual } from '@/components/3d/VolodkaCorridorVisual';
 import { StreetVisual } from '@/components/3d/StreetVisual';
 import { CesiumPlayerModel } from '@/components/3d/CesiumPlayerModel';
 import { SleepDreamVisual } from '@/components/3d/SleepDreamVisual';
+import { PrologueFilmNarrationDirector } from './PrologueNarrationDirectors';
 
 type FilmMusicScene = 'street_night' | 'volodka_corridor' | 'volodka_room' | 'sleep_dream';
 
@@ -32,19 +33,19 @@ const RAIN_STREAK_COUNT = 220;
 // A three-minute, thirteen-shot edit with a distinct physical setup for
 // the desk, bed and dream; every shot can be advanced manually.
 const SCENES: FilmScene[] = [
-  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Город ещё спит. Дождь стирает следы прошедшей ночи.', accent: '#8bb6c7', durationMs: 14000 },
-  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ОДНО ОКНО', time: '06:42 · НЕОБЫЧНЫЙ СВЕТ', line: 'Но в одном окне свет не гаснет уже много часов.', accent: '#a8d1df', durationMs: 14000 },
-  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДОМ · КОРИДОР', time: '06:45 · УТРО', line: 'За стенами дома начинается обычное утро.', accent: '#b8a4c9', durationMs: 16000 },
-  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДВЕРЬ №14', time: '06:46 · ТИШИНА', line: 'За дверью №14 не доносится ни звука.', accent: '#d1b4d9', durationMs: 12000 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПОСЛЕ ДОЛГОЙ НОЧИ', line: 'Три монитора продолжают работать. Хозяин комнаты уснул прямо за столом.', accent: '#d8ad72', durationMs: 16000 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47 · ГЛУБОКИЙ СОН', line: 'Он не слышит ни дождя, ни города. Кажется, ничто не может его разбудить.', accent: '#e3c18f', durationMs: 14000 },
-  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов появляется строка, которой здесь не было.', accent: '#72d9c2', durationMs: 14000 },
-  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'НЕИЗВЕСТНЫЙ ИСТОЧНИК', time: '06:47 · ПОВТОР', line: 'Строка исчезает. Через несколько секунд возникает снова.', accent: '#91f0dc', durationMs: 14000 },
-  { id: 'dream', location: 'dream', musicScene: 'sleep_dream', place: 'МЕЖДУ СНОМ И ЯВЬЮ', time: '06:47 · ПРОВАЛ СИГНАЛА', line: 'На одно мгновение мир за экраном оказывается больше, чем сама комната.', accent: '#b9a2ff', durationMs: 16000 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:48 · ВОЗВРАЩЕНИЕ', line: 'Экран снова обычный. Но ощущение чужого присутствия не исчезает.', accent: '#d8ad72', durationMs: 14000 },
-  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:48 · НА ГРАНИ СНА', line: 'Володька чувствует что-то даже сквозь сон. Но пока не открывает глаз.', accent: '#e3c18f', durationMs: 14000 },
-  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'ЭКРАН', time: '06:48 · ТРЕТИЙ СИГНАЛ', line: 'На этот раз сигнал не исчезает. Он будто ждёт ответа.', accent: '#72d9c2', durationMs: 12000 },
-  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ПЕРЕД ПРОБУЖДЕНИЕМ', time: '06:48 · НАЧАЛО', line: 'Утро уже началось. И вместе с ним — история, в которую тебе предстоит войти.', accent: '#e3c18f', durationMs: 10000 },
+  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'В этом городе утро наступает не по часам. Его приносит дождь — вместе с тем, что ночь не успела смыть.', accent: '#8bb6c7', durationMs: 14000 },
+  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ОДНО ОКНО', time: '06:42 · НЕОБЫЧНЫЙ СВЕТ', line: 'На шестом этаже горит одно окно. В нём кто-то всё ещё ждёт ответа.', accent: '#a8d1df', durationMs: 14000 },
+  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДОМ · КОРИДОР', time: '06:45 · УТРО', line: 'За этими стенами начинается самое обычное утро. По крайней мере, так кажется.', accent: '#b8a4c9', durationMs: 16000 },
+  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДВЕРЬ №14', time: '06:46 · ТИШИНА', line: 'Комната четырнадцать. За дверью — тишина. И человек, которому ещё только предстоит проснуться.', accent: '#d1b4d9', durationMs: 12000 },
+  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПОСЛЕ ДОЛГОЙ НОЧИ', line: 'Володька снова уснул за работой. Три монитора продолжают дежурить за него. Кофе давно остыл.', accent: '#d8ad72', durationMs: 16000 },
+  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47 · ГЛУБОКИЙ СОН', line: 'Он привык чинить чужие системы. Своя жизнь держится на честном слове, привычке и ещё одной чашке кофе.', accent: '#e3c18f', durationMs: 14000 },
+  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'И вдруг — короткий сигнал. Пакет без адреса, без маршрута, без права на существование.', accent: '#72d9c2', durationMs: 14000 },
+  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'НЕИЗВЕСТНЫЙ ИСТОЧНИК', time: '06:47 · ПОВТОР', line: 'Он повторяется. Кто-то по ту сторону сети знает его имя. И знает, что он здесь.', accent: '#91f0dc', durationMs: 14000 },
+  { id: 'dream', location: 'dream', musicScene: 'sleep_dream', place: 'МЕЖДУ СНОМ И ЯВЬЮ', time: '06:47 · ПРОВАЛ СИГНАЛА', line: 'Сигнал не исчезает. Он открывает дверь туда, где привычные правила реальности больше не работают.', accent: '#b9a2ff', durationMs: 16000 },
+  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:48 · ВОЗВРАЩЕНИЕ', line: 'Комната та же. Мониторы те же. Но теперь тишина кажется чужой.', accent: '#d8ad72', durationMs: 14000 },
+  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:48 · НА ГРАНИ СНА', line: 'Даже сквозь сон Володька чувствует: что-то зовёт его по ту сторону экрана.', accent: '#e3c18f', durationMs: 14000 },
+  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'ЭКРАН', time: '06:48 · ТРЕТИЙ СИГНАЛ', line: 'На этот раз сообщение остаётся. Два слова: «Не отвечай». Но оно уже ждёт ответа.', accent: '#72d9c2', durationMs: 12000 },
+  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ПЕРЕД ПРОБУЖДЕНИЕМ', time: '06:48 · НАЧАЛО', line: 'Так начинается история Володьки. Не с выбора стать героем — а с момента, когда отступать уже некуда.', accent: '#e3c18f', durationMs: 10000 },
 ];
 
 export const PROLOGUE_FILM_DURATION_MS = SCENES.reduce((total, shot) => total + shot.durationMs, 0);
@@ -986,6 +987,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
           </Suspense>
         </FilmSceneErrorBoundary>
       </Canvas>
+      <PrologueFilmNarrationDirector sceneIndex={sceneIndex} />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-black/24" />
       <motion.div
         aria-hidden
