@@ -4,7 +4,7 @@
 import { Suspense, useRef, useMemo, type MutableRefObject } from 'react';
 import { CANONICAL_SHADOW_BIAS, CANONICAL_SHADOW_NORMAL_BIAS } from '@/components/3d/Lighting';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
-import { BoxGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Group, MathUtils, PlaneGeometry, PointLight, RepeatWrapping, SphereGeometry, SRGBColorSpace, Vector3 } from 'three';
+import { BoxGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry, PointLight, RepeatWrapping, SphereGeometry, SRGBColorSpace, Vector3 } from 'three';
 import { getSharedStandardMaterial } from '@/engine/three/moduleMaterialRegistry';
 import { useGameStore } from '@/store/gameStore';
 import { EnvironmentDetail } from './lod/PropDistanceGate';
@@ -164,6 +164,73 @@ const mat_55 = getSharedStandardMaterial({ color: '#4a2c1e', roughness: 0.95, tr
 const mat_56 = getSharedStandardMaterial({ color: '#ffe8b0', emissive: '#ffcc66', emissiveIntensity: 0.9 });
 // FIX P2-CORR-B6: children sandals on the shoe rack top shelf
 const mat_57 = getSharedStandardMaterial({ color: '#7a5a38', roughness: 0.8 });
+
+
+/** Rain leak ties the broken ceiling tile to an actual wet floor mark. */
+function CorridorCeilingLeak({ rainIntensity }: { rainIntensity: number }) {
+  const dropRef = useRef<Mesh>(null);
+  const rippleRef = useRef<Mesh>(null);
+  const rippleMaterialRef = useRef<MeshBasicMaterial>(null);
+  useFrameTick('weather', ({ state }) => {
+    const cycleLength = MathUtils.lerp(3.8, 2.0, Math.min(1, Math.max(0, rainIntensity)));
+    const cycle = (state.clock.elapsedTime % cycleLength) / cycleLength;
+    const fallProgress = Math.min(1, cycle / 0.82);
+    if (dropRef.current) {
+      dropRef.current.visible = cycle < 0.82;
+      dropRef.current.position.y = 2.82 - fallProgress * 2.79;
+    }
+    const impactProgress = Math.max(0, Math.min(1, (cycle - 0.82) / 0.18));
+    if (rippleRef.current) {
+      rippleRef.current.visible = impactProgress > 0 && impactProgress < 1;
+      rippleRef.current.scale.setScalar(0.72 + impactProgress * 1.55);
+    }
+    if (rippleMaterialRef.current) {
+      rippleMaterialRef.current.opacity = Math.sin(impactProgress * Math.PI) * 0.34;
+    }
+  });
+  return (
+    <group>
+      <mesh position={[0.78, 0.008, 1.5]} rotation-x={-Math.PI / 2} renderOrder={2}>
+        <circleGeometry args={[0.27, 32]} />
+        <meshPhysicalMaterial
+          color="#52636a"
+          metalness={0.34}
+          roughness={0.2}
+          clearcoat={0.78}
+          clearcoatRoughness={0.12}
+          transparent
+          opacity={0.58}
+          depthWrite={false}
+          polygonOffset
+          polygonOffsetFactor={1}
+          polygonOffsetUnits={1}
+        />
+      </mesh>
+      <mesh ref={dropRef} position={[0.78, 2.82, 1.5]}>
+        <sphereGeometry args={[0.022, 8, 6]} />
+        <meshBasicMaterial color="#acd5e1" transparent opacity={0.86} toneMapped={false} />
+      </mesh>
+      <mesh
+        ref={rippleRef}
+        position={[0.78, 0.013, 1.5]}
+        rotation-x={-Math.PI / 2}
+        renderOrder={3}
+        visible={false}
+      >
+        <ringGeometry args={[0.07, 0.095, 24]} />
+        <meshBasicMaterial
+          ref={rippleMaterialRef}
+          color="#b9dce6"
+          transparent
+          opacity={0}
+          depthWrite={false}
+          toneMapped={false}
+          side={DoubleSide}
+        />
+      </mesh>
+    </group>
+  );
+}
 
 export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositionRef }: VolodkaCorridorVisualProps) {
   const floorTexture = useCachedCanvasTexture('volodka_corridor:floor', createCorridorFloorTexture);
@@ -557,10 +624,10 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
         <mesh position={[-0.1, 0.01, -0.1]} rotation={[0, 0.8, 0]} geometry={geo_pln_25} material={mat_19} />
       </group>
 
-      {/* ── Missing ceiling tile ── */}
-      <mesh position={[0.6, H + 0.02, 1.5]} rotation-x={Math.PI / 2} geometry={geo_pln_26} material={mat_20} />
-      {/* Exposed wiring from missing tile */}
-      <mesh position={[0.6, H - 0.05, 1.5]} rotation={[0.4, 0.2, 0.5]} geometry={geo_cyl_27} material={mat_21} />
+      {/* ── Missing ceiling tile and exposed wiring above the leak ── */}
+      <mesh position={[0.78, H + 0.02, 1.5]} rotation-x={Math.PI / 2} geometry={geo_pln_26} material={mat_20} />
+      <mesh position={[0.78, H - 0.05, 1.5]} rotation={[0.4, 0.2, 0.5]} geometry={geo_cyl_27} material={mat_21} />
+      <CorridorCeilingLeak rainIntensity={rainIntensity} />
 
       {/* ── Wet boot prints on floor ── */}
       {/* FIX AUDIT-C6: prints were at X=[-0.05..0.2] inside the carpet runner (X=±0.7)

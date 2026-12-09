@@ -1093,19 +1093,9 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           </>
         ) : (
           <>
-            {/* Процедурная стена без проёма (Low) — светящаяся ночная панность
-                + корпусная рамка (кайма ~4 см вокруг панели). */}
+            {/* На Low фасадный проём упрощён, но сама панорама города остаётся той же. */}
             <mesh renderOrder={1} rotation-y={-Math.PI / 2} geometry={geo_pln_42}>
-              <meshPhysicalMaterial
-                color="#0a0a30"
-                emissive="#4488ee"
-                emissiveIntensity={1.6}
-                toneMapped={false}
-                roughness={0.14}
-                metalness={0.06}
-                clearcoat={0.55}
-                clearcoatRoughness={0.24}
-              />
+              <meshBasicMaterial map={cityViewTexture} toneMapped={false} />
             </mesh>
             <mesh renderOrder={2} rotation-y={-Math.PI / 2} position={[0.018, 0, 0]} geometry={geo_box_43} material={mat_26} />
           </>

@@ -1,4 +1,4 @@
-import { CanvasTexture, ClampToEdgeWrapping, SRGBColorSpace } from 'three';
+import { CanvasTexture, ClampToEdgeWrapping, RepeatWrapping, SRGBColorSpace } from 'three';
 
 function seededSeries(count: number, seed: number, min: number, max: number): number[] {
   const out: number[] = [];
@@ -167,6 +167,8 @@ export function createTerminalScreenTexture(): CanvasTexture {
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
   tex.wrapS = ClampToEdgeWrapping;
-  tex.wrapT = ClampToEdgeWrapping;
+  // useVolodkaRoomAnimations scrolls terminalTexRef.offset.y; repeat vertically
+  // so the log wraps instead of clamping the last row and freezing the display.
+  tex.wrapT = RepeatWrapping;
   return tex;
 }

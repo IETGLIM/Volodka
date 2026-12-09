@@ -4,7 +4,7 @@
 import { useRef, useMemo, useEffect, Suspense } from 'react';
 import { useGameStore } from '@/store/gameStore';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
-import { BackSide, DoubleSide, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, PointLight, RepeatWrapping, Vector2, Vector3 } from 'three';
+import { BackSide, DoubleSide, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PointLight, RepeatWrapping, Vector2, Vector3 } from 'three';
 import {
   getSharedBoxGeometry,
   getSharedCircleGeometry,
@@ -172,6 +172,8 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
         )}
       </EnvironmentDetail>
 
+      <StreetRainRipples rainIntensity={rainIntensity} isWinter={isWinter} />
+
       {/* Selective wet shop glass + neon fascia (high/ultra) — plaza/café parity */}
       {usePhysicalWetGlass ? (
         <EnvironmentDetail minLod="standard" position={[0, 0, 0]}>
@@ -242,6 +244,67 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
           <meshPhysicalMaterial color="#607080" transparent opacity={0.2} metalness={0.2} roughness={0.1} clearcoat={1.0} clearcoatRoughness={0.1} side={DoubleSide} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
         </mesh>
       </StreetClutterGate>
+    </group>
+  );
+}
+
+type StreetRainRippleSpec = {
+  position: [number, number, number];
+  phase: number;
+  size: number;
+};
+
+const STREET_RAIN_RIPPLES: StreetRainRippleSpec[] = [
+  { position: [1.5, 0.027, 2], phase: 0.02, size: 1 },
+  { position: [1.5, 0.027, 2], phase: 0.36, size: 0.9 },
+  { position: [1.5, 0.027, 2], phase: 0.68, size: 0.78 },
+  { position: [-1, 0.027, -4], phase: 0.18, size: 0.82 },
+  { position: [-1, 0.027, -4], phase: 0.62, size: 0.72 },
+];
+
+/** Small, asynchronous impact rings make the existing street puddles react to rain. */
+function StreetRainRipples({ rainIntensity, isWinter }: { rainIntensity: number; isWinter: boolean }) {
+  const rippleRefs = useRef<Array<Mesh | null>>([]);
+
+  useFrameTick('weather', ({ state }) => {
+    const active = !isWinter && rainIntensity > 0.06;
+    STREET_RAIN_RIPPLES.forEach((ripple, index) => {
+      const mesh = rippleRefs.current[index];
+      if (!mesh) return;
+      mesh.visible = active;
+      if (!active) return;
+
+      const phase = (state.clock.elapsedTime * 0.52 + ripple.phase) % 1;
+      mesh.scale.setScalar(ripple.size * (0.55 + phase * 3.65));
+      (mesh.material as MeshBasicMaterial).opacity =
+        Math.sin(Math.PI * phase) * Math.min(1, rainIntensity) * 0.28;
+    });
+  });
+
+  return (
+    <group>
+      {STREET_RAIN_RIPPLES.map((ripple, index) => (
+        <mesh
+          key={index}
+          ref={(mesh) => {
+            rippleRefs.current[index] = mesh;
+          }}
+          position={ripple.position}
+          rotation-x={-Math.PI / 2}
+          renderOrder={4}
+          visible={false}
+        >
+          <ringGeometry args={[0.065, 0.09, 28]} />
+          <meshBasicMaterial
+            color="#b9dbe8"
+            transparent
+            opacity={0}
+            depthWrite={false}
+            toneMapped={false}
+            side={DoubleSide}
+          />
+        </mesh>
+      ))}
     </group>
   );
 }

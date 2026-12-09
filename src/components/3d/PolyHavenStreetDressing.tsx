@@ -324,6 +324,149 @@ function AuthoredStreetArchitecture() {
   );
 }
 
+
+/** Procedural counterparts for street props omitted when GLB rendering is disabled. */
+function LowStreetBench({
+  position,
+  rotationY = 0,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+}) {
+  return (
+    <group position={position} rotation-y={rotationY}>
+      {[-0.12, 0, 0.12].map((z) => (
+        <mesh key={z} position={[0, 0.47, z]} castShadow receiveShadow>
+          <boxGeometry args={[1.16, 0.045, 0.095]} />
+          <meshStandardMaterial color="#594332" roughness={0.88} />
+        </mesh>
+      ))}
+      {[-0.46, 0.46].map((x) => (
+        <group key={x}>
+          <mesh position={[x, 0.25, 0]} castShadow>
+            <boxGeometry args={[0.065, 0.48, 0.34]} />
+            <meshStandardMaterial color="#343c43" metalness={0.68} roughness={0.62} />
+          </mesh>
+          <mesh position={[x, 0.68, -0.17]} castShadow>
+            <boxGeometry args={[0.065, 0.76, 0.055]} />
+            <meshStandardMaterial color="#343c43" metalness={0.68} roughness={0.62} />
+          </mesh>
+        </group>
+      ))}
+      {[0.67, 0.82, 0.97].map((y) => (
+        <mesh key={y} position={[0, y, -0.17]} castShadow>
+          <boxGeometry args={[1.16, 0.055, 0.045]} />
+          <meshStandardMaterial color="#513d2e" roughness={0.9} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.2, 0]} castShadow>
+        <boxGeometry args={[0.96, 0.045, 0.055]} />
+        <meshStandardMaterial color="#252c32" metalness={0.72} roughness={0.58} />
+      </mesh>
+    </group>
+  );
+}
+
+function LowStreetWasteBin({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.3, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.22, 0.18, 0.6, 12]} />
+        <meshStandardMaterial color="#454b50" metalness={0.62} roughness={0.72} />
+      </mesh>
+      <mesh position={[0, 0.615, 0]} castShadow>
+        <cylinderGeometry args={[0.245, 0.23, 0.045, 12]} />
+        <meshStandardMaterial color="#252b30" metalness={0.68} roughness={0.58} />
+      </mesh>
+      {[0.16, 0.44].map((y) => (
+        <mesh key={y} position={[0, y, 0]} rotation-x={Math.PI / 2}>
+          <torusGeometry args={[0.205, 0.012, 5, 16]} />
+          <meshStandardMaterial color="#737b80" metalness={0.76} roughness={0.48} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function LowStreetDressing() {
+  const barrels = [
+    { position: [2.4, 0.38, 2.5] as [number, number, number], rotationY: 0 },
+    { position: [-3.1, 0.38, -7.2] as [number, number, number], rotationY: 0.9 },
+  ];
+
+  return (
+    <group>
+      <LowStreetBench position={[0, 0, 0]} />
+      <LowStreetBench position={[-4.4, 0, 2]} rotationY={Math.PI / 2} />
+      <LowStreetBench position={[3.8, 0, -6.4]} rotationY={-0.4} />
+
+      <LowStreetWasteBin position={[2.15, 0, 3.1]} />
+      <LowStreetWasteBin position={[-2.55, 0, -8.1]} />
+
+      <group position={[2.55, 0.2, 3.35]} rotation-y={0.7}>
+        <mesh scale={[1, 0.78, 1.2]} castShadow>
+          <icosahedronGeometry args={[0.24, 1]} />
+          <meshStandardMaterial color="#17191d" roughness={0.96} />
+        </mesh>
+        <mesh position={[0.08, 0.15, 0.03]} scale={[0.62, 0.5, 0.7]} castShadow>
+          <icosahedronGeometry args={[0.2, 1]} />
+          <meshStandardMaterial color="#202226" roughness={0.98} />
+        </mesh>
+      </group>
+      <group position={[-2.9, 0.18, -7.7]} rotation-y={-0.3}>
+        <mesh scale={[1.1, 0.74, 0.9]} castShadow>
+          <icosahedronGeometry args={[0.23, 1]} />
+          <meshStandardMaterial color="#181a1e" roughness={0.98} />
+        </mesh>
+      </group>
+
+      {barrels.map(({ position, rotationY }) => (
+        <group key={position.join(":")} position={position} rotation-y={rotationY}>
+          <mesh castShadow receiveShadow>
+            <cylinderGeometry args={[0.27, 0.24, 0.76, 12]} />
+            <meshStandardMaterial color="#4c4a43" metalness={0.54} roughness={0.72} />
+          </mesh>
+          {[-0.24, 0.24].map((y) => (
+            <mesh key={y} position={[0, y, 0]} rotation-x={Math.PI / 2}>
+              <torusGeometry args={[0.255, 0.018, 5, 16]} />
+              <meshStandardMaterial color="#77766e" metalness={0.76} roughness={0.55} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+
+      <group position={[-5.2, 0.36, -3.5]} rotation-y={0.35}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[0.72, 0.72, 0.72]} />
+          <meshStandardMaterial color="#6a5139" roughness={0.92} />
+        </mesh>
+        <mesh position={[0, 0, 0.365]}>
+          <boxGeometry args={[0.64, 0.64, 0.018]} />
+          <meshStandardMaterial color="#513d2c" roughness={0.94} />
+        </mesh>
+      </group>
+      <group position={[-4.7, 0.9, -3.3]} rotation-y={-0.6}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[0.58, 0.58, 0.58]} />
+          <meshStandardMaterial color="#745a3d" roughness={0.94} />
+        </mesh>
+      </group>
+
+      {/* A flush, worn manhole cover gives the road a readable service detail. */}
+      <group position={[-0.8, 0.015, -1.8]} rotation-y={0.4}>
+        <mesh position={[0, 0.012, 0]}>
+          <cylinderGeometry args={[0.34, 0.34, 0.026, 20]} />
+          <meshStandardMaterial color="#343b43" metalness={0.78} roughness={0.62} />
+        </mesh>
+        <mesh position={[0, 0.03, 0]} rotation-x={-Math.PI / 2}>
+          <torusGeometry args={[0.29, 0.018, 6, 24]} />
+          <meshStandardMaterial color="#77818a" metalness={0.82} roughness={0.46} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 /** Authored GLTF architecture on every tier; LOD and distance budgets control cost. */
 export function HeroStreetFacadesWithAssets() {
   const { preset } = useGraphicsQuality();
@@ -336,7 +479,10 @@ export function HeroStreetFacadesWithAssets() {
           <AuthoredStreetArchitecture />
         </Suspense>
       ) : (
-        <UniqueStreetFacades />
+        <>
+          <UniqueStreetFacades />
+          <LowStreetDressing />
+        </>
       )}
       {glbProps ? (
         <Suspense fallback={null}>
