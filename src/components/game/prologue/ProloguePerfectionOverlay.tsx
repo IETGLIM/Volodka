@@ -5,6 +5,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 import { UI_LAYERS } from '@/shared/constants/uiLayers';
@@ -65,12 +66,14 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
     return `Комната 3×4. 06:47. Кофе остыл. За окном — дождь.`;
   }, []);
 
-  return (
+  // This layer sits under a transformed, overflow-hidden menu shell. A portal
+  // keeps fixed viewport geometry tied to the actual browser viewport, not that shell.
+  return createPortal(
     /* v4.43.0: z-[9999] убран — inline style уже ставит LOADING+10 (110):
        выше экрана загрузки, ниже DEV_PANEL. Хардкод-класс конфликтовал
        с лестницей UI_LAYERS. */
     <motion.div
-      className="fixed inset-0 bg-black overflow-hidden select-none"
+      className="fixed inset-0 h-[100dvh] w-screen bg-black overflow-hidden select-none"
       style={{ zIndex: UI_LAYERS.LOADING + 10 }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -92,7 +95,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
         />
       </div>
 
-      {(phase === 'film' || phase === 'title' || phase === 'handoff') && <CinematicBars variant="intro" />}
+      {(phase === 'title' || phase === 'handoff') && <CinematicBars variant="intro" />}
 
       <AnimatePresence mode="wait">
         {phase === 'boot' && (
@@ -216,6 +219,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
       </div>
 
       <div className="sr-only" aria-live="polite" aria-atomic="true">Фаза пролога: {phase}, прогресс {Math.round(progress * 100)}%</div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }

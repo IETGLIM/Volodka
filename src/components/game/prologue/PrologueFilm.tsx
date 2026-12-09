@@ -375,12 +375,12 @@ function RoomShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMo
   );
   const playerPositionRef = useRef(playerPosition);
   playerPositionRef.current = playerPosition;
-  const currentAnimRef = useRef(atWorkstation ? 'sitting' : 'idle');
+  const currentAnimRef = useRef(atWorkstation ? 'sitting' : 'sleeping');
   const currentHSpeedRef = useRef(0);
   const rotationRef = useRef(atWorkstation ? Math.PI : 0);
 
   useEffect(() => {
-    currentAnimRef.current = atWorkstation ? 'sitting' : 'idle';
+    currentAnimRef.current = atWorkstation ? 'sitting' : 'sleeping';
     rotationRef.current = atWorkstation ? Math.PI : 0;
   }, [atWorkstation]);
 
@@ -525,12 +525,12 @@ function ReactionShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reduc
   );
   const playerPositionRef = useRef(playerPosition);
   playerPositionRef.current = playerPosition;
-  const currentAnimRef = useRef(atWorkstation ? 'sitting' : 'idle');
+  const currentAnimRef = useRef(atWorkstation ? 'sitting' : 'sleeping');
   const currentHSpeedRef = useRef(0);
   const rotationRef = useRef(atWorkstation ? Math.PI : 0);
 
   useEffect(() => {
-    currentAnimRef.current = atWorkstation ? 'sitting' : 'idle';
+    currentAnimRef.current = atWorkstation ? 'sitting' : 'sleeping';
     rotationRef.current = atWorkstation ? Math.PI : 0;
   }, [atWorkstation]);
 

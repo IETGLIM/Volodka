@@ -1,0 +1,59 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ProloguePerfectionOverlay } from './ProloguePerfectionOverlay';
+
+const prologueState = vi.hoisted(() => ({
+  phase: 'film' as 'boot' | 'film' | 'breath' | 'eyeOpen' | 'title' | 'handoff',
+}));
+
+vi.mock('@/hooks/useEffectiveReducedMotion', () => ({
+  useEffectiveReducedMotion: () => true,
+}));
+
+vi.mock('./useProloguePerfection', () => ({
+  useProloguePerfection: () => ({
+    phase: prologueState.phase,
+    progress: 1,
+    preloadFailed: false,
+    innerText: '',
+    goNext: vi.fn(),
+    skipAll: vi.fn(),
+  }),
+}));
+
+vi.mock('./PrologueBootConsole', () => ({ PrologueBootConsole: () => null }));
+vi.mock('./PrologueFilm', () => ({
+  PrologueFilm: () => <div data-testid="prologue-film" />,
+}));
+vi.mock('./PrologueBreathVoid', () => ({ PrologueBreathVoid: () => null }));
+vi.mock('@/components/game/cinematic/CinematicTitleCard', () => ({ CinematicTitleCard: () => null }));
+vi.mock('@/components/game/cinematic/CinematicBars', () => ({
+  CinematicBars: () => <div data-testid="cinematic-bars" />,
+}));
+vi.mock('./PrologueAudioDirector', () => ({ PrologueAudioDirector: () => null }));
+vi.mock('./PrologueVolumetric', () => ({ PrologueVolumetric: () => null }));
+
+describe('ProloguePerfectionOverlay viewport host', () => {
+  afterEach(() => {
+    cleanup();
+    prologueState.phase = 'film';
+  });
+
+  it('portals the 3D film to the viewport and does not double-letterbox it', () => {
+    render(<ProloguePerfectionOverlay onComplete={vi.fn()} />);
+
+    const root = document.querySelector('[aria-label="Пролог — пробуждение"]');
+    expect(root).toBeInTheDocument();
+    expect(root?.parentElement).toBe(document.body);
+    expect(root).toHaveClass('fixed', 'inset-0', 'w-screen', 'h-[100dvh]');
+    expect(screen.getByTestId('prologue-film')).toBeInTheDocument();
+    expect(screen.queryByTestId('cinematic-bars')).not.toBeInTheDocument();
+  });
+
+  it('keeps the authored letterbox for the title phase', () => {
+    prologueState.phase = 'title';
+    render(<ProloguePerfectionOverlay onComplete={vi.fn()} />);
+
+    expect(screen.getByTestId('cinematic-bars')).toBeInTheDocument();
+  });
+});
