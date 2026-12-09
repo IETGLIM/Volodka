@@ -23,8 +23,6 @@ export interface GltfAssetDefinition {
   lods: AssetLodLevel[];
   /** Per-compression variants (processed by scripts/process-gltf-assets.mjs) */
   variants?: Partial<Record<CompressionPreference, string>>;
-  /** KTX2 texture atlas basename (without _{scale}.ktx2 suffix) */
-  textureAtlas?: string;
   /** Baked lightmap / probe volume path */
   bakedLightmap?: string;
   /** Billboard impostor atlas for distant LOD */
@@ -360,11 +358,3 @@ export function resolveNpcAssetUrl(
   return resolveAssetUrl(asset, compression, distance, lodBias);
 }
 
-/** KTX2 atlas path for current texture scale tier. */
-export function resolveAtlasUrl(
-  atlasBase: string,
-  textureScale: number,
-): string {
-  const tier = textureScale <= 0.25 ? '256' : textureScale <= 0.5 ? '512' : '1k';
-  return `${atlasBase}_${tier}.ktx2`;
-}

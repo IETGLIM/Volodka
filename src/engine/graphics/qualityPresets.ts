@@ -415,7 +415,7 @@ export function formatQualityPresetDetailRu(
 ): string {
   const base =
     selectedPreset === 'auto'
-      ? `Авто → ${preset.labelRu}: Draco, LOD, KTX2 при high/ultra`
+      ? `Авто → ${preset.labelRu}: Draco, LOD, единый набор PBR`
       : `${preset.labelRu}: ${preset.npcRenderMode} NPC · ${preset.environmentRenderMode} окружение · DPR ${preset.dpr[0]}–${preset.dpr[1]}`;
 
   const hints: string[] = [];

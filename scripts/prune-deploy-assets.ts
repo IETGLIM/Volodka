@@ -21,12 +21,12 @@ import { getPropModelUrls } from '../src/config/propModelRegistry';
 import { MODEL_URLS } from '../src/config/modelUrls';
 import {
   getPolyHavenMapUrl,
+  getPolyHavenFallbackMapUrl,
   POLYHAVEN_HDRI,
   POLYHAVEN_MAP_KINDS,
   POLYHAVEN_MATERIAL_IDS,
   POLYHAVEN_MENU_PLATE,
   POLYHAVEN_MODELS,
-  POLYHAVEN_TEXTURE_SCALES,
 } from '../src/config/polyhavenAssets';
 import { MIXAMO_ANIMATION_CATALOG } from '../src/config/mixamoAnimationCatalog';
 import { MIXAMO_CLIP_IDS_ON_DISK } from '../src/config/mixamoClipsOnDisk';
@@ -89,19 +89,14 @@ function collectRuntimePublicPaths(): Set<string> {
     if (mixamoOnDisk.has(clip.id)) addUrl(keep, clip.publicUrl);
   }
 
-  // Этап 133: KTX2-роутинг в самих URL-функциях. Follow-up этапа 138
-  // (браузерная QA KTX2-пути пройдена: транскодер 200, текстуры грузятся,
-  // прод-консоль без ошибок): WebP-фолбэк ЦВЕТНЫХ карт (diff/rough/ao)
-  // больше не входит в деплой-keep-set — выкидываем ~9 MB. Рантайм-фолбэк
-  // остаётся в коде (ktx2Textures.loadPolyHavenPbrTextureSet): при сбое
-  // KTX2 загрузка честно уйдёт в ErrorBoundary, как и любой другой 404.
-  // Для nor_gl основной путь уже WebP — дедуплицируется Set'ом, поэтому
-  // fallback-URL нор-мап остаётся в keep-set автоматически (совпадает с основным).
+  // One canonical 1K catalog per material. Keep both the KTX2 primary
+  // maps and their same-resolution WebP fallback: loadPolyHavenPbrTextureSet
+  // retries the complete set with WebP if Basis/KTX2 initialization fails.
+  // The WebP normal map is the primary normal path and is deduplicated by Set.
   for (const material of POLYHAVEN_MATERIAL_IDS) {
     for (const map of POLYHAVEN_MAP_KINDS) {
-      for (const scale of POLYHAVEN_TEXTURE_SCALES) {
-        addUrl(keep, getPolyHavenMapUrl(material, map, scale));
-      }
+      addUrl(keep, getPolyHavenMapUrl(material, map));
+      addUrl(keep, getPolyHavenFallbackMapUrl(material, map));
     }
   }
 

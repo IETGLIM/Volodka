@@ -12,10 +12,10 @@ import { getPropModelUrls } from '../src/config/propModelRegistry';
 import { MODEL_URLS } from '../src/config/modelUrls';
 import {
   getPolyHavenMapUrl,
+  getPolyHavenFallbackMapUrl,
   POLYHAVEN_HDRI,
   POLYHAVEN_MAP_KINDS,
   POLYHAVEN_MATERIAL_IDS,
-  POLYHAVEN_TEXTURE_SCALES,
 } from '../src/config/polyhavenAssets';
 
 /** External textures referenced by Kenney GLBs (relative to GLB path). Required on Vercel. */
@@ -64,16 +64,13 @@ function loadRequiredPublicPaths(): string[] {
 
   for (const rel of VERCEL_GLB_EXTERNAL_TEXTURES) paths.add(rel);
 
-  // v4.34.0 (этап 133): внешние карты PolyHaven + HDRI теперь обязательны —
-  // раньше вообще не проверялись (дыра: prune-дрейф не валил build).
-  // Follow-up этапа 138: браузерная QA KTX2-пути пройдена — WebP-фолбэк
-  // цветных карт исключён из деплоя (−9 MB); обязательным остаётся только
-  // основной путь (KTX2 для diff/rough/ao, WebP для nor_gl).
+  // One canonical 1K catalog per material. Verify both primary KTX2
+  // maps and same-resolution WebP fallback maps because runtime may retry
+  // the complete PBR set when Basis/KTX2 initialization fails.
   for (const materialId of POLYHAVEN_MATERIAL_IDS) {
     for (const map of POLYHAVEN_MAP_KINDS) {
-      for (const scale of POLYHAVEN_TEXTURE_SCALES) {
-        paths.add(getPolyHavenMapUrl(materialId, map, scale).replace(/^\.?\//, ''));
-      }
+      paths.add(getPolyHavenMapUrl(materialId, map).replace(/^\.?\//, ''));
+      paths.add(getPolyHavenFallbackMapUrl(materialId, map).replace(/^\.?\//, ''));
     }
   }
   for (const url of Object.values(POLYHAVEN_HDRI)) paths.add(url.replace(/^\.?\//, ''));

@@ -275,8 +275,8 @@ function StreetSidewalkProcedural({ isWinter, rainIntensity }: { isWinter: boole
     [isWinter, rainIntensity],
   );
   const maps = useMemo(
-    () => getCachedSurfaceDetailMaps('sidewalk', preset.textureScale),
-    [preset.textureScale],
+    () => getCachedSurfaceDetailMaps('sidewalk', preset.proceduralTextureScale),
+    [preset.proceduralTextureScale],
   );
   // FIX v4.36.0 (тайлинг-прыжок): было (repeat×0.35, repeat×2.2) = (1.75, 11) —
   // при загрузке PBR-набора (5×1.1 = 5.5 uniform) плотность тайлов прыгала ~3×.

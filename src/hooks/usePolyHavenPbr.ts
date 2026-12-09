@@ -17,7 +17,6 @@ import {
   getPolyHavenPbrUrls,
   type PolyHavenMaterialId,
 } from '@/config/polyhavenAssets';
-import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 import { loadPolyHavenPbrTextureSet } from '@/engine/assets/ktx2Textures';
 
 export interface PolyHavenPbrTextures {
@@ -32,17 +31,10 @@ export function usePolyHavenPbr(
   materialId: PolyHavenMaterialId,
   repeatScale = 1,
 ): PolyHavenPbrTextures {
-  const { preset } = useGraphicsQuality();
   const gl = useThree((state) => state.gl);
 
-  const urls = useMemo(
-    () => getPolyHavenPbrUrls(materialId, preset.textureScale),
-    [materialId, preset.textureScale],
-  );
-  const fallbackUrls = useMemo(
-    () => getPolyHavenFallbackPbrUrls(materialId, preset.textureScale),
-    [materialId, preset.textureScale],
-  );
+  const urls = useMemo(() => getPolyHavenPbrUrls(materialId), [materialId]);
+  const fallbackUrls = useMemo(() => getPolyHavenFallbackPbrUrls(materialId), [materialId]);
 
   // React 19 use(): промис ОБЯЗАН быть стабильной ссылкой между рендерами.
   // Регрессия этапа 133: use() вызывался с промисом, созданным В ТЕЛЕ рендера

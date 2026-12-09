@@ -223,10 +223,10 @@ function WetStreetGroundProceduralFallback({
 
   useLayoutEffect(() => {
     if (usePlanarReflector) return;
-    applySurfaceDetailMaps(wetMat, isWinter ? 'concrete' : 'asphalt', preset.textureScale, size / 60);
+    applySurfaceDetailMaps(wetMat, isWinter ? 'concrete' : 'asphalt', preset.proceduralTextureScale, size / 60);
     // Этап 30 / D9: envmap-фейк — мокрая procedural-дорожка тоже читает окружение.
     wetMat.envMapIntensity = wetActive ? 1.35 : 0.85;
-  }, [wetMat, usePlanarReflector, isWinter, preset.textureScale, size, wetActive]);
+  }, [wetMat, usePlanarReflector, isWinter, preset.proceduralTextureScale, size, wetActive]);
 
   const reflectorMatRef = useRef<ComponentRef<typeof MeshReflectorMaterial>>(null);
 
@@ -234,7 +234,7 @@ function WetStreetGroundProceduralFallback({
     if (!usePlanarReflector) return;
     const mat = reflectorMatRef.current;
     if (!mat) return;
-    applySurfaceDetailMaps(mat, 'asphalt', preset.textureScale, size / 60);
+    applySurfaceDetailMaps(mat, 'asphalt', preset.proceduralTextureScale, size / 60);
     if (!wetActive) {
       applyWetness(mat, dryRoughness, dryMetalness, 0);
       return;
@@ -245,7 +245,7 @@ function WetStreetGroundProceduralFallback({
       applyWetness(current, dryRoughness, dryMetalness, effectiveRain);
     });
     return () => unregisterFrameTick(tickId);
-  }, [usePlanarReflector, wetActive, dryRoughness, dryMetalness, effectiveRain, preset.textureScale, size]);
+  }, [usePlanarReflector, wetActive, dryRoughness, dryMetalness, effectiveRain, preset.proceduralTextureScale, size]);
 
   // Dispose reflector GPU resources on unmount — same hook as Pbr variant.
   useReflectorCleanup(reflectorMatRef);

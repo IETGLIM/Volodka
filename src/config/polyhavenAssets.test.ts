@@ -1,9 +1,7 @@
 /**
- * Этап 133: контракт URL-роутинга внешних карт PolyHaven.
- *
- * KTX2 одобрен только для diff/rough/ao (измерения PSNR/размера — см.
- * scripts/generate-polyhaven-ktx2.mjs); нормали остаются WebP. Prune/verify
- * используют те же функции — дрейф keep-set ловится тестом и verify:deploy.
+ * Contract for the canonical Poly Haven asset catalog.
+ * All quality tiers share the same authored texture/HDRI files; performance
+ * tiers may alter render budgets and procedural detail, never source identity.
  */
 import { describe, it, expect } from 'vitest';
 import {
@@ -11,53 +9,52 @@ import {
   getPolyHavenFallbackPbrUrls,
   getPolyHavenMapUrl,
   getPolyHavenPbrUrls,
-  resolvePolyHavenRes,
   POLYHAVEN_KTX2_MAP_KINDS,
   POLYHAVEN_MAP_KINDS,
   POLYHAVEN_MATERIAL_IDS,
+  POLYHAVEN_TEXTURE_RESOLUTION,
+  resolveHeroHdriPath,
 } from '@/config/polyhavenAssets';
 
-describe('polyhavenAssets: KTX2-роутинг (этап 133)', () => {
-  it('diff/rough/ao получают .ktx2, нормали остаются .webp', () => {
-    expect(getPolyHavenMapUrl('asphalt_02', 'diff', 1)).toBe(
-      '/textures/polyhaven/asphalt_02/asphalt_02_diff_2k.ktx2',
+describe('polyhavenAssets: canonical 1k source routing', () => {
+  it('uses one canonical 1k source path for every material and map', () => {
+    expect(POLYHAVEN_TEXTURE_RESOLUTION).toBe('1k');
+    expect(POLYHAVEN_MATERIAL_IDS).toHaveLength(5);
+    expect(POLYHAVEN_MAP_KINDS).toHaveLength(4);
+
+    for (const materialId of POLYHAVEN_MATERIAL_IDS) {
+      for (const map of POLYHAVEN_MAP_KINDS) {
+        expect(getPolyHavenMapUrl(materialId, map)).toContain(`_${POLYHAVEN_TEXTURE_RESOLUTION}.`);
+      }
+    }
+  });
+
+  it('routes diff/rough/ao to KTX2 and normals to WebP at canonical resolution', () => {
+    expect(getPolyHavenMapUrl('asphalt_02', 'diff')).toBe(
+      '/textures/polyhaven/asphalt_02/asphalt_02_diff_1k.ktx2',
     );
-    expect(getPolyHavenMapUrl('asphalt_02', 'rough', 1)).toBe(
-      '/textures/polyhaven/asphalt_02/asphalt_02_rough_2k.ktx2',
+    expect(getPolyHavenMapUrl('asphalt_02', 'rough')).toBe(
+      '/textures/polyhaven/asphalt_02/asphalt_02_rough_1k.ktx2',
     );
-    expect(getPolyHavenMapUrl('asphalt_02', 'ao', 1)).toBe(
-      '/textures/polyhaven/asphalt_02/asphalt_02_ao_2k.ktx2',
+    expect(getPolyHavenMapUrl('asphalt_02', 'ao')).toBe(
+      '/textures/polyhaven/asphalt_02/asphalt_02_ao_1k.ktx2',
     );
-    expect(getPolyHavenMapUrl('asphalt_02', 'nor_gl', 1)).toBe(
-      '/textures/polyhaven/asphalt_02/asphalt_02_nor_gl_2k.webp',
+    expect(getPolyHavenMapUrl('asphalt_02', 'nor_gl')).toBe(
+      '/textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.webp',
     );
   });
 
-  it('разрешение зависит от textureScale и HAS_2K (2k только у asphalt_02/wood_floor)', () => {
-    expect(resolvePolyHavenRes('asphalt_02', 1)).toBe('2k');
-    expect(resolvePolyHavenRes('asphalt_02', 0.5)).toBe('1k');
-    expect(resolvePolyHavenRes('asphalt_02', 0.25)).toBe('1k');
-    expect(resolvePolyHavenRes('metal_plate', 1)).toBe('1k');
-    expect(getPolyHavenMapUrl('wood_floor', 'diff', 0.5)).toBe(
-      '/textures/polyhaven/wood_floor/wood_floor_diff_1k.ktx2',
+  it('keeps the WebP fallback on the same 1k source and normals identical', () => {
+    expect(getPolyHavenFallbackMapUrl('asphalt_02', 'diff')).toBe(
+      '/textures/polyhaven/asphalt_02/asphalt_02_diff_1k.webp',
     );
-    // 1k-материал на scale 1 не должен ссылаться на несуществующий 2k
-    expect(getPolyHavenMapUrl('metal_plate', 'diff', 1)).toBe(
-      '/textures/polyhaven/metal_plate/metal_plate_diff_1k.ktx2',
+    expect(getPolyHavenFallbackMapUrl('metal_plate', 'nor_gl')).toBe(
+      getPolyHavenMapUrl('metal_plate', 'nor_gl'),
     );
   });
 
-  it('фолбэк всегда .webp и совпадает с основным путём для нормалей', () => {
-    expect(getPolyHavenFallbackMapUrl('asphalt_02', 'diff', 1)).toBe(
-      '/textures/polyhaven/asphalt_02/asphalt_02_diff_2k.webp',
-    );
-    expect(getPolyHavenFallbackMapUrl('metal_plate', 'nor_gl', 1)).toBe(
-      getPolyHavenMapUrl('metal_plate', 'nor_gl', 1),
-    );
-  });
-
-  it('PBR-набор содержит 4 карты + repeat; фолбэк-набор зеркален', () => {
-    const urls = getPolyHavenPbrUrls('plastered_wall', 0.5);
+  it('keeps the PBR primary/fallback set coherent', () => {
+    const urls = getPolyHavenPbrUrls('plastered_wall');
     expect(Object.keys(urls).sort()).toEqual([
       'aoMap',
       'map',
@@ -65,20 +62,24 @@ describe('polyhavenAssets: KTX2-роутинг (этап 133)', () => {
       'repeat',
       'roughnessMap',
     ]);
+    expect(urls.map).toBe('/textures/polyhaven/plastered_wall/plastered_wall_diff_1k.ktx2');
     expect(urls.map.endsWith('.ktx2')).toBe(true);
     expect(urls.normalMap.endsWith('.webp')).toBe(true);
     expect(urls.roughnessMap.endsWith('.ktx2')).toBe(true);
     expect(urls.aoMap.endsWith('.ktx2')).toBe(true);
 
-    const fallback = getPolyHavenFallbackPbrUrls('plastered_wall', 0.5);
-    expect(fallback.map).toBe(getPolyHavenFallbackMapUrl('plastered_wall', 'diff', 0.5));
+    const fallback = getPolyHavenFallbackPbrUrls('plastered_wall');
+    expect(fallback.map).toBe(getPolyHavenFallbackMapUrl('plastered_wall', 'diff'));
     expect(fallback.normalMap).toBe(urls.normalMap);
     expect(fallback.repeat).toBe(urls.repeat);
   });
 
-  it('канонические списки полны и KTX2-набор = {ao, diff, rough}', () => {
-    expect(POLYHAVEN_MATERIAL_IDS).toHaveLength(5);
-    expect(POLYHAVEN_MAP_KINDS).toHaveLength(4);
+  it('uses one canonical 1k photographic HDRI for hero night scenes', () => {
+    expect(resolveHeroHdriPath('street_night')).toBe('/hdri/moonlit_golf_1k.hdr');
+    expect(resolveHeroHdriPath('city_square')).toBe('/hdri/moonlit_golf_1k.hdr');
+  });
+
+  it('keeps KTX2 limited to the measured {ao, diff, rough} map set', () => {
     expect([...POLYHAVEN_KTX2_MAP_KINDS].sort()).toEqual(['ao', 'diff', 'rough']);
   });
 });

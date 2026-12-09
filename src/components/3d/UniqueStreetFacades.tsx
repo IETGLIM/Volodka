@@ -99,8 +99,8 @@ function UniqueBuilding({ spec }: { spec: UniqueBuildingSpec }) {
   const weather = useMemo(() => createWeatheringAtlas(spec.id.length * 97 + spec.archetype.length * 13), [spec.id, spec.archetype]);
   const windows = useMemo(() => createLitWindowPlane(spec.id.charCodeAt(0) * 17, 6, 8), [spec.id]);
   const detail = useMemo(
-    () => getCachedSurfaceDetailMaps('concrete', preset.textureScale),
-    [preset.textureScale],
+    () => getCachedSurfaceDetailMaps('concrete', preset.proceduralTextureScale),
+    [preset.proceduralTextureScale],
   );
   const lightRef = useRef<PointLight>(null);
   const [, bump] = useState(0);
