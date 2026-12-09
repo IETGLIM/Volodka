@@ -48,22 +48,21 @@ export function PrologueFilmNarrationDirector({ sceneIndex, ready }: { sceneInde
 /** Title card and unmount boundaries belong to the outer prologue phase owner. */
 export function ProloguePhaseNarrationDirector({ phase }: { phase: ProloguePhase }) {
   useEffect(() => {
-    if (phase === 'film') {
-      preloadPrologueNarration(['film_city', 'film_window', 'film_corridor']);
-      return;
-    }
-
-    if (phase === 'title' || phase === 'handoff') {
-      stopPrologueNarration();
-      return;
-    }
+    let bootCueTimer: ReturnType<typeof setTimeout> | null = null;
 
     if (phase === 'boot') {
       stopPrologueNarration();
-      preloadPrologueNarration(['film_city']);
+      preloadPrologueNarration(['boot_open', 'film_city']);
+      bootCueTimer = window.setTimeout(() => playPrologueNarration('boot_open'), 180);
+    } else if (phase === 'film') {
+      preloadPrologueNarration(['film_city', 'film_window', 'film_corridor']);
+    } else if (phase === 'title' || phase === 'handoff') {
+      stopPrologueNarration();
     }
 
-    return undefined;
+    return () => {
+      if (bootCueTimer !== null) window.clearTimeout(bootCueTimer);
+    };
   }, [phase]);
 
   return null;
