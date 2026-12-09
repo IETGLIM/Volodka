@@ -57,6 +57,7 @@ import {
 import { setCinematicLightCue } from '@/engine/cinematic/cinematicLightStaging';
 import type { CinematicTimelineDef } from '@/engine/cinematic/cinematicTimelineTypes';
 import { CinematicPlayerAvatar } from './CinematicPlayerAvatar';
+import { IntroWakeNarrationDirector } from '@/components/game/prologue/PrologueNarrationDirectors';
 
 const TIMELINE_OWNER = 'timeline' as const;
 
@@ -831,10 +832,12 @@ export function CinematicTimelineRunner() {
     }
   }, { phase: 'pre_physics', label: 'CinematicTimelineRunner' });
 
-  if (!active || !showAvatar) return null;
+  if (!active || !showAvatar) return <IntroWakeNarrationDirector />;
 
   return (
-    <CinematicPlayerAvatar
+    <>
+      <IntroWakeNarrationDirector />
+      <CinematicPlayerAvatar
       groupRef={playerGroupRef}
       currentAnimRef={currentAnimRef}
       rotationRef={modelRotationRef}
@@ -844,6 +847,7 @@ export function CinematicTimelineRunner() {
       rightArmRotationRef={rightArmRotationRef}
       leftForearmRotationRef={leftForearmRotationRef}
       rightForearmRotationRef={rightForearmRotationRef}
-    />
+      />
+    </>
   );
 }
