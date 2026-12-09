@@ -149,7 +149,9 @@ function finishActivePlayback(restoreMusic: boolean, rampSec = 0.75): void {
   try { clipGain?.disconnect(); } catch { /* ignore */ }
 
   if (nodeId) emitEnd(nodeId);
-  if (restoreMusic) musicEngine.setVoiceOverDuckFactor(1, rampSec);
+  if (restoreMusic && (nodeId || source)) {
+    musicEngine.setVoiceOverDuckFactor(1, rampSec);
+  }
 }
 
 export function stopPrologueNarration(rampSec = 0.18): void {
