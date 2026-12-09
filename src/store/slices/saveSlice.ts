@@ -115,11 +115,15 @@ export const createSaveSlice: StateCreator<GameStoreState, [], [], SaveSlice> = 
       return { status: 'skipped', reason: 'interaction' } as const;
     }
     const source = options?.source ?? 'manual';
-    const payload = pickSavePayload(state);
-    const payloadWithVersion = { ...payload, saveVersion: SAVE_VERSION };
 
     let json: string;
     try {
+      // pickSavePayload performs runtime schema validation and can throw just
+      // like JSON.stringify (for example, when a newly added field is invalid).
+      // Keep both operations inside one failure boundary so every save failure
+      // returns the documented outcome and emits the same system alert.
+      const payload = pickSavePayload(state);
+      const payloadWithVersion = { ...payload, saveVersion: SAVE_VERSION };
       json = JSON.stringify(payloadWithVersion);
     } catch (err) {
       console.error('[saveGame] Failed to serialize save payload:', err);
