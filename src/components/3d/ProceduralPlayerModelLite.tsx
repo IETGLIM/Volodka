@@ -13,6 +13,7 @@ export const ProceduralPlayerModelLite = memo(function ProceduralPlayerModelLite
   modelScale,
   karmaGlow,
   currentAnimRef,
+  hideGlasses = false,
   rotationRef,
 }: ProceduralPlayerModelProps) {
   const groupRef = useRef<Group>(null);
@@ -105,7 +106,7 @@ export const ProceduralPlayerModelLite = memo(function ProceduralPlayerModelLite
           {/* FIX: без очков во сне */}
           {(() => {
             const c = currentAnimRef.current?.toLowerCase() ?? '';
-            if (c.includes('sleep')) return null;
+            if (hideGlasses || c.includes('sleep')) return null;
             return <ProceduralAviatorGlasses />;
           })()}
         </group>

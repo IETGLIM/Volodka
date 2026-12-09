@@ -29,22 +29,22 @@ type FilmScene = {
 
 const RAIN_STREAK_COUNT = 220;
 
-// A three-minute, thirteen-shot edit. The dream cut reveals a glimpse of the
-// authored subconscious world, then snaps back to the same physical bedroom.
+// A compact 84-second, thirteen-shot edit with a distinct physical setup for
+// the desk, bed and dream; every shot can be advanced manually.
 const SCENES: FilmScene[] = [
-  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Город ещё спит. Дождь стирает следы прошедшей ночи.', accent: '#8bb6c7', durationMs: 15000 },
-  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ОДНО ОКНО', time: '06:42 · НЕОБЫЧНЫЙ СВЕТ', line: 'Но в одном окне свет не гаснет уже много часов.', accent: '#a8d1df', durationMs: 13000 },
-  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДОМ · КОРИДОР', time: '06:45 · УТРО', line: 'За стенами дома начинается обычное утро.', accent: '#b8a4c9', durationMs: 13000 },
-  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДВЕРЬ №14', time: '06:46 · ТИШИНА', line: 'За дверью №14 не доносится ни звука.', accent: '#d1b4d9', durationMs: 11000 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПОСЛЕ ДОЛГОЙ НОЧИ', line: 'Три монитора продолжают работать. Хозяин комнаты уснул прямо за столом.', accent: '#d8ad72', durationMs: 15000 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47 · ГЛУБОКИЙ СОН', line: 'Он не слышит ни дождя, ни города. Кажется, ничто не может его разбудить.', accent: '#e3c18f', durationMs: 15000 },
-  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов появляется строка, которой здесь не было.', accent: '#72d9c2', durationMs: 13000 },
-  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'НЕИЗВЕСТНЫЙ ИСТОЧНИК', time: '06:47 · ПОВТОР', line: 'Строка исчезает. Через несколько секунд возникает снова.', accent: '#91f0dc', durationMs: 17000 },
-  { id: 'dream', location: 'dream', musicScene: 'sleep_dream', place: 'МЕЖДУ СНОМ И ЯВЬЮ', time: '06:47 · ПРОВАЛ СИГНАЛА', line: 'На одно мгновение мир за экраном оказывается больше, чем сама комната.', accent: '#b9a2ff', durationMs: 12000 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:48 · ВОЗВРАЩЕНИЕ', line: 'Экран снова обычный. Но ощущение чужого присутствия не исчезает.', accent: '#d8ad72', durationMs: 15000 },
-  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:48 · НА ГРАНИ СНА', line: 'Володька чувствует что-то даже сквозь сон. Но пока не открывает глаз.', accent: '#e3c18f', durationMs: 17000 },
-  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'ЭКРАН', time: '06:48 · ТРЕТИЙ СИГНАЛ', line: 'На этот раз сигнал не исчезает. Он будто ждёт ответа.', accent: '#72d9c2', durationMs: 15000 },
-  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ПЕРЕД ПРОБУЖДЕНИЕМ', time: '06:48 · НАЧАЛО', line: 'Утро уже началось. И вместе с ним — история, в которую тебе предстоит войти.', accent: '#e3c18f', durationMs: 9000 },
+  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Город ещё спит. Дождь стирает следы прошедшей ночи.', accent: '#8bb6c7', durationMs: 8000 },
+  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ОДНО ОКНО', time: '06:42 · НЕОБЫЧНЫЙ СВЕТ', line: 'Но в одном окне свет не гаснет уже много часов.', accent: '#a8d1df', durationMs: 6500 },
+  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДОМ · КОРИДОР', time: '06:45 · УТРО', line: 'За стенами дома начинается обычное утро.', accent: '#b8a4c9', durationMs: 6500 },
+  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДВЕРЬ №14', time: '06:46 · ТИШИНА', line: 'За дверью №14 не доносится ни звука.', accent: '#d1b4d9', durationMs: 5500 },
+  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПОСЛЕ ДОЛГОЙ НОЧИ', line: 'Три монитора продолжают работать. Хозяин комнаты уснул прямо за столом.', accent: '#d8ad72', durationMs: 7500 },
+  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47 · ГЛУБОКИЙ СОН', line: 'Он не слышит ни дождя, ни города. Кажется, ничто не может его разбудить.', accent: '#e3c18f', durationMs: 6500 },
+  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов появляется строка, которой здесь не было.', accent: '#72d9c2', durationMs: 6000 },
+  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'НЕИЗВЕСТНЫЙ ИСТОЧНИК', time: '06:47 · ПОВТОР', line: 'Строка исчезает. Через несколько секунд возникает снова.', accent: '#91f0dc', durationMs: 6500 },
+  { id: 'dream', location: 'dream', musicScene: 'sleep_dream', place: 'МЕЖДУ СНОМ И ЯВЬЮ', time: '06:47 · ПРОВАЛ СИГНАЛА', line: 'На одно мгновение мир за экраном оказывается больше, чем сама комната.', accent: '#b9a2ff', durationMs: 6500 },
+  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:48 · ВОЗВРАЩЕНИЕ', line: 'Экран снова обычный. Но ощущение чужого присутствия не исчезает.', accent: '#d8ad72', durationMs: 6000 },
+  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:48 · НА ГРАНИ СНА', line: 'Володька чувствует что-то даже сквозь сон. Но пока не открывает глаз.', accent: '#e3c18f', durationMs: 6000 },
+  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'ЭКРАН', time: '06:48 · ТРЕТИЙ СИГНАЛ', line: 'На этот раз сигнал не исчезает. Он будто ждёт ответа.', accent: '#72d9c2', durationMs: 6500 },
+  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ПЕРЕД ПРОБУЖДЕНИЕМ', time: '06:48 · НАЧАЛО', line: 'Утро уже началось. И вместе с ним — история, в которую тебе предстоит войти.', accent: '#e3c18f', durationMs: 6000 },
 ];
 
 export const PROLOGUE_FILM_DURATION_MS = SCENES.reduce((total, shot) => total + shot.durationMs, 0);
@@ -81,17 +81,16 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 31,
   },
   {
-    // 05 — enter the bedroom and establish its geography.
-    camera: [[-0.8, 2.45, 5.8], [-0.15, 1.95, 4.25], [0.75, 1.52, 3.35]],
-    // Hold the hero in the near plane while the workstation remains readable behind him.
-    focus: [[0.85, 1.18, 0.15], [1.0, 1.1, -0.18], [1.12, 1.04, -0.48]],
+    // 05 — reveal Volodka asleep in his chair, with all three monitors behind him.
+    camera: [[2.9, 2.5, 2.4], [2.6, 2.15, 1.3], [2.2, 1.8, 0.45]],
+    focus: [[0.08, 1.18, -1.65], [0.06, 1.22, -1.72], [0.04, 1.25, -1.78]],
     fov: 43,
   },
   {
-    // 06 — slow portrait push toward the sleeping protagonist.
-    camera: [[-0.25, 1.75, 4.25], [0.42, 1.45, 3.75], [1.08, 1.22, 3.28]],
-    focus: [[1.78, 0.88, 2.05], [1.78, 0.95, 2.05], [1.78, 1.02, 2.05]],
-    fov: 36,
+    // 06 — a clear three-quarter view: the same hero is now horizontal on the bed.
+    camera: [[0.15, 1.85, 4.65], [0.78, 1.55, 3.95], [1.28, 1.3, 3.3]],
+    focus: [[1.78, 0.7, 1.98], [1.78, 0.7, 1.84], [1.78, 0.7, 1.72]],
+    fov: 38,
   },
   {
     // 07 — first workstation insert, framed like an interruption.
@@ -106,22 +105,21 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 29,
   },
   {
-    // 09 — surreal reveal of the game's authored dreamscape.
-    camera: [[-3, 5, 15], [-1, 6, 2], [6, 4.5, -9]],
-    focus: [[0, 5, -5], [2, 6, -6], [7, 5, -8]],
-    fov: 48,
+    // 09 — approach a single impossible doorway, with the dream's stairway leading into it.
+    camera: [[-4.2, 4.7, 9.5], [-2.0, 3.8, 3.1], [1.4, 3.25, -0.4]],
+    focus: [[0, 2.7, -7.9], [0, 2.65, -8.0], [0, 2.65, -8.0]],
+    fov: 43,
   },
   {
-    // 10 — snap back to the same bedroom geography after the dream fragment.
-    camera: [[-0.25, 2.2, 5.3], [-0.05, 1.85, 4.15], [0.65, 1.55, 3.55]],
-    // Re-establish the bedroom geography: sleeping hero foreground, three monitors beyond.
-    focus: [[0.9, 1.18, 0.18], [1.02, 1.1, -0.16], [1.14, 1.04, -0.46]],
+    // 10 — return to the same sleeping body on the bed, with the workstation behind.
+    camera: [[2.8, 2.7, 5.5], [2.2, 2.15, 4.5], [1.65, 1.65, 3.6]],
+    focus: [[1.7, 0.78, 2.1], [1.78, 0.75, 1.92], [1.78, 0.72, 1.8]],
     fov: 40,
   },
   {
-    // 11 — close reaction shot; the camera settles rather than rushing the reveal.
-    camera: [[0.15, 1.55, 4.4], [0.95, 1.35, 3.8], [1.45, 1.25, 3.25]],
-    focus: [[1.78, 0.95, 2.05], [1.78, 1.05, 2.05], [1.78, 1.1, 2.05]],
+    // 11 — his face reacts almost imperceptibly while the body stays on the mattress.
+    camera: [[0.1, 1.6, 4.4], [0.7, 1.35, 3.7], [1.45, 1.25, 3.1]],
+    focus: [[1.78, 0.68, 1.12], [1.78, 0.68, 1.05], [1.78, 0.68, 1.0]],
     fov: 34,
   },
   {
@@ -131,9 +129,9 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 27,
   },
   {
-    // 13 — hold on the sleeping face; gameplay's wake-up timeline takes over.
-    camera: [[0.42, 1.42, 3.95], [0.95, 1.25, 3.55], [1.28, 1.18, 3.35]],
-    focus: [[1.78, 1.0, 2.05], [1.78, 1.06, 2.05], [1.78, 1.1, 2.05]],
+    // 13 — intimate final close-up of the sleeping face; gameplay owns the wake-up.
+    camera: [[2.45, 1.42, 3.1], [2.3, 1.16, 2.35], [2.0, 0.98, 1.62]],
+    focus: [[1.78, 0.68, 1.2], [1.78, 0.68, 1.08], [1.78, 0.68, 1.0]],
     fov: 32,
   },
 ];
@@ -280,20 +278,22 @@ function CorridorShot() {
 }
 
 /**
- * Restrained additive acting for the sleeping hero. The authored sleeping
- * clip remains the pose owner; these offsets use the avatar's existing
- * cinematic head/torso channels and yield to the shared frame budget.
+ * Procedural drowsiness on top of two explicit poses: a forward-slumped seated
+ * posture at the desk, then a genuinely horizontal back-sleep pose on the bed.
  */
 function useSleepingActorPerformance(sceneIndex: number, reducedMotion: boolean) {
-  const headRotationRef = useRef<[number, number, number]>([0, 0, 0]);
-  const torsoRotationRef = useRef<[number, number, number] | null>([0, 0, 0]);
+  const deskShot = sceneIndex === 4;
+  const baseHeadPitch = deskShot ? 0.24 : 0.025;
+  const baseTorsoPitch = deskShot ? 0.12 : 0;
+  const headRotationRef = useRef<[number, number, number]>([baseHeadPitch, 0, 0]);
+  const torsoRotationRef = useRef<[number, number, number] | null>([baseTorsoPitch, 0, 0]);
   const shotStartedAt = useRef<number | null>(null);
 
   useEffect(() => {
     shotStartedAt.current = null;
-    headRotationRef.current = [0, 0, 0];
-    torsoRotationRef.current = [0, 0, 0];
-  }, [sceneIndex]);
+    headRotationRef.current = [baseHeadPitch, 0, 0];
+    torsoRotationRef.current = [baseTorsoPitch, 0, 0];
+  }, [sceneIndex, baseHeadPitch, baseTorsoPitch]);
 
   useFrameTick('misc', ({ state }) => {
     if (shotStartedAt.current === null) shotStartedAt.current = state.clock.elapsedTime;
@@ -303,28 +303,29 @@ function useSleepingActorPerformance(sceneIndex: number, reducedMotion: boolean)
       return t * t * (3 - 2 * t);
     };
 
-    const breath = reducedMotion ? 0 : Math.sin((elapsed / 3.8) * Math.PI * 2);
+    const breath = reducedMotion ? 0 : Math.sin((elapsed / 3.6) * Math.PI * 2);
     let response = 0;
     if (!reducedMotion && sceneIndex === 5) {
-      // A barely conscious glance toward the workstation, then stillness.
-      response = smooth(elapsed, 2.2, 5.2) * (1 - smooth(elapsed, 8.4, 12.2));
+      response = smooth(elapsed, 1.0, 2.2) * (1 - smooth(elapsed, 4.2, 6.0));
     } else if (!reducedMotion && sceneIndex === 10) {
-      // The strange signal reaches him, but he never fully wakes in the film.
-      response = smooth(elapsed, 0.8, 2.5) * (1 - smooth(elapsed, 7.2, 11.4));
+      response = smooth(elapsed, 0.45, 1.5) * (1 - smooth(elapsed, 3.4, 5.2));
     } else if (!reducedMotion && sceneIndex === 12) {
-      response = smooth(elapsed, 0.6, 3.4) * (1 - smooth(elapsed, 6.8, 8.8));
+      response = smooth(elapsed, 0.35, 1.6) * (1 - smooth(elapsed, 3.2, 5.0));
     }
 
+    const sleepNod = !reducedMotion && sceneIndex === 5
+      ? Math.sin(Math.min(elapsed, 4.5) * Math.PI * 0.62) * 0.035
+      : 0;
     const head = headRotationRef.current;
-    head[0] = breath * 0.003 + response * 0.008;
-    head[1] = sceneIndex === 5 ? -response * 0.034 : -response * 0.022;
-    head[2] = breath * 0.0015;
+    head[0] = baseHeadPitch + breath * 0.006 + sleepNod + response * 0.07;
+    head[1] = -response * 0.045;
+    head[2] = breath * 0.002;
 
     const torso = torsoRotationRef.current;
     if (torso) {
-      torso[0] = breath * 0.008 + response * 0.0025;
+      torso[0] = baseTorsoPitch + breath * 0.004 + response * 0.015;
       torso[1] = 0;
-      torso[2] = breath * 0.0018;
+      torso[2] = breath * 0.002;
     }
   });
 
@@ -346,41 +347,54 @@ function CinematicBedroomLightRig({ signalActivity = false }: { signalActivity?:
       ? Math.exp(-Math.pow((elapsed % 5.8 - 1.1) / 0.72, 2))
       : 0;
     if (screenBounceRef.current) {
-      screenBounceRef.current.intensity = 0.22 + slowBreath * 0.07 + signalEnvelope * 0.42;
+      screenBounceRef.current.intensity = 0.34 + slowBreath * 0.1 + signalEnvelope * 0.62;
     }
   });
 
   return (
     <>
-      <ambientLight intensity={0.3} color="#aab5c2" />
+      <ambientLight intensity={0.4} color="#aab5c2" />
       {/* Cool dawn entering from the window, separating the room from the hero. */}
-      <pointLight position={[-2.35, 2.05, 2.65]} intensity={0.82} distance={6.5} color="#7899c5" />
+      <pointLight position={[-2.35, 2.05, 2.65]} intensity={0.98} distance={6.5} color="#7899c5" />
       {/* Warm desk practical keeps the workstation tactile, not neon-lit. */}
-      <pointLight position={[-0.55, 1.62, -2.12]} intensity={0.72} distance={3.8} color="#e7ad76" />
+      <pointLight position={[-0.55, 1.62, -2.12]} intensity={0.96} distance={3.8} color="#e7ad76" />
       {/* A restrained cyan bounce gives the signal a physical presence on nearby surfaces. */}
-      <pointLight ref={screenBounceRef} position={[0.08, 1.36, -1.72]} intensity={0.25} distance={2.6} color="#72cfc2" />
-      <pointLight position={[2.8, 2.35, 1.4]} intensity={0.9} distance={7} color="#ffca83" />
+      <pointLight ref={screenBounceRef} position={[0.08, 1.36, -1.72]} intensity={0.34} distance={2.6} color="#72cfc2" />
+      <pointLight position={[2.8, 2.35, 1.4]} intensity={1.08} distance={7} color="#ffca83" />
     </>
   );
 }
 
 function RoomShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
   const { headRotationRef, torsoRotationRef } = useSleepingActorPerformance(sceneIndex, reducedMotion);
-  const playerPosition = useRef(new Vector3(1.78, 0.55, 2.05));
-  const currentAnimRef = useRef('sleeping');
+  // The desk shot and the following bed close-up are intentionally distinct.
+  const atWorkstation = sceneIndex === 4;
+  const playerPosition = useMemo(
+    () => atWorkstation ? new Vector3(0, 0.42, -1.7) : new Vector3(1.78, 0.68, 2.78),
+    [atWorkstation],
+  );
+  const playerPositionRef = useRef(playerPosition);
+  playerPositionRef.current = playerPosition;
+  const currentAnimRef = useRef(atWorkstation ? 'sitting' : 'idle');
   const currentHSpeedRef = useRef(0);
-  const rotationRef = useRef(-2.47);
+  const rotationRef = useRef(atWorkstation ? Math.PI : 0);
+
+  useEffect(() => {
+    currentAnimRef.current = atWorkstation ? 'sitting' : 'idle';
+    rotationRef.current = atWorkstation ? Math.PI : 0;
+  }, [atWorkstation]);
 
   return (
     <group>
       <color attach="background" args={['#17120f']} />
       <fog attach="fog" args={['#17120f', 9, 25]} />
-      <VolodkaRoomVisual livePlayerPositionRef={playerPosition} />
+      <VolodkaRoomVisual livePlayerPositionRef={playerPositionRef} />
       <CinematicBedroomLightRig signalActivity={sceneIndex >= 10} />
-      <group position={playerPosition.current}>
+      <group position={playerPosition} rotation={atWorkstation ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}>
         <CesiumPlayerModel
           modelScale={1}
           karmaGlow="#00ffee"
+          hideGlasses={!atWorkstation}
           currentAnimRef={currentAnimRef}
           currentHSpeedRef={currentHSpeedRef}
           rotationRef={rotationRef}
@@ -493,33 +507,46 @@ function SignalShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reduced
       {/* Same room, same terminal texture and alert pulse as the wide shot. */}
       <VolodkaRoomVisual />
       <TerminalAnomaly sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
-      <ambientLight intensity={0.24} color="#9ab2b8" />
-      <pointLight position={[-2.35, 2.05, 2.65]} intensity={0.46} distance={6.5} color="#7899c5" />
+      <ambientLight intensity={0.34} color="#9ab2b8" />
+      <pointLight position={[-2.35, 2.05, 2.65]} intensity={0.72} distance={6.5} color="#7899c5" />
       <pointLight ref={signalLightRef} position={[0.2, 1.9, -1.2]} intensity={0.22} distance={4.5} color="#69c9b8" />
-      <pointLight position={[-0.8, 1.5, -2.2]} intensity={0.72} distance={2.8} color="#ffbd78" />
+      <pointLight position={[-0.8, 1.5, -2.2]} intensity={0.92} distance={2.8} color="#ffbd78" />
     </group>
   );
 }
 
 function ReactionShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
   const { headRotationRef, torsoRotationRef } = useSleepingActorPerformance(sceneIndex, reducedMotion);
-  const playerPosition = useRef(new Vector3(1.78, 0.55, 2.05));
-  const currentAnimRef = useRef('sleeping');
+  // The desk shot and the following bed close-up are intentionally distinct.
+  const atWorkstation = sceneIndex === 4;
+  const playerPosition = useMemo(
+    () => atWorkstation ? new Vector3(0, 0.42, -1.7) : new Vector3(1.78, 0.68, 2.78),
+    [atWorkstation],
+  );
+  const playerPositionRef = useRef(playerPosition);
+  playerPositionRef.current = playerPosition;
+  const currentAnimRef = useRef(atWorkstation ? 'sitting' : 'idle');
   const currentHSpeedRef = useRef(0);
-  const rotationRef = useRef(-2.47);
+  const rotationRef = useRef(atWorkstation ? Math.PI : 0);
 
-  // The film ends on the sleeping actor. The gameplay-owned intro_wakeup
-  // timeline remains the sole owner of the actual sit-up after handoff.
+  useEffect(() => {
+    currentAnimRef.current = atWorkstation ? 'sitting' : 'idle';
+    rotationRef.current = atWorkstation ? Math.PI : 0;
+  }, [atWorkstation]);
+
+  // The film ends on Volodka lying asleep. The gameplay-owned intro_wakeup
+  // timeline remains the sole owner of the actual wake-up after handoff.
   return (
     <group>
       <color attach="background" args={['#17120f']} />
       <fog attach="fog" args={['#17120f', 9, 25]} />
-      <VolodkaRoomVisual livePlayerPositionRef={playerPosition} />
+      <VolodkaRoomVisual livePlayerPositionRef={playerPositionRef} />
       <CinematicBedroomLightRig signalActivity />
-      <group position={playerPosition.current}>
+      <group position={playerPosition} rotation={atWorkstation ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}>
         <CesiumPlayerModel
           modelScale={1}
           karmaGlow="#00ffee"
+          hideGlasses={!atWorkstation}
           currentAnimRef={currentAnimRef}
           currentHSpeedRef={currentHSpeedRef}
           rotationRef={rotationRef}
@@ -527,6 +554,89 @@ function ReactionShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reduc
           torsoRotationRef={torsoRotationRef}
         />
       </group>
+    </group>
+  );
+}
+
+
+/** A readable dream set-piece: the incoming signal becomes a doorway with a
+ * stair of light and suspended monitor fragments. */
+function DreamSignalGateway({ reducedMotion }: { reducedMotion: boolean }) {
+  const orbitRef = useRef<Mesh>(null);
+  const coreRef = useRef<Mesh>(null);
+  const pulseLightRef = useRef<PointLight>(null);
+
+  useFrameTick('misc', ({ state }) => {
+    const elapsed = state.clock.elapsedTime;
+    const pulse = 0.5 + 0.5 * Math.sin(elapsed * 1.55);
+    if (orbitRef.current && !reducedMotion) {
+      orbitRef.current.rotation.y = Math.sin(elapsed * 0.31) * 0.16;
+      orbitRef.current.rotation.z = elapsed * 0.12;
+    }
+    if (coreRef.current) coreRef.current.scale.setScalar(1 + (reducedMotion ? 0.04 : pulse * 0.14));
+    if (pulseLightRef.current) pulseLightRef.current.intensity = 2.2 + (reducedMotion ? 0.25 : pulse * 1.1);
+  });
+
+  return (
+    <group position={[0, 0, -8]}>
+      <mesh position={[0, 2.58, -0.18]}>
+        <boxGeometry args={[3.55, 5.25, 0.34]} />
+        <meshStandardMaterial color="#10182d" emissive="#172b58" emissiveIntensity={0.62} metalness={0.72} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, 2.58, 0.015]}>
+        <planeGeometry args={[3.02, 4.78]} />
+        <meshBasicMaterial color="#030716" toneMapped={false} />
+      </mesh>
+      <mesh ref={orbitRef} position={[0, 2.68, 0.23]}>
+        <torusGeometry args={[2.08, 0.065, 12, 112]} />
+        <meshStandardMaterial color="#9be5ed" emissive="#30c9e8" emissiveIntensity={1.8} metalness={0.42} roughness={0.22} />
+      </mesh>
+      <mesh position={[0, 2.68, 0.26]} rotation={[0, Math.PI / 2, 0]}>
+        <torusGeometry args={[1.72, 0.026, 8, 96]} />
+        <meshStandardMaterial color="#c7a6ff" emissive="#8258ed" emissiveIntensity={1.25} metalness={0.5} roughness={0.25} />
+      </mesh>
+      <mesh ref={coreRef} position={[0, 2.68, 0.34]}>
+        <icosahedronGeometry args={[0.34, 2]} />
+        <meshStandardMaterial color="#d9f9ff" emissive="#7766ff" emissiveIntensity={2.1} metalness={0.18} roughness={0.2} />
+      </mesh>
+      <pointLight ref={pulseLightRef} position={[0, 2.7, 1.05]} intensity={2.6} distance={9} color="#65dff4" />
+
+      {Array.from({ length: 6 }, (_, index) => (
+        <mesh key={index} position={[Math.sin(index * 0.72) * 0.24, 0.12 + index * 0.12, 2.55 - index * 0.46]} rotation={[0, Math.sin(index * 0.55) * 0.08, 0]}>
+          <boxGeometry args={[1.7 - index * 0.08, 0.12, 0.72]} />
+          <meshStandardMaterial color="#17233b" emissive={index % 2 === 0 ? "#1d899e" : "#6750a8"} emissiveIntensity={0.7 + index * 0.08} metalness={0.5} roughness={0.32} />
+        </mesh>
+      ))}
+
+      {([-1, 1] as const).map((side) => (
+        <group key={side} position={[side * 3.25, side < 0 ? 2.8 : 3.15, 1.45]} rotation={[0, -side * 0.24, side * 0.035]}>
+          <mesh>
+            <boxGeometry args={[1.8, 1.22, 0.16]} />
+            <meshStandardMaterial color="#17243a" emissive="#132f4c" emissiveIntensity={0.55} metalness={0.72} roughness={0.28} />
+          </mesh>
+          <mesh position={[0, 0, 0.085]}>
+            <planeGeometry args={[1.58, 1.0]} />
+            <meshBasicMaterial color={side < 0 ? "#0b3f4b" : "#28214e"} toneMapped={false} />
+          </mesh>
+          {[-0.27, -0.02, 0.23].map((y, index) => (
+            <mesh key={index} position={[-0.06 + index * 0.05, y, 0.095]}>
+              <boxGeometry args={[0.92 - index * 0.16, 0.018, 0.008]} />
+              <meshBasicMaterial color={side < 0 ? "#65daca" : "#b39bff"} toneMapped={false} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function DreamShot({ reducedMotion }: { reducedMotion: boolean }) {
+  return (
+    <group>
+      <SleepDreamVisual />
+      <DreamSignalGateway reducedMotion={reducedMotion} />
+      <ambientLight intensity={0.42} color="#9bb6ec" />
+      <pointLight position={[0, 5, -7]} intensity={1.05} distance={18} color="#8b78ed" />
     </group>
   );
 }
@@ -623,7 +733,7 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
       {SCENES[sceneIndex].id === 'corridor' && <CorridorShot />}
       {SCENES[sceneIndex].id === 'room' && <RoomShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
       {SCENES[sceneIndex].id === 'signal' && <SignalShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
-      {SCENES[sceneIndex].id === 'dream' && <SleepDreamVisual />}
+      {SCENES[sceneIndex].id === 'dream' && <DreamShot reducedMotion={reducedMotion} />}
       {SCENES[sceneIndex].id === 'reaction' && <ReactionShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
     </>
   );
@@ -635,12 +745,55 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   const [failedSceneIndex, setFailedSceneIndex] = useState(-1);
   const [cutPhase, setCutPhase] = useState<'clear' | 'closing' | 'opening'>('clear');
   const previousMusicIntensityRef = useRef<MusicIntensityLayer>('exploration');
+  const advanceLockRef = useRef(false);
+  const completedRef = useRef(false);
+  const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scene = SCENES[sceneIndex];
   const handleSceneReady = useCallback((index: number) => setReadySceneIndex(index), []);
   const handleSceneError = useCallback((index: number, error: Error) => {
     console.error(`[PrologueFilm] Scene ${index} failed to load; continuing with 3D fallback.`, error);
     setFailedSceneIndex(index);
   }, []);
+  const advanceScene = useCallback((instant = false) => {
+    if (advanceLockRef.current || completedRef.current) return;
+    advanceLockRef.current = true;
+    setCutPhase('closing');
+    const delay = instant || reducedMotion ? 0 : 180;
+    if (sceneIndex >= SCENES.length - 1) {
+      completedRef.current = true;
+      transitionTimerRef.current = setTimeout(() => {
+        transitionTimerRef.current = null;
+        onComplete();
+      }, delay);
+      return;
+    }
+    transitionTimerRef.current = setTimeout(() => {
+      setSceneIndex((index) => Math.min(index + 1, SCENES.length - 1));
+      setCutPhase('opening');
+      transitionTimerRef.current = null;
+    }, delay);
+  }, [sceneIndex, onComplete, reducedMotion]);
+  const handleAdvanceClick = useCallback(() => advanceScene(), [advanceScene]);
+
+  useEffect(() => {
+    advanceLockRef.current = false;
+  }, [sceneIndex]);
+
+  useEffect(() => () => {
+    if (transitionTimerRef.current !== null) clearTimeout(transitionTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    const handleSpace = (event: KeyboardEvent) => {
+      if (event.code !== 'Space' || event.repeat) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.closest('button, a, input, textarea, select, [contenteditable="true"]')) return;
+      event.preventDefault();
+      advanceScene();
+    };
+    window.addEventListener('keydown', handleSpace);
+    return () => window.removeEventListener('keydown', handleSpace);
+  }, [advanceScene]);
 
   // The film owns a location-matched score, rather than leaving the menu's
   // A-minor theme underneath every shot. Keep the score slightly under the
@@ -676,38 +829,31 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         audioEngine.playSfx('notify');
       } catch { /* Audio unlock may still be pending. */ }
     } else {
-      musicEngine.setIntensityLayer(previousMusicIntensityRef.current);
+      // City, corridor and dream carry a moving suspense pulse; the room
+      // returns to its warmer major-key folk arrangement.
+      musicEngine.setIntensityLayer(scene.location === 'room' ? previousMusicIntensityRef.current : 'tension');
     }
-  }, [scene.id, sceneIndex]);
+  }, [scene.id, scene.location, sceneIndex]);
 
   useEffect(() => {
     // Reduced-motion playback is a text-first editorial mode. It must not
     // wait for WebGL/Suspense readiness: a device with unavailable graphics
     // should still be able to watch and finish the complete story.
     if (reducedMotion) {
-      const timer = setTimeout(() => {
-        if (sceneIndex >= SCENES.length - 1) onComplete();
-        else setSceneIndex((index) => index + 1);
-      }, 1800);
+      const timer = setTimeout(() => advanceScene(true), 1800);
       return () => clearTimeout(timer);
     }
 
     // Full cinematic timing begins only when the authored 3D shot is mounted.
     if (readySceneIndex !== sceneIndex) return;
 
-    const closeTimer = setTimeout(() => setCutPhase('closing'), scene.durationMs - 260);
-    const advanceTimer = setTimeout(() => {
-      if (sceneIndex >= SCENES.length - 1) onComplete();
-      else {
-        setSceneIndex((index) => index + 1);
-        setCutPhase('opening');
-      }
-    }, scene.durationMs);
+    const closeTimer = setTimeout(() => setCutPhase('closing'), Math.max(0, scene.durationMs - 260));
+    const advanceTimer = setTimeout(() => advanceScene(true), scene.durationMs);
     return () => {
       clearTimeout(closeTimer);
       clearTimeout(advanceTimer);
     };
-  }, [sceneIndex, readySceneIndex, scene.durationMs, reducedMotion, onComplete]);
+  }, [sceneIndex, readySceneIndex, scene.durationMs, reducedMotion, advanceScene]);
 
   useEffect(() => {
     if (cutPhase !== 'opening') return;
@@ -716,14 +862,14 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   }, [cutPhase]);
 
   return (
-    <div data-testid="prologue-film" className="absolute inset-0 overflow-hidden bg-[#05080d]" aria-label="Трёхмерный кинематографический пролог Volodka">
+    <div data-testid="prologue-film" onClick={handleAdvanceClick} className="absolute inset-0 cursor-pointer overflow-hidden bg-[#05080d]" aria-label="Трёхмерный кинематографический пролог Volodka">
       <Canvas
         dpr={[1, 1.6]}
         shadows
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
           gl.toneMapping = ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.12;
+          gl.toneMappingExposure = 1.22;
           gl.outputColorSpace = SRGBColorSpace;
         }}
         camera={{ position: [0, 2, 8], fov: 42, near: 0.1, far: 100 }}
@@ -738,7 +884,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
           </Suspense>
         </FilmSceneErrorBoundary>
       </Canvas>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/35" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-black/24" />
       <motion.div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-[30] bg-black"
@@ -746,7 +892,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         animate={{ opacity: cutPhase === 'closing' ? (sceneIndex > 0 && SCENES[sceneIndex - 1].location === scene.location ? 0.32 : 1) : 0 }}
         transition={{ duration: cutPhase === 'closing' ? 0.26 : 0.42, ease: [0.76, 0, 0.24, 1] }}
       />
-      <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 34%, rgba(0,0,0,.62) 100%)' }} />
+      <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 42%, rgba(0,0,0,.44) 100%)' }} />
       <div aria-hidden className="pointer-events-none absolute inset-0 z-20" style={{ background: 'linear-gradient(112deg, rgba(20,38,58,.12), transparent 48%, rgba(115,66,35,.10))', mixBlendMode: 'soft-light' }} />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[5.2vh] bg-black shadow-[0_1px_18px_rgba(0,0,0,.45)]" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[5.2vh] bg-black shadow-[0_-1px_18px_rgba(0,0,0,.45)]" />
@@ -763,6 +909,9 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
       </AnimatePresence>
       <div className="absolute top-[calc(env(safe-area-inset-top)+12%)] left-[8%] font-mono text-[8px] tracking-[0.3em] text-white/35">VOLODKA <span className="text-white/15">/</span> ACT I</div>
       <div className="absolute top-[calc(env(safe-area-inset-top)+12%)] right-[8%] font-mono text-[8px] tracking-[0.25em] text-white/35">{String(sceneIndex + 1).padStart(2, '0')} — {String(SCENES.length).padStart(2, '0')}</div>
+      <div className="pointer-events-none absolute bottom-[calc(env(safe-area-inset-bottom)+10%)] right-[8%] z-10 font-mono text-[8px] tracking-[0.2em] text-white/40 uppercase">
+        ДАЛЕЕ · ПРОБЕЛ / КЛИК / ТАП
+      </div>
       <div className="absolute bottom-[calc(env(safe-area-inset-bottom)+8%)] left-[8%] right-[8%] h-px bg-white/15">
         <motion.div key={sceneIndex} className="h-full origin-left" style={{ backgroundColor: scene.accent }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: (reducedMotion ? 1.8 : scene.durationMs) / 1000, ease: 'linear' }} />
       </div>

@@ -20,6 +20,8 @@ export type ProceduralPlayerModelProps = {
   modelScale: number;
   karmaGlow: string;
   currentAnimRef: MutableRefObject<string>;
+  /** Suppress the hero's glasses for a cinematic lying/sleeping pose. */
+  hideGlasses?: boolean;
   rotationRef: MutableRefObject<number>;
   /**
    * Latest player horizontal speed (m/s). Consumed by the authored GLB

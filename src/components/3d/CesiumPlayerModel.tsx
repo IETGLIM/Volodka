@@ -85,6 +85,7 @@ function CesiumPlayerModelInner({
   currentHSpeedRef,
   rotationRef,
   onReadyChange,
+  hideGlasses = false,
   headRotationRef,
   torsoRotationRef,
   leftArmRotationRef,
@@ -347,7 +348,7 @@ function CesiumPlayerModelInner({
   // потому что они были приаттачены к фиксированной позиции головы, а не к кости головы,
   // и во время sleeping анимации голова двигалась, а очки оставались.
   // Теперь скрываем очки во время sleeping/sitting в кровати, показываем только в idle/walk.
-  const showGlasses = (() => {
+  const showGlasses = !hideGlasses && (() => {
     const clip = currentAnimRef.current?.toLowerCase() ?? '';
     // Скрываем во время сна и вставания с кровати
     if (clip.includes('sleep')) return false;

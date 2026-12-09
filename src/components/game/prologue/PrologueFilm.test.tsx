@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrthographicCamera, PerspectiveCamera as ThreePerspectiveCamera } from 'three';
 import { applyDirectedCameraFov, PrologueFilm, PROLOGUE_FILM_DURATION_MS } from './PrologueFilm';
@@ -36,11 +36,11 @@ describe('PrologueFilm', () => {
     vi.clearAllMocks();
   });
 
-  it('plays the complete three-minute thirteen-shot story in editorial order', () => {
+  it('plays the complete eighty-four-second thirteen-shot story in editorial order', () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
 
-    expect(PROLOGUE_FILM_DURATION_MS).toBe(180_000);
+    expect(PROLOGUE_FILM_DURATION_MS).toBe(84_000);
     render(<PrologueFilm onComplete={onComplete} reducedMotion />);
 
     const beats = [
@@ -85,6 +85,22 @@ describe('PrologueFilm', () => {
       'sleep_dream',
       'volodka_room',
     ]);
+  });
+
+  it('lets the viewer advance one shot with Space and screen clicks', () => {
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+    render(<PrologueFilm onComplete={onComplete} reducedMotion />);
+
+    expect(screen.getByText(/Город ещё спит/)).toBeInTheDocument();
+    fireEvent.keyDown(document.body, { code: 'Space', key: ' ' });
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByText(/в одном окне свет не гаснет/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('prologue-film'));
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByText(/За стенами дома начинается обычное утро/)).toBeInTheDocument();
+    expect(onComplete).not.toHaveBeenCalled();
   });
 
   it('hands music to the room score when the film is skipped before the room shots', () => {
