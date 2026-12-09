@@ -720,7 +720,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
         camera={{ position: [0, 2, 8], fov: 42, near: 0.1, far: 100 }}
       >
         <FilmSceneErrorBoundary
-          key={scene.id}
+          key={sceneIndex}
           onError={(error) => handleSceneError(sceneIndex, error)}
           fallback={<FilmFailureScene sceneIndex={sceneIndex} onReady={handleSceneReady} />}
         >
