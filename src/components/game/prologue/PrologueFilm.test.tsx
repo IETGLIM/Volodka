@@ -36,11 +36,11 @@ describe('PrologueFilm', () => {
     vi.clearAllMocks();
   });
 
-  it('plays the complete eighty-four-second thirteen-shot story in editorial order', () => {
+  it('plays the complete three-minute thirteen-shot story in editorial order', () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
 
-    expect(PROLOGUE_FILM_DURATION_MS).toBe(84_000);
+    expect(PROLOGUE_FILM_DURATION_MS).toBe(180_000);
     render(<PrologueFilm onComplete={onComplete} reducedMotion />);
 
     const beats = [

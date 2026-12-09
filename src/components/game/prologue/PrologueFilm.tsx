@@ -29,22 +29,22 @@ type FilmScene = {
 
 const RAIN_STREAK_COUNT = 220;
 
-// A compact 84-second, thirteen-shot edit with a distinct physical setup for
+// A three-minute, thirteen-shot edit with a distinct physical setup for
 // the desk, bed and dream; every shot can be advanced manually.
 const SCENES: FilmScene[] = [
-  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Город ещё спит. Дождь стирает следы прошедшей ночи.', accent: '#8bb6c7', durationMs: 8000 },
-  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ОДНО ОКНО', time: '06:42 · НЕОБЫЧНЫЙ СВЕТ', line: 'Но в одном окне свет не гаснет уже много часов.', accent: '#a8d1df', durationMs: 6500 },
-  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДОМ · КОРИДОР', time: '06:45 · УТРО', line: 'За стенами дома начинается обычное утро.', accent: '#b8a4c9', durationMs: 6500 },
-  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДВЕРЬ №14', time: '06:46 · ТИШИНА', line: 'За дверью №14 не доносится ни звука.', accent: '#d1b4d9', durationMs: 5500 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПОСЛЕ ДОЛГОЙ НОЧИ', line: 'Три монитора продолжают работать. Хозяин комнаты уснул прямо за столом.', accent: '#d8ad72', durationMs: 7500 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47 · ГЛУБОКИЙ СОН', line: 'Он не слышит ни дождя, ни города. Кажется, ничто не может его разбудить.', accent: '#e3c18f', durationMs: 6500 },
-  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов появляется строка, которой здесь не было.', accent: '#72d9c2', durationMs: 6000 },
-  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'НЕИЗВЕСТНЫЙ ИСТОЧНИК', time: '06:47 · ПОВТОР', line: 'Строка исчезает. Через несколько секунд возникает снова.', accent: '#91f0dc', durationMs: 6500 },
-  { id: 'dream', location: 'dream', musicScene: 'sleep_dream', place: 'МЕЖДУ СНОМ И ЯВЬЮ', time: '06:47 · ПРОВАЛ СИГНАЛА', line: 'На одно мгновение мир за экраном оказывается больше, чем сама комната.', accent: '#b9a2ff', durationMs: 6500 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:48 · ВОЗВРАЩЕНИЕ', line: 'Экран снова обычный. Но ощущение чужого присутствия не исчезает.', accent: '#d8ad72', durationMs: 6000 },
-  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:48 · НА ГРАНИ СНА', line: 'Володька чувствует что-то даже сквозь сон. Но пока не открывает глаз.', accent: '#e3c18f', durationMs: 6000 },
-  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'ЭКРАН', time: '06:48 · ТРЕТИЙ СИГНАЛ', line: 'На этот раз сигнал не исчезает. Он будто ждёт ответа.', accent: '#72d9c2', durationMs: 6500 },
-  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ПЕРЕД ПРОБУЖДЕНИЕМ', time: '06:48 · НАЧАЛО', line: 'Утро уже началось. И вместе с ним — история, в которую тебе предстоит войти.', accent: '#e3c18f', durationMs: 6000 },
+  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ГОРОД', time: '06:41 · ДОЖДЬ', line: 'Город ещё спит. Дождь стирает следы прошедшей ночи.', accent: '#8bb6c7', durationMs: 14000 },
+  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ОДНО ОКНО', time: '06:42 · НЕОБЫЧНЫЙ СВЕТ', line: 'Но в одном окне свет не гаснет уже много часов.', accent: '#a8d1df', durationMs: 14000 },
+  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДОМ · КОРИДОР', time: '06:45 · УТРО', line: 'За стенами дома начинается обычное утро.', accent: '#b8a4c9', durationMs: 16000 },
+  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДВЕРЬ №14', time: '06:46 · ТИШИНА', line: 'За дверью №14 не доносится ни звука.', accent: '#d1b4d9', durationMs: 12000 },
+  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47 · ПОСЛЕ ДОЛГОЙ НОЧИ', line: 'Три монитора продолжают работать. Хозяин комнаты уснул прямо за столом.', accent: '#d8ad72', durationMs: 16000 },
+  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47 · ГЛУБОКИЙ СОН', line: 'Он не слышит ни дождя, ни города. Кажется, ничто не может его разбудить.', accent: '#e3c18f', durationMs: 14000 },
+  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47 · ВХОДЯЩИЙ СИГНАЛ', line: 'На одном из экранов появляется строка, которой здесь не было.', accent: '#72d9c2', durationMs: 14000 },
+  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'НЕИЗВЕСТНЫЙ ИСТОЧНИК', time: '06:47 · ПОВТОР', line: 'Строка исчезает. Через несколько секунд возникает снова.', accent: '#91f0dc', durationMs: 14000 },
+  { id: 'dream', location: 'dream', musicScene: 'sleep_dream', place: 'МЕЖДУ СНОМ И ЯВЬЮ', time: '06:47 · ПРОВАЛ СИГНАЛА', line: 'На одно мгновение мир за экраном оказывается больше, чем сама комната.', accent: '#b9a2ff', durationMs: 16000 },
+  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:48 · ВОЗВРАЩЕНИЕ', line: 'Экран снова обычный. Но ощущение чужого присутствия не исчезает.', accent: '#d8ad72', durationMs: 14000 },
+  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:48 · НА ГРАНИ СНА', line: 'Володька чувствует что-то даже сквозь сон. Но пока не открывает глаз.', accent: '#e3c18f', durationMs: 14000 },
+  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'ЭКРАН', time: '06:48 · ТРЕТИЙ СИГНАЛ', line: 'На этот раз сигнал не исчезает. Он будто ждёт ответа.', accent: '#72d9c2', durationMs: 12000 },
+  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ПЕРЕД ПРОБУЖДЕНИЕМ', time: '06:48 · НАЧАЛО', line: 'Утро уже началось. И вместе с ним — история, в которую тебе предстоит войти.', accent: '#e3c18f', durationMs: 10000 },
 ];
 
 export const PROLOGUE_FILM_DURATION_MS = SCENES.reduce((total, shot) => total + shot.durationMs, 0);
@@ -63,20 +63,22 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 41,
   },
   {
-    // 02 — lower, tighter approach; the lit window becomes the visual anchor.
-    camera: [[-4.8, 3.7, -3.2], [-7.2, 2.8, -7.8], [-9.8, 2.35, -11.8]],
-    focus: [[-8.5, 2.0, -10.4], [-10.2, 2.0, -13.1], [-12.0, 2.0, -15.6]],
-    fov: 34,
+    // 02 — a measured push toward the single warm window at the far facade.
+    // The camera stays in the street; it never crosses the glass plane.
+    camera: [[3.1, 6.45, -15.3], [1.75, 6.25, -18.8], [0.8, 6.15, -21.9]],
+    focus: [[0.2, 6.4, -24.48], [0.2, 6.4, -24.48], [0.2, 6.4, -24.48]],
+    fov: 31,
   },
   {
-    // 03 — corridor reveal, moving from the threshold into its depth.
-    camera: [[1.45, 1.78, 8.05], [0.75, 1.92, 6.25], [0.12, 1.8, 4.55]],
-    focus: [[0.62, 1.45, 8.9], [0.18, 1.5, 1.4], [0, 1.52, -5.8]],
-    fov: 42,
+    // 03 — a straight, quiet dolly into the corridor. The lens keeps looking
+    // down the hall throughout; it never whips around behind the camera.
+    camera: [[1.45, 1.78, 7.65], [0.82, 1.9, 5.45], [0.18, 1.82, 3.65]],
+    focus: [[0.25, 1.46, -3.6], [0.08, 1.49, -5.3], [0, 1.52, -7.2]],
+    fov: 39,
   },
   {
-    // 04 — intimate insert on the apartment's doorplate / threshold.
-    camera: [[1.05, 1.68, 8.45], [0.82, 1.58, 8.1], [0.48, 1.48, 7.72]],
+    // 04 — a gentle lateral creep settles on the scratched brass "14".
+    camera: [[1.45, 1.65, 8.15], [1.1, 1.55, 7.75], [0.85, 1.49, 7.55]],
     focus: [[0.62, 1.45, 8.9], [0.62, 1.45, 8.9], [0.62, 1.45, 8.9]],
     fov: 31,
   },
@@ -169,9 +171,9 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
     if (shotStartedAt.current === null) shotStartedAt.current = clock.elapsedTime;
     const raw = Math.min(1, Math.max(0, (clock.elapsedTime - shotStartedAt.current) / (SCENES[sceneIndex].durationMs / 1000)));
     const t = reducedMotion ? 0 : raw;
-    // Cubic smoothstep has zero velocity at both ends: every cut gets its own
-    // deliberate camera move instead of inheriting the previous shot's clock.
-    const eased = t * t * (3 - 2 * t);
+    // Quintic smootherstep leaves both velocity and acceleration at zero at
+    // the cut boundaries, so each move settles before the next composition.
+    const eased = t * t * t * (t * (t * 6 - 15) + 10);
     from.set(...shot.camera[0]);
     control.set(...shot.camera[1]);
     to.set(...shot.camera[2]);
@@ -252,12 +254,64 @@ function RainStreaks() {
   );
 }
 
-function CityShot() {
+function CityWindowSignal({ reducedMotion }: { reducedMotion: boolean }) {
+  const windowLightRef = useRef<PointLight>(null);
+  const windowGlassRef = useRef<MeshBasicMaterial>(null);
+
+  useFrameTick('misc', ({ state }) => {
+    const pulse = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.72) * 0.08
+      + Math.sin(state.clock.elapsedTime * 2.1) * 0.025;
+    if (windowLightRef.current) windowLightRef.current.intensity = 7.8 * (1 + pulse);
+    if (windowGlassRef.current) windowGlassRef.current.opacity = 0.82 + pulse * 0.35;
+  });
+
+  return (
+    <group position={[0.2, 6.4, -24.42]}>
+      {/* The window is deliberately placed in front of the distant shutter asset. */}
+      <mesh position={[0, 0, 0.015]}>
+        <planeGeometry args={[1.58, 1.92]} />
+        <meshBasicMaterial color="#171c27" toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 0, 0.04]}>
+        <planeGeometry args={[1.3, 1.62]} />
+        <meshBasicMaterial ref={windowGlassRef} color="#ffd19a" transparent opacity={0.82} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh position={[-0.38, 0, 0.065]}>
+        <planeGeometry args={[0.48, 1.42]} />
+        <meshBasicMaterial color="#72543f" transparent opacity={0.48} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh position={[0.38, 0, 0.065]}>
+        <planeGeometry args={[0.48, 1.42]} />
+        <meshBasicMaterial color="#72543f" transparent opacity={0.48} depthWrite={false} toneMapped={false} />
+      </mesh>
+      {([-0.7, 0, 0.7] as const).map((x) => (
+        <mesh key={x} position={[x, 0, 0.09]}>
+          <boxGeometry args={[0.055, 1.78, 0.085]} />
+          <meshStandardMaterial color="#353743" metalness={0.42} roughness={0.62} />
+        </mesh>
+      ))}
+      {([-0.85, 0.85] as const).map((y) => (
+        <mesh key={y} position={[0, y, 0.09]}>
+          <boxGeometry args={[1.48, 0.07, 0.085]} />
+          <meshStandardMaterial color="#353743" metalness={0.42} roughness={0.62} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0, 0.095]}>
+        <boxGeometry args={[1.4, 0.045, 0.08]} />
+        <meshStandardMaterial color="#353743" metalness={0.42} roughness={0.62} />
+      </mesh>
+      <pointLight ref={windowLightRef} position={[0, 0, -0.24]} color="#ffc17e" intensity={7.8} distance={10} decay={2} />
+    </group>
+  );
+}
+
+function CityShot({ highlightWindow, reducedMotion }: { highlightWindow: boolean; reducedMotion: boolean }) {
   return (
     <group>
       <color attach="background" args={['#101923']} />
       <fog attach="fog" args={['#172633', 8, 29]} />
       <StreetVisual sceneId="street_night" />
+      {highlightWindow && <CityWindowSignal reducedMotion={reducedMotion} />}
       <RainStreaks />
       <ambientLight intensity={0.42} color="#9ab4c8" />
       <directionalLight position={[-5, 9, 4]} intensity={1.1} color="#c2d5e0" />
@@ -272,6 +326,8 @@ function CorridorShot() {
       <fog attach="fog" args={['#17151d', 7, 22]} />
       <VolodkaCorridorVisual />
       <ambientLight intensity={0.34} color="#c2b5a8" />
+      {/* Cool dawn spill separates the far end of the hall from the warm, failing bulb. */}
+      <pointLight position={[0, 2.35, -7.25]} intensity={1.55} distance={7.5} color="#879ec8" />
       <pointLight position={[0, 2.55, -2]} intensity={2.2} distance={8} color="#d7a96d" />
     </group>
   );
@@ -773,7 +829,9 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
     <>
       <DreiPerspectiveCamera makeDefault position={[0, 2, 8]} fov={42} near={0.1} far={100} />
       <CameraDirector sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
-      {SCENES[sceneIndex].id === 'city' && <CityShot />}
+      {SCENES[sceneIndex].id === 'city' && (
+        <CityShot highlightWindow={sceneIndex === 1} reducedMotion={reducedMotion} />
+      )}
       {SCENES[sceneIndex].id === 'corridor' && <CorridorShot />}
       {SCENES[sceneIndex].id === 'room' && <RoomShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
       {SCENES[sceneIndex].id === 'signal' && <SignalShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
