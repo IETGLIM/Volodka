@@ -371,26 +371,36 @@ export function VirtualJoystick({ floating = true }: VirtualJoystickProps) {
      SHARED LIFECYCLE (blur / visibility)
      ══════════════════════════════════════════════════════════════ */
 
-  // ── Reset on blur / visibility change ──
+  // ── Reset on blur / visibility / orientation changes ──
   useEffect(() => {
-    const onBlur = () => {
+    const resetTouchOwnership = () => {
+      // Mobile browsers do not consistently deliver pointercancel when the
+      // viewport rotates or the page is backgrounded. Release capture
+      // explicitly so a stale pointer cannot retain joystick ownership.
+      const pointerId = activePointerId.current;
+      activePointerId.current = null;
+      const captureTarget = isFloating ? floatingLayerRef.current : containerRef.current;
+      if (pointerId !== null && captureTarget?.hasPointerCapture(pointerId)) {
+        captureTarget.releasePointerCapture(pointerId);
+      }
       releaseJoystick();
       hideFloatingBase();
     };
     const onVisibility = () => {
-      if (document.hidden) {
-        releaseJoystick();
-        hideFloatingBase();
-      }
+      if (document.visibilityState !== 'visible') resetTouchOwnership();
     };
-    window.addEventListener('blur', onBlur);
+    window.addEventListener('blur', resetTouchOwnership);
+    window.addEventListener('orientationchange', resetTouchOwnership);
+    window.addEventListener('pagehide', resetTouchOwnership);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
-      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('blur', resetTouchOwnership);
+      window.removeEventListener('orientationchange', resetTouchOwnership);
+      window.removeEventListener('pagehide', resetTouchOwnership);
       document.removeEventListener('visibilitychange', onVisibility);
-      releaseJoystick();
+      resetTouchOwnership();
     };
-  }, [releaseJoystick, hideFloatingBase]);
+  }, [isFloating, releaseJoystick, hideFloatingBase]);
 
   // ── Hidden on desktop ──
   if (!isTouchDevice) return null;
