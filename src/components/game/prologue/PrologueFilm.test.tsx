@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PrologueFilm, PROLOGUE_FILM_DURATION_MS } from './PrologueFilm';
+import { OrthographicCamera, PerspectiveCamera as ThreePerspectiveCamera } from 'three';
+import { applyDirectedCameraFov, PrologueFilm, PROLOGUE_FILM_DURATION_MS } from './PrologueFilm';
 
 vi.mock('@/engine/AudioEngine', () => ({
   audioEngine: { playSfx: vi.fn(), playCinematicSignal: vi.fn() },
@@ -9,6 +10,17 @@ vi.mock('@/engine/AudioEngine', () => ({
 import { audioEngine } from '@/engine/AudioEngine';
 
 describe('PrologueFilm', () => {
+  it('updates only a real Three.js perspective camera without invoking the Drei component as a constructor', () => {
+    const perspective = new ThreePerspectiveCamera();
+    applyDirectedCameraFov(perspective, 29, true, 0.016);
+    expect(perspective.fov).toBe(29);
+
+    const orthographic = new OrthographicCamera();
+    const originalZoom = orthographic.zoom;
+    expect(() => applyDirectedCameraFov(orthographic, 29, true, 0.016)).not.toThrow();
+    expect(orthographic.zoom).toBe(originalZoom);
+  });
+
   afterEach(() => {
     vi.useRealTimers();
     vi.clearAllMocks();

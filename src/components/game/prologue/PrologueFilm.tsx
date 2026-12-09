@@ -2,7 +2,7 @@ import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState,
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { PerspectiveCamera as DreiPerspectiveCamera } from '@react-three/drei';
-import { ACESFilmicToneMapping, CanvasTexture, MathUtils, MeshBasicMaterial, PerspectiveCamera, SRGBColorSpace, Vector3, type BufferGeometry, type Mesh, type PointLight } from 'three';
+import { ACESFilmicToneMapping, Camera, CanvasTexture, MathUtils, MeshBasicMaterial, PerspectiveCamera, SRGBColorSpace, Vector3, type BufferGeometry, type Mesh, type PointLight } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { ambientEngine } from '@/engine/audio/AmbientEngine';
@@ -135,6 +135,19 @@ const DIRECTED_SHOTS: DirectedShot[] = [
   },
 ];
 
+export function applyDirectedCameraFov(
+  camera: Camera,
+  targetFov: number,
+  reducedMotion: boolean,
+  delta: number,
+): void {
+  // PerspectiveCamera from drei is a React component, not a Three.js constructor.
+  // This type check must use the class imported from 'three' above.
+  if (!(camera instanceof PerspectiveCamera)) return;
+  camera.fov = reducedMotion ? targetFov : MathUtils.damp(camera.fov, targetFov, 5, delta);
+  camera.updateProjectionMatrix();
+}
+
 function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
   const shotStartedAt = useRef<number | null>(null);
   const position = useMemo(() => new Vector3(), []);
@@ -174,10 +187,7 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
 
     camera.position.copy(position);
     camera.lookAt(focus);
-    if (camera instanceof PerspectiveCamera) {
-      camera.fov = reducedMotion ? shot.fov : MathUtils.damp(camera.fov, shot.fov, 5, delta);
-      camera.updateProjectionMatrix();
-    }
+    applyDirectedCameraFov(camera, shot.fov, reducedMotion, delta);
   });
 
   return null;
