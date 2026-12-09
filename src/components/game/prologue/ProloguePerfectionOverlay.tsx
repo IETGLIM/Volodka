@@ -16,6 +16,7 @@ import { useProloguePerfection } from './useProloguePerfection';
 import { CinematicTitleCard } from '@/components/game/cinematic/CinematicTitleCard';
 import { CinematicBars } from '@/components/game/cinematic/CinematicBars';
 import { PrologueAudioDirector } from './PrologueAudioDirector';
+import { ProloguePhaseNarrationDirector } from './PrologueNarrationDirectors';
 import { PrologueVolumetric } from './PrologueVolumetric';
 
 interface Props {
@@ -84,6 +85,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
       aria-label="Пролог — пробуждение"
     >
       <PrologueAudioDirector phase={phase} reducedMotion={reducedMotion} />
+      <ProloguePhaseNarrationDirector phase={phase} />
       <PrologueVolumetric phase={phase} />
 
       <div className="absolute inset-0 pointer-events-none z-[5] opacity-[0.03] mix-blend-soft-light" aria-hidden>
