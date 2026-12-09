@@ -1,7 +1,7 @@
 /**
- * ProloguePerfectionOverlay — АБСОЛЮТНЫЙ ИДЕАЛ после "Начать с пролога".
- * ИСПРАВЛЕНО: единый источник истины — outer phase boot->breath->title->handoff
- * eyeOpen теперь subPhase внутри breath, глаза показывают строки.
+ * ProloguePerfectionOverlay — authored boot → 3D film → title → gameplay handoff.
+ * Gameplay warm-up runs in parallel and never blocks the cinematic.
+ * eyeOpen remains a legacy sub-phase; the active film is owned by PrologueFilm.
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';

@@ -53,6 +53,24 @@ test.describe('New game flow', () => {
     await expect(page.locator('canvas[data-engine]')).toBeVisible({ timeout: 15_000 });
   });
 
+
+  test('reduced-motion keeps the authored 3D film and reaches the terminal anomaly', async ({ page }) => {
+    test.setTimeout(90_000);
+
+    // Reduced motion shortens each editorial hold, but does not replace the
+    // WebGL film with a text-only or 2D fallback.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await waitForMenuReady(page);
+    await startNewGameFromMenu(page, { path: 'prologue' });
+
+    const film = page.getByTestId('prologue-film');
+    await expect(film).toBeVisible({ timeout: 20_000 });
+    await expect(film.locator('canvas')).toBeVisible();
+    await expect(
+      page.getByText(/На одном из экранов появляется строка, которой здесь не было/),
+    ).toBeVisible({ timeout: 30_000 });
+  });
+
   test('start with prologue still mounts canvas from dialog', async ({ page }) => {
     await waitForMenuReady(page);
     await startNewGameFromMenu(page, { path: 'prologue' });

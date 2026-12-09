@@ -4,7 +4,7 @@
  * Прогресс загрузки отражает завершённые этапы preloading, а не таймерную имитацию.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { PROLOGUE_PERFECTION, type ProloguePhase } from './prologuePerfectionConstants';
 
 import { devWarn } from '@/shared/utils/devLog';
@@ -22,43 +22,49 @@ export function useProloguePerfection(onComplete: () => void): UseProloguePerfec
   const [progress, setProgress] = useState(0);
   const [preloadFailed, setPreloadFailed] = useState(false);
   const [innerIdx, setInnerIdx] = useState(0);
-  const progressRef = useRef(progress);
-  const bootAdvancePendingRef = useRef(false);
-  progressRef.current = progress;
-
   useEffect(() => {
     let cancelled = false;
 
-    const preload = async () => {
+    // Preloads are warm-up work for the playable scene after the film. They
+    // must never gate the opening movie: the film uses its own Three.js Canvas
+    // and does not depend on Rapier or the first-reading overlay.
+    const runPreloadTask = async (
+      label: string,
+      weight: number,
+      task: () => Promise<unknown>,
+    ) => {
       try {
-        const { prefetchStoryNodes } = await import('@/data/gameDataLoader');
-        await prefetchStoryNodes([...PROLOGUE_PERFECTION.preloadStoryNodes]);
+        await task();
+      } catch (error) {
+        devWarn(`[ProloguePerfection] ${label} preload failed; film continues`, error);
+        if (!cancelled) setPreloadFailed(true);
+      } finally {
         if (!cancelled) {
-          setProgress(0.35);
-        }
-
-        const { preloadPhysicsChunk } = await import('@/engine/physics/preloadPhysicsChunk');
-        await preloadPhysicsChunk();
-        if (!cancelled) {
-          setProgress(0.75);
-        }
-
-        await import('@/components/game/FirstReadingCelebration');
-        if (!cancelled) {
-          setProgress(1);
-        }
-      } catch (e) {
-        devWarn('[ProloguePerfection] preload failed, will fallback', e);
-        if (!cancelled) {
-          // Allow the authored film to continue in degraded mode, but never
-          // present a failed preload as a successful load to the player.
-          setPreloadFailed(true);
-          setProgress(1);
+          // Progress represents completed attempts, including a visibly
+          // degraded task; the film has already been allowed to proceed.
+          setProgress((current) => Math.min(1, current + weight));
         }
       }
     };
 
-    void preload();
+    void Promise.all([
+      runPreloadTask('story', 0.35, async () => {
+        const { prefetchStoryNodes } = await import('@/data/gameDataLoader');
+        await prefetchStoryNodes([...PROLOGUE_PERFECTION.preloadStoryNodes]);
+      }),
+      runPreloadTask('physics', 0.4, async () => {
+        // Let the first authored shot mount and paint before parsing the large
+        // gameplay scene chunk and initializing Rapier WASM in the background.
+        await new Promise<void>((resolve) => {
+          window.setTimeout(resolve, 8_000);
+        });
+        const { preloadPhysicsChunk } = await import('@/engine/physics/preloadPhysicsChunk');
+        await preloadPhysicsChunk();
+      }),
+      runPreloadTask('first-reading presentation', 0.25, async () => {
+        await import('@/components/game/FirstReadingCelebration');
+      }),
+    ]);
 
     return () => {
       cancelled = true;
@@ -67,13 +73,7 @@ export function useProloguePerfection(onComplete: () => void): UseProloguePerfec
 
   const goNext = useCallback(() => {
     setPhase((prev) => {
-      if (prev === 'boot') {
-        if (progressRef.current < 1) {
-          bootAdvancePendingRef.current = true;
-          return prev;
-        }
-        return 'film';
-      }
+      if (prev === 'boot') return 'film';
       if (prev === 'film') return 'title';
       if (prev === 'breath') return 'title'; // legacy fallback
       if (prev === 'title') return 'handoff';
@@ -87,14 +87,8 @@ export function useProloguePerfection(onComplete: () => void): UseProloguePerfec
   }, [onComplete]);
 
   useEffect(() => {
-    if (phase !== 'boot' || progress < 1 || !bootAdvancePendingRef.current) return;
-    bootAdvancePendingRef.current = false;
-    setPhase('film');
-  }, [phase, progress]);
-
-  useEffect(() => {
     if (phase === 'film') {
-      // PrologueFilm owns the five-shot edit and advances only after its final shot.
+      // PrologueFilm owns the thirteen-shot edit and advances only after its final shot.
       return;
     }
     if (phase === 'eyeOpen') {
