@@ -21,7 +21,7 @@ import {
 
 type DecodedCue = {
   context: AudioContext;
-  buffer: AudioBuffer;
+  buffer?: AudioBuffer;
   promise?: Promise<AudioBuffer>;
 };
 
@@ -105,7 +105,7 @@ async function loadDecodedCue(
     return decoded;
   })();
 
-  decodedCues.set(cueId, { context, buffer: null as unknown as AudioBuffer, promise });
+  decodedCues.set(cueId, { context, promise });
   try {
     return await promise;
   } catch (error) {
