@@ -28,7 +28,6 @@ type DecodedCue = {
 let activeSource: AudioBufferSourceNode | null = null;
 let activeClipGain: GainNode | null = null;
 let activeNodeId: string | null = null;
-let activeCueId: PrologueNarrationCueId | null = null;
 let generation = 0;
 
 let voiceBusContext: AudioContext | null = null;
@@ -139,7 +138,6 @@ function finishActivePlayback(restoreMusic: boolean, rampSec = 0.75): void {
   activeSource = null;
   activeClipGain = null;
   activeNodeId = null;
-  activeCueId = null;
 
   if (source) {
     source.onended = null;
@@ -187,7 +185,6 @@ export function playPrologueNarration(cueId: PrologueNarrationCueId): void {
       activeSource = source;
       activeClipGain = clipGain;
       activeNodeId = nodeId;
-      activeCueId = cueId;
 
       source.onended = () => {
         if (generation !== requestGeneration || activeSource !== source) return;
