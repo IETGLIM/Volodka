@@ -37,6 +37,12 @@ first moving image, not sound like a trailer announcer.
 - Export using the exact filenames below. The runtime reads them from
   `src/engine/audio/prologueNarration.ts`.
 
+## Immediate opening cue — boot screen
+
+| File | Target read | Performance direction | Script |
+|---|---:|---|---|
+| `boot-open.mp3` | 1.5–2 s | Begin almost immediately after New Game; intimate, low and matter-of-fact. | Сначала был только дождь. |
+
 ## Film cues — in editorial order
 
 | # | File | Target read | Performance direction | Script |
@@ -55,7 +61,7 @@ first moving image, not sound like a trailer announcer.
 | 12 | `film-final-signal.mp3` | 6–7 s | Precise and restrained; pause very slightly before “Не отвечай”. | На этот раз сообщение остаётся. Два слова: «Не отвечай». Но оно уже ждёт ответа. |
 | 13 | `film-end.mp3` | 7–8 s | Quiet resolve; finish with forward momentum, not a slogan. | Так начинается история Володьки. Не с выбора стать героем — а с момента, когда отступать уже некуда. |
 
-The film has thirteen authored shots with holds of 12–16 seconds. Start offsets and
+The film has thirteen authored shots with holds of 12–16 seconds. The boot cue plays under the loading screen; the film starts immediately after it. Start offsets and
 music duck amounts are already defined in the runtime; do not bake pauses into the files.
 
 ## Gameplay intro — the first wake-up
