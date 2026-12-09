@@ -1704,7 +1704,7 @@ class MusicEngine {
     // ── Fade in master gain over 2 seconds ──
     // v4.38.0: makeup ×6 — без него шина лежит на −30…−48 дБ (неслышимо).
     const effectiveGain =
-      config.masterGain * MUSIC_BUS_MAKEUP_GAIN * this.musicVolume * PRESENTATION_DUCK_GAIN[this.presentationDuckProfile] * this.cinematicTimelineDuckFactor;
+      config.masterGain * MUSIC_BUS_MAKEUP_GAIN * this.musicVolume * PRESENTATION_DUCK_GAIN[this.presentationDuckProfile] * this.cinematicTimelineDuckFactor * this.voiceOverDuckFactor;
     dest.gain.setValueAtTime(0, now);
     dest.gain.linearRampToValueAtTime(effectiveGain, now + 2);
 
