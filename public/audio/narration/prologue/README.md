@@ -20,6 +20,9 @@ gameplay-owned `intro_wakeup` timeline.
 All paths are relative to this directory. Names are consumed by
 `src/engine/audio/prologueNarration.ts`.
 
+Opening boot cue (starts as soon as the prologue loader appears):
+- `boot-open.mp3`
+
 Film, in edit order:
 1. `film-city.mp3`
 2. `film-window.mp3`
@@ -41,6 +44,8 @@ Gameplay intro:
 16. `wake-walk.mp3`
 17. `wake-monitor.mp3`
 18. `wake-handoff.mp3`
+
+There are 19 clips in total (one boot cue, thirteen film cues and five wake-up cues).
 
 The runtime has no browser SpeechSynthesis fallback by design: every player hears
 the same recorded performance, independent of OS, browser and installed voices.
