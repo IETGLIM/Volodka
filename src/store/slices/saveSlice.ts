@@ -183,7 +183,7 @@ export const createSaveSlice: StateCreator<GameStoreState, [], [], SaveSlice> = 
 
         case 'recovered-from-backup':
           devWarn(
-            '[loadGame] Primary save corrupt, restored from backup:',
+            '[loadGame] Primary save unavailable, restored from backup:',
             resolved.primaryError,
           );
           break;
@@ -214,7 +214,7 @@ export const createSaveSlice: StateCreator<GameStoreState, [], [], SaveSlice> = 
       if (recoveredFromBackup) {
         emitGameSystemAlert({
           kind: 'load_recovered',
-          message: 'Основное сохранение повреждено — загружена резервная копия.',
+          message: 'Основное сохранение недоступно — загружена резервная копия.',
         });
       }
 

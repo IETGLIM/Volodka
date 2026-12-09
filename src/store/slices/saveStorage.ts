@@ -1,7 +1,7 @@
 /* ─── Volodka RPG – Save storage (localStorage access layer) ─── */
 /* Two-phase write with rollback, plus load-time recovery: when the primary
- * save fails parsing/validation we fall back to the backup key so a corrupt
- * primary save doesn't wipe the player's progress. Corrupt keys are never
+ * is missing or fails parsing/validation we fall back to the backup key so
+ * a damaged primary save doesn't wipe the player's progress. Corrupt keys are never
  * removed here — they stay readable for manual recovery until the next
  * successful save overwrites them. */
 
@@ -147,14 +147,9 @@ export type ResolvedSave =
   | { status: 'corrupt'; primaryError: string; backupError: string };
 
 /**
- * Reads the save from localStorage, falling back to the backup key when the
- * primary save is corrupt. Never deletes either key: if both are corrupt the
- * raw data stays in localStorage so it can be extracted manually.
+ * Parse and migrate both current and legacy save payloads before schema validation.
  */
-export function resolveSaveFromStorage(): ResolvedSave {
-  const raw = localStorage.getItem(SAVE_KEY);
-  if (raw === null) return { status: 'empty' };
-
+function validateStoredSave(raw: string) {
   let parsed: unknown;
   try {
     parsed = migrateSaveData(JSON.parse(raw));
@@ -162,24 +157,46 @@ export function resolveSaveFromStorage(): ResolvedSave {
     parsed = null;
   }
 
-  const primary = validateSaveData(
+  return validateSaveData(
     parsed !== null ? JSON.stringify(parsed) : raw,
   );
+}
+
+/**
+ * Reads the primary save, falling back to backup when the primary is missing
+ * or invalid. Never deletes either key: raw data remains available for manual
+ * recovery even when both copies fail validation.
+ */
+export function resolveSaveFromStorage(): ResolvedSave {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw === null) {
+    const backupRaw = localStorage.getItem(SAVE_BACKUP_KEY);
+    if (backupRaw === null) return { status: 'empty' };
+
+    const backup = validateStoredSave(backupRaw);
+    if (backup.success) {
+      return {
+        status: 'recovered-from-backup',
+        data: backup.data,
+        primaryError: 'Основное сохранение отсутствует.',
+      };
+    }
+
+    return {
+      status: 'corrupt',
+      primaryError: 'Основное сохранение отсутствует.',
+      backupError: backup.error,
+    };
+  }
+
+  const primary = validateStoredSave(raw);
   if (primary.success) {
     return { status: 'ok', data: primary.data };
   }
 
   const backupRaw = localStorage.getItem(SAVE_BACKUP_KEY);
   if (backupRaw !== null) {
-    let backupParsed: unknown;
-    try {
-      backupParsed = migrateSaveData(JSON.parse(backupRaw));
-    } catch {
-      backupParsed = null;
-    }
-    const backup = validateSaveData(
-      backupParsed !== null ? JSON.stringify(backupParsed) : backupRaw,
-    );
+    const backup = validateStoredSave(backupRaw);
     if (backup.success) {
       return {
         status: 'recovered-from-backup',

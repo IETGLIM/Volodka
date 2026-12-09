@@ -47,8 +47,19 @@ afterEach(() => {
 });
 
 describe('resolveSaveFromStorage', () => {
-  it('returns empty when no save exists', () => {
+  it('returns empty when neither primary nor backup save exists', () => {
     expect(resolveSaveFromStorage()).toEqual({ status: 'empty' });
+  });
+
+  it('recovers from a valid backup when the primary key is missing', () => {
+    localStorage.setItem(SAVE_BACKUP_KEY, buildValidSaveJson(909));
+
+    const resolved = resolveSaveFromStorage();
+    expect(resolved.status).toBe('recovered-from-backup');
+    if (resolved.status === 'recovered-from-backup') {
+      expect(resolved.data.savedAt).toBe(909);
+      expect(resolved.primaryError).toBe('Основное сохранение отсутствует.');
+    }
   });
 
   it('returns ok for a valid primary save', () => {
