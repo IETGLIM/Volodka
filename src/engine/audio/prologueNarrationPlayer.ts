@@ -1,8 +1,8 @@
 /**
  * Runtime for authored prologue voice-over assets.
  *
- * Voice clips share the global audio preferences, use their own gain, and
- * duck (then restore) the procedural music bus without touching SFX/ambience.
+ * Uses the shared, user-gesture-unlocked AudioContext. Voice has its own
+ * compressed bus, honours the global mute/SFX level, and ducks only music.
  */
 import { musicEngine } from '@/engine/MusicEngine';
 import { AUDIO_SETTINGS_CHANGED, readAudioSettings } from './AudioSettings';
@@ -10,25 +10,37 @@ import { eventBus } from '@/engine/EventBus';
 import { devWarn } from '@/shared/utils/devLog';
 import { publicAsset } from '@/config/publicAssetPath';
 import {
+  getSharedAudioContext,
+  safeResume,
+  whenAudioReady,
+} from '@/engine/SharedAudioContext';
+import {
   PROLOGUE_NARRATION_CUES,
   type PrologueNarrationCueId,
 } from './prologueNarration';
 
-type CachedNarration = {
-  audio: HTMLAudioElement;
-  url: string;
+type DecodedCue = {
+  context: AudioContext;
+  buffer: AudioBuffer;
+  promise?: Promise<AudioBuffer>;
 };
 
-let activeAudio: HTMLAudioElement | null = null;
+let activeSource: AudioBufferSourceNode | null = null;
+let activeClipGain: GainNode | null = null;
 let activeNodeId: string | null = null;
 let activeCueId: PrologueNarrationCueId | null = null;
 let generation = 0;
-const audioCache = new Map<PrologueNarrationCueId, CachedNarration>();
 
-function voiceGain(cueId: PrologueNarrationCueId): number {
+let voiceBusContext: AudioContext | null = null;
+let voiceBusGain: GainNode | null = null;
+let voiceCompressor: DynamicsCompressorNode | null = null;
+
+const decodedCues = new Map<PrologueNarrationCueId, DecodedCue>();
+
+function resolveVoiceBusGain(): number {
   const settings = readAudioSettings();
   if (settings.muted) return 0;
-  return Math.max(0, Math.min(1, PROLOGUE_NARRATION_CUES[cueId].gain * settings.sfxVolume));
+  return Math.max(0, Math.min(1, settings.sfxVolume));
 }
 
 function emitStart(nodeId: string, text: string): void {
@@ -43,52 +55,98 @@ function emitEnd(nodeId: string): void {
   eventBus.emit('audio:voice_line_end', { nodeId });
 }
 
-function getCachedAudio(cueId: PrologueNarrationCueId): HTMLAudioElement | null {
-  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
-  const cue = PROLOGUE_NARRATION_CUES[cueId];
-  const url = publicAsset(cue.file);
-  const existing = audioCache.get(cueId);
-  if (existing?.url === url) return existing.audio;
+function ensureVoiceBus(context: AudioContext): GainNode {
+  if (
+    voiceBusContext === context
+    && voiceBusGain
+    && voiceCompressor
+  ) {
+    return voiceBusGain;
+  }
 
-  const audio = new Audio(url);
-  audio.preload = 'auto';
-  audio.volume = voiceGain(cueId);
-  audioCache.set(cueId, { audio, url });
-  return audio;
+  try { voiceBusGain?.disconnect(); } catch { /* old context */ }
+  try { voiceCompressor?.disconnect(); } catch { /* old context */ }
+
+  voiceBusContext = context;
+  voiceBusGain = context.createGain();
+  voiceBusGain.gain.setValueAtTime(resolveVoiceBusGain(), context.currentTime);
+
+  voiceCompressor = context.createDynamicsCompressor();
+  voiceCompressor.threshold.setValueAtTime(-20, context.currentTime);
+  voiceCompressor.knee.setValueAtTime(12, context.currentTime);
+  voiceCompressor.ratio.setValueAtTime(2.2, context.currentTime);
+  voiceCompressor.attack.setValueAtTime(0.006, context.currentTime);
+  voiceCompressor.release.setValueAtTime(0.16, context.currentTime);
+
+  voiceBusGain.connect(voiceCompressor);
+  voiceCompressor.connect(context.destination);
+  return voiceBusGain;
+}
+
+async function loadDecodedCue(
+  cueId: PrologueNarrationCueId,
+  context: AudioContext,
+): Promise<AudioBuffer> {
+  const cached = decodedCues.get(cueId);
+  if (cached?.context === context) {
+    if (cached.buffer) return cached.buffer;
+    if (cached.promise) return cached.promise;
+  }
+
+  const url = publicAsset(PROLOGUE_NARRATION_CUES[cueId].file);
+  const promise = (async () => {
+    const response = await fetch(url, { cache: 'force-cache' });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} while loading ${url}`);
+    }
+    const encoded = await response.arrayBuffer();
+    const decoded = await context.decodeAudioData(encoded);
+    decodedCues.set(cueId, { context, buffer: decoded });
+    return decoded;
+  })();
+
+  decodedCues.set(cueId, { context, buffer: null as unknown as AudioBuffer, promise });
+  try {
+    return await promise;
+  } catch (error) {
+    const latest = decodedCues.get(cueId);
+    if (latest?.context === context) decodedCues.delete(cueId);
+    throw error;
+  }
 }
 
 export function preloadPrologueNarration(
   cueIds: readonly PrologueNarrationCueId[],
 ): void {
+  const context = getSharedAudioContext();
+  if (!context) {
+    whenAudioReady(() => preloadPrologueNarration(cueIds));
+    return;
+  }
+
   for (const cueId of cueIds) {
-    const audio = getCachedAudio(cueId);
-    if (!audio) continue;
-    try {
-      audio.load();
-    } catch {
-      // Preload is opportunistic; playback reports the actionable failure.
-    }
+    void loadDecodedCue(cueId, context).catch((error: unknown) => {
+      devWarn(`[PrologueNarration] Could not preload ${cueId}`, error);
+    });
   }
 }
 
 function finishActivePlayback(restoreMusic: boolean, rampSec = 0.75): void {
   const nodeId = activeNodeId;
-  const audio = activeAudio;
+  const source = activeSource;
+  const clipGain = activeClipGain;
   generation += 1;
-  activeAudio = null;
+  activeSource = null;
+  activeClipGain = null;
   activeNodeId = null;
   activeCueId = null;
 
-  if (audio) {
-    audio.onended = null;
-    audio.onerror = null;
-    audio.pause();
-    try {
-      audio.currentTime = 0;
-    } catch {
-      // Metadata may not have loaded yet.
-    }
+  if (source) {
+    source.onended = null;
+    try { source.stop(); } catch { /* already stopped or not started */ }
+    try { source.disconnect(); } catch { /* ignore */ }
   }
+  try { clipGain?.disconnect(); } catch { /* ignore */ }
 
   if (nodeId) emitEnd(nodeId);
   if (restoreMusic) musicEngine.setVoiceOverDuckFactor(1, rampSec);
@@ -99,48 +157,66 @@ export function stopPrologueNarration(rampSec = 0.18): void {
 }
 
 export function playPrologueNarration(cueId: PrologueNarrationCueId): void {
-  const cue = PROLOGUE_NARRATION_CUES[cueId];
-  const audio = getCachedAudio(cueId);
-  if (!audio) return;
-
-  // A new authored beat owns the voice channel. Never stack two narrators.
   finishActivePlayback(false);
-  const playbackGeneration = generation;
-  const nodeId = `prologue_narration_${cueId}`;
+  const requestGeneration = generation;
+  const cue = PROLOGUE_NARRATION_CUES[cueId];
 
-  activeAudio = audio;
-  activeNodeId = nodeId;
-  activeCueId = cueId;
-  audio.volume = voiceGain(cueId);
+  const start = async () => {
+    try {
+      const context = getSharedAudioContext();
+      if (!context) return;
+      await safeResume();
+      if (context.state !== 'running') {
+        throw new Error('Shared AudioContext is not running');
+      }
 
-  const handleEnd = () => {
-    if (generation !== playbackGeneration || activeAudio !== audio) return;
-    finishActivePlayback(true, 0.85);
-  };
+      const buffer = await loadDecodedCue(cueId, context);
+      if (generation !== requestGeneration) return;
 
-  audio.onended = handleEnd;
-  audio.onerror = () => {
-    if (generation !== playbackGeneration || activeAudio !== audio) return;
-    devWarn(`[PrologueNarration] Audio asset unavailable: ${cue.file}`);
-    finishActivePlayback(true, 0.35);
-  };
+      const bus = ensureVoiceBus(context);
+      const source = context.createBufferSource();
+      const clipGain = context.createGain();
+      source.buffer = buffer;
+      clipGain.gain.setValueAtTime(cue.gain, context.currentTime);
+      source.connect(clipGain);
+      clipGain.connect(bus);
 
-  musicEngine.setVoiceOverDuckFactor(cue.duckFactor, 0.28);
-  void audio.play().then(() => {
-    if (generation === playbackGeneration && activeAudio === audio) {
+      const nodeId = `prologue_narration_${cueId}`;
+      activeSource = source;
+      activeClipGain = clipGain;
+      activeNodeId = nodeId;
+      activeCueId = cueId;
+
+      source.onended = () => {
+        if (generation !== requestGeneration || activeSource !== source) return;
+        finishActivePlayback(true, 0.85);
+      };
+
+      musicEngine.setVoiceOverDuckFactor(cue.duckFactor, 0.28);
+      source.start();
       emitStart(nodeId, cue.transcript);
+    } catch (error) {
+      if (generation !== requestGeneration) return;
+      devWarn(`[PrologueNarration] Playback failed for ${cueId}`, error);
+      finishActivePlayback(true, 0.35);
     }
-  }).catch((error: unknown) => {
-    if (generation !== playbackGeneration || activeAudio !== audio) return;
-    devWarn('[PrologueNarration] Playback was blocked by the browser.', error);
-    finishActivePlayback(true, 0.35);
-  });
+  };
+
+  if (!getSharedAudioContext()) {
+    whenAudioReady(() => {
+      if (generation === requestGeneration) void start();
+    });
+    return;
+  }
+
+  void start();
 }
 
 if (typeof window !== 'undefined') {
   window.addEventListener(AUDIO_SETTINGS_CHANGED, () => {
-    if (activeAudio && activeCueId) {
-      activeAudio.volume = voiceGain(activeCueId);
-    }
+    if (!voiceBusGain || !voiceBusContext) return;
+    const now = voiceBusContext.currentTime;
+    voiceBusGain.gain.cancelScheduledValues(now);
+    voiceBusGain.gain.setTargetAtTime(resolveVoiceBusGain(), now, 0.035);
   });
 }
