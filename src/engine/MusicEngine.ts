@@ -1024,6 +1024,8 @@ class MusicEngine {
   private presentationDuckProfile: PresentationDuckProfile = 'none';
   /** Additional duck factor from cinematic timelines (1 = no duck, 0.3 = ducked to 30%). */
   private cinematicTimelineDuckFactor = 1;
+  /** Independent voice-over ducking; multiplied with presentation/timeline ducking. */
+  private voiceOverDuckFactor = 1;
   private intensityLayer: MusicIntensityLayer = 'exploration';
   private disposed = false;
   private sceneGeneration = 0;
@@ -1216,6 +1218,14 @@ class MusicEngine {
     const clamped = Math.max(0, Math.min(1, Number.isFinite(factor) ? factor : 1));
     if (clamped === this.cinematicTimelineDuckFactor) return;
     this.cinematicTimelineDuckFactor = clamped;
+    this.applyVolume(Math.max(0.05, rampSec));
+  }
+
+  /** Duck only the music bus while authored voice-over is speaking. */
+  setVoiceOverDuckFactor(factor: number, rampSec = 0.35): void {
+    const clamped = Math.max(0, Math.min(1, Number.isFinite(factor) ? factor : 1));
+    if (clamped === this.voiceOverDuckFactor) return;
+    this.voiceOverDuckFactor = clamped;
     this.applyVolume(Math.max(0.05, rampSec));
   }
 
@@ -2601,7 +2611,9 @@ class MusicEngine {
   private applyVolume(rampSec = 0.45): void {
     if (!this.masterGainNode || !this.ctx) return;
 
-    const duckMul = PRESENTATION_DUCK_GAIN[this.presentationDuckProfile] * this.cinematicTimelineDuckFactor;
+    const duckMul = PRESENTATION_DUCK_GAIN[this.presentationDuckProfile]
+      * this.cinematicTimelineDuckFactor
+      * this.voiceOverDuckFactor;
     // Та же формула, что и при старте: регулятор не меняет относительный баланс слоёв.
     const effectiveGain = (this.currentConfig?.masterGain ?? 0.04) * MUSIC_BUS_MAKEUP_GAIN * this.musicVolume * duckMul;
     const now = this.ctx.currentTime;
