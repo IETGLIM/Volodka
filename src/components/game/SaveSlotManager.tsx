@@ -35,13 +35,17 @@ function getSaveSlotKey(slot: number): string {
 
 function readSaveSlot(slot: number): SaveSlotPreview | null {
   if (typeof window === 'undefined') return null;
-  const raw = localStorage.getItem(getSaveSlotKey(slot));
-  if (!raw) return null;
 
-  const validation = validateSaveData(raw);
-  if (!validation.success) return null;
+  try {
+    const raw = localStorage.getItem(getSaveSlotKey(slot));
+    if (!raw) return null;
 
-  return validation.data;
+    const validation = validateSaveData(raw);
+    return validation.success ? validation.data : null;
+  } catch {
+    // A denied localStorage read must not crash the save-manager modal.
+    return null;
+  }
 }
 
 /** Look up a human-readable scene name from the scene config */
@@ -500,11 +504,29 @@ function SaveSlotManagerContent({ onClose }: { onClose: () => void }) {
   // ── Save current game to a specific slot ──
   const handleSave = useCallback(
     (slot: number) => {
-      // 1. Call the existing saveGame which writes to `volodka_save`
-      saveGame({ source: 'manual' });
-
-      // 2. Read the result from `volodka_save` and copy it to the slot key
       try {
+        // Never copy the previous primary save when the live save was skipped
+        // or failed (combat, cutscene, interaction, validation, storage).
+        const outcome = saveGame({ source: 'manual' });
+        if (outcome.status === 'skipped') {
+          const message = {
+            cutscene: 'Дождитесь окончания сцены перед сохранением.',
+            combat: 'Нельзя сохранить игру во время боя.',
+            interaction: 'Завершите разговор или взаимодействие перед сохранением.',
+          }[outcome.reason];
+          setNotification(message);
+          return;
+        }
+        if (outcome.status === 'failed') {
+          const message = {
+            serialize: 'Не удалось подготовить данные сохранения.',
+            storage_unavailable: 'Локальное хранилище недоступно.',
+            write: 'Не удалось записать сохранение.',
+          }[outcome.reason];
+          setNotification(message);
+          return;
+        }
+
         const raw = localStorage.getItem('volodka_save');
         if (!raw) {
           setNotification('Ошибка: не удалось прочитать сохранение');
@@ -548,10 +570,28 @@ function SaveSlotManagerContent({ onClose }: { onClose: () => void }) {
           return;
         }
 
-        // Copy validated slot data to the main save key, then call loadGame (re-validates)
+        // Copy validated slot data to the main save key, then call loadGame (re-validates).
+        // Keep the previous primary payload so a failed load does not strand it.
+        const previousMainSave = localStorage.getItem('volodka_save');
         localStorage.setItem('volodka_save', raw);
         notifySavePresenceChange();
-        loadGame();
+
+        const outcome = loadGame();
+        if (outcome.status !== 'loaded') {
+          if (previousMainSave === null) {
+            localStorage.removeItem('volodka_save');
+          } else {
+            localStorage.setItem('volodka_save', previousMainSave);
+          }
+          notifySavePresenceChange();
+          setNotification(
+            outcome.status === 'empty'
+              ? 'Сохранение не найдено.'
+              : 'Не удалось загрузить сохранение из слота.',
+          );
+          return;
+        }
+
         setNotification(`Загружен Слот ${slot}`);
         // Close the manager after loading
         setTimeout(() => onClose(), 600);

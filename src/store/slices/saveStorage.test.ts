@@ -4,6 +4,7 @@ import { createDefaultPersistedState } from '@/store/persistedState';
 import {
   SAVE_BACKUP_KEY,
   SAVE_KEY,
+  clearAllPersistedGameData,
   getSavePresence,
   resolveSaveFromStorage,
   writeSaveToLocalStorage,
@@ -151,5 +152,19 @@ describe('getSavePresence', () => {
     });
 
     expect(getSavePresence()).toBe(false);
+  });
+});
+
+describe('clearAllPersistedGameData', () => {
+  it('removes all visible one-based slots and the legacy zero slot', () => {
+    for (const slot of [0, 1, 2, 3]) {
+      localStorage.setItem(`volodka_save_slot_${slot}`, `slot-${slot}`);
+    }
+
+    clearAllPersistedGameData();
+
+    for (const slot of [0, 1, 2, 3]) {
+      expect(localStorage.getItem(`volodka_save_slot_${slot}`)).toBeNull();
+    }
   });
 });

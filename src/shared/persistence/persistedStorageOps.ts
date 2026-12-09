@@ -18,7 +18,9 @@ export function clearAllPersistedGameData(
   try {
     storage.removeItem(SAVE_KEY);
     storage.removeItem(SAVE_BACKUP_KEY);
-    for (let slot = 0; slot < SAVE_SLOT_COUNT; slot += 1) {
+    // The UI numbers visible slots from 1 to SAVE_SLOT_COUNT. Also remove
+    // slot 0 as a legacy key so no stale hidden slot survives a full reset.
+    for (let slot = 0; slot <= SAVE_SLOT_COUNT; slot += 1) {
       storage.removeItem(getSaveSlotKey(slot));
     }
   } catch (error) {
