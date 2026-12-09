@@ -367,6 +367,8 @@ interface SceneMusicConfig {
   melodyGain: number;
   /** Chance per beat to play a melody note (0-1) */
   melodyChance: number;
+  /** Optional authored motif vocabulary. Each number is a diatonic degree from root (7 = next octave). */
+  melodyMotifs?: readonly (readonly number[])[];
   /** Optional scene-specific chance to reuse the previous melodic motif. */
   melodyRepeatChance?: number;
   /** Optional scene-specific rest range after a complete melodic phrase. */
@@ -459,9 +461,15 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     melodyType: 'sawtooth',
     melodyGain: 0.0072,
     melodyChance: 0.22,
-    melodyRepeatChance: 0.66,
+    // A repeating D-major folk theme, voiced in the fiddle's singing register.
+    melodyMotifs: [
+      [4, 2, 0, 2, 4, 7, 5, 4, 2, 4, 5, 7, 9, 7, 5, 4],
+      [2, 4, 5, 7, 9, 7, 5, 4, 2, 4, 5, 4, 2, 0, 0, 0],
+      [4, 5, 7, 9, 7, 5, 4, 2, 0, 2, 4, 5, 4, 2, 0, 0],
+    ],
+    melodyRepeatChance: 0.52,
     melodyRestMinSteps: 2,
-    melodyRestMaxSteps: 5,
+    melodyRestMaxSteps: 4,
     tempo: 90,
     masterGain: 0.026,
     ambientDroneGain: 0.012,
@@ -558,8 +566,13 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     melodyGain: 0.0072,
     melodyChance: 0.14,
     melodyRepeatChance: 0.58,
-    melodyRestMinSteps: 2,
-    melodyRestMaxSteps: 5,
+    // D-minor nocturne: sparse descending answers between rain and city ambience.
+    melodyMotifs: [
+      [4, 2, 0, 2, 3, 4, 5, 4, 2, 0, 3, 4, 2, 0],
+      [7, 5, 4, 2, 0, 2, 3, 4, 2, 0, 0, 0],
+    ],
+    melodyRestMinSteps: 3,
+    melodyRestMaxSteps: 6,
     tempo: 76,
     masterGain: 0.03,
     guitarStyle: 'alternative',
@@ -664,9 +677,14 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     melodyType: 'triangle',
     melodyGain: 0.008,
     melodyChance: 0.13,
-    melodyRepeatChance: 0.62,
+    // F-Lydian dream motif rises through the sharpened fourth before resolving.
+    melodyMotifs: [
+      [4, 3, 2, 4, 6, 7, 6, 4, 2, 0, 2, 4, 6, 8, 7, 6, 4],
+      [0, 2, 4, 6, 8, 9, 8, 6, 4, 2, 0, 0, 0],
+    ],
+    melodyRepeatChance: 0.48,
     melodyRestMinSteps: 2,
-    melodyRestMaxSteps: 5,
+    melodyRestMaxSteps: 4,
     tempo: 68,
     masterGain: 0.032,
     fiddle: true,
@@ -808,9 +826,14 @@ const SCENE_MUSIC_CONFIGS: Partial<Record<SceneId, SceneMusicConfig>> = {
     melodyType: 'sawtooth',
     melodyGain: 0.0068,
     melodyChance: 0.12,
-    melodyRepeatChance: 0.64,
+    // The corridor theme descends from the doorway into a restrained suspense cadence.
+    melodyMotifs: [
+      [0, 4, 3, 2, 0, 2, 3, 4, 6, 5, 4, 2, 0],
+      [7, 6, 5, 4, 2, 3, 2, 0, 4, 2, 0, 0],
+    ],
+    melodyRepeatChance: 0.44,
     melodyRestMinSteps: 2,
-    melodyRestMaxSteps: 5,
+    melodyRestMaxSteps: 4,
     tempo: 78,
     masterGain: 0.024,
     fiddle: true,
@@ -1064,6 +1087,8 @@ class MusicEngine {
   private phraseRestStepsPending = 0;
   /** v4.47.0: последний мотив — для повтора с вариацией. */
   private lastPhrase: number[] | null = null;
+  /** Advances through authored scene phrases; reset for every new music bed. */
+  private authoredMotifIndex = 0;
   /** Pad voices scheduled for crossfade retirement (each batch keeps its own timer) */
   private pendingPadRetirements: Array<{
     voices: Array<{ osc: OscillatorNode; gain: GainNode }>;
@@ -1454,6 +1479,7 @@ class MusicEngine {
     this.phraseRestSteps = 0;
     this.phraseRestStepsPending = 0;
     this.lastPhrase = null;
+    this.authoredMotifIndex = 0;
     // Clear any act-mood override so the next scene bed starts un-tinted.
     // SceneAudioController.onSceneEnter re-applies the appropriate override.
     this.actMoodOverrideActive = null;
@@ -1542,6 +1568,7 @@ class MusicEngine {
     this.phraseRestSteps = 0;
     this.phraseRestStepsPending = 0;
     this.lastPhrase = null;
+    this.authoredMotifIndex = 0;
 
     const now = ctx.currentTime;
 
@@ -2254,14 +2281,44 @@ class MusicEngine {
       let phrase = [...this.lastPhrase];
       const variant = Math.random();
       if (variant < 0.35) {
-        // Транспозиция на ±1–2 полутона в пределах диапазона
-        const shift = Math.random() < 0.5 ? 2 : -2;
-        phrase = phrase.map((n) => Math.max(config.rootMidi, Math.min(config.rootMidi + 36, n + shift)));
+        if (config.melodyMotifs?.length) {
+          // Authored themes move by a scale degree, never by an out-of-key semitone.
+          const scaleLength = config.scale.intervals.length;
+          const degreeShift = Math.random() < 0.5 ? 1 : -1;
+          phrase = phrase.map((note) => {
+            const relative = note - config.rootMidi - 12;
+            const octave = Math.floor(relative / 12);
+            const pitchClass = ((relative % 12) + 12) % 12;
+            const degree = config.scale.intervals.indexOf(pitchClass);
+            if (degree < 0) return note;
+            const shiftedDegree = octave * scaleLength + degree + degreeShift;
+            const targetOctave = Math.floor(shiftedDegree / scaleLength);
+            const targetDegree = ((shiftedDegree % scaleLength) + scaleLength) % scaleLength;
+            return config.rootMidi + 12 + targetOctave * 12 + config.scale.intervals[targetDegree]!;
+          });
+        } else {
+          // Generated motifs retain a small semitone variation.
+          const shift = Math.random() < 0.5 ? 2 : -2;
+          phrase = phrase.map((n) => Math.max(config.rootMidi, Math.min(config.rootMidi + 36, n + shift)));
+        }
       } else if (variant < 0.65) {
         // Ретроград — те же ноты в обратном порядке
         phrase = phrase.reverse();
       } // иначе — точный повтор
       this.melodyQueue = phrase;
+    } else if (config.melodyMotifs && config.melodyMotifs.length > 0) {
+      // Scene-written motifs give each location a recognizable theme. Degrees
+      // are mapped through the active scale, so repeats and chord changes stay in-key.
+      const motif = config.melodyMotifs[this.authoredMotifIndex % config.melodyMotifs.length]!;
+      this.authoredMotifIndex++;
+      const scaleLength = config.scale.intervals.length;
+      this.melodyQueue = motif.map((degree) => {
+        const safeDegree = Math.max(0, Math.floor(degree));
+        const octave = Math.floor(safeDegree / scaleLength);
+        const scaleInterval = config.scale.intervals[safeDegree % scaleLength]!;
+        return config.rootMidi + 12 + octave * 12 + scaleInterval;
+      });
+      this.lastPhrase = [...this.melodyQueue];
     } else {
       this.melodyQueue = generateMelodyMotif(
         config.scale,

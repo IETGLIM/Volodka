@@ -161,11 +161,16 @@ describe('MusicEngine deferred music ownership', () => {
     expect(startSpy.mock.calls[0]?.[1]).toMatchObject({
       rootMidi: 50,
       scale: { name: 'Major', intervals: [0, 2, 4, 5, 7, 9, 11] },
-      tempo: 84,
+      tempo: 90,
       acousticGuitar: true,
       fiddle: true,
+      melodyMotifs: [
+        [4, 2, 0, 2, 4, 7, 5, 4, 2, 4, 5, 7, 9, 7, 5, 4],
+        [2, 4, 5, 7, 9, 7, 5, 4, 2, 4, 5, 4, 2, 0, 0, 0],
+        [4, 5, 7, 9, 7, 5, 4, 2, 0, 2, 4, 5, 4, 2, 0, 0],
+      ],
       bassGain: 0.012,
-      melodyGain: 0.0065,
+      melodyGain: 0.0072,
       padGainScale: 0.14,
       masterGain: 0.026,
     });
@@ -200,6 +205,41 @@ describe('MusicEngine deferred music ownership', () => {
 
 /* ─── v4.47.0: регресс-тесты музыкальной вариативности (прогрессии/фразы) ─── */
 describe('MusicEngine musical variety (v4.47.0)', () => {
+  it('defines authored melodic themes for all four prologue locations', () => {
+    vi.useFakeTimers();
+    resetAudioCapabilitiesCache();
+    mockGetSharedAudioContext.mockImplementation(() => buildMockAudioContext());
+    reviveMusicEngine();
+
+    const internal = musicEngine as unknown as {
+      startMusicForScene: (sceneId: string, config: Record<string, unknown>) => void;
+    };
+    const startSpy = vi.spyOn(internal, 'startMusicForScene').mockImplementation(() => {});
+    const scenes = ['volodka_room', 'street_night', 'volodka_corridor', 'sleep_dream'];
+
+    try {
+      for (const scene of scenes) {
+        musicEngine.playSceneMusic(scene);
+        vi.advanceTimersByTime(10);
+      }
+
+      expect(startSpy).toHaveBeenCalledTimes(scenes.length);
+      expect(startSpy.mock.calls.map(([sceneId]) => sceneId)).toEqual(scenes);
+      for (const [, config] of startSpy.mock.calls) {
+        const motifs = config.melodyMotifs as number[][] | undefined;
+        expect(motifs?.length).toBeGreaterThanOrEqual(2);
+        for (const motif of motifs ?? []) {
+          expect(motif.length).toBeGreaterThanOrEqual(8);
+          expect(motif.every((degree) => Number.isInteger(degree) && degree >= 0 && degree <= 13)).toBe(true);
+        }
+      }
+    } finally {
+      startSpy.mockRestore();
+      disposeMusicEngine();
+      vi.useRealTimers();
+      resetAudioCapabilitiesCache();
+    }
+  });
   it('pickWeightedQualityForDegree возвращает только допустимые качества', () => {
     for (let i = 0; i < 200; i++) {
       const q = pickWeightedQualityForDegree(Math.floor(Math.random() * 14));
