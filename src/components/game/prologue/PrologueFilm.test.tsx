@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrthographicCamera, PerspectiveCamera as ThreePerspectiveCamera } from 'three';
-import { applyDirectedCameraFov, PrologueFilm, PROLOGUE_FILM_DURATION_MS } from './PrologueFilm';
+import { applyDirectedCameraFov, PrologueFilm, PROLOGUE_FILM_DURATION_MS, PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS } from './PrologueFilm';
 
 vi.mock('@/engine/AudioEngine', () => ({
   audioEngine: { playSfx: vi.fn(), playCinematicSignal: vi.fn() },
@@ -61,7 +61,7 @@ describe('PrologueFilm', () => {
 
     expect(screen.getByText(beats[0])).toBeInTheDocument();
     for (let index = 1; index < beats.length; index += 1) {
-      act(() => vi.advanceTimersByTime(1800));
+      act(() => vi.advanceTimersByTime(PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS));
       expect(screen.getByText(beats[index])).toBeInTheDocument();
       if (index === 6) {
         expect(audioEngine.playSfx).toHaveBeenCalledWith('notify');
