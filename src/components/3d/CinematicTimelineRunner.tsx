@@ -837,14 +837,14 @@ export function CinematicTimelineRunner() {
       <IntroWakeNarrationDirector />
       {active && showAvatar && (
         <CinematicPlayerAvatar
-      groupRef={playerGroupRef}
-      currentAnimRef={currentAnimRef}
-      rotationRef={modelRotationRef}
-      headRotationRef={headRotationRef}
-      torsoRotationRef={torsoRotationRef}
-      leftArmRotationRef={leftArmRotationRef}
-      rightArmRotationRef={rightArmRotationRef}
-      leftForearmRotationRef={leftForearmRotationRef}
+          groupRef={playerGroupRef}
+          currentAnimRef={currentAnimRef}
+          rotationRef={modelRotationRef}
+          headRotationRef={headRotationRef}
+          torsoRotationRef={torsoRotationRef}
+          leftArmRotationRef={leftArmRotationRef}
+          rightArmRotationRef={rightArmRotationRef}
+          leftForearmRotationRef={leftForearmRotationRef}
           rightForearmRotationRef={rightForearmRotationRef}
         />
       )}
