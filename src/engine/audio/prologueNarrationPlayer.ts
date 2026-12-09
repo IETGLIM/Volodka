@@ -159,7 +159,7 @@ export function stopPrologueNarration(rampSec = 0.18): void {
 }
 
 export function playPrologueNarration(cueId: PrologueNarrationCueId): void {
-  finishActivePlayback(false);
+  finishActivePlayback(true, 0.18);
   const requestGeneration = generation;
   const cue = PROLOGUE_NARRATION_CUES[cueId];
 
