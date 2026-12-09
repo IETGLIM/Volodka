@@ -400,6 +400,9 @@ export function VirtualJoystick({ floating = true }: VirtualJoystickProps) {
     ? {
         // Floating: position: fixed (viewport-relative, bypasses the
         // wrapper's safe-area padding). Base is hidden until a touch lands.
+        ...outerRingBaseStyle,
+        // Keep the visual pad viewport-anchored. The shared base style's
+        // position: relative is only for its absolutely positioned thumb.
         position: 'fixed',
         left: basePos.x - controlSize.outer / 2,
         top: basePos.y - controlSize.outer / 2,
@@ -408,20 +411,20 @@ export function VirtualJoystick({ floating = true }: VirtualJoystickProps) {
         transition: 'opacity 0.12s ease',
         touchAction: 'none',
         animation: 'none',
-        ...outerRingBaseStyle,
         width: controlSize.outer,
         height: controlSize.outer,
       }
     : {
         // Fixed (legacy): anchored bottom-left of wrapper.
+        ...outerRingBaseStyle,
+        // Fixed mode is anchored to the viewport wrapper's bottom-left.
         position: 'absolute',
         bottom: 24,
         left: 24,
         pointerEvents: 'auto',
         touchAction: 'none',
         animation: active ? 'none' : 'vj-pulse 3s ease-in-out infinite',
-        boxShadow: `0 0 20px rgba(${CYBER_CYAN_RGB}, 0.12), inset 0 0 24px rgba(${CYBER_CYAN_RGB}, 0.05)`,
-        ...outerRingBaseStyle,
+        boxShadow: `0 0 20px rgba(${CYBER_CYAN_RGB}, 0.12), inset 0 0 24px rgba(0, 20, 30, 0.05)`,
         width: controlSize.outer,
         height: controlSize.outer,
       };
