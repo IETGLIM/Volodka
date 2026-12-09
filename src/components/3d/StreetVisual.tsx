@@ -30,6 +30,7 @@ import {
   getWetPuddlePhysicalParams,
 } from '@/engine/graphics/wetStreetScenes';
 import { HeroStreetFacadesWithAssets } from './PolyHavenStreetDressing';
+import { GuildTowerLandmark } from './GuildTowerLandmark';
 import { PolyHavenStandardMaterial } from './PolyHavenStandardMaterial';
 import { getPolyHavenRepeat, usesPhotographicHdriBackground } from '@/config/polyhavenAssets';
 import { isProceduralAaaFlagActive } from '@/proceduralAaa/params';
@@ -91,6 +92,8 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
             High previously hid NeonSigns and left dead facade strips. */}
         <NeonSigns isWinter={isWinter} />
       </EnvironmentDetail>
+
+      {sceneId === 'street_night' ? <GuildTowerLandmark /> : null}
 
       {hybridAaa ? <ProceduralAaaHybridOverlay /> : null}
 

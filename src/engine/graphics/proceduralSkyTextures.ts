@@ -499,6 +499,63 @@ function buildVolodkaRoomCityViewTexture(): CanvasTexture {
   // Layer 3 — close edge buildings (dark, sparse bright windows)
   drawSkyline(h, h * 0.62, 6, 947, '#060b18', 0.6);
 
+  // The Guild tower is the city's fixed north-star: the same tapered crown,
+  // cyan service bands and red antenna beacon are modelled in the street scene.
+  const towerX = w * 0.635;
+  const towerBaseY = h * 0.88;
+  const towerTopY = h * 0.19;
+  const towerGlow = ctx.createRadialGradient(towerX, towerTopY + 28, 2, towerX, towerTopY + 28, 50);
+  towerGlow.addColorStop(0, 'rgba(255,72,92,0.42)');
+  towerGlow.addColorStop(0.24, 'rgba(255,72,92,0.13)');
+  towerGlow.addColorStop(1, 'rgba(255,72,92,0)');
+  ctx.fillStyle = towerGlow;
+  ctx.fillRect(towerX - 54, towerTopY - 26, 108, 108);
+
+  ctx.save();
+  ctx.fillStyle = '#07101e';
+  ctx.beginPath();
+  ctx.moveTo(towerX - 23, towerBaseY);
+  ctx.lineTo(towerX - 18, towerBaseY - 178);
+  ctx.lineTo(towerX - 13, towerBaseY - 222);
+  ctx.lineTo(towerX + 13, towerBaseY - 222);
+  ctx.lineTo(towerX + 18, towerBaseY - 178);
+  ctx.lineTo(towerX + 23, towerBaseY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(45,218,244,0.88)';
+  ctx.fillRect(towerX - 15, towerBaseY - 197, 30, 3);
+  ctx.fillStyle = 'rgba(45,218,244,0.48)';
+  ctx.fillRect(towerX - 14, towerBaseY - 193, 28, 2);
+  ctx.fillRect(towerX - 13, towerBaseY - 48, 26, 2);
+  ctx.fillRect(towerX - 12, towerBaseY - 108, 24, 2);
+
+  for (let row = 0; row < 8; row++) {
+    const y = towerBaseY - 34 - row * 18;
+    const halfWidth = 19 - row * 0.72;
+    for (let col = -1; col <= 1; col++) {
+      if (seededRand(1801 + row * 13 + col * 29) > 0.2) {
+        const warm = seededRand(2903 + row * 17 + col * 31) > 0.72;
+        ctx.fillStyle = warm
+          ? 'rgba(255,190,112,0.8)'
+          : 'rgba(104,218,242,0.68)';
+        ctx.fillRect(towerX + col * (halfWidth * 0.58) - 2, y, 4, 8);
+      }
+    }
+  }
+
+  ctx.strokeStyle = 'rgba(126,222,244,0.74)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(towerX, towerBaseY - 222);
+  ctx.lineTo(towerX, towerTopY + 10);
+  ctx.stroke();
+  ctx.fillStyle = '#ff6575';
+  ctx.beginPath();
+  ctx.arc(towerX, towerTopY + 8, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
   // ── Street-level glow wash (city light pollution) ──
   const glow = ctx.createLinearGradient(0, h * 0.7, 0, h);
   glow.addColorStop(0, 'rgba(255, 170, 90, 0)');
