@@ -50,6 +50,9 @@ const SCENES: FilmScene[] = [
 
 export const PROLOGUE_FILM_DURATION_MS = SCENES.reduce((total, shot) => total + shot.durationMs, 0);
 
+/** Reduced-motion editorial still gives each narrated line time to finish. */
+export const PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS = 8000;
+
 type DirectedShot = {
   camera: readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]];
   focus: readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]];
@@ -943,7 +946,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
     // wait for WebGL/Suspense readiness: a device with unavailable graphics
     // should still be able to watch and finish the complete story.
     if (reducedMotion) {
-      const timer = setTimeout(() => advanceScene(true), 1800);
+      const timer = setTimeout(() => advanceScene(true), PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS);
       return () => clearTimeout(timer);
     }
 
@@ -987,7 +990,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
           </Suspense>
         </FilmSceneErrorBoundary>
       </Canvas>
-      <PrologueFilmNarrationDirector sceneIndex={sceneIndex} />
+      <PrologueFilmNarrationDirector sceneIndex={sceneIndex} ready={reducedMotion || readySceneIndex === sceneIndex} />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-black/24" />
       <motion.div
         aria-hidden
