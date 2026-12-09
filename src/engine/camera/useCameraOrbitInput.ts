@@ -563,6 +563,13 @@ export function useCameraOrbitInput(
     window.addEventListener('mouseup', onMouseUp);
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('blur', onBlur);
+    // Mobile browsers may omit blur/touchcancel while rotating or backgrounding.
+    // Reset gesture ownership so the next interaction starts with fresh touch IDs.
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') onBlur();
+    };
+    window.addEventListener('orientationchange', onBlur);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     if (canvasEl) {
       canvasEl.addEventListener('wheel', onWheel, { passive: false, capture: true });
     }
@@ -584,6 +591,8 @@ export function useCameraOrbitInput(
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('blur', onBlur);
+      window.removeEventListener('orientationchange', onBlur);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (canvasEl) {
         canvasEl.removeEventListener('wheel', onWheel, { capture: true } as EventListenerOptions);
       }
