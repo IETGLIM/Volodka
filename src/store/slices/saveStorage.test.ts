@@ -4,6 +4,7 @@ import { createDefaultPersistedState } from '@/store/persistedState';
 import {
   SAVE_BACKUP_KEY,
   SAVE_KEY,
+  getSavePresence,
   resolveSaveFromStorage,
   writeSaveToLocalStorage,
 } from './saveStorage';
@@ -132,5 +133,23 @@ describe('writeSaveToLocalStorage', () => {
 
     expect(localStorage.getItem(SAVE_KEY)).toBe(newSave);
     expect(localStorage.getItem(SAVE_BACKUP_KEY)).toBe(goodBackup);
+  });
+});
+
+describe('getSavePresence', () => {
+  it('keeps Continue available when only a valid recovery backup remains', () => {
+    localStorage.setItem(SAVE_BACKUP_KEY, buildValidSaveJson(888));
+
+    expect(getSavePresence()).toBe(true);
+  });
+
+  it('returns false when browser storage access is denied', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new Error('Storage access denied');
+      },
+    });
+
+    expect(getSavePresence()).toBe(false);
   });
 });

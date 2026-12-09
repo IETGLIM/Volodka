@@ -34,18 +34,29 @@ const savePresenceListeners = new Set<() => void>();
 let savePresenceHooksInstalled = false;
 let unsubGameSaved: (() => void) | undefined;
 
-/** Whether a primary save exists in localStorage (for menu continue button). */
+/** Whether a primary or recoverable backup save exists for the menu continue button. */
 export function getSavePresence(): boolean {
-  return localStorage.getItem(SAVE_KEY) !== null;
+  try {
+    return (
+      localStorage.getItem(SAVE_KEY) !== null ||
+      localStorage.getItem(SAVE_BACKUP_KEY) !== null
+    );
+  } catch {
+    // Storage can be blocked by browser privacy/security settings. The menu
+    // must remain usable; an attempted save will report the storage failure.
+    return false;
+  }
 }
 
-/** Notify React subscribers that SAVE_KEY may have changed. */
+/** Notify React subscribers that primary or backup save presence may have changed. */
 export function notifySavePresenceChange(): void {
   for (const listener of savePresenceListeners) listener();
 }
 
 function onSaveStorageEvent(e: StorageEvent): void {
-  if (e.key === SAVE_KEY || e.key === null) notifySavePresenceChange();
+  if (e.key === SAVE_KEY || e.key === SAVE_BACKUP_KEY || e.key === null) {
+    notifySavePresenceChange();
+  }
 }
 
 function installSavePresenceHooks(): void {
