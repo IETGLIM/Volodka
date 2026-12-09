@@ -15,8 +15,13 @@ import {
   stopPrologueNarration,
 } from '@/engine/audio/prologueNarrationPlayer';
 
-export function PrologueFilmNarrationDirector({ sceneIndex }: { sceneIndex: number }) {
+export function PrologueFilmNarrationDirector({ sceneIndex, ready }: { sceneIndex: number; ready: boolean }) {
   useEffect(() => {
+    if (!ready) {
+      stopPrologueNarration();
+      return;
+    }
+
     const cue = PROLOGUE_FILM_NARRATION[sceneIndex];
     if (!cue) {
       stopPrologueNarration();
@@ -35,7 +40,7 @@ export function PrologueFilmNarrationDirector({ sceneIndex }: { sceneIndex: numb
       window.clearTimeout(timer);
       stopPrologueNarration();
     };
-  }, [sceneIndex]);
+  }, [sceneIndex, ready]);
 
   return null;
 }
