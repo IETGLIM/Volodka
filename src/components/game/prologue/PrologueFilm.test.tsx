@@ -7,7 +7,17 @@ vi.mock('@/engine/AudioEngine', () => ({
   audioEngine: { playSfx: vi.fn(), playCinematicSignal: vi.fn() },
 }));
 
+vi.mock('@/engine/MusicEngine', () => ({
+  musicEngine: {
+    getIntensityLayer: vi.fn(() => 'exploration'),
+    setMusicDuckFactor: vi.fn(),
+    setIntensityLayer: vi.fn(),
+    playSceneMusic: vi.fn(),
+  },
+}));
+
 import { audioEngine } from '@/engine/AudioEngine';
+import { musicEngine } from '@/engine/MusicEngine';
 
 describe('PrologueFilm', () => {
   it('updates only a real Three.js perspective camera without invoking the Drei component as a constructor', () => {
@@ -68,5 +78,22 @@ describe('PrologueFilm', () => {
 
     act(() => vi.advanceTimersByTime(1800));
     expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(musicEngine.playSceneMusic).mock.calls.map(([sceneId]) => sceneId)).toEqual([
+      'street_night',
+      'volodka_corridor',
+      'volodka_room',
+      'sleep_dream',
+      'volodka_room',
+    ]);
+  });
+
+  it('hands music to the room score when the film is skipped before the room shots', () => {
+    const view = render(<PrologueFilm onComplete={vi.fn()} reducedMotion />);
+    expect(musicEngine.playSceneMusic).toHaveBeenLastCalledWith('street_night');
+
+    view.unmount();
+
+    expect(musicEngine.playSceneMusic).toHaveBeenLastCalledWith('volodka_room');
+    expect(musicEngine.setMusicDuckFactor).toHaveBeenLastCalledWith(1, 1.0);
   });
 });
