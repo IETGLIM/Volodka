@@ -117,6 +117,7 @@ import {
 import { OrchestratorMinigameOverlays } from './OrchestratorMinigameOverlays';
 import { DiegeticDialogueHud } from '@/components/game/diegetic/DiegeticDialogueHud';
 import { VoiceLineSubtitleHud } from '@/components/game/voiceOver/VoiceLineSubtitleHud';
+import { IntroWakeNarrationDirector } from '@/components/game/prologue/PrologueNarrationDirectors';
 import { InnerMonologueOverlay } from '@/components/game/InnerMonologueOverlay';
 const LazyDataTerminalOverlay = lazy(() =>
   import('@/components/game/DataTerminalOverlay').then((m) => ({ default: m.DataTerminalOverlay })),
@@ -866,6 +867,7 @@ export const GameplayNarrativeOverlay = memo(function GameplayNarrativeOverlay()
       )}
       <DiegeticDialogueHud />
       {/* Субтитры голосовых линий (VO / opt-in синтез речи) */}
+      <IntroWakeNarrationDirector />
       <VoiceLineSubtitleHud />
       <InnerMonologueOverlay />
     </>
