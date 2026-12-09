@@ -565,9 +565,12 @@ function DreamSignalGateway({ reducedMotion }: { reducedMotion: boolean }) {
   const orbitRef = useRef<Mesh>(null);
   const coreRef = useRef<Mesh>(null);
   const pulseLightRef = useRef<PointLight>(null);
+  const runnerLightRef = useRef<PointLight>(null);
+  const shotStartedAt = useRef<number | null>(null);
 
   useFrameTick('misc', ({ state }) => {
-    const elapsed = state.clock.elapsedTime;
+    if (shotStartedAt.current === null) shotStartedAt.current = state.clock.elapsedTime;
+    const elapsed = state.clock.elapsedTime - shotStartedAt.current;
     const pulse = 0.5 + 0.5 * Math.sin(elapsed * 1.55);
     if (orbitRef.current && !reducedMotion) {
       orbitRef.current.rotation.y = Math.sin(elapsed * 0.31) * 0.16;
@@ -575,10 +578,49 @@ function DreamSignalGateway({ reducedMotion }: { reducedMotion: boolean }) {
     }
     if (coreRef.current) coreRef.current.scale.setScalar(1 + (reducedMotion ? 0.04 : pulse * 0.14));
     if (pulseLightRef.current) pulseLightRef.current.intensity = 2.2 + (reducedMotion ? 0.25 : pulse * 1.1);
+    if (runnerLightRef.current) {
+      runnerLightRef.current.position.z = reducedMotion ? 2 : 12 - ((elapsed * 2.7) % 24);
+      runnerLightRef.current.intensity = 0.68 + (reducedMotion ? 0 : pulse * 0.52);
+    }
   });
 
   return (
     <group position={[0, 0, -8]}>
+      {/* The portal sits at the end of one continuous bridge, not in a void. */}
+      <mesh position={[0, 0.025, 2.5]} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[9.4, 25]} />
+        <meshStandardMaterial
+          color="#0b1226"
+          emissive="#111e3e"
+          emissiveIntensity={0.42}
+          metalness={0.72}
+          roughness={0.3}
+        />
+      </mesh>
+
+      {/* Perspective rails and floor seams pull the eye from foreground into the portal. */}
+      {([-1, 1] as const).map((side) => (
+        <group key={side} position={[side * 4.55, 0, 2.5]}>
+          <mesh position={[0, 0.92, 0]}>
+            <boxGeometry args={[0.12, 0.12, 25]} />
+            <meshStandardMaterial color="#1b2842" emissive="#1c526b" emissiveIntensity={0.6} metalness={0.65} roughness={0.32} />
+          </mesh>
+          {[-8, -4, 0, 4, 8].map((z, index) => (
+            <mesh key={z} position={[0, 0.48 + (index % 2) * 0.12, z]}>
+              <boxGeometry args={[0.16, 0.96, 0.22]} />
+              <meshStandardMaterial color="#111a30" emissive={index % 2 === 0 ? "#1b5367" : "#4c356f"} emissiveIntensity={0.45} metalness={0.58} roughness={0.4} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {[-9, -6, -3, 0, 3, 6, 9].map((z, index) => (
+        <mesh key={`seam-${z}`} position={[0, 0.043, z + 2.5]}>
+          <boxGeometry args={[9.1, 0.012, 0.025]} />
+          <meshBasicMaterial color={index % 2 === 0 ? "#397e96" : "#574a86"} transparent opacity={0.42} toneMapped={false} />
+        </mesh>
+      ))}
+      <pointLight ref={runnerLightRef} position={[0, 1.45, 11]} intensity={0.9} distance={7} color="#63dff4" />
+
       <mesh position={[0, 2.58, -0.18]}>
         <boxGeometry args={[3.55, 5.25, 0.34]} />
         <meshStandardMaterial color="#10182d" emissive="#172b58" emissiveIntensity={0.62} metalness={0.72} roughness={0.3} />
@@ -635,8 +677,10 @@ function DreamShot({ reducedMotion }: { reducedMotion: boolean }) {
     <group>
       <SleepDreamVisual />
       <DreamSignalGateway reducedMotion={reducedMotion} />
-      <ambientLight intensity={0.42} color="#9bb6ec" />
-      <pointLight position={[0, 5, -7]} intensity={1.05} distance={18} color="#8b78ed" />
+      <color attach="background" args={['#080b1b']} />
+      <fog attach="fog" args={['#080b1b', 14, 34]} />
+      <ambientLight intensity={0.46} color="#9bb6ec" />
+      <pointLight position={[0, 5, -7]} intensity={1.25} distance={18} color="#8b78ed" />
     </group>
   );
 }
