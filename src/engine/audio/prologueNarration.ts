@@ -19,6 +19,12 @@ export const PROLOGUE_NARRATOR_PROFILE = {
 } as const;
 
 export const PROLOGUE_NARRATION_CUES = {
+  boot_open: {
+    file: '/audio/narration/prologue/boot-open.mp3',
+    transcript: 'Сначала был только дождь.',
+    gain: 0.94,
+    duckFactor: 0.40,
+  },
   film_city: {
     file: '/audio/narration/prologue/film-city.mp3',
     transcript: 'В этом городе утро наступает не по часам. Его приносит дождь — вместе с тем, что ночь не успела смыть.',
