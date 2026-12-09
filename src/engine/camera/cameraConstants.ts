@@ -43,13 +43,13 @@ export const ZOOM_SMOOTH_SPEED = 6.0;
 /** Camera lag/interpolation factor (0.05 = heavy lag, 0.15 = responsive). */
 export const CAMERA_LAG_FACTOR = 0.08;
 /** Camera rotation inertia decay (higher = faster stop). */
-export const CAMERA_INERTIA_DECAY = 5.5;
+export const CAMERA_INERTIA_DECAY = 7.5;
 /** Camera rotation inertia gain (how much velocity builds per mouse delta).
  *  Keep the release tail subtle: the rAF integrator applies velocity at a
  *  60 Hz reference rate, so larger gains multiply the drag distance several
  *  times after release and make the camera feel uncontrolled.
  */
-export const CAMERA_INERTIA_GAIN = 0.015;
+export const CAMERA_INERTIA_GAIN = 0.0045;
 export const LOOK_HEIGHT = 1.32;
 export const WALL_MARGIN = 0.25;
 
