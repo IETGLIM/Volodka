@@ -44,19 +44,19 @@ describe('PrologueFilm', () => {
     render(<PrologueFilm onComplete={onComplete} reducedMotion />);
 
     const beats = [
-      /Город ещё спит/,
-      /в одном окне свет не гаснет/,
-      /За стенами дома начинается обычное утро/,
-      /За дверью №14 не доносится ни звука/,
-      /Три монитора продолжают работать/,
-      /Он не слышит ни дождя, ни города/,
-      /появляется строка, которой здесь не было/,
-      /Строка исчезает/,
-      /На одно мгновение мир за экраном оказывается больше/,
-      /Экран снова обычный/,
-      /Володька чувствует что-то даже сквозь сон/,
-      /На этот раз сигнал не исчезает/,
-      /Утро уже началось/,
+      /В этом городе утро наступает/,
+      /На шестом этаже горит одно окно/,
+      /За этими стенами начинается самое обычное утро/,
+      /Комната четырнадцать/,
+      /Володька снова уснул за работой/,
+      /Он привык чинить чужие системы/,
+      /И вдруг — короткий сигнал/,
+      /Он повторяется/,
+      /Сигнал не исчезает/,
+      /Комната та же/,
+      /Даже сквозь сон Володька чувствует/,
+      /На этот раз сообщение остаётся/,
+      /Так начинается история Володьки/,
     ];
 
     expect(screen.getByText(beats[0])).toBeInTheDocument();
@@ -92,14 +92,14 @@ describe('PrologueFilm', () => {
     const onComplete = vi.fn();
     render(<PrologueFilm onComplete={onComplete} reducedMotion />);
 
-    expect(screen.getByText(/Город ещё спит/)).toBeInTheDocument();
+    expect(screen.getByText(/В этом городе утро наступает/)).toBeInTheDocument();
     fireEvent.keyDown(document.body, { code: 'Space', key: ' ' });
     act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByText(/в одном окне свет не гаснет/)).toBeInTheDocument();
+    expect(screen.getByText(/На шестом этаже горит одно окно/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('prologue-film'));
     act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByText(/За стенами дома начинается обычное утро/)).toBeInTheDocument();
+    expect(screen.getByText(/За этими стенами начинается самое обычное утро/)).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
   });
 
