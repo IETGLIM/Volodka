@@ -1,8 +1,8 @@
 import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
-import { PerspectiveCamera } from '@react-three/drei';
-import { ACESFilmicToneMapping, CanvasTexture, MathUtils, MeshBasicMaterial, SRGBColorSpace, Vector3, type BufferGeometry, type Mesh, type PointLight } from 'three';
+import { PerspectiveCamera as DreiPerspectiveCamera } from '@react-three/drei';
+import { ACESFilmicToneMapping, CanvasTexture, MathUtils, MeshBasicMaterial, PerspectiveCamera, SRGBColorSpace, Vector3, type BufferGeometry, type Mesh, type PointLight } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { ambientEngine } from '@/engine/audio/AmbientEngine';
@@ -604,7 +604,7 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
 
   return (
     <>
-      <PerspectiveCamera makeDefault position={[0, 2, 8]} fov={42} near={0.1} far={100} />
+      <DreiPerspectiveCamera makeDefault position={[0, 2, 8]} fov={42} near={0.1} far={100} />
       <CameraDirector sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
       {SCENES[sceneIndex].id === 'city' && <CityShot />}
       {SCENES[sceneIndex].id === 'corridor' && <CorridorShot />}
