@@ -64,9 +64,8 @@ export function getPolyHavenMapUrl(
 
 /** WebP-вариант той же карты — фолбэк при недоступности транскодера Basis
  *  (детектируется в рантайме и логируется в diagnostics). Для nor_gl
- *  совпадает с основным путём (нормали всегда WebP). STAGED ROLLOUT:
- *  WebP-фолбэк цветовых карт ОСТАЁТСЯ в deploy keep-set до первой браузерной
- *  QA KTX2-пути; после подтверждения — исключить из keep-set. */
+ *  совпадает с основным путём (нормали всегда WebP); цветовые фолбэки
+ *  остаются в deploy keep-set на той же канонической 1K-разрешении. */
 export function getPolyHavenFallbackMapUrl(
   materialId: PolyHavenMaterialId,
   map: PolyHavenMapKind,
