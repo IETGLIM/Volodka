@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   getCombinedGameState: vi.fn(),
   invalidateCombinedGameStateCache: vi.fn(),
   isInteractionLockedFromStore: vi.fn(),
+  syncPlayerTransformBeforeSave: vi.fn(),
   pickSavePayload: vi.fn(),
   resolveSaveFromStorage: vi.fn(),
   writeSaveToLocalStorage: vi.fn(),
@@ -40,6 +41,7 @@ vi.mock('../storeBindings', () => ({
 
 vi.mock('../storeEngineHost', () => ({
   isInteractionLockedFromStore: mocks.isInteractionLockedFromStore,
+  syncPlayerTransformBeforeSave: mocks.syncPlayerTransformBeforeSave,
   resetEngineRuntimeFromStore: vi.fn(),
   resetGuidedStoryFromStore: vi.fn(),
   resetSceneLoadedGateFromStore: vi.fn(),
@@ -74,6 +76,55 @@ describe('saveGame failure handling', () => {
       combatActive: false,
     });
     mocks.isInteractionLockedFromStore.mockReturnValue(false);
+    mocks.writeSaveToLocalStorage.mockReturnValue(true);
+  });
+
+  it('captures the live player transform before creating the save snapshot', () => {
+    const initialState = { activeCutsceneId: null, combatActive: false };
+    const updatedState = {
+      ...initialState,
+      exploration: {
+        currentSceneId: 'volodka_room',
+        playerPosition: [4.5, 0.01, -2.25],
+        playerRotation: 1.2,
+        timeOfDay: 8,
+        npcStates: {},
+      },
+    };
+    const order: string[] = [];
+    mocks.getCombinedGameState
+      .mockReturnValueOnce(initialState)
+      .mockReturnValue(updatedState);
+    mocks.syncPlayerTransformBeforeSave.mockImplementation(() => {
+      order.push('capture-live-transform');
+    });
+    mocks.pickSavePayload.mockImplementation((state) => {
+      order.push('serialize-snapshot');
+      expect(state).toBe(updatedState);
+      return { currentNodeId: 'start' };
+    });
+
+    const actions = createSaveSlice(vi.fn() as never, vi.fn() as never, {} as never);
+    const outcome = actions.saveGame();
+
+    expect(outcome.status).toBe('saved');
+    expect(order).toEqual(['capture-live-transform', 'serialize-snapshot']);
+    expect(mocks.writeSaveToLocalStorage).toHaveBeenCalledOnce();
+  });
+
+  it('does not capture live transform when saving is blocked by a cutscene', () => {
+    mocks.getCombinedGameState.mockReturnValue({
+      activeCutsceneId: 'intro_wakeup',
+      combatActive: false,
+    });
+
+    const actions = createSaveSlice(vi.fn() as never, vi.fn() as never, {} as never);
+
+    expect(actions.saveGame()).toEqual({
+      status: 'skipped',
+      reason: 'cutscene',
+    });
+    expect(mocks.syncPlayerTransformBeforeSave).not.toHaveBeenCalled();
   });
 
   it('returns a typed failure and system alert when snapshot validation throws', () => {

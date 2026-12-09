@@ -16,7 +16,9 @@ import { resetGuidedStoryManager, canStartQuest } from '@/engine/GuidedStoryMana
 import { resetEngineModuleRuntimeState } from '@/engine/engineRuntimeReset';
 import { bindStoreMusicEvents } from '@/engine/audio/bindStoreMusicEvents';
 import { registerDifficultySliceMultiplierGetter } from '@/engine/combat/combatDifficulty';
-import { getDifficultyStore } from '@/store/storeBindings';
+import { getDifficultyStore, getExplorationStore } from '@/store/storeBindings';
+import { getPlayerRigidBody, isPlayerRigidBodyValid } from '@/engine/PlayerRigidBodyState';
+import { sharedPlayerRotationRef } from '@/engine/PlayerRotationState';
 import { eventBus } from '@/engine/EventBus';
 import { bindAppEventBus, resetAppEventBusForTests } from '@/shared/events/appEventBus';
 import { registerRelationMilestoneBridge } from '@/engine/npc/npcRelationMilestones';
@@ -38,6 +40,27 @@ export function bindApplicationLayers(): void {
     canStartQuest,
     isInteractionLocked,
     resetSceneLoadedGate: cancelPendingSceneLoaded,
+    syncPlayerTransformBeforeSave: () => {
+      const rigidBody = getPlayerRigidBody();
+      if (!rigidBody || !isPlayerRigidBodyValid(rigidBody)) return;
+
+      const position = rigidBody.translation();
+      const rotation = sharedPlayerRotationRef.current;
+      if (
+        !Number.isFinite(position.x) ||
+        !Number.isFinite(position.y) ||
+        !Number.isFinite(position.z) ||
+        !Number.isFinite(rotation)
+      ) {
+        return;
+      }
+
+      // Read the actual Rapier body, not the lagging React/store snapshot.
+      // Store writes happen only on explicit save, never in the render loop.
+      const exploration = getExplorationStore();
+      exploration.setPlayerPosition([position.x, position.y, position.z]);
+      exploration.setPlayerRotation(rotation);
+    },
   });
 
   bindStoreLifecycleHost({

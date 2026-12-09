@@ -20,11 +20,16 @@ import {
 } from '../persistedState';
 import { applyCombinedPatch } from '../patchState';
 import { getCombinedGameState, invalidateCombinedGameStateCache } from '../storeBindings';
-import { resetGuidedStoryFromStore, resetEngineRuntimeFromStore } from '../storeEngineHost';
 import { resetPlayerXpBatch } from '../playerXpBatch';
 import { clearAutoCloseTimers } from '@/shared/explorationAutoCloseTimers';
 import { resolveSaveFromStorage, writeSaveToLocalStorage } from './saveStorage';
-import { isInteractionLockedFromStore, resetSceneLoadedGateFromStore } from '../storeEngineHost';
+import {
+  isInteractionLockedFromStore,
+  resetEngineRuntimeFromStore,
+  resetGuidedStoryFromStore,
+  resetSceneLoadedGateFromStore,
+  syncPlayerTransformBeforeSave,
+} from '../storeEngineHost';
 
 import { devWarn } from '@/shared/utils/devLog';
 export interface SaveSliceState {
@@ -101,7 +106,7 @@ export const createSaveSlice: StateCreator<GameStoreState, [], [], SaveSlice> = 
     // Interaction: interaction session is module-level (not persisted). A
     //   mid-approach save leaves the player positioned at the NPC with no
     //   active interaction — confusing but not game-breaking.
-    const state = getCombinedGameState();
+    let state = getCombinedGameState();
     if (state.activeCutsceneId) {
       devWarn('[saveGame] Skipping save during cutscene');
       return { status: 'skipped', reason: 'cutscene' } as const;
@@ -115,6 +120,12 @@ export const createSaveSlice: StateCreator<GameStoreState, [], [], SaveSlice> = 
       return { status: 'skipped', reason: 'interaction' } as const;
     }
     const source = options?.source ?? 'manual';
+
+    // The physics controller owns the per-frame pose in refs/Rapier. Mirror it
+    // into the persisted exploration slice only at the save boundary, avoiding
+    // a Zustand/React update every frame while preventing stale spawn-point saves.
+    syncPlayerTransformBeforeSave();
+    state = getCombinedGameState();
 
     let json: string;
     try {

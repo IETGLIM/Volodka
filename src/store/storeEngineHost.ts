@@ -13,6 +13,8 @@ export interface StoreEngineHost {
   isInteractionLocked(): boolean;
   /** Cancel any in-flight scene:loaded payload (used by loadGame to avoid stale scene events). */
   resetSceneLoadedGate(): void;
+  /** Copy the live physics pose into exploration state immediately before serialization. */
+  syncPlayerTransformBeforeSave?(): void;
 }
 
 let host: StoreEngineHost | null = null;
@@ -52,6 +54,17 @@ export function isInteractionLockedFromStore(): boolean {
 
 export function resetSceneLoadedGateFromStore(): void {
   host?.resetSceneLoadedGate();
+}
+
+/** Capture the authoritative live physics pose without making the store depend on the engine. */
+export function syncPlayerTransformBeforeSave(): void {
+  try {
+    host?.syncPlayerTransformBeforeSave?.();
+  } catch (error) {
+    if (import.meta.env?.DEV) {
+      devWarn('[StoreEngineHost] Could not sync live player transform before save:', error);
+    }
+  }
 }
 
 /** Test helper — reset host between unit tests. */
