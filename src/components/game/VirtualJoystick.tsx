@@ -424,7 +424,7 @@ export function VirtualJoystick({ floating = true }: VirtualJoystickProps) {
         pointerEvents: 'auto',
         touchAction: 'none',
         animation: active ? 'none' : 'vj-pulse 3s ease-in-out infinite',
-        boxShadow: `0 0 20px rgba(${CYBER_CYAN_RGB}, 0.12), inset 0 0 24px rgba(0, 20, 30, 0.05)`,
+        boxShadow: `0 0 20px rgba(${CYBER_CYAN_RGB}, 0.12), inset 0 0 24px rgba(${CYBER_CYAN_RGB}, 0.05)`,
         width: controlSize.outer,
         height: controlSize.outer,
       };
