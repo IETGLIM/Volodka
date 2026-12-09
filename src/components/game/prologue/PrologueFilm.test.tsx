@@ -11,6 +11,7 @@ vi.mock('@/engine/MusicEngine', () => ({
   musicEngine: {
     getIntensityLayer: vi.fn(() => 'exploration'),
     setMusicDuckFactor: vi.fn(),
+    setVoiceOverDuckFactor: vi.fn(),
     setIntensityLayer: vi.fn(),
     playSceneMusic: vi.fn(),
   },
