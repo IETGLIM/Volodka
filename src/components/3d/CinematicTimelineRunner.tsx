@@ -832,12 +832,11 @@ export function CinematicTimelineRunner() {
     }
   }, { phase: 'pre_physics', label: 'CinematicTimelineRunner' });
 
-  if (!active || !showAvatar) return <IntroWakeNarrationDirector />;
-
   return (
     <>
       <IntroWakeNarrationDirector />
-      <CinematicPlayerAvatar
+      {active && showAvatar && (
+        <CinematicPlayerAvatar
       groupRef={playerGroupRef}
       currentAnimRef={currentAnimRef}
       rotationRef={modelRotationRef}
@@ -846,8 +845,9 @@ export function CinematicTimelineRunner() {
       leftArmRotationRef={leftArmRotationRef}
       rightArmRotationRef={rightArmRotationRef}
       leftForearmRotationRef={leftForearmRotationRef}
-      rightForearmRotationRef={rightForearmRotationRef}
-      />
+          rightForearmRotationRef={rightForearmRotationRef}
+        />
+      )}
     </>
   );
 }
