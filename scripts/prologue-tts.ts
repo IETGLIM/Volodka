@@ -21,7 +21,7 @@ const AUDITION_LINES = [
 ] as const;
 
 const ROOT = process.cwd();
-const BASE_URL = (process.env.VOICY_BASE_URL ?? 'http://127.0.0.1:8080/v1').replace(/\\/+$/, '');
+const BASE_URL = (process.env.VOICY_BASE_URL ?? 'http://127.0.0.1:8080/v1').replace(/\/+$/, '');
 const API_KEY = process.env.VOICY_API_KEY;
 const MODEL = process.env.VOICY_MODEL ?? 'tts-1';
 
@@ -65,6 +65,10 @@ function assertMp3(bytes: Buffer, label: string): void {
 }
 
 async function ensureVoicyOnline(): Promise<void> {
+  const localHost = new URL(BASE_URL).hostname;
+  if (!['127.0.0.1', 'localhost', '[::1]'].includes(localHost)) {
+    throw new Error('VOICY_BASE_URL must point to localhost. Volodka never sends narration text to remote TTS services.');
+  }
   const healthUrl = BASE_URL.endsWith('/v1')
     ? BASE_URL.slice(0, -3) + '/health'
     : BASE_URL + '/health';
@@ -118,7 +122,7 @@ async function writePlayer(
     '<p>' + escapeHtml(clip.transcript) + '</p>',
     '<audio controls preload="none" src="./' + encodeURIComponent(clip.file) + '"></audio>',
     '</section>',
-  ].join('\\n')).join('\\n');
+  ].join('\n')).join('\n');
 
   const html = [
     '<!doctype html>',
@@ -129,7 +133,7 @@ async function writePlayer(
     '</head><body><h1>' + escapeHtml(title) + '</h1>',
     sections,
     '</body></html>',
-  ].join('\\n');
+  ].join('\n');
   await writeFile(join(directory, 'index.html'), html, 'utf8');
 }
 
@@ -244,7 +248,7 @@ async function runPublish(voice: Voice): Promise<void> {
     }
     checked.push({
       source,
-      destination: resolve(ROOT, 'public', cue.file.replace(/^\\//, '')),
+      destination: resolve(ROOT, 'public', cue.file.replace(/^\//, '')),
       file,
     });
   }
