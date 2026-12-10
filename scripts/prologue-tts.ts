@@ -160,17 +160,36 @@ async function runAudition(): Promise<void> {
 
 async function runGenerate(voice: Voice): Promise<void> {
   const outputDir = resolve(ROOT, 'artifacts/prologue-narration', voice);
+  const manifestPath = join(outputDir, 'manifest.json');
   await mkdir(outputDir, { recursive: true });
   await ensureVoicyOnline();
 
   const entries = Object.entries(PROLOGUE_NARRATION_CUES) as Array<
     [PrologueNarrationCueId, (typeof PROLOGUE_NARRATION_CUES)[PrologueNarrationCueId]]
   >;
+  type ClipManifest = { cueId: string; file: string; transcript: string; bytes: number };
+  let previousClips = new Map<string, ClipManifest>();
+
+  if (hasFlag('--resume')) {
+    const previousText = await readFile(manifestPath, 'utf8').catch(() => {
+      throw new Error('Cannot resume: no staging manifest exists yet. Start a fresh generation without --resume.');
+    });
+    const previous = JSON.parse(previousText) as {
+      voice?: string;
+      model?: string;
+      clips?: ClipManifest[];
+    };
+    if (previous.voice !== voice || previous.model !== MODEL || !Array.isArray(previous.clips)) {
+      throw new Error('Cannot resume: the saved package uses a different voice, model or manifest format.');
+    }
+    previousClips = new Map(previous.clips.map((clip) => [clip.cueId, clip]));
+  }
+
   const manifest: {
     voice: Voice;
     model: string;
     generatedAt: string;
-    clips: Array<{ cueId: string; file: string; transcript: string; bytes: number }>;
+    clips: ClipManifest[];
   } = {
     voice,
     model: MODEL,
@@ -181,17 +200,28 @@ async function runGenerate(voice: Voice): Promise<void> {
   for (const [cueId, cue] of entries) {
     const file = basename(cue.file);
     const destination = join(outputDir, file);
+    const previous = previousClips.get(cueId);
     let bytes: Buffer;
-    if (hasFlag('--resume')) {
+    let reused = false;
+
+    if (
+      hasFlag('--resume')
+      && previous?.file === file
+      && previous.transcript === cue.transcript
+    ) {
       try {
         bytes = await readFile(destination);
         assertMp3(bytes, destination);
-        console.log('Resume: keeping ' + file);
+        reused = bytes.length === previous.bytes;
       } catch {
-        bytes = await synthesize(cue.transcript, voice);
-        await writeFile(destination, bytes);
-        console.log('Generated ' + file + ' (' + bytes.length + ' bytes)');
+        reused = false;
       }
+    } else {
+      bytes = Buffer.alloc(0);
+    }
+
+    if (reused) {
+      console.log('Resume: keeping ' + file);
     } else {
       bytes = await synthesize(cue.transcript, voice);
       await writeFile(destination, bytes);
@@ -199,9 +229,9 @@ async function runGenerate(voice: Voice): Promise<void> {
     }
 
     manifest.clips.push({ cueId, file, transcript: cue.transcript, bytes: bytes.length });
+    await writeFile(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
   }
 
-  await writeFile(join(outputDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
   await writePlayer(
     outputDir,
     'Volodka — prologue narration — ' + voice,
@@ -237,7 +267,7 @@ async function runPublish(voice: Voice): Promise<void> {
   for (const [index, [cueId, cue]] of expected.entries()) {
     const file = basename(cue.file);
     const item = clips[index];
-    if (!item || item.cueId !== cueId || item.file !== file) {
+    if (!item || item.cueId !== cueId || item.file !== file || item.transcript !== cue.transcript) {
       throw new Error('Staging manifest order mismatch at ' + cueId + '; refusing partial publish.');
     }
     const source = join(sourceDir, file);
