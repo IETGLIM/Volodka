@@ -1,13 +1,13 @@
 /**
  * Authored voice-over script for New Game → prologue film → intro wake.
  *
- * One consistent Russian baritone performs every cue. Files are deliberately
+ * One consistent Russian narrator performs every cue. Files are deliberately
  * separate so editorial timing, pauses, music ducking and localisation remain
  * deterministic; there is no platform-dependent SpeechSynthesis fallback.
  */
 export const PROLOGUE_NARRATOR_PROFILE = {
   language: 'ru-RU',
-  voice: 'HeyGen Voice — Grigory - Warm & Expressive (ru-RU), male, warm expressive low-mid register',
+  voice: 'Local Qwen3-TTS via Voicy. Audition the public-domain Russian references turgenev, dostoevsky and vekhi; choose one voice for the full recording.',
   direction:
     'Studio-quality close-mic narration. Natural Russian diction, controlled breath, ' +
     'cinematic restraint, specific emotional intention per line. Never announcer-like, ' +
@@ -15,7 +15,7 @@ export const PROLOGUE_NARRATOR_PROFILE = {
   delivery:
     'Measured documentary storyteller. Start intimate and observant; deepen into quiet ' +
     'mystery as the signal appears; finish with clear forward momentum.',
-  export: 'MP3, 48 kHz, mono, 192 kbps, clean studio recording, no music or reverb',
+  export: 'MP3, mono, model-native sample rate; no music or reverb. Optional mastering to 48 kHz / 192 kbps.',
 } as const;
 
 export const PROLOGUE_NARRATION_CUES = {
@@ -136,16 +136,6 @@ export const PROLOGUE_NARRATION_CUES = {
 } as const;
 
 export type PrologueNarrationCueId = keyof typeof PROLOGUE_NARRATION_CUES;
-
-/**
- * Temporary hosted fallback for clips that have been generated but are not yet
- * committed under /public. Local packaged assets always take precedence.
- */
-export const PROLOGUE_NARRATION_REMOTE_URLS: Partial<
-  Record<PrologueNarrationCueId, string>
-> = {
-  boot_open: 'https://resource2.heygen.ai/text_to_speech/1bc9f795c63d43a99506c84d67e321a8/d7c91f5e68db45c180f555f5e3b8552f/id=181cb323ecc94d6aa77d06ae857d21dd.mp3',
-};
 
 export const PROLOGUE_FILM_NARRATION: readonly {
   cueId: PrologueNarrationCueId;

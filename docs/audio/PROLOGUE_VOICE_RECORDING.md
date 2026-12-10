@@ -29,7 +29,7 @@ first moving image, not sound like a trailer announcer.
 
 ### Export contract
 
-- One MP3 per cue, 48 kHz, mono, 192 kbps.
+- One MP3 per cue, mono, model-native sample rate; optional mastering to 48 kHz / 192 kbps with FFmpeg.
 - Peak target: approximately -3 dBFS; no clipping or heavy limiting.
 - No music, reverb, ambience or sound effects.
 - Leading and trailing silence: no more than 150 ms.
@@ -88,14 +88,26 @@ leave the unvoiced physical beats to breath, fabric, footsteps, chair and monito
   must hear the same recorded performance.
 
 
-## Production selection and current status — 10 December 2026
+## Local engine and voice selection — 10 December 2026
 
-**Selected voice:** HeyGen Voice, **Grigory - Warm & Expressive**, Russian
-(ru-RU). Use this same voice for every line. The first boot-screen line has
-been generated with speed 0.95, expressiveness boost 0.38, text normalization
-off, MP3 mono 48 kHz at 192 kbps. Its returned duration is 1.94 seconds.
+Use **Voicy with its local Qwen3-TTS engine** as the first production path.
+The local server defaults to Qwen3-TTS and exposes an OpenAI-compatible speech
+endpoint. It runs without a cloud account or per-request quota after its model
+bundle has been downloaded.
 
-The boot line is available through the game's hosted fallback while its
-binary is not yet packaged locally. The remaining eighteen cues have not
-been generated; keep the recording checklist open and do not treat the
-narration deliverable as complete.
+Before recording the full script, render the two audition lines from
+scripts/prologue-tts.ts --audition with these bundled male Russian voices:
+
+- turgenev — fluent, approximately 118 words/minute.
+- dostoevsky — slower, approximately 100 words/minute, with more pauses.
+- vekhi — the lowest male reference voice.
+
+All seven bundled Voicy voice references are identified by its project as
+LibriVox public-domain recordings. Choose one by listening to the audition;
+keep that exact voice for every cue. The local generator stages the nineteen
+files separately and publishes them only after a complete package has been
+generated and reviewed.
+
+The previous HeyGen boot line was a temporary audition, not a released game
+asset. Do not use its hosted URL. The game intentionally loads only packaged
+local MP3 assets.

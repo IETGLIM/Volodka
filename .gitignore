@@ -100,3 +100,7 @@ qa-screenshots/
 bun.lock
 bun.lockb
 qa/
+
+# Local-only generated TTS auditions and staging files
+/artifacts/prologue-voice-audition/
+/artifacts/prologue-narration/

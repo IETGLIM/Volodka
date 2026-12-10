@@ -16,7 +16,6 @@ import {
 } from '@/engine/SharedAudioContext';
 import {
   PROLOGUE_NARRATION_CUES,
-  PROLOGUE_NARRATION_REMOTE_URLS,
   type PrologueNarrationCueId,
 } from './prologueNarration';
 
@@ -93,26 +92,16 @@ async function loadDecodedCue(
     if (cached.promise) return cached.promise;
   }
 
-  const localUrl = publicAsset(PROLOGUE_NARRATION_CUES[cueId].file);
-  const remoteUrl = PROLOGUE_NARRATION_REMOTE_URLS[cueId];
-  const candidateUrls = remoteUrl ? [localUrl, remoteUrl] : [localUrl];
+  const url = publicAsset(PROLOGUE_NARRATION_CUES[cueId].file);
   const promise = (async () => {
-    let lastError: unknown = new Error(`No usable audio source for ${cueId}`);
-    for (const url of candidateUrls) {
-      try {
-        const response = await fetch(url, { cache: 'force-cache' });
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status} while loading ${url}`);
-        }
-        const encoded = await response.arrayBuffer();
-        const decoded = await context.decodeAudioData(encoded);
-        decodedCues.set(cueId, { context, buffer: decoded });
-        return decoded;
-      } catch (error) {
-        lastError = error;
-      }
+    const response = await fetch(url, { cache: 'force-cache' });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} while loading ${url}`);
     }
-    throw lastError;
+    const encoded = await response.arrayBuffer();
+    const decoded = await context.decodeAudioData(encoded);
+    decodedCues.set(cueId, { context, buffer: decoded });
+    return decoded;
   })();
 
   decodedCues.set(cueId, { context, promise });

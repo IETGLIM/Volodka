@@ -5,7 +5,7 @@ gameplay-owned `intro_wakeup` timeline.
 
 ## Recording specification
 
-- Russian (ru-RU), one male baritone voice for every file.
+- Russian (ru-RU), one consistent male narrator voice for every file; select it after the local A/B audition.
 - Warm low-mid register, lightly textured, close-mic studio sound.
 - Natural Russian consonants and vowels; no synthetic announcer cadence.
 - Restrained cinematic documentary delivery: intimate on the city/room beats,
@@ -13,7 +13,7 @@ gameplay-owned `intro_wakeup` timeline.
 - Preserve sentence punctuation as performance notation. Let ellipses and em
   dashes breathe; do not rush the last clause.
 - Dry voice stem only: no music, no ambience, no artificial reverb.
-- Export MP3, 48 kHz, mono, 192 kbps. No leading/trailing silence longer than 150 ms.
+- Export MP3, mono, model-native sample rate. If FFmpeg is available, final mastering may normalize to 48 kHz / 192 kbps. Trim leading/trailing silence to 150 ms or less.
 
 ## Required files
 
@@ -51,15 +51,14 @@ The runtime has no browser SpeechSynthesis fallback by design: every player hear
 the same recorded performance, independent of OS, browser and installed voices.
 
 
-## Generated recording status — 2026-12-10
+## Local production status — 10 December 2026
 
-The opening cue “Сначала был только дождь.” has been generated with
-**HeyGen Voice — Grigory - Warm & Expressive** (ru-RU).
+No game narration MP3s are currently packaged. The earlier HeyGen boot sample
+was an audition only and is not a game asset. The game now loads only local
+files from this directory; it makes no external TTS/CDN requests.
 
-- Format: MP3, 48 kHz, mono, 192 kbps.
-- Delivery settings: speed 0.95, expressiveness boost 0.38, text normalization off.
-- Generated duration: 1.94 seconds.
-- The runtime tries a packaged local MP3 first, then a hosted fallback for this
-  one cue. The generated binary has not yet been committed into this directory.
-- The other 18 cues do not yet have recordings. Do not consider voice-over
-  production complete until all nineteen local MP3 assets are present and checked.
+Use the local production workflow in
+[docs/audio/LOCAL_TTS_PRODUCTION.md](../../../../docs/audio/LOCAL_TTS_PRODUCTION.md)
+to compare the three bundled Russian Voicy narrator references, generate all
+nineteen cues with one selected voice, audition the complete set and publish
+the approved MP3 files here.
