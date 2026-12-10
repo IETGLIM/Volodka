@@ -37,27 +37,27 @@ describe('PrologueFilm', () => {
     vi.clearAllMocks();
   });
 
-  it('plays the complete three-minute thirteen-shot story in editorial order', () => {
+  it('plays the complete one-minute thirteen-shot thriller in editorial order', () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
 
-    expect(PROLOGUE_FILM_DURATION_MS).toBe(180_000);
+    expect(PROLOGUE_FILM_DURATION_MS).toBe(65_000);
     render(<PrologueFilm onComplete={onComplete} reducedMotion />);
 
     const beats = [
-      /В этом городе утро наступает/,
-      /На шестом этаже горит одно окно/,
-      /За этими стенами начинается самое обычное утро/,
-      /Комната четырнадцать/,
-      /Володька снова уснул за работой/,
-      /Он привык чинить чужие системы/,
-      /И вдруг — короткий сигнал/,
-      /Он повторяется/,
-      /Сигнал не исчезает/,
-      /Комната та же/,
-      /Даже сквозь сон Володька чувствует/,
-      /На этот раз сообщение остаётся/,
-      /Так начинается история Володьки/,
+      /В 06:47 город погас/,
+      /Но в одном окне экран продолжал работать/,
+      /Володька должен был спать/,
+      /А его компьютер включился сам/,
+      /На экране появилось входящее сообщение/,
+      /Отправитель: Володька/,
+      /Подпись совпала/,
+      /Но сообщение было отправлено завтра/,
+      /Запись с камеры отставала/,
+      /На записи Володька уже стоял/,
+      /Он ещё не открыл глаза/,
+      /Появились два слова/,
+      /И тут постучали/,
     ];
 
     expect(screen.getByText(beats[0])).toBeInTheDocument();
@@ -77,7 +77,9 @@ describe('PrologueFilm', () => {
       expect(onComplete).not.toHaveBeenCalled();
     }
 
-    act(() => vi.advanceTimersByTime(1800));
+    act(() => vi.advanceTimersByTime(700));
+    expect(audioEngine.playSfx.mock.calls.filter(([name]) => name === 'interaction_door')).toHaveLength(2);
+    act(() => vi.advanceTimersByTime(PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS - 700));
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(vi.mocked(musicEngine.playSceneMusic).mock.calls.map(([sceneId]) => sceneId)).toEqual([
       'street_night',

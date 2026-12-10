@@ -41,7 +41,7 @@ describe('authored prologue narration', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const { cueId, startAtMs } of PROLOGUE_FILM_NARRATION) {
       expect(PROLOGUE_NARRATION_CUES[cueId].file).toMatch(/^\/audio\/narration\/prologue\/.+\.mp3$/);
-      expect(PROLOGUE_NARRATION_CUES[cueId].transcript.length).toBeGreaterThan(20);
+      expect(PROLOGUE_NARRATION_CUES[cueId].transcript.length).toBeGreaterThan(12);
       expect(startAtMs).toBeGreaterThanOrEqual(0);
       expect(startAtMs).toBeLessThan(1500);
     }

@@ -9,127 +9,127 @@ export const PROLOGUE_NARRATOR_PROFILE = {
   language: 'ru-RU',
   voice: 'Local Qwen3-TTS via Voicy. Audition the public-domain Russian references turgenev, dostoevsky and vekhi; choose one voice for the full recording.',
   direction:
-    'Studio-quality close-mic narration. Natural Russian diction, controlled breath, ' +
-    'cinematic restraint, specific emotional intention per line. Never announcer-like, ' +
-    'never synthetic, never melodramatic. Leave the written pauses intact.',
+    'Studio-quality close-mic Russian thriller-trailer narration. Short, precise phrases; ' +
+    'clear consonants, controlled breath and deliberate silence before each reveal. ' +
+    'Never read like a documentary, never explain what the image already shows.',
   delivery:
-    'Measured documentary storyteller. Start intimate and observant; deepen into quiet ' +
-    'mystery as the signal appears; finish with clear forward momentum.',
+    'Begin with a hard factual statement. Escalate from calm certainty to contained alarm; ' +
+    'give the impossible date and final warning a clean, unmistakable landing.',
   export: 'MP3, mono, model-native sample rate; no music or reverb. Optional mastering to 48 kHz / 192 kbps.',
 } as const;
 
 export const PROLOGUE_NARRATION_CUES = {
   boot_open: {
     file: '/audio/narration/prologue/boot-open.mp3',
-    transcript: 'Сначала был только дождь.',
+    transcript: 'Сеть отключилась. Один узел продолжал отвечать.',
     gain: 0.94,
     duckFactor: 0.40,
   },
   film_city: {
     file: '/audio/narration/prologue/film-city.mp3',
-    transcript: 'В этом городе утро наступает не по часам. Его приносит дождь — вместе с тем, что ночь не успела смыть.',
+    transcript: 'В 06:47 город погас.',
     gain: 0.92,
     duckFactor: 0.43,
   },
   film_window: {
     file: '/audio/narration/prologue/film-window.mp3',
-    transcript: 'На шестом этаже горит одно окно. В нём кто-то всё ещё ждёт ответа.',
+    transcript: 'Но в одном окне экран продолжал работать.',
     gain: 0.92,
     duckFactor: 0.43,
   },
   film_corridor: {
     file: '/audio/narration/prologue/film-corridor.mp3',
-    transcript: 'За этими стенами начинается самое обычное утро. По крайней мере, так кажется.',
+    transcript: 'Володька должен был спать. Он и спал.',
     gain: 0.92,
     duckFactor: 0.43,
   },
   film_door: {
     file: '/audio/narration/prologue/film-door.mp3',
-    transcript: 'Комната четырнадцать. За дверью — тишина. И человек, которому ещё только предстоит проснуться.',
+    transcript: 'А его компьютер включился сам.',
     gain: 0.92,
     duckFactor: 0.43,
   },
   film_desk: {
     file: '/audio/narration/prologue/film-desk.mp3',
-    transcript: 'Володька снова уснул за работой. Три монитора продолжают дежурить за него. Кофе давно остыл.',
+    transcript: 'На экране появилось входящее сообщение.',
     gain: 0.94,
     duckFactor: 0.40,
   },
   film_volodka: {
     file: '/audio/narration/prologue/film-volodka.mp3',
-    transcript: 'Он привык чинить чужие системы. Своя жизнь держится на честном слове, привычке и ещё одной чашке кофе.',
+    transcript: 'Отправитель: Володька.',
     gain: 0.92,
     duckFactor: 0.43,
   },
   film_first_signal: {
     file: '/audio/narration/prologue/film-first-signal.mp3',
-    transcript: 'И вдруг — короткий сигнал. Пакет без адреса, без маршрута, без права на существование.',
+    transcript: 'Подпись совпала. Ключ доступа — тоже.',
     gain: 0.96,
     duckFactor: 0.38,
   },
   film_repeat_signal: {
     file: '/audio/narration/prologue/film-repeat-signal.mp3',
-    transcript: 'Он повторяется. Кто-то по ту сторону сети знает его имя. И знает, что он здесь.',
+    transcript: 'Но сообщение было отправлено завтра.',
     gain: 0.94,
     duckFactor: 0.40,
   },
   film_dream: {
     file: '/audio/narration/prologue/film-dream.mp3',
-    transcript: 'Сигнал не исчезает. Он открывает дверь туда, где привычные правила реальности больше не работают.',
+    transcript: 'Запись с камеры отставала всего на три секунды.',
     gain: 0.92,
     duckFactor: 0.40,
   },
   film_return: {
     file: '/audio/narration/prologue/film-return.mp3',
-    transcript: 'Комната та же. Мониторы те же. Но теперь тишина кажется чужой.',
+    transcript: 'На записи Володька уже стоял за собственной спиной.',
     gain: 0.92,
     duckFactor: 0.43,
   },
   film_reaction: {
     file: '/audio/narration/prologue/film-reaction.mp3',
-    transcript: 'Даже сквозь сон Володька чувствует: что-то зовёт его по ту сторону экрана.',
+    transcript: 'Он ещё не открыл глаза.',
     gain: 0.92,
     duckFactor: 0.42,
   },
   film_final_signal: {
     file: '/audio/narration/prologue/film-final-signal.mp3',
-    transcript: 'На этот раз сообщение остаётся. Два слова: «Не отвечай». Но оно уже ждёт ответа.',
+    transcript: 'Появились два слова: «Не оборачивайся».',
     gain: 0.96,
     duckFactor: 0.36,
   },
   film_end: {
     file: '/audio/narration/prologue/film-end.mp3',
-    transcript: 'Так начинается история Володьки. Не с выбора стать героем — а с момента, когда отступать уже некуда.',
+    transcript: 'И тут постучали. Изнутри комнаты.',
     gain: 0.94,
     duckFactor: 0.40,
   },
   wake_terminal: {
     file: '/audio/narration/prologue/wake-terminal.mp3',
-    transcript: 'Сначала — сигнал. Потом — тишина. Володька проснулся.',
+    transcript: 'Стук оборвался. Монитор остался включён.',
     gain: 0.94,
     duckFactor: 0.40,
   },
   wake_rise: {
     file: '/audio/narration/prologue/wake-rise.mp3',
-    transcript: 'Голова тяжёлая. Но этот сигнал он уже слышал.',
+    transcript: 'Володька открыл глаза. В комнате никого.',
     gain: 0.92,
     duckFactor: 0.43,
   },
   wake_walk: {
     file: '/audio/narration/prologue/wake-walk.mp3',
-    transcript: 'На экране осталось сообщение. Оно ждёт ответа.',
+    transcript: 'На экране ждало новое сообщение.',
     gain: 0.94,
     duckFactor: 0.40,
   },
   wake_monitor: {
     file: '/audio/narration/prologue/wake-monitor.mp3',
-    transcript: 'Не напоминание. Не ошибка. Кто-то ждёт ответа.',
+    transcript: '«Ты успел». И больше ни слова.',
     gain: 0.96,
     duckFactor: 0.36,
   },
   wake_handoff: {
     file: '/audio/narration/prologue/wake-handoff.mp3',
-    transcript: 'Дальше — твой ход.',
+    transcript: 'Теперь решаешь ты.',
     gain: 0.98,
     duckFactor: 0.34,
   },
@@ -141,19 +141,19 @@ export const PROLOGUE_FILM_NARRATION: readonly {
   cueId: PrologueNarrationCueId;
   startAtMs: number;
 }[] = [
-  { cueId: 'film_city', startAtMs: 620 },
-  { cueId: 'film_window', startAtMs: 850 },
-  { cueId: 'film_corridor', startAtMs: 520 },
-  { cueId: 'film_door', startAtMs: 620 },
-  { cueId: 'film_desk', startAtMs: 500 },
-  { cueId: 'film_volodka', startAtMs: 650 },
-  { cueId: 'film_first_signal', startAtMs: 380 },
-  { cueId: 'film_repeat_signal', startAtMs: 620 },
-  { cueId: 'film_dream', startAtMs: 500 },
-  { cueId: 'film_return', startAtMs: 650 },
-  { cueId: 'film_reaction', startAtMs: 520 },
-  { cueId: 'film_final_signal', startAtMs: 380 },
-  { cueId: 'film_end', startAtMs: 520 },
+  { cueId: 'film_city', startAtMs: 250 },
+  { cueId: 'film_window', startAtMs: 220 },
+  { cueId: 'film_corridor', startAtMs: 240 },
+  { cueId: 'film_door', startAtMs: 180 },
+  { cueId: 'film_desk', startAtMs: 260 },
+  { cueId: 'film_volodka', startAtMs: 180 },
+  { cueId: 'film_first_signal', startAtMs: 180 },
+  { cueId: 'film_repeat_signal', startAtMs: 220 },
+  { cueId: 'film_dream', startAtMs: 240 },
+  { cueId: 'film_return', startAtMs: 220 },
+  { cueId: 'film_reaction', startAtMs: 200 },
+  { cueId: 'film_final_signal', startAtMs: 180 },
+  { cueId: 'film_end', startAtMs: 180 },
 ] as const;
 
 /** Only the deliberately authored story beats receive narration. */
