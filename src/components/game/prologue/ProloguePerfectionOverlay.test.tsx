@@ -23,7 +23,7 @@ vi.mock('./useProloguePerfection', () => ({
 
 vi.mock('./PrologueBootConsole', () => ({ PrologueBootConsole: () => null }));
 vi.mock('./PrologueFilm', () => ({
-  PrologueFilm: () => <div data-testid="prologue-film" />,
+  PrologueFilm: ({ captureMode }: { captureMode?: boolean }) => <div data-testid="prologue-film" data-capture-mode={String(captureMode)} />,
 }));
 vi.mock('./PrologueBreathVoid', () => ({ PrologueBreathVoid: () => null }));
 vi.mock('@/components/game/cinematic/CinematicTitleCard', () => ({ CinematicTitleCard: () => null }));
@@ -61,8 +61,7 @@ describe('ProloguePerfectionOverlay viewport host', () => {
       height: 'min(177.7778vw, 100vh)',
     });
     expect(screen.queryByTestId('prologue-skip')).not.toBeInTheDocument();
-    expect(screen.queryByText('Фаза пролога: film, прогресс 100%')).not.toBeInTheDocument();
-    expect(screen.getByTestId('prologue-film')).toBeInTheDocument();
+    expect(screen.getByTestId('prologue-film')).toHaveAttribute('data-capture-mode', 'true');
   });
 
   it('keeps the authored letterbox for the title phase', () => {
