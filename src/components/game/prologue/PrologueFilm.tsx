@@ -30,8 +30,8 @@ type FilmScene = {
 
 const RAIN_STREAK_COUNT = 128;
 
-// A three-minute, thirteen-shot edit with a distinct physical setup for
-// the desk, bed and dream; every shot can be advanced manually.
+// A 65-second, thirteen-shot thriller cut. The hero remains at his desk;
+// the camera, not repeated scene resets, carries the edit.
 const SCENES: FilmScene[] = [
   { id: 'city', location: 'street', musicScene: 'street_night', place: 'ГОРОД', time: '06:47:13 · ОТКЛЮЧЕНИЕ', line: 'В 06:47 город погас.', accent: '#8bb6c7', durationMs: 5400 },
   { id: 'city', location: 'street', musicScene: 'street_night', place: 'ШЕСТОЙ ЭТАЖ', time: '06:47:14 · ОДНО ОКНО', line: 'Но в одном окне экран продолжал работать.', accent: '#a8d1df', durationMs: 4600 },
@@ -333,12 +333,47 @@ function CityShot({ highlightWindow, reducedMotion }: { highlightWindow: boolean
   );
 }
 
-function CorridorShot() {
+function CorridorSignalLeak({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
+  const glowRef = useRef<MeshBasicMaterial>(null);
+  const lightRef = useRef<PointLight>(null);
+  const shotStartedAt = useRef<number | null>(null);
+
+  useEffect(() => {
+    shotStartedAt.current = null;
+  }, [sceneIndex]);
+
+  useFrameTick('misc', ({ state }) => {
+    if (shotStartedAt.current === null) shotStartedAt.current = state.clock.elapsedTime;
+    const elapsed = state.clock.elapsedTime - shotStartedAt.current;
+    const active = sceneIndex === 3;
+    const pulse = !active
+      ? 0
+      : reducedMotion
+        ? 0.58
+        : Math.pow(Math.max(0, Math.sin(elapsed * 17)), 10) * (0.25 + 0.75 * Math.pow(Math.sin(elapsed * 2.3), 2));
+    if (glowRef.current) glowRef.current.opacity = active ? 0.12 + pulse * 0.78 : 0.015;
+    if (lightRef.current) lightRef.current.intensity = active ? 0.08 + pulse * 2.6 : 0.02;
+  });
+
+  return (
+    <group>
+      {/* A thin cyan leak under apartment 14: the workstation has just awakened itself. */}
+      <mesh position={[0, 0.055, 8.92]} renderOrder={4}>
+        <boxGeometry args={[0.82, 0.032, 0.012]} />
+        <meshBasicMaterial ref={glowRef} color="#6ee5d5" transparent opacity={0.015} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <pointLight ref={lightRef} position={[0, 0.22, 8.63]} color="#62dcca" intensity={0.02} distance={2.1} decay={2} />
+    </group>
+  );
+}
+
+function CorridorShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
   return (
     <group>
       <color attach="background" args={['#111018']} />
       <fog attach="fog" args={['#17151d', 7, 22]} />
       <VolodkaCorridorVisual />
+      <CorridorSignalLeak sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
       <ambientLight intensity={0.34} color="#c2b5a8" />
       {/* Cool dawn spill separates the far end of the hall from the warm, failing bulb. */}
       <pointLight position={[0, 2.35, -7.25]} intensity={1.55} distance={7.5} color="#879ec8" />
@@ -348,8 +383,8 @@ function CorridorShot() {
 }
 
 /**
- * Procedural drowsiness on top of two explicit poses: a forward-slumped seated
- * posture at the desk, then a genuinely horizontal back-sleep pose on the bed.
+ * Subtle breathing and micro-reactions on one seated workstation pose.
+ * The body remains at the desk until the gameplay-owned wake-up begins.
  */
 function useSleepingActorPerformance(sceneIndex: number, reducedMotion: boolean) {
   // Volodka stays seated at the workstation. The gameplay wake-up timeline
@@ -824,7 +859,7 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
       {SCENES[sceneIndex].location === 'street' && (
         <CityShot highlightWindow={sceneIndex === 1} reducedMotion={reducedMotion} />
       )}
-      {SCENES[sceneIndex].location === 'corridor' && <CorridorShot />}
+      {SCENES[sceneIndex].location === 'corridor' && <CorridorShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
       {SCENES[sceneIndex].location === 'room' && <RoomShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
       {SCENES[sceneIndex].location === 'dream' && <DreamShot reducedMotion={reducedMotion} />}
     </>
@@ -967,9 +1002,9 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
 
   return (
     <div data-testid="prologue-film" onClick={handleAdvanceClick} className="absolute inset-0 cursor-pointer overflow-hidden bg-[#05080d]" aria-label="Трёхмерный кинематографический пролог Volodka">
+      {/* Fixed film budget and no shadow-map pass keep the composition consistent
+          on low, medium, high and ultra gameplay presets. */}
       <Canvas
-        {/* Fixed film budget and no shadow-map pass keep the composition consistent
-            on low, medium, high and ultra gameplay presets. */}
         dpr={[1, 1.25]}
         gl={{ antialias: true, alpha: false, depth: true, stencil: false, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
