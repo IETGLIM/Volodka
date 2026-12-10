@@ -61,6 +61,8 @@ import {
 
 interface VolodkaRoomVisualProps {
   livePlayerPositionRef?: MutableRefObject<Vector3>;
+  /** Film variant pins the same GLB room set and disables shadow maps on every preset. */
+  cinematic?: boolean;
 }
 
 /** Procedural 3D room for Volodka's apartment (6×8.4m; 3m ceiling). */
@@ -483,8 +485,13 @@ function AuthoredVolodkaRoomDressing({ castShadow, backDressingZ }: { castShadow
 // this heavy procedural-geometry component to reconcile. The component has
 // no internal useState and all its animation state lives in refs, so a
 // shallow props comparison is sufficient to prevent wasted renders.
-export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPositionRef: _livePlayerPositionRef }: VolodkaRoomVisualProps) {
-  const { preset } = useGraphicsQuality();
+export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPositionRef: _livePlayerPositionRef, cinematic = false }: VolodkaRoomVisualProps) {
+  const { preset: gamePreset } = useGraphicsQuality();
+  // Gameplay settings must not change the art direction or room composition of the film.
+  // The cinematic room uses the authored GLB set on every preset and disables shadow maps.
+  const preset = cinematic
+    ? { environmentRenderMode: 'glb' as const, shadows: false }
+    : gamePreset;
   const roomAssetsShipped = isAssetEffectiveShipped('interior_room_bedroom');
   const useGltfFurniture = allowsGlbAssetRendering(preset.environmentRenderMode) && roomAssetsShipped;
   // Normalize the oversized table GLB to the registry's metre-scale footprint.

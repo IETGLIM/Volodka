@@ -6,8 +6,9 @@
  *   npm run assets:import-volodka -- --source /absolute/path/man-base-character-rigged.glb
  *
  * Skinned hero geometry uses Meshopt, never Draco. All generated files are
- * staged and validated before replacing the current outputs. The previous
- * player manifest and asset remain untouched until a separate runtime review.
+ * staged and validated before replacing the current outputs. The canonical
+ * LOD0 path is the approved hero rig; Meshopt LOD1/LOD2 remain unreferenced
+ * until their visual and device-performance results are reviewed.
  */
 import {
   copyFileSync,
@@ -258,7 +259,7 @@ try {
     console.log(`✓ ${path.relative(ROOT, entry.final)} — ${(statSync(entry.final).size / 1024 / 1024).toFixed(2)} MB`);
   }
   console.log('\nImport complete. LOD1/LOD2 reduce skinned geometry and texture resolution.');
-  console.log('Keep the existing player manifest active until runtime skeleton, animation, visual and device-performance checks pass.');
+  console.log('Canonical LOD0 is the approved hero rig. Meshopt LOD1/LOD2 are generated but stay unreferenced until runtime review.');
 } finally {
   for (const file of temporary) {
     try { unlinkSync(file); } catch {}

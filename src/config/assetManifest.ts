@@ -117,19 +117,14 @@ export const ASSET_MANIFEST: Record<string, GltfAssetDefinition> = {
   player_volodka: {
     id: 'player_volodka',
     category: 'character',
-    // LOD-дедупликация (v4.7.1): volodka_lod1/lod2.glb были байт-идентичны
-    // volodka_lod0.draco.glb — дистанции LOD сохранены, дальние уровни
-    // указывают на draco-файл (заявленные ранее triangles 6000/2000 не
-    // соответствовали фактическому содержимому — метаданные убраны).
+    // The approved man-base-character-rigged.glb is the canonical hero rig.
+    // Keep one truthful LOD until optimized skinned variants are generated.
+    // All graphics presets now load this same character identity.
     lods: [
       { url: `${MODELS}/characters/volodka/volodka_lod0.glb`, maxDistance: 0 },
-      { url: `${MODELS}/characters/volodka/volodka_lod0.draco.glb`, maxDistance: 15 },
-      { url: `${MODELS}/characters/volodka/volodka_lod0.draco.glb`, maxDistance: 35 },
     ],
     variants: {
       none: `${MODELS}/characters/volodka/volodka_lod0.glb`,
-      draco: `${MODELS}/characters/volodka/volodka_lod0.draco.glb`,
-      /* Этап 123: meshopt-вариант исключён (см. npcCharacterAsset). */
     },
     castShadow: true,
     shipped: true,

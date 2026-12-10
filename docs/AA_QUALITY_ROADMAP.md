@@ -1929,3 +1929,16 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - GitHub reports the same blob SHA for both paths (`84edfbd8923f1194ca312ba301f5ddec50fa501c`), so these are byte-identical copies, not two different model versions.
 - Updated the dedicated importer default to consume the existing `assets-source/ai3dgen/npcs/man-base-character-rigged.glb` directly; no rename or extra source copy is required.
 - The model is now present in the repository. The generated optimized LOD files have not yet been produced; manifest migration and removal of the previous model remain gated on successful local processing and animation validation.
+
+
+## Trailer cut — 65-second cinematic prologue (2026-12-10)
+
+- Replaced the 180-second descriptive edit with a 65-second, thirteen-shot thriller: city blackout → one lit window → self-starting workstation → message signed by Volodka → delivery date from tomorrow → three-second-delayed CCTV feed showing a second figure → warning → two physical knocks.
+- Rebuilt camera paths around motivated wide / profile / terminal / face close-ups. The dream gateway now carries an authored CCTV image, the room reveal includes the impossible duplicate silhouette, and the last shot has a paired low door-impact cue.
+- Consolidated city/corridor/room/dream rendering by physical location. The room and seated hero stay mounted across all contiguous room inserts; the heavy room model is no longer destroyed and re-created at every caption cut.
+- Added a film-only quality mode to `VolodkaRoomVisual`: authored GLB furniture and shell are selected regardless of gameplay preset, with shadow maps disabled. The film canvas uses a fixed DPR ceiling of 1.25 and no shadow-map pass; rain streaks were reduced from 220 to 128 and camera projection updates are skipped when the FOV has not materially changed.
+- Replaced the active `player_volodka` LOD0 bytes with the exact `man-base-character-rigged.glb` source from the repository root and removed the retired Draco variant. The manifest now declares one truthful canonical LOD instead of routing some tiers to the old model.
+- The approved source rig is 11.35 MB and has 262,348 triangles. It is the same character identity on all tiers, but optimized Meshopt LOD1/LOD2 files have not yet been generated or activated. The dedicated importer remains available for that follow-up; this commit does not claim a tested low-end frame rate.
+- Updated all nineteen VO transcripts to the new story. The existing MP3s still contain the previous script and must be regenerated locally before the new film's narration is considered complete.
+
+**Acceptance boundary:** source-level changes and asset identity are committed; the revised film has not yet been visually reviewed in a running browser. No build, typecheck, unit tests, GPU profiling, device playback, or CI run was performed. Camera framing, model fit/retargeting, visual readability and actual frame pacing still require a real runtime pass.

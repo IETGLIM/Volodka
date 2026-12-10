@@ -54,6 +54,10 @@ function checkAsset(name, lodPaths, opts = {}) {
   const lod0 = parseGlbGeometry(lodPaths.lod0);
   if (!lod0) { issues.push(`${name}: LOD0 not found or corrupt`); return; }
 
+  if (!lodPaths.lod1 && !lodPaths.lod2) {
+    successes.push(`${name}: canonical single rig ok (${lod0.verts}v / ${lod0.tris}t)`);
+    return;
+  }
   if (opts.dedup) {
     // v4.7.1 dedup design: far LODs point at the draco file (same mesh,
     // fewer files). Verify every URL exists/parses; vertex counts are
@@ -93,19 +97,11 @@ function checkAsset(name, lodPaths, opts = {}) {
   }
 }
 
-// v4.7.1 — LOD-дедупликация персонажей: все {npc}_lod1/_lod2.glb и
-// volodka_lod1/lod2.glb были байт-идентичными копиями draco-варианта
-// (40 файлов, ~26 МБ дублей). Реальные LOD не генерируются: меши
-// скелетные, фрагментированы на сотни примитивов (simplify их не
-// редуцирует) и уже низкополигональные. Дальние LOD указывают на
-// draco-файл — проверяем существование фактической цепочки.
-
-// Player (dedup: lod1/lod2 → draco variant of lod0)
+// The approved hero source is currently shipped as one canonical skinned rig.
+// Do not point distant LODs at the retired, incompatible player mesh.
 checkAsset('player_volodka', {
   lod0: path.join(PUBLIC, 'characters/volodka/volodka_lod0.glb'),
-  lod1: path.join(PUBLIC, 'characters/volodka/volodka_lod0.draco.glb'),
-  lod2: path.join(PUBLIC, 'characters/volodka/volodka_lod0.draco.glb'),
-}, { dedup: true });
+});
 
 // NPCs — unique on-disk file bases only (shared-mesh aliases → npcMeshShare.ts)
 const npcNames = [
@@ -138,7 +134,7 @@ if (issues.length > 0) {
 }
 
 if (issues.length === 0) {
-  console.log('\n✓ All LODs are effective — LOD1/LOD2 have proper vertex reduction.');
+  console.log('\n✓ All configured hero and NPC assets exist and parse; no fake player LOD tiers are claimed.');
   process.exit(0);
 } else {
   console.log('\n✗ LOD pipeline needs re-processing: npm run assets:process-catalog');
