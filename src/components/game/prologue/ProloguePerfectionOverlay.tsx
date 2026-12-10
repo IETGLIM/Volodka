@@ -186,9 +186,11 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
             </div>
             <div className="relative z-10">
               <CinematicTitleCard title="ПРОБУЖДЕНИЕ" subtitle={titleSubtitle} accentColor="#46b96e" type="act_transition" reducedMotion={reducedMotion} />
+              {!captureMode && (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 0.52, y: 0 }} transition={{ delay: 0.9, duration: 0.9 }} className="mt-8 text-center font-mono text-[10px] tracking-[0.24em] uppercase text-stone-500/50">
                 <span className="inline-block px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.06] backdrop-blur-sm">volodka://wake --mode=prologue --soul=0</span>
               </motion.div>
+              )}
             </div>
             {!captureMode && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.28 }} transition={{ delay: 1.4, duration: 1 }} className="absolute bottom-[14vh] left-1/2 -translate-x-1/2 font-mono text-[9px] tracking-[0.18em] text-stone-500/40 whitespace-nowrap hidden md:block" aria-hidden>
