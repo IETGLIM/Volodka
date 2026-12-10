@@ -135,7 +135,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
             transition={{ duration: reducedMotion ? 0.15 : 0.9, ease: [0.16, 1, 0.3, 1] }}
             className="absolute inset-0"
           >
-            <PrologueFilm onComplete={goNext} reducedMotion={reducedMotion} captureMode={captureMode} />
+            <PrologueFilm onComplete={goNext} reducedMotion={captureMode ? false : reducedMotion} captureMode={captureMode} />
           </motion.div>
         )}
 
