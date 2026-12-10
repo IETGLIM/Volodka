@@ -95,14 +95,14 @@ describe('PrologueFilm', () => {
     const onComplete = vi.fn();
     render(<PrologueFilm onComplete={onComplete} reducedMotion />);
 
-    expect(screen.getByText(/В 06:47 город погас/)).toBeInTheDocument();
+    expect(screen.getByText(/В 06:47 город исчез из сети/)).toBeInTheDocument();
     fireEvent.keyDown(document.body, { code: 'Space', key: ' ' });
     act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByText(/Но в одном окне экран продолжал работать/)).toBeInTheDocument();
+    expect(screen.getByText(/Один экран продолжал светиться/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('prologue-film'));
     act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByText(/Володька должен был спать/)).toBeInTheDocument();
+    expect(screen.getByText(/На шестом этаже никто не ждал гостей/)).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
   });
 
