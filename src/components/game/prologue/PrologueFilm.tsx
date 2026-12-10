@@ -461,30 +461,24 @@ function CinematicBedroomLightRig({ signalActivity = false }: { signalActivity?:
 }
 
 function ImpossibleDouble({ visible }: { visible: boolean }) {
+  const currentAnimRef = useRef('idle');
+  const currentHSpeedRef = useRef(0);
+  const rotationRef = useRef(Math.PI);
   if (!visible) return null;
-  // A deliberately underlit duplicate silhouette appears only in the camera-feed reveal.
+
+  // The duplicate is the same canonical skinned hero rig, not a cheap proxy.
+  // It appears only for one reveal shot, so the extra animated clone is brief.
   return (
-    <group position={[0.82, 0.02, -0.34]} rotation={[0, Math.PI, 0]}>
-      <mesh position={[0, 1.48, 0]}>
-        <sphereGeometry args={[0.16, 12, 10]} />
-        <meshStandardMaterial color="#05080d" emissive="#210b18" emissiveIntensity={0.16} roughness={1} />
-      </mesh>
-      <mesh position={[0, 0.98, 0]}>
-        <boxGeometry args={[0.42, 0.74, 0.22]} />
-        <meshStandardMaterial color="#04070b" emissive="#190914" emissiveIntensity={0.12} roughness={1} />
-      </mesh>
-      {([-1, 1] as const).map((side) => (
-        <group key={side}>
-          <mesh position={[side * 0.27, 0.98, 0]} rotation={[0, 0, side * -0.12]}>
-            <boxGeometry args={[0.11, 0.66, 0.13]} />
-            <meshStandardMaterial color="#04070b" emissive="#190914" emissiveIntensity={0.12} roughness={1} />
-          </mesh>
-          <mesh position={[side * 0.12, 0.34, 0]}>
-            <boxGeometry args={[0.13, 0.66, 0.14]} />
-            <meshStandardMaterial color="#04070b" emissive="#190914" emissiveIntensity={0.12} roughness={1} />
-          </mesh>
-        </group>
-      ))}
+    <group position={[0.82, 0.02, -0.34]}>
+      <CesiumPlayerModel
+        modelScale={1}
+        karmaGlow="#a82f5a"
+        hideGlasses
+        currentAnimRef={currentAnimRef}
+        currentHSpeedRef={currentHSpeedRef}
+        rotationRef={rotationRef}
+        hideProceduralFallback
+      />
       <pointLight position={[0, 1.45, -0.22]} color="#a82f5a" intensity={0.42} distance={2.2} decay={2} />
     </group>
   );
@@ -509,7 +503,7 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
   const playerPosition = useMemo(() => new Vector3(0, 0.42, -1.7), []);
   const playerPositionRef = useRef(playerPosition);
   playerPositionRef.current = playerPosition;
-  const currentAnimRef = useRef('sitting');
+  const currentAnimRef = useRef('sleeping');
   const currentHSpeedRef = useRef(0);
   const rotationRef = useRef(Math.PI);
 
