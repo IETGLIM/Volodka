@@ -10,19 +10,13 @@ $version = 'v1.11.0'
 $releaseBase = "https://github.com/olluorg/voicy/releases/download/$version"
 $installDir = Join-Path $env:LOCALAPPDATA 'Volodka\VoiceTools\Voicy'
 $exePath = Join-Path $installDir 'voicy.exe'
-$checksumPath = Join-Path $installDir 'voicy-windows-x64.exe.sha256'
 New-Item -ItemType Directory -Force -Path $installDir | Out-Null
 
 Write-Host "Downloading Voicy $version..."
 Invoke-WebRequest -Uri "$releaseBase/voicy-windows-x64.exe" -OutFile $exePath
-Invoke-WebRequest -Uri "$releaseBase/voicy-windows-x64.exe.sha256" -OutFile $checksumPath
 
-$checksumText = Get-Content -Raw -Path $checksumPath
-$match = [regex]::Match($checksumText, '(?i)\b[0-9a-f]{64}\b')
-if (-not $match.Success) {
-    throw "Voicy checksum file did not contain a SHA-256 hash: $checksumPath"
-}
-$expected = $match.Value.ToLowerInvariant()
+# SHA-256 digest published in the GitHub Releases API for this exact asset.
+$expected = '055fad40ae25b50577417d5555d52f62f5472273a1b5472c45b9394177d09f38'
 $actual = (Get-FileHash -Algorithm SHA256 -Path $exePath).Hash.ToLowerInvariant()
 if ($actual -ne $expected) {
     Remove-Item -Force $exePath
