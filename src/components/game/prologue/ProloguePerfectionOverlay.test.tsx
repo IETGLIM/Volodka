@@ -36,6 +36,7 @@ vi.mock('./PrologueVolumetric', () => ({ PrologueVolumetric: () => null }));
 describe('ProloguePerfectionOverlay viewport host', () => {
   afterEach(() => {
     cleanup();
+    window.history.replaceState({}, '', '/');
     prologueState.phase = 'film';
   });
 
@@ -48,6 +49,20 @@ describe('ProloguePerfectionOverlay viewport host', () => {
     expect(root).toHaveClass('fixed', 'inset-0', 'w-screen', 'h-[100dvh]');
     expect(screen.getByTestId('prologue-film')).toBeInTheDocument();
     expect(screen.queryByTestId('cinematic-bars')).not.toBeInTheDocument();
+  });
+
+  it('starts a clean vertical trailer capture without skip or phase controls', () => {
+    window.history.replaceState({}, '', '/?trailer=1&format=vertical');
+    render(<ProloguePerfectionOverlay onComplete={vi.fn()} />);
+
+    const frame = screen.getByTestId('prologue-capture-frame');
+    expect(frame).toHaveStyle({
+      width: 'min(56.25vh, 100vw)',
+      height: 'min(177.7778vw, 100vh)',
+    });
+    expect(screen.queryByTestId('prologue-skip')).not.toBeInTheDocument();
+    expect(screen.queryByText('Фаза пролога: film, прогресс 100%')).not.toBeInTheDocument();
+    expect(screen.getByTestId('prologue-film')).toBeInTheDocument();
   });
 
   it('keeps the authored letterbox for the title phase', () => {
