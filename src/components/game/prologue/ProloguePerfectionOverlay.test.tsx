@@ -4,6 +4,7 @@ import { ProloguePerfectionOverlay } from './ProloguePerfectionOverlay';
 
 const prologueState = vi.hoisted(() => ({
   phase: 'film' as 'boot' | 'film' | 'breath' | 'eyeOpen' | 'title' | 'handoff',
+  startInFilm: false,
 }));
 
 vi.mock('@/hooks/useEffectiveReducedMotion', () => ({
@@ -11,14 +12,17 @@ vi.mock('@/hooks/useEffectiveReducedMotion', () => ({
 }));
 
 vi.mock('./useProloguePerfection', () => ({
-  useProloguePerfection: () => ({
+  useProloguePerfection: (_onComplete: () => void, startInFilm = false) => {
+    prologueState.startInFilm = startInFilm;
+    return ({
     phase: prologueState.phase,
     progress: 1,
     preloadFailed: false,
     innerText: '',
     goNext: vi.fn(),
     skipAll: vi.fn(),
-  }),
+  });
+  },
 }));
 
 vi.mock('./PrologueBootConsole', () => ({ PrologueBootConsole: () => null }));
@@ -38,6 +42,7 @@ describe('ProloguePerfectionOverlay viewport host', () => {
     cleanup();
     window.history.replaceState({}, '', '/');
     prologueState.phase = 'film';
+    prologueState.startInFilm = false;
   });
 
   it('portals the 3D film to the viewport and does not double-letterbox it', () => {
@@ -47,6 +52,7 @@ describe('ProloguePerfectionOverlay viewport host', () => {
     expect(root).toBeInTheDocument();
     expect(root?.parentElement).toBe(document.body);
     expect(root).toHaveClass('fixed', 'inset-0', 'w-screen', 'h-[100dvh]');
+    expect(prologueState.startInFilm).toBe(false);
     expect(screen.getByTestId('prologue-film')).toBeInTheDocument();
     expect(screen.queryByTestId('cinematic-bars')).not.toBeInTheDocument();
   });
@@ -56,6 +62,7 @@ describe('ProloguePerfectionOverlay viewport host', () => {
     render(<ProloguePerfectionOverlay onComplete={vi.fn()} />);
 
     const frame = screen.getByTestId('prologue-capture-frame');
+    expect(prologueState.startInFilm).toBe(true);
     expect(frame).toHaveStyle({
       width: 'min(56.25vh, 100vw)',
       height: 'min(177.7778vw, 100vh)',
