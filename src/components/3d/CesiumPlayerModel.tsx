@@ -393,11 +393,18 @@ export function CesiumPlayerModel(props: ProceduralPlayerModelProps & {
   rightArmRotationRef?: MutableRefObject<[number, number, number] | null>;
   leftForearmRotationRef?: MutableRefObject<[number, number, number] | null>;
   rightForearmRotationRef?: MutableRefObject<[number, number, number] | null>;
+  /** Notifies cinematic callers when the canonical skinned GLB is ready. */
+  onModelReady?: (ready: boolean) => void;
+  /** Suppress the unrelated procedural stand-in in authored cinematics. */
+  hideProceduralFallback?: boolean;
 }) {
   const [glbReady, setGlbReady] = useState(false);
+  useEffect(() => {
+    props.onModelReady?.(glbReady);
+  }, [glbReady, props.onModelReady]);
 
   if (!PLAYER_MODEL_SHIPPED) {
-    return (
+    return props.hideProceduralFallback ? null : (
       <group>
         <ProceduralPlayerModelLite {...props} />
       </group>
@@ -406,8 +413,11 @@ export function CesiumPlayerModel(props: ProceduralPlayerModelProps & {
 
   return (
     <group>
-      {!glbReady && <ProceduralPlayerModelLite {...props} />}
-      <ErrorBoundary name="cesium-player-model" fallback={<ProceduralPlayerModelLite {...props} />}>
+      {!glbReady && !props.hideProceduralFallback && <ProceduralPlayerModelLite {...props} />}
+      <ErrorBoundary
+        name="cesium-player-model"
+        fallback={props.hideProceduralFallback ? null : <ProceduralPlayerModelLite {...props} />}
+      >
         <Suspense fallback={null}>
           <CesiumPlayerModelInner {...props} onReadyChange={setGlbReady} />
         </Suspense>

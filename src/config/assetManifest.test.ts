@@ -21,6 +21,15 @@ describe('assetManifest effective shipped', () => {
     expect(isAssetEffectiveShipped(flaggedId)).toBe(ASSET_DISK_SHIPPED[flaggedId] === true);
   });
 
+  it('ships the approved man-base hero rig as the canonical player model', () => {
+    expect(ASSET_MANIFEST.player_volodka.lods[0]?.url).toContain(
+      'characters/volodka/volodka_lod0.glb',
+    );
+    expect(ASSET_MANIFEST.player_volodka.variants?.none).toBe(
+      ASSET_MANIFEST.player_volodka.lods[0]?.url,
+    );
+  });
+
   it('treats missing disk flags as shipped for backward compatibility', () => {
     const shippedId = Object.entries(ASSET_MANIFEST).find(([, asset]) => asset.shipped === true)?.[0];
     if (!shippedId || shippedId in ASSET_DISK_SHIPPED) return;
