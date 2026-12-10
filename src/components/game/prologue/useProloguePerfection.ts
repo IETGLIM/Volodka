@@ -17,8 +17,8 @@ interface UseProloguePerfectionReturn {
   skipAll: () => void;
 }
 
-export function useProloguePerfection(onComplete: () => void): UseProloguePerfectionReturn {
-  const [phase, setPhase] = useState<ProloguePhase>('boot');
+export function useProloguePerfection(onComplete: () => void, startInFilm = false): UseProloguePerfectionReturn {
+  const [phase, setPhase] = useState<ProloguePhase>(startInFilm ? 'film' : 'boot');
   const [progress, setProgress] = useState(0);
   const [preloadFailed, setPreloadFailed] = useState(false);
   const [innerIdx, setInnerIdx] = useState(0);
