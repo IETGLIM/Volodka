@@ -695,7 +695,7 @@ function DreamSignalGateway({ reducedMotion }: { reducedMotion: boolean }) {
     ctx.beginPath(); ctx.arc(970, 84, 7, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#c9d8d5';
     ctx.font = 'bold 16px monospace';
-    ctx.fillText('REC', 986, 90);
+    ctx.fillText('REC', 928, 90);
     ctx.fillStyle = 'rgba(201, 216, 213, 0.65)';
     ctx.font = '14px monospace';
     ctx.fillText('SIGNAL DELAY: 00:03  /  SOURCE: LOCAL', 36, 540);
@@ -730,8 +730,8 @@ function DreamSignalGateway({ reducedMotion }: { reducedMotion: boolean }) {
         <boxGeometry args={[1.8, 0.08, 0.72]} />
         <meshStandardMaterial color="#11191e" metalness={0.58} roughness={0.48} />
       </mesh>
-      <pointLight ref={recordLightRef} position={[2.42, 4.1, -7.72]} color="#ff5268" intensity={0.16} distance={2.2} />
-      <pointLight position={[-2.2, 1.2, -7.8]} color="#5e9ca4" intensity={0.32} distance={6} />
+      <pointLight ref={recordLightRef} position={[2.42, 4.1, 0.28]} color="#ff5268" intensity={0.16} distance={2.2} />
+      <pointLight position={[-2.2, 1.2, 0.25]} color="#5e9ca4" intensity={0.32} distance={6} />
     </group>
   );
 }
