@@ -4,6 +4,7 @@ import {
   PROLOGUE_FILM_NARRATION,
   PROLOGUE_NARRATOR_PROFILE,
   PROLOGUE_NARRATION_CUES,
+  PROLOGUE_NARRATION_REMOTE_URLS,
 } from './prologueNarration';
 
 describe('authored prologue narration', () => {
@@ -35,6 +36,13 @@ describe('authored prologue narration', () => {
       expect(startAtMs).toBeGreaterThanOrEqual(0);
       expect(startAtMs).toBeLessThan(1500);
     }
+  });
+
+  it('uses a hosted fallback only for the one generated boot cue', () => {
+    expect(Object.keys(PROLOGUE_NARRATION_REMOTE_URLS)).toEqual(['boot_open']);
+    expect(PROLOGUE_NARRATION_REMOTE_URLS.boot_open).toContain(
+      'resource2.heygen.ai/text_to_speech/',
+    );
   });
 
   it('covers the critical gameplay-owned wake-up beats without platform TTS', () => {

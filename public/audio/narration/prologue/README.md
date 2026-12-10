@@ -49,3 +49,17 @@ There are 19 clips in total (one boot cue, thirteen film cues and five wake-up c
 
 The runtime has no browser SpeechSynthesis fallback by design: every player hears
 the same recorded performance, independent of OS, browser and installed voices.
+
+
+## Generated recording status — 2026-12-10
+
+The opening cue “Сначала был только дождь.” has been generated with
+**HeyGen Voice — Grigory - Warm & Expressive** (ru-RU).
+
+- Format: MP3, 48 kHz, mono, 192 kbps.
+- Delivery settings: speed 0.95, expressiveness boost 0.38, text normalization off.
+- Generated duration: 1.94 seconds.
+- The runtime tries a packaged local MP3 first, then a hosted fallback for this
+  one cue. The generated binary has not yet been committed into this directory.
+- The other 18 cues do not yet have recordings. Do not consider voice-over
+  production complete until all nineteen local MP3 assets are present and checked.

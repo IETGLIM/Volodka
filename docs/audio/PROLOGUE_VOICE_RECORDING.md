@@ -86,3 +86,16 @@ leave the unvoiced physical beats to breath, fabric, footsteps, chair and monito
 - Global mute and the existing SFX level are honoured.
 - There is deliberately no operating-system SpeechSynthesis fallback: every player
   must hear the same recorded performance.
+
+
+## Production selection and current status — 10 December 2026
+
+**Selected voice:** HeyGen Voice, **Grigory - Warm & Expressive**, Russian
+(ru-RU). Use this same voice for every line. The first boot-screen line has
+been generated with speed 0.95, expressiveness boost 0.38, text normalization
+off, MP3 mono 48 kHz at 192 kbps. Its returned duration is 1.94 seconds.
+
+The boot line is available through the game's hosted fallback while its
+binary is not yet packaged locally. The remaining eighteen cues have not
+been generated; keep the recording checklist open and do not treat the
+narration deliverable as complete.
