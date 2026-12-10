@@ -839,7 +839,7 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
   );
 }
 
-export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => void; reducedMotion: boolean }) {
+export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }: { onComplete: () => void; reducedMotion: boolean; captureMode?: boolean }) {
   const [sceneIndex, setSceneIndex] = useState(0);
   const [readySceneIndex, setReadySceneIndex] = useState(-1);
   const [failedSceneIndex, setFailedSceneIndex] = useState(-1);
@@ -884,6 +884,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   }, []);
 
   useEffect(() => {
+    if (captureMode) return;
     const handleSpace = (event: KeyboardEvent) => {
       if (event.code !== 'Space' || event.repeat) return;
       const target = event.target instanceof HTMLElement ? event.target : null;
@@ -893,7 +894,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
     };
     window.addEventListener('keydown', handleSpace);
     return () => window.removeEventListener('keydown', handleSpace);
-  }, [advanceScene]);
+  }, [advanceScene, captureMode]);
 
   // The film owns a location-matched score, rather than leaving the menu's
   // A-minor theme underneath every shot. Keep the score slightly under the
@@ -974,7 +975,7 @@ export function PrologueFilm({ onComplete, reducedMotion }: { onComplete: () => 
   }, [cutPhase]);
 
   return (
-    <div data-testid="prologue-film" onClick={handleAdvanceClick} className="absolute inset-0 cursor-pointer overflow-hidden bg-[#05080d]" aria-label="Трёхмерный кинематографический пролог Volodka">
+    <div data-testid="prologue-film" onClick={captureMode ? undefined : handleAdvanceClick} className={"absolute inset-0 " + (captureMode ? "cursor-default" : "cursor-pointer") + " overflow-hidden bg-[#05080d]"} aria-label="Трёхмерный кинематографический пролог Volodka">
       {/* Fixed film budget and no shadow-map pass keep the composition consistent
           on low, medium, high and ultra gameplay presets. */}
       <Canvas
