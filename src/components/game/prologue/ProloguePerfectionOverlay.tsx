@@ -25,7 +25,11 @@ interface Props {
 
 export function ProloguePerfectionOverlay({ onComplete }: Props) {
   const reducedMotion = useEffectiveReducedMotion();
-  const { phase, progress, preloadFailed, innerText, goNext, skipAll } = useProloguePerfection(onComplete);
+  const captureMode = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('trailer') === '1';
+  const captureFormat = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('format') === 'vertical'
+    ? 'vertical'
+    : 'landscape';
+  const { phase, progress, preloadFailed, innerText, goNext, skipAll } = useProloguePerfection(onComplete, captureMode);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -84,6 +88,15 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
       aria-modal="true"
       aria-label="Пролог — пробуждение"
     >
+      <div
+        data-testid="prologue-capture-frame"
+        className={captureMode ? 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden bg-black' : 'absolute inset-0'}
+        style={captureMode
+          ? captureFormat === 'vertical'
+            ? { width: 'min(56.25vh, 100vw)', height: 'min(177.7778vw, 100vh)' }
+            : { width: 'min(177.7778vh, 100vw)', height: 'min(56.25vw, 100vh)' }
+          : undefined}
+      >
       <PrologueAudioDirector phase={phase} reducedMotion={reducedMotion} />
       <ProloguePhaseNarrationDirector phase={phase} />
       <PrologueVolumetric phase={phase} />
@@ -122,7 +135,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
             transition={{ duration: reducedMotion ? 0.15 : 0.9, ease: [0.16, 1, 0.3, 1] }}
             className="absolute inset-0"
           >
-            <PrologueFilm onComplete={goNext} reducedMotion={reducedMotion} />
+            <PrologueFilm onComplete={goNext} reducedMotion={reducedMotion} captureMode={captureMode} />
           </motion.div>
         )}
 
@@ -177,9 +190,11 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
                 <span className="inline-block px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.06] backdrop-blur-sm">volodka://wake --mode=prologue --soul=0</span>
               </motion.div>
             </div>
+            {!captureMode && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.28 }} transition={{ delay: 1.4, duration: 1 }} className="absolute bottom-[14vh] left-1/2 -translate-x-1/2 font-mono text-[9px] tracking-[0.18em] text-stone-500/40 whitespace-nowrap hidden md:block" aria-hidden>
               MEM 37% FRAG • PHYSICS WASM STREAMED • WORLD CHUNKS READY • 13 POEMS IN L2 CACHE
             </motion.div>
+            )}
           </motion.div>
         )}
 
@@ -200,10 +215,13 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
         )}
       </AnimatePresence>
 
+      {!captureMode && (
       <motion.button data-testid="prologue-skip" type="button" aria-label="Пропустить пролог" onClick={skipAll} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 0.58, y: 0 }} whileHover={{ opacity: 1, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ delay: 1.4, duration: 0.6 }} className="absolute top-[calc(7dvh+12px)] right-[8%] z-30 px-5 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.10] border border-white/10 hover:border-white/15 text-[11px] tracking-[0.18em] uppercase text-stone-300/75 hover:text-stone-100 backdrop-blur-[16px] shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)] transition-all">
         <span className="flex items-center gap-2">Пропустить<span className="px-[6px] py-[2px] rounded bg-white/10 text-[9px] tracking-[0.1em] border border-white/10">Esc</span></span>
       </motion.button>
+      )}
 
+      {!captureMode && (
       <div className="absolute top-[calc(7dvh+12px)] left-1/2 -translate-x-1/2 z-30 flex items-center gap-[10px]">
         {(['boot', 'film', 'title'] as const).map((p) => {
           const phases = ['boot', 'film', 'breath', 'eyeOpen', 'title', 'handoff'] as const;
@@ -219,8 +237,10 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
           );
         })}
       </div>
+      )}
 
       <div className="sr-only" aria-live="polite" aria-atomic="true">Фаза пролога: {phase}, прогресс {Math.round(progress * 100)}%</div>
+      </div>
     </motion.div>,
     document.body,
   );
