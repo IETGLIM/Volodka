@@ -106,6 +106,20 @@ describe('PrologueFilm', () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
+  it('locks click and Space skipping during a trailer capture', () => {
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+    render(<PrologueFilm onComplete={onComplete} reducedMotion captureMode />);
+
+    const film = screen.getByTestId('prologue-film');
+    fireEvent.click(film);
+    fireEvent.keyDown(document.body, { code: 'Space', key: ' ' });
+    act(() => vi.advanceTimersByTime(1));
+
+    expect(screen.getByText(/В 06:47 город исчез из сети/)).toBeInTheDocument();
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
   it('hands music to the room score when the film is skipped before the room shots', () => {
     const view = render(<PrologueFilm onComplete={vi.fn()} reducedMotion />);
     expect(musicEngine.playSceneMusic).toHaveBeenLastCalledWith('street_night');
