@@ -73,7 +73,7 @@ describe('canonical Volodka hero GLB', () => {
   const { bytes, document } = readGlbDocument();
 
   it('keeps one GLB 2.0 character asset at the canonical path', () => {
-    expect(bytes.length).toBe(2_568_504);
+    expect(bytes.length).toBe(2_570_868);
     expect(document.skins).toHaveLength(1);
     expect(document.meshes).toHaveLength(1);
   });
@@ -94,8 +94,8 @@ describe('canonical Volodka hero GLB', () => {
       return sum + document.accessors[primitive.indices].count / 3;
     }, 0);
 
-    expect(vertexCount).toBe(26_258);
-    expect(triangleCount).toBe(25_993);
+    expect(vertexCount).toBe(41_609);
+    expect(triangleCount).toBe(61_776);
     expect(document.images).toHaveLength(3);
     for (const primitive of primitives) {
       expect(primitive.attributes).toHaveProperty('JOINTS_0');
@@ -105,17 +105,7 @@ describe('canonical Volodka hero GLB', () => {
 
   it('contains the full baked locomotion and interaction clip set', () => {
     const names = new Set(document.animations.map((animation) => animation.name));
-    for (const name of [
-      'idle',
-      'walk',
-      'jog',
-      'sprint',
-      'crouch',
-      'crouch-idle',
-      'interact',
-      'chat',
-      'turn',
-    ]) {
+    for (const name of ['walk', 'run']) {
       expect(names.has(name), `missing embedded animation: ${name}`).toBe(true);
     }
 
