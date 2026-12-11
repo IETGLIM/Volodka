@@ -1,5 +1,5 @@
 /**
- * Authored voice-over script for New Game → prologue film → intro wake.
+ * Authored voice-over script for New Game → prologue film → workstation handoff.
  *
  * One consistent Russian narrator performs every cue. Files are deliberately
  * separate so editorial timing, pauses, music ducking and localisation remain
@@ -137,21 +137,21 @@ export const PROLOGUE_NARRATION_CUES = {
 
 export type PrologueNarrationCueId = keyof typeof PROLOGUE_NARRATION_CUES;
 
-export const PROLOGUE_FILM_NARRATION: readonly {
-  cueId: PrologueNarrationCueId;
-  startAtMs: number;
-}[] = [
+export const PROLOGUE_FILM_NARRATION: readonly (
+  | { cueId: PrologueNarrationCueId; startAtMs: number }
+  | null
+)[] = [
   { cueId: 'film_city', startAtMs: 250 },
   { cueId: 'film_window', startAtMs: 220 },
   { cueId: 'film_corridor', startAtMs: 240 },
   { cueId: 'film_door', startAtMs: 180 },
-  { cueId: 'film_desk', startAtMs: 260 },
+  null, // The workstation portrait is carried by music and image.
   { cueId: 'film_volodka', startAtMs: 180 },
   { cueId: 'film_first_signal', startAtMs: 180 },
   { cueId: 'film_repeat_signal', startAtMs: 220 },
   { cueId: 'film_dream', startAtMs: 240 },
   { cueId: 'film_return', startAtMs: 220 },
-  { cueId: 'film_reaction', startAtMs: 200 },
+  null, // Let the second-figure reveal breathe without explanatory VO.
   { cueId: 'film_final_signal', startAtMs: 180 },
   { cueId: 'film_end', startAtMs: 180 },
 ] as const;
@@ -160,9 +160,7 @@ export const PROLOGUE_FILM_NARRATION: readonly {
 export const INTRO_WAKE_NARRATION: Readonly<
   Partial<Record<string, PrologueNarrationCueId>>
 > = {
-  terminal: 'wake_terminal',
-  rise: 'wake_rise',
-  walking: 'wake_walk',
-  monitor: 'wake_monitor',
+  signal: 'wake_terminal',
+  response: 'wake_monitor',
   handoff: 'wake_handoff',
 };
