@@ -133,7 +133,7 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 23,
   },
   {
-    // 13 — the final knock lands on the hero's face; gameplay owns the actual wake-up.
+    // 13 — the final knock lands on the hero's face; the title card hands control to the workstation.
     camera: [[2.2, 1.72, -2.3], [1.48, 1.44, -2.12], [0.86, 1.34, -1.96]],
     focus: [[0.1, 1.22, -1.7], [0.08, 1.34, -1.7], [0.02, 1.45, -1.7]],
     fov: 26,
