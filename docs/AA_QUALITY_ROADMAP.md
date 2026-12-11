@@ -1953,3 +1953,12 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - The asset was simplified, normal-smoothed and glTF-quantized upstream while preserving skin weights. The game still applies its standard measured character fit and foot pivot; actual seat contact, face close-ups, animation deformation and floor contact remain runtime review gates.
 - Added a binary GLB contract test for the header, exact skeleton, mesh budget, embedded textures and locomotion clips. Added run/sprint resolution tests and changed the hero importer to default to the currently shipped canonical asset so a future import cannot silently restore the retired man-base source.
 - No test suite, typecheck, build, browser capture or device profiling was run as part of this update.
+
+## Cinematic actor retarget correction — 2026-12-12
+
+- Traced the trailer's floor penetration and distorted seated pose to the imported Mixamo clip pipeline, not to the floor mesh or player collider.
+- The source animation GLBs contain a rotated `Root` conversion node (−90° around X); the target Volodka rig has a non-joint `Armature` container scaled by `0.01`. Name-only aliasing mapped `Root.quaternion` onto `Armature.quaternion`, rotating the entire hero rig. Bone-local animation translations were also copied without converting from the source bind frame and target's centimetre-local skeleton.
+- Added bind-pose retargeting: source animation deltas are transformed through source and target parent world matrices; rotations are transferred relative to source/target bind orientations; non-bone containers are excluded. Root translation is then made in-place as before.
+- Added a focused regression test reproducing the actual Mixamo Root rotation and 0.01 target Armature scale. It asserts that Root rotation is discarded, the seated Hips offset lands at the expected chair-space position, and the target bind rotation is preserved.
+- The trailer continues to use the static seated `sitting` clip; the separate `working` clip is not substituted because its authored Hips track is a sit/stand transition, not a stable typing idle.
+- Source-level regression coverage has been added; the test suite, browser capture, face-close-up review and device verification have not yet been run.
