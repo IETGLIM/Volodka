@@ -21,7 +21,7 @@ describe('assetManifest effective shipped', () => {
     expect(isAssetEffectiveShipped(flaggedId)).toBe(ASSET_DISK_SHIPPED[flaggedId] === true);
   });
 
-  it('ships the CC0 hoodie hero rig as the canonical player model', () => {
+  it('ships the adult CC0 hero rig as the canonical player model', () => {
     expect(ASSET_MANIFEST.player_volodka.lods[0]?.url).toContain(
       'characters/volodka/volodka_lod0.glb',
     );
