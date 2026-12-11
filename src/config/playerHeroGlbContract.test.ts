@@ -83,7 +83,7 @@ describe('canonical Volodka hero GLB', () => {
     expect(skin.joints.map((index) => document.nodes[index]?.name)).toEqual(EXPECTED_HERO_JOINTS);
   });
 
-  it('ships the grounded, low-polygon skinned mesh and three embedded textures', () => {
+  it('ships the quantized low-polygon skinned mesh and three embedded textures', () => {
     const primitives = document.meshes.flatMap((mesh) => mesh.primitives);
     const vertexCount = primitives.reduce(
       (sum, primitive) => sum + document.accessors[primitive.attributes.POSITION].count,
@@ -103,8 +103,9 @@ describe('canonical Volodka hero GLB', () => {
     }
   });
 
-  it('contains the full baked locomotion and interaction clip set', () => {
+  it('contains both baked locomotion clips on the gameplay rig', () => {
     const names = new Set(document.animations.map((animation) => animation.name));
+    expect([...names].sort()).toEqual(['run', 'walk']);
     for (const name of ['walk', 'run']) {
       expect(names.has(name), `missing embedded animation: ${name}`).toBe(true);
     }
