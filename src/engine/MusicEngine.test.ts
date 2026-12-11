@@ -32,6 +32,7 @@ function buildMockAudioContext() {
       type: 'lowpass' as BiquadFilterType,
       frequency: { value: 1000, setValueAtTime: vi.fn() },
       Q: { value: 0.7 },
+gain: { value: 0, setValueAtTime: vi.fn() },
       connect: vi.fn(),
       disconnect: vi.fn(),
     }),
@@ -355,6 +356,7 @@ function buildInstrumentedAudioContext() {
       type: 'lowpass' as BiquadFilterType,
       frequency: { value: 1000, setValueAtTime: vi.fn() },
       Q: { value: 0.7 },
+gain: { value: 0, setValueAtTime: vi.fn() },
       connect: vi.fn(),
       disconnect: vi.fn(),
     }),
@@ -444,6 +446,7 @@ describe('MusicEngine dispose', () => {
         type: 'lowpass' as BiquadFilterType,
         frequency: { value: 2000 },
         Q: { value: 0.5 },
+gain: { value: 0, setValueAtTime: vi.fn() },
         connect: vi.fn(),
         disconnect: vi.fn(),
       };
