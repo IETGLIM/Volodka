@@ -1,4 +1,4 @@
-import { CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
+import { CHAIR_FACING_DESK_YAW, CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
 import { useCallback, useMemo, useState, startTransition } from 'react';
 import { useSyncExternalStore } from 'react';
 import { audioEngine } from '@/engine/AudioEngine';
@@ -42,7 +42,7 @@ export function useMenuScreen({ loadGame, resetGame, musicEnabled, toggleMusic }
     const store = useGameStore.getState();
     store.setMainMenuOpen(false);
     store.setPlayerPosition([CHAIR_POSITION.x, CHAIR_POSITION.y, CHAIR_POSITION.z]);
-    store.setPlayerRotation(0);
+    store.setPlayerRotation(CHAIR_FACING_DESK_YAW);
     // The wake-up film replaces the legacy act1_prologue title-card cutscene.
     // Mark it before publishing the start node, and publish intro_wakeup first:
     // Zustand subscribers can react between individual writes, so setting the
