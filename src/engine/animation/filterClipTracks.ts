@@ -1,6 +1,7 @@
 /* ─── Volodka RPG – filter AnimationClip tracks to bones that exist in the target skeleton ─── */
 
-import { AnimationClip, Object3D } from 'three';
+import { AnimationClip, Object3D, Quaternion, Vector3 } from 'three';
+import { resolveDestinationBoneName } from './mixamoQuaterniusBoneMap';
 import { resolveDestinationBoneName } from './mixamoQuaterniusBoneMap';
 
 /**
@@ -117,6 +118,128 @@ export function filterClipTracksToExistingNodes(
     keptTracks,
     clip.blendMode,
   );
+}
+
+/**
+ * Retarget local animation deltas from the source GLTF rest pose onto the
+ * destination skeleton's rest pose.
+ *
+ * Mixamo exports commonly put a -90° coordinate-conversion node above Hips
+ * and author translations in metres. The shipped Volodka rig has no matching
+ * animated Root bone and stores its skeleton below an Armature scaled by 0.01.
+ * Name-only remapping therefore applies the source Root rotation to the whole
+ * character and writes metre translations into centimetre-local bone space.
+ *
+ * This converts position deltas through source/target parent world matrices
+ * and rotation deltas through source/target bind orientations. Container nodes
+ * such as Armature are never treated as animated bones.
+ */
+export function retargetClipTracksToSkeleton(
+  clip: AnimationClip,
+  sourceRoot: Object3D,
+  targetRoot: Object3D,
+): AnimationClip {
+  sourceRoot.updateWorldMatrix(true, true);
+  targetRoot.updateWorldMatrix(true, true);
+
+  const targetNames = collectNodeNames(targetRoot);
+  const occupied = new Set<string>();
+  let changed = false;
+
+  const tracks = clip.tracks.map((track) => {
+    const parts = splitTrackName(track.name);
+    if (!parts) return track;
+
+    const targetName = targetNames.has(parts.nodeName)
+      ? parts.nodeName
+      : resolveDestinationBoneName(parts.nodeName, targetNames);
+    if (!targetName) return track;
+
+    const targetNode = targetRoot.getObjectByName(targetName);
+    if (!targetNode) return track;
+
+    // A source Root → destination Armature alias is only a name collision:
+    // the destination is a scene container, not a corresponding skin joint.
+    if ((targetNode as Object3D & { isBone?: boolean }).isBone !== true) return track;
+
+    const key = `${targetName}.${parts.property.toLowerCase()}`;
+    if (occupied.has(key)) return track;
+
+    const sourceNode = sourceRoot.getObjectByName(parts.nodeName);
+    if (!sourceNode?.parent || !targetNode.parent) {
+      // Keep a direct name mapping for unusual source exports with no bind node.
+      if (targetName === parts.nodeName) return track;
+      const renamed = track.clone();
+      renamed.name = `${targetName}.${parts.property}`;
+      occupied.add(key);
+      changed = true;
+      return renamed;
+    }
+
+    const next = track.clone();
+    next.name = `${targetName}.${parts.property}`;
+    const values = next.values;
+    const property = parts.property.toLowerCase();
+    const valueSize = next.getValueSize();
+
+    if (property === 'position' && valueSize === 3 && values.length % 3 === 0) {
+      const sourceBindWorld = sourceNode.getWorldPosition(new Vector3());
+      const targetBindWorld = targetNode.getWorldPosition(new Vector3());
+      const targetParentInverse = targetNode.parent.matrixWorld.clone().invert();
+
+      for (let i = 0; i < values.length; i += 3) {
+        const sourceAnimatedWorld = new Vector3(values[i], values[i + 1], values[i + 2])
+          .applyMatrix4(sourceNode.parent.matrixWorld);
+        const targetAnimatedWorld = targetBindWorld.clone()
+          .add(sourceAnimatedWorld.sub(sourceBindWorld));
+        const targetLocal = targetAnimatedWorld.applyMatrix4(targetParentInverse);
+        values[i] = targetLocal.x;
+        values[i + 1] = targetLocal.y;
+        values[i + 2] = targetLocal.z;
+      }
+      changed = true;
+    } else if (property === 'quaternion' && valueSize === 4 && values.length % 4 === 0) {
+      const sourceParentWorld = sourceNode.parent.getWorldQuaternion(new Quaternion());
+      const targetParentWorld = targetNode.parent.getWorldQuaternion(new Quaternion());
+      const sourceBindWorld = sourceParentWorld.clone().multiply(sourceNode.quaternion);
+      const targetBindWorld = targetParentWorld.clone().multiply(targetNode.quaternion);
+      const sourceBindWorldInverse = sourceBindWorld.clone().invert();
+      const targetParentWorldInverse = targetParentWorld.clone().invert();
+
+      for (let i = 0; i < values.length; i += 4) {
+        const sourceAnimatedLocal = new Quaternion(values[i], values[i + 1], values[i + 2], values[i + 3]);
+        const sourceAnimatedWorld = sourceParentWorld.clone().multiply(sourceAnimatedLocal);
+        const bindRelativeDelta = sourceBindWorldInverse.clone().multiply(sourceAnimatedWorld);
+        const targetAnimatedWorld = targetBindWorld.clone().multiply(bindRelativeDelta);
+        const targetLocal = targetParentWorldInverse.clone().multiply(targetAnimatedWorld).normalize();
+        values[i] = targetLocal.x;
+        values[i + 1] = targetLocal.y;
+        values[i + 2] = targetLocal.z;
+        values[i + 3] = targetLocal.w;
+      }
+      changed = true;
+    } else if (property === 'scale' && valueSize === 3 && values.length % 3 === 0) {
+      for (let i = 0; i < values.length; i += 3) {
+        values[i] = Math.abs(sourceNode.scale.x) > 1e-8
+          ? targetNode.scale.x * values[i] / sourceNode.scale.x
+          : targetNode.scale.x;
+        values[i + 1] = Math.abs(sourceNode.scale.y) > 1e-8
+          ? targetNode.scale.y * values[i + 1] / sourceNode.scale.y
+          : targetNode.scale.y;
+        values[i + 2] = Math.abs(sourceNode.scale.z) > 1e-8
+          ? targetNode.scale.z * values[i + 2] / sourceNode.scale.z
+          : targetNode.scale.z;
+      }
+      changed = true;
+    }
+
+    occupied.add(key);
+    return next;
+  });
+
+  return changed
+    ? new AnimationClip(clip.name, clip.duration, tracks, clip.blendMode)
+    : clip;
 }
 
 const ROOT_BONE_NAMES = new Set([
