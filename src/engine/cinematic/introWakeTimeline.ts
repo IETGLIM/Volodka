@@ -17,14 +17,14 @@ const HERO_POSITION: [number, number, number] = [
 
 const WIDE_CAMERA = {
   position: [1.28, 1.62, 0.24] as [number, number, number],
-  lookAt: [0, 1.22, -1.15] as [number, number, number],
+  lookAt: [0, 1.22, -1.7] as [number, number, number],
   fov: 47,
   duration: 2.6,
 };
 
 const CLOSE_CAMERA = {
   position: [0.68, 1.56, 0.18] as [number, number, number],
-  lookAt: [0, 1.42, -1.15] as [number, number, number],
+  lookAt: [0, 1.42, -1.7] as [number, number, number],
   fov: 34,
   duration: 3.0,
 };
