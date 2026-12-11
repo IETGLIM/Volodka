@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ProloguePerfectionOverlay } from './ProloguePerfectionOverlay';
+import { getPrologueCaptureFrameStyle, ProloguePerfectionOverlay } from './ProloguePerfectionOverlay';
 
 const prologueState = vi.hoisted(() => ({
   phase: 'film' as 'boot' | 'film' | 'breath' | 'eyeOpen' | 'title' | 'handoff',
@@ -63,9 +63,11 @@ describe('ProloguePerfectionOverlay viewport host', () => {
 
     const frame = screen.getByTestId('prologue-capture-frame');
     expect(prologueState.startInFilm).toBe(true);
-    const captureStyle = frame.getAttribute('style') ?? '';
-    expect(captureStyle).toMatch(/width:\s*min\(56\.25vh,\s*100vw\)/);
-    expect(captureStyle).toMatch(/height:\s*min\(177\.7778vw,\s*100vh\)/);
+    expect(frame).toHaveAttribute('data-capture-format', 'vertical');
+    expect(getPrologueCaptureFrameStyle('vertical')).toEqual({
+      width: 'min(56.25vh, 100vw)',
+      height: 'min(177.7778vw, 100vh)',
+    });
     expect(screen.queryByTestId('prologue-skip')).not.toBeInTheDocument();
     expect(screen.getByTestId('prologue-film')).toHaveAttribute('data-capture-mode', 'true');
   });
