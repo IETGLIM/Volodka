@@ -200,11 +200,8 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
           </motion.div>
         )}
 
-        {/* FIX v4.48.19: PrologueFirstWakeHint удалён. Он физически не успевал
-            показаться (фаза handoff 600мс против 1.4с анимации) и обещал
-            «WASD/E» до появления управления — управление честно
-            преподаёт FirstWakeControlsHint уже в комнате после пробуждения.
-            Сама фаза осталась как финальный фейд в кинематик. */}
+        {/* FirstWakeHint removed: controls are introduced only after the
+            workstation handoff has actually returned control to the player. */}
         {phase === 'handoff' && (
           <motion.div
             key="handoff"
