@@ -12,7 +12,7 @@ import {
   GltfPreloadPriority,
   scheduleGltfPreload,
 } from '@/engine/assets/gltfPreloadScheduler';
-import { filterClipTracksToExistingNodes, remapClipTracksToSkeleton, stripRootTranslationTracks } from '@/engine/animation/filterClipTracks';
+import { filterClipTracksToExistingNodes, retargetClipTracksToSkeleton, stripRootTranslationTracks } from '@/engine/animation/filterClipTracks';
 
 export interface MixamoClipBinding {
   clipId: MixamoClipId;
@@ -126,7 +126,7 @@ export function useMixamoAnimationClips(
 
         const filtered = stripRootTranslationTracks(
           filterClipTracksToExistingNodes(
-            remapClipTracksToSkeleton(clip, root),
+            retargetClipTracksToSkeleton(clip, gltf.scene, root),
             root,
           ),
         );
