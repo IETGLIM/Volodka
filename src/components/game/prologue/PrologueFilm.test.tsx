@@ -7,6 +7,18 @@ vi.mock('@/engine/AudioEngine', () => ({
   audioEngine: { playSfx: vi.fn(), playCinematicSignal: vi.fn() },
 }));
 
+vi.mock('@/engine/audio/AmbientEngine', () => ({
+  ambientEngine: {
+    fadeOutAll: vi.fn(),
+    setReverbPreset: vi.fn(),
+    play: vi.fn(),
+  },
+}));
+
+vi.mock('./PrologueNarrationDirectors', () => ({
+  PrologueFilmNarrationDirector: () => null,
+}));
+
 vi.mock('@/engine/MusicEngine', () => ({
   musicEngine: {
     getIntensityLayer: vi.fn(() => 'exploration'),
