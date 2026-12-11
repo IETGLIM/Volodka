@@ -5,6 +5,7 @@ import {
   pickSafeIdleClipAction,
   pickPlayerClipAction,
   PLAYER_IDLE_CLIP_NAMES,
+  PLAYER_RUN_CLIP_NAMES,
 } from './playerClipResolution';
 
 function mockActions(names: string[]): Record<string, THREE.AnimationAction> {
@@ -33,5 +34,13 @@ describe('playerClipResolution', () => {
     expect(pickPlayerClipAction(actions, PLAYER_IDLE_CLIP_NAMES)?.getClip().name).toBe(
       'Idle_Neutral',
     );
+  });
+
+  it('resolves the canonical hoodie hero sprint clip with legacy run fallbacks', () => {
+    const actions = mockActions(['walk', 'sprint']);
+    expect(pickPlayerClipAction(actions, PLAYER_RUN_CLIP_NAMES)?.getClip().name).toBe('sprint');
+
+    const legacyActions = mockActions(['Walk', 'Run']);
+    expect(pickPlayerClipAction(legacyActions, PLAYER_RUN_CLIP_NAMES)?.getClip().name).toBe('Run');
   });
 });
