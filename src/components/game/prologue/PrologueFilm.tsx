@@ -485,8 +485,9 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
       onReady(sceneIndex);
       return;
     }
-    // Never hold the film indefinitely if a constrained device cannot decode the rig.
-    const timeout = window.setTimeout(() => onReady(sceneIndex), 1800);
+    // Keep the shot closed until both the skinned mesh and its seated clip are registered.
+    // The bounded fallback still protects devices with a missing/corrupt optional clip.
+    const timeout = window.setTimeout(() => onReady(sceneIndex), 2600);
     return () => window.clearTimeout(timeout);
   }, [heroModelReady, sceneIndex, onReady]);
   const { headRotationRef, torsoRotationRef } = useWorkstationActorPerformance(sceneIndex, reducedMotion);
@@ -515,6 +516,7 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
           headRotationRef={headRotationRef}
           torsoRotationRef={torsoRotationRef}
           onModelReady={onHeroModelReady}
+          requiredAnimation="sitting"
           hideProceduralFallback
         />
       </group>
