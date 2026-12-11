@@ -6,7 +6,7 @@
  * delayed player agency with an unrelated domestic animation.
  */
 import { Vector3 } from 'three';
-import { CHAIR_POSITION, DESK_EXPLORATION_CAM } from '@/engine/wakeup/wakeUpCinematic';
+import { CHAIR_FACING_DESK_YAW, CHAIR_POSITION, DESK_EXPLORATION_CAM } from '@/engine/wakeup/wakeUpCinematic';
 import type { CinematicTimelineDef } from './cinematicTimelineTypes';
 
 const HERO_POSITION: [number, number, number] = [
@@ -51,8 +51,8 @@ function seatedWorkPhase(
       mode: 'in_place' as const,
       clip: 'working',
       keyframes: [
-        { t: 0, position: [...HERO_POSITION] as [number, number, number], facingY: 0, headRotation },
-        { t: 1, position: [...HERO_POSITION] as [number, number, number], facingY: 0, headRotation: [0, 0, 0] as [number, number, number] },
+        { t: 0, position: [...HERO_POSITION] as [number, number, number], facingY: CHAIR_FACING_DESK_YAW, headRotation },
+        { t: 1, position: [...HERO_POSITION] as [number, number, number], facingY: CHAIR_FACING_DESK_YAW, headRotation: [0, 0, 0] as [number, number, number] },
       ],
     },
     camera,
