@@ -56,6 +56,8 @@ export const DESK_POSITION = new Vector3(0.0, 0.01, -0.85);
 // CHAIR_POSITION — кресло теперь в [0,0,-1.7], персонаж садится в [0,0.01,-1.15]
 // чтобы не клиповать сквозь спинку кресла. Ранее [0,0.01,-1.3] был внутри.
 export const CHAIR_POSITION = new Vector3(0.0, 0.01, -1.15);
+/** Canonical avatar yaw: the rig faces +Z at 0, so the desk at -Z is Math.PI. */
+export const CHAIR_FACING_DESK_YAW = Math.PI;
 /** Third-person handoff behind the desk — matches exploration orbit framing. */
 export const DESK_EXPLORATION_CAM = {
   position: new Vector3(0.0, PLAYER_METRIC.eyeHeightM - 0.05, 1.15),
