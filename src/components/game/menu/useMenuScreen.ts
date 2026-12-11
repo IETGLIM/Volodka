@@ -1,3 +1,4 @@
+import { CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
 import { useCallback, useMemo, useState, startTransition } from 'react';
 import { useSyncExternalStore } from 'react';
 import { audioEngine } from '@/engine/AudioEngine';
@@ -27,7 +28,7 @@ export function useMenuScreen({ loadGame, resetGame, musicEnabled, toggleMusic }
 
   const menuItems = useMemo(() => buildMenuItems(hasSave), [hasSave]);
 
-  // Внутренний хелпер — финальный спавн кровати + intro_wakeup cutscene
+  // Стартовая точка — рабочее место; интро заканчивается без бытового wake-up.
   const spawnPrologueCinematic = useCallback(() => {
     try {
       resetGame();
@@ -40,8 +41,8 @@ export function useMenuScreen({ loadGame, resetGame, musicEnabled, toggleMusic }
 
     const store = useGameStore.getState();
     store.setMainMenuOpen(false);
-    store.setPlayerPosition([1.78, 0.35, 2.05]);
-    store.setPlayerRotation(Math.PI);
+    store.setPlayerPosition([CHAIR_POSITION.x, CHAIR_POSITION.y, CHAIR_POSITION.z]);
+    store.setPlayerRotation(0);
     // The wake-up film replaces the legacy act1_prologue title-card cutscene.
     // Mark it before publishing the start node, and publish intro_wakeup first:
     // Zustand subscribers can react between individual writes, so setting the
