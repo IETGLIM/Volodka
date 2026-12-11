@@ -68,7 +68,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
   }, [phase]);
 
   const titleSubtitle = useMemo(() => {
-    return `Комната 3×4. 06:47. Кофе остыл. За окном — дождь.`;
+    return `Сообщение пришло из завтрашнего дня.`;
   }, []);
 
   // This layer sits under a transformed, overflow-hidden menu shell. A portal
@@ -181,14 +181,14 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(157, 179, 200,0.09)_0%,rgba(0,0,0,1)_72%)]" aria-hidden />
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="w-full max-w-3xl h-[40vh] mt-[34vh] opacity-[0.07] blur-[0.8px] scale-y-[-0.52] [mask-image:linear-gradient(to_bottom,rgba(0,0,0,0.45)_0%,transparent_58%)]" aria-hidden>
-                <CinematicTitleCard title="ПРОБУЖДЕНИЕ" subtitle={titleSubtitle} accentColor="#46b96e" type="act_transition" reducedMotion={true} />
+                <CinematicTitleCard title="ЗАВТРА" subtitle={titleSubtitle} accentColor="#72d9c2" type="act_transition" reducedMotion={true} />
               </div>
             </div>
             <div className="relative z-10">
-              <CinematicTitleCard title="ПРОБУЖДЕНИЕ" subtitle={titleSubtitle} accentColor="#46b96e" type="act_transition" reducedMotion={reducedMotion} />
+              <CinematicTitleCard title="ЗАВТРА" subtitle={titleSubtitle} accentColor="#46b96e" type="act_transition" reducedMotion={reducedMotion} />
               {!captureMode && (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 0.52, y: 0 }} transition={{ delay: 0.9, duration: 0.9 }} className="mt-8 text-center font-mono text-[10px] tracking-[0.24em] uppercase text-stone-500/50">
-                <span className="inline-block px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.06] backdrop-blur-sm">volodka://wake --mode=prologue --soul=0</span>
+                <span className="inline-block px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.06] backdrop-blur-sm">volodka://signal --origin=tomorrow</span>
               </motion.div>
               )}
             </div>
