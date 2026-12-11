@@ -43,7 +43,7 @@ export function useMenuScreen({ loadGame, resetGame, musicEnabled, toggleMusic }
     store.setMainMenuOpen(false);
     store.setPlayerPosition([CHAIR_POSITION.x, CHAIR_POSITION.y, CHAIR_POSITION.z]);
     store.setPlayerRotation(CHAIR_FACING_DESK_YAW);
-    // The wake-up film replaces the legacy act1_prologue title-card cutscene.
+    // The authored film now hands off at the workstation; the stable intro id remains for gameplay setup.
     // Mark it before publishing the start node, and publish intro_wakeup first:
     // Zustand subscribers can react between individual writes, so setting the
     // node first briefly allowed useCutsceneController to launch a second
