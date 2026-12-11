@@ -26,14 +26,26 @@ describe('authored prologue narration', () => {
     ]);
   });
 
-  it('keeps all nineteen opening and wake-up cues in one local asset registry', () => {
+  it('keeps only the fifteen cues used by the current film and handoff', () => {
     const ids = Object.keys(PROLOGUE_NARRATION_CUES);
-    expect(ids).toHaveLength(19);
+    expect(ids).toHaveLength(15);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(new Set(Object.values(PROLOGUE_NARRATION_CUES).map(({ file }) => file)).size).toBe(19);
+    expect(new Set(Object.values(PROLOGUE_NARRATION_CUES).map(({ file }) => file)).size).toBe(15);
     expect(Object.values(PROLOGUE_NARRATION_CUES).every(({ file }) =>
       file.startsWith('/audio/narration/prologue/') && file.endsWith('.mp3'),
     )).toBe(true);
+  });
+
+  it('has no orphan narration assets outside the authored edit', () => {
+    const filmIds = PROLOGUE_FILM_NARRATION
+      .map((cue) => cue?.cueId)
+      .filter((cueId): cueId is keyof typeof PROLOGUE_NARRATION_CUES => typeof cueId === 'string');
+    const handoffIds = Object.values(INTRO_WAKE_NARRATION)
+      .filter((cueId): cueId is keyof typeof PROLOGUE_NARRATION_CUES => typeof cueId === 'string');
+
+    expect(new Set(Object.keys(PROLOGUE_NARRATION_CUES))).toEqual(
+      new Set(['boot_open', ...filmIds, ...handoffIds]),
+    );
   });
 
   it('keeps each spoken cue inside the shared, authored cue registry', () => {

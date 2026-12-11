@@ -49,12 +49,6 @@ export const PROLOGUE_NARRATION_CUES = {
     gain: 0.92,
     duckFactor: 0.43,
   },
-  film_desk: {
-    file: '/audio/narration/prologue/film-desk.mp3',
-    transcript: 'Володька спал прямо за компьютером.',
-    gain: 0.94,
-    duckFactor: 0.40,
-  },
   film_volodka: {
     file: '/audio/narration/prologue/film-volodka.mp3',
     transcript: 'Монитор включился раньше него.',
@@ -85,12 +79,6 @@ export const PROLOGUE_NARRATION_CUES = {
     gain: 0.92,
     duckFactor: 0.43,
   },
-  film_reaction: {
-    file: '/audio/narration/prologue/film-reaction.mp3',
-    transcript: 'А настоящий всё ещё спал.',
-    gain: 0.92,
-    duckFactor: 0.42,
-  },
   film_final_signal: {
     file: '/audio/narration/prologue/film-final-signal.mp3',
     transcript: 'На экране вспыхнуло: «Не оборачивайся».',
@@ -106,18 +94,6 @@ export const PROLOGUE_NARRATION_CUES = {
   wake_terminal: {
     file: '/audio/narration/prologue/wake-terminal.mp3',
     transcript: 'Стук оборвался. Монитор остался включён.',
-    gain: 0.94,
-    duckFactor: 0.40,
-  },
-  wake_rise: {
-    file: '/audio/narration/prologue/wake-rise.mp3',
-    transcript: 'Володька открыл глаза. В комнате никого.',
-    gain: 0.92,
-    duckFactor: 0.43,
-  },
-  wake_walk: {
-    file: '/audio/narration/prologue/wake-walk.mp3',
-    transcript: 'На экране ждало новое сообщение.',
     gain: 0.94,
     duckFactor: 0.40,
   },

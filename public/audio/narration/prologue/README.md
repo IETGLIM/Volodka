@@ -1,64 +1,68 @@
 # Volodka — opening narrator assets
 
-The opening uses one continuous narrator identity across the 3-minute film and the
-gameplay-owned `intro_wakeup` timeline.
+The opening uses one consistent Russian narrator across the **45.4-second,
+thirteen-shot film** and the gameplay-owned **7.8-second, three-beat
+workstation handoff**. The text and cue list in
+`src/engine/audio/prologueNarration.ts` are the single source of truth.
 
 ## Recording specification
 
-- Russian (ru-RU), one consistent male narrator voice for every file; select it after the local A/B audition.
+- Language: Russian (ru-RU).
+- One selected male narrator voice for every cue; select it only after the local A/B audition.
 - Warm low-mid register, lightly textured, close-mic studio sound.
-- Natural Russian consonants and vowels; no synthetic announcer cadence.
-- Restrained cinematic documentary delivery: intimate on the city/room beats,
-  quietly tense on the unknown signal, then decisive on the handoff.
-- Preserve sentence punctuation as performance notation. Let ellipses and em
-  dashes breathe; do not rush the last clause.
-- Dry voice stem only: no music, no ambience, no artificial reverb.
-- Export MP3, mono, model-native sample rate. If FFmpeg is available, final mastering may normalize to 48 kHz / 192 kbps. Trim leading/trailing silence to 150 ms or less.
+- Clear Russian consonants, controlled breath and deliberate pauses before the impossible date and final warning.
+- Restrained thriller-trailer delivery. Do not read like a documentary or explain what the image already shows.
+- Dry voice stem only: no music, ambience, effects or artificial reverb.
+- Export MP3, mono, model-native sample rate. Optional mastering to 48 kHz / 192 kbps.
+- Trim leading/trailing silence to 150 ms or less; avoid clipping and heavy limiting.
 
 ## Required files
 
-All paths are relative to this directory. Names are consumed by
-`src/engine/audio/prologueNarration.ts`.
+All paths are relative to this directory. The current runtime cue registry
+consumes exactly **15 MP3 files**.
 
-Opening boot cue (starts as soon as the prologue loader appears):
+Opening boot cue:
 - `boot-open.mp3`
 
-Film, in edit order:
+Film voice-over, in edit order:
 1. `film-city.mp3`
 2. `film-window.mp3`
 3. `film-corridor.mp3`
 4. `film-door.mp3`
-5. `film-desk.mp3`
-6. `film-volodka.mp3`
-7. `film-first-signal.mp3`
-8. `film-repeat-signal.mp3`
-9. `film-dream.mp3`
-10. `film-return.mp3`
-11. `film-reaction.mp3`
-12. `film-final-signal.mp3`
-13. `film-end.mp3`
+5. `film-volodka.mp3`
+6. `film-first-signal.mp3`
+7. `film-repeat-signal.mp3`
+8. `film-dream.mp3`
+9. `film-return.mp3`
+10. `film-final-signal.mp3`
+11. `film-end.mp3`
 
-Gameplay intro:
-14. `wake-terminal.mp3`
-15. `wake-rise.mp3`
-16. `wake-walk.mp3`
-17. `wake-monitor.mp3`
-18. `wake-handoff.mp3`
+Shots 5 (workstation portrait) and 11 (second-figure reveal) are deliberate
+silent visual holds. They are not missing recordings.
 
-There are 19 clips in total (one boot cue, thirteen film cues and five wake-up cues).
+Gameplay workstation handoff:
+- `wake-terminal.mp3` — signal phase
+- `wake-monitor.mp3` — response phase
+- `wake-handoff.mp3` — player-control handoff
 
-The runtime has no browser SpeechSynthesis fallback by design: every player hears
-the same recorded performance, independent of OS, browser and installed voices.
+The runtime has no browser SpeechSynthesis fallback: players hear the same
+packaged performance independent of operating system, browser or installed
+voices. Old `film-desk`, `film-reaction`, `wake-rise` and `wake-walk`
+recordings belonged to the retired script and are not part of the current cue
+registry.
 
+## Asset status
 
-## Local production status — 10 December 2026
+The MP3s currently present in this directory are legacy recordings from the
+previous script; they are not yet approved for the current edit. Regenerate all
+15 cues from the current registry, audition the complete staging package, and
+publish only after listening. Do not treat a successful file-format check as
+a substitute for voice, pronunciation, pacing and transcript review.
 
-No game narration MP3s are currently packaged. The earlier HeyGen boot sample
-was an audition only and is not a game asset. The game now loads only local
-files from this directory; it makes no external TTS/CDN requests.
-
-Use the local production workflow in
-[docs/audio/LOCAL_TTS_PRODUCTION.md](../../../../docs/audio/LOCAL_TTS_PRODUCTION.md)
-to compare the three bundled Russian Voicy narrator references, generate all
-nineteen cues with one selected voice, audition the complete set and publish
-the approved MP3 files here.
+Use the local workflow in
+[docs/audio/LOCAL_TTS_PRODUCTION.md](../../../../docs/audio/LOCAL_TTS_PRODUCTION.md).
+It compares the three bundled public-domain Russian Voicy references
+(`turgenev`, `dostoevsky`, `vekhi`), generates a full staging set with one
+selected voice, and publishes only a complete package with a matching
+manifest. Voicy/Qwen3-TTS runs locally; the game itself does not require the
+TTS engine, Python, a GPU, an API key or a network connection.

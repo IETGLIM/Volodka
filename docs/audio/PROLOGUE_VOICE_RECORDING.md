@@ -1,61 +1,77 @@
-# Volodka — voice recording brief
-## 65-second sci-fi thriller prologue and first wake-up
+# Volodka — narrator recording brief
 
-**One narrator identity across all nineteen files.** Use a natural Russian male baritone, close and dry, with clear consonants and restrained emotional range. The performance is not a documentary read and not a booming cinema announcer: start with a precise factual statement, then tighten the tension at each reveal. Pause before the impossible date and before the final warning.
+## Current cut
 
-### Recording and export
-- Language: natural Russian (ru-RU).
-- Character: male baritone, warm low-mid register, lightly textured, controlled breath.
-- Recording: close studio microphone; dry voice only.
-- Pace: short clauses, roughly 120–140 words/minute where the line allows it. Do not stretch a short line to fill the shot.
-- Avoid: whispering every line, theatrical growling, synthetic announcer cadence, overacting, excessive bass, room echo, music, reverb, or added sound effects.
-- Export: one MP3 per cue, mono, model-native sample rate. Optional final mastering to 48 kHz / 192 kbps.
-- Peak target: approximately -3 dBFS; no clipping or heavy limiting. Leading/trailing silence no more than 150 ms.
-- The script in `src/engine/audio/prologueNarration.ts` is the single source of truth. Keep the written words exact.
+The opening is a **45.4-second, thirteen-shot thriller film**, followed by a
+**7.8-second, three-beat workstation handoff**. One consistent Russian
+(ru-RU) narrator performs every spoken cue. The source of truth is
+`src/engine/audio/prologueNarration.ts`; the committed MP3s are legacy takes
+from the previous script and must be regenerated and auditioned before the
+current cut is considered audio-complete.
 
-**Suggested voice-design prompt**
+The performance should feel like an intimate, controlled thriller trailer:
+warm low-mid male register, clear Russian diction, lightly textured close-mic
+sound, deliberate breath and silence before the impossible date and final
+warning. Avoid documentary cadence, booming announcer delivery, constant
+whispering, growling, overacting, music, ambience, reverb and sound effects.
 
-> A distinctive Russian male baritone for a cinematic science-fiction thriller. Warm, intimate low-mid register with a subtle natural grain and excellent Russian diction. He sounds thoughtful and experienced, speaking close to the microphone, never like a commercial announcer. Begin with calm factual certainty; let the tension rise through precise pauses and controlled breath. The final warning should be quiet, unmistakable and unsettling, not shouted. Preserve exactly the same vocal identity across every cue.
+## Recording and export
 
-## Immediate opening cue — boot screen
+- Record/synthesize one selected voice for every cue; do not mix narrator identities.
+- Keep the words exactly as authored in `prologueNarration.ts`.
+- Dry voice stem only. Music ducking and SFX are mixed by the game at runtime.
+- Export mono MP3 at the model-native sample rate; optional mastering to 48 kHz / 192 kbps.
+- Trim leading/trailing silence to 150 ms or less; avoid clipping and heavy limiting.
+- Listen to the full staging player after synthesis. Check names, case endings, punctuation, pronunciation, timing, natural pauses and transcript fidelity.
 
-| File | Script | Acting |
+## Boot cue
+
+| File | Script | Direction |
 |---|---|---|
-| `boot-open.mp3` | Сеть отключилась. Один узел продолжал отвечать. | Start almost immediately. Quiet, factual, one beat of unease at the end. |
+| `boot-open.mp3` | Сеть отключилась. Один узел продолжал отвечать. | Immediate, factual opening; leave restrained unease at the end. |
 
-## Film cues — thirteen shots, 65 seconds total
+## Film voice-over
 
-| # | File | Script | Acting |
+The film has thirteen shots. Two shots are deliberate silent visual holds: the
+workstation portrait (shot 5) and the second-figure reveal (shot 11). The
+remaining eleven shots receive these spoken cues:
+
+| Shot | File | Exact script | Direction |
 |---:|---|---|---|
-| 01 | `film-city.mp3` | В 06:47 город погас. | Firm and brief. No flourish on the time. |
-| 02 | `film-window.mp3` | Но в одном окне экран продолжал работать. | Narrow the focus; a small rise on «одном окне». |
-| 03 | `film-corridor.mp3` | Володька должен был спать. Он и спал. | Intimate, almost reassuring. |
-| 04 | `film-door.mp3` | А его компьютер включился сам. | A short, clean reveal. Leave a little silence after «сам». |
-| 05 | `film-desk.mp3` | На экране появилось входящее сообщение. | Matter-of-fact; do not over-explain. |
-| 06 | `film-volodka.mp3` | Отправитель: Володька. | Let the name land. |
-| 07 | `film-first-signal.mp3` | Подпись совпала. Ключ доступа — тоже. | The first real tension lift; exact and controlled. |
-| 08 | `film-repeat-signal.mp3` | Но сообщение было отправлено завтра. | Pause before «завтра»; this is the central twist. |
-| 09 | `film-dream.mp3` | Запись с камеры отставала всего на три секунды. | Clear and slightly uncanny. |
-| 10 | `film-return.mp3` | На записи Володька уже стоял за собственной спиной. | Quiet alarm. Do not turn it into a scream. |
-| 11 | `film-reaction.mp3` | Он ещё не открыл глаза. | A breath of stillness. |
-| 12 | `film-final-signal.mp3` | Появились два слова: «Не оборачивайся». | Pause before the quoted warning; lower the voice, do not whisper. |
-| 13 | `film-end.mp3` | И тут постучали. Изнутри комнаты. | Two distinct phrases. Leave space for the actual paired knock SFX. |
+| 1 | `film-city.mp3` | В 06:47 город исчез из сети. | Firm and precise; do not overplay the time. |
+| 2 | `film-window.mp3` | Один экран продолжал светиться. | Narrow the focus; let the image carry the mystery. |
+| 3 | `film-corridor.mp3` | На шестом этаже никто не ждал гостей. | Intimate, controlled tension. |
+| 4 | `film-door.mp3` | Из-под двери потянулся свет. | Brief reveal; leave a beat after the last word. |
+| 6 | `film-volodka.mp3` | Монитор включился раньше него. | Quiet, precise; avoid explaining the shot. |
+| 7 | `film-first-signal.mp3` | Отправитель: Володька. Подпись совпала. | Let the name land; restrained escalation. |
+| 8 | `film-repeat-signal.mp3` | Время отправки — завтрашнее утро. | Pause before «завтрашнее утро»; this is the central twist. |
+| 9 | `film-dream.mp3` | Камера показала следующие три секунды. | Clear and uncanny, not theatrical. |
+| 10 | `film-return.mp3` | За его спиной стоял второй Володька. | Quiet alarm; do not turn it into a scream. |
+| 12 | `film-final-signal.mp3` | На экране вспыхнуло: «Не оборачивайся». | Lower the voice; make the warning unmistakable without whispering. |
+| 13 | `film-end.mp3` | И тут постучали. Изнутри комнаты. | Two distinct phrases; leave space for the paired knock SFX. |
 
-The film has thirteen authored shots with holds between 4.2 and 5.8 seconds. The film cue start offsets and music duck amounts are defined in the runtime. Do not bake pauses, music or effects into the files.
+The cue start offsets and music duck amounts are authored in the runtime.
+Do not bake pauses, music or effects into the MP3 files.
 
-## Gameplay intro — first wake-up
+## Gameplay workstation handoff
 
-| Phase | File | Script | Acting |
+| Timeline phase | File | Exact script | Direction |
 |---|---|---|---|
-| `terminal` | `wake-terminal.mp3` | Стук оборвался. Монитор остался включён. | Close, quiet continuation after the cut. |
-| `rise` | `wake-rise.mp3` | Володька открыл глаза. В комнате никого. | Slightly groggy, but spoken by the narrator, not by Volodka. |
-| `walking` | `wake-walk.mp3` | На экране ждало новое сообщение. | Direct attention toward the workstation. |
-| `monitor` | `wake-monitor.mp3` | «Ты успел». И больше ни слова. | Controlled, unsettling; pause after the quote. |
-| `handoff` | `wake-handoff.mp3` | Теперь решаешь ты. | Short, confident handoff. Leave space for player control. |
+| `signal` | `wake-terminal.mp3` | Стук оборвался. Монитор остался включён. | Close continuation after the film cut. |
+| `response` | `wake-monitor.mp3` | «Ты успел». И больше ни слова. | Let the quoted words land; keep the rest restrained. |
+| `handoff` | `wake-handoff.mp3` | Теперь решаешь ты. | Short, confident handoff; leave space for player control. |
 
-## Integration notes
-- Subtitles use the exact spoken transcript from the cue registry.
-- The game mixes the voice with music ducking and existing SFX at runtime.
-- Global mute and the existing voice/SFX controls remain authoritative.
-- There is no operating-system SpeechSynthesis fallback. Players hear the same packaged recordings.
-- The current committed MP3 files still contain the previous script. Regenerate all nineteen with `npm run audio:prologue:generate -- --voice dostoevsky`, listen through the staging player, then publish with `npm run audio:prologue:publish -- --voice dostoevsky`.
+## Local production and acceptance
+
+Use the repository's local Voicy + Qwen3-TTS workflow:
+
+1. Run `scripts/setup-voicy.ps1` on the Windows production machine (first setup downloads the local model).
+2. Run `npm run audio:prologue:audition` and compare `turgenev`, `dostoevsky` and `vekhi` using the same two lines.
+3. Choose one voice for the entire set.
+4. Run `npm run audio:prologue:generate -- --voice <selected-voice>`.
+5. Listen to every clip in the staging player and verify pronunciation, transcript, pacing and continuity.
+6. Publish with `npm run audio:prologue:publish -- --voice <selected-voice>` only after the full 15-file package passes listening review.
+
+Voicy must remain local. The generator deliberately rejects remote TTS
+endpoints. A syntactically valid MP3, a green unit test or an automated
+transcript comparison cannot replace a human audition.
