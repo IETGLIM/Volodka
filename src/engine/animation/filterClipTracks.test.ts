@@ -212,7 +212,7 @@ describe('retargetClipTracksToSkeleton', () => {
     const hipsPosition = new THREE.VectorKeyframeTrack(
       'Hips.position',
       [0, 1],
-      [0, 0.0501, 0.9167, 0, 0.3315, 0.5415],
+      [0.0027939714, 0.3314985931, 0.5415391922, 0.0027939714, 0.3314985931, 0.5415391922],
     );
     const hipsRotation = new THREE.QuaternionKeyframeTrack(
       'Hips.quaternion',
@@ -225,7 +225,7 @@ describe('retargetClipTracksToSkeleton', () => {
 
     const clip = new THREE.AnimationClip('sitting', 1, [rootRotation, hipsPosition, hipsRotation]);
     const retargeted = retargetClipTracksToSkeleton(clip, source, target);
-    const compatible = filterClipTracksToExistingNodes(retargeted, target);
+    const compatible = stripRootTranslationTracks(filterClipTracksToExistingNodes(retargeted, target));
 
     expect(compatible.tracks.map((track) => track.name)).toEqual([
       'Hips.position',
@@ -233,14 +233,15 @@ describe('retargetClipTracksToSkeleton', () => {
     ]);
 
     const positionValues = Array.from(compatible.tracks[0]!.values);
-    // Source Root rotates source Y/Z into destination Z/Y; the destination
-    // Armature scale of 0.01 is compensated so metre deltas become local cm.
-    expect(positionValues[0]).toBeCloseTo(0, 3);
-    expect(positionValues[1]).toBeCloseTo(98.06, 2);
-    expect(positionValues[2]).toBeCloseTo(-4.46, 2);
-    expect(positionValues[3]).toBeCloseTo(0, 3);
-    expect(positionValues[4]).toBeCloseTo(60.54, 1);
-    expect(positionValues[5]).toBeCloseTo(-32.6, 1);
+    // sitting.glb starts in its seated pose. Root rotation converts the
+    // source Y/Z axes and Armature scale 0.01 converts metres to local cm.
+    // Both keys stay on the chair after the in-place root-motion pass.
+    expect(positionValues[0]).toBeCloseTo(-0.10, 1);
+    expect(positionValues[1]).toBeCloseTo(60.55, 1);
+    expect(positionValues[2]).toBeCloseTo(-32.61, 1);
+    expect(positionValues[3]).toBeCloseTo(-0.10, 1);
+    expect(positionValues[4]).toBeCloseTo(60.55, 1);
+    expect(positionValues[5]).toBeCloseTo(-32.61, 1);
 
     const rotationValues = Array.from(compatible.tracks[1]!.values);
     expect(rotationValues[0]).toBeCloseTo(targetHips.quaternion.x, 4);
