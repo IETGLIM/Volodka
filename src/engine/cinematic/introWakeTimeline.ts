@@ -49,7 +49,7 @@ function seatedWorkPhase(
     duration,
     actor: {
       mode: 'in_place' as const,
-      clip: 'working',
+      clip: 'sitting',
       keyframes: [
         { t: 0, position: [...HERO_POSITION] as [number, number, number], facingY: CHAIR_FACING_DESK_YAW, headRotation },
         { t: 1, position: [...HERO_POSITION] as [number, number, number], facingY: CHAIR_FACING_DESK_YAW, headRotation: [0, 0, 0] as [number, number, number] },
