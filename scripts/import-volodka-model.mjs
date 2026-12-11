@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Import the approved Volodka hero GLB and prepare animation-safe variants.
+ * Rebuild the canonical Volodka Hoodie Teen hero and prepare animation-safe variants.
  *
- * Usage:
- *   npm run assets:import-volodka -- --source /absolute/path/man-base-character-rigged.glb
+ * Default input is the currently shipped, grounded CC0 production GLB.
+ * An alternate source may be supplied with --source <file>, but must retain
+ * the canonical 24-joint rig and usable walk + run/sprint clips.
  *
  * Skinned hero geometry uses Meshopt, never Draco. All generated files are
- * staged and validated before replacing the current outputs. The canonical
- * LOD0 path is the approved hero rig; Meshopt LOD1/LOD2 remain unreferenced
- * until their visual and device-performance results are reviewed.
+ * staged and validated before replacing the current outputs. Meshopt LOD1/LOD2
+ * remain unreferenced until visual and device-performance results are reviewed.
  */
 import {
   copyFileSync,
@@ -23,8 +23,8 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_SOURCE = path.join(ROOT, 'assets-source/ai3dgen/npcs/man-base-character-rigged.glb');
-const SOURCE_DIR = path.join(ROOT, 'assets-source/ai3dgen/npcs');
+const DEFAULT_SOURCE = path.join(ROOT, 'public/models/characters/volodka/volodka_lod0.glb');
+const SOURCE_DIR = path.join(ROOT, 'assets-source/grab3d');
 const OUT_DIR = path.join(ROOT, 'public/models/characters/volodka');
 const OUT = path.join(OUT_DIR, 'volodka');
 
@@ -140,11 +140,15 @@ function validateRig(file, { requireMeshopt = false } = {}) {
   });
 
   const minimumAnimatedJoints = Math.max(12, Math.ceil(jointIndices.length * 0.5));
-  for (const requiredClip of ['walk', 'run']) {
-    const coverage = animationCoverage.find((clip) => new RegExp(requiredClip, 'i').test(clip.name));
+  const requiredClips = [
+    { label: 'walk', pattern: /walk/i },
+    { label: 'run/sprint', pattern: /(run|sprint)/i },
+  ];
+  for (const requiredClip of requiredClips) {
+    const coverage = animationCoverage.find((clip) => requiredClip.pattern.test(clip.name));
     if (!coverage || coverage.joints < minimumAnimatedJoints) {
       throw new Error(
-        `${path.basename(file)} is missing a usable ${requiredClip} clip; expected at least ${minimumAnimatedJoints} animated skin joints, found ${coverage?.joints ?? 0}.`,
+        `${path.basename(file)} is missing a usable ${requiredClip.label} clip; expected at least ${minimumAnimatedJoints} animated skin joints, found ${coverage?.joints ?? 0}.`,
       );
     }
   }
@@ -192,14 +196,14 @@ const sourceArg = argValue('--source');
 const source = path.resolve(sourceArg ?? DEFAULT_SOURCE);
 if (!existsSync(source)) {
   console.error('Missing input GLB:', source);
-  console.error('Expected assets-source/ai3dgen/npcs/man-base-character-rigged.glb or pass --source <file>.');
+  console.error('Expected the canonical public/models/characters/volodka/volodka_lod0.glb or pass --source <file>.');
   process.exit(1);
 }
 
 mkdirSync(SOURCE_DIR, { recursive: true });
 mkdirSync(OUT_DIR, { recursive: true });
 
-const stagedSource = path.join(SOURCE_DIR, 'man-base-character-rigged.glb');
+const stagedSource = path.join(SOURCE_DIR, 'hoodie-teen-production.glb');
 if (path.resolve(source) !== path.resolve(stagedSource)) copyFileSync(source, stagedSource);
 
 const outputs = [
@@ -259,7 +263,7 @@ try {
     console.log(`✓ ${path.relative(ROOT, entry.final)} — ${(statSync(entry.final).size / 1024 / 1024).toFixed(2)} MB`);
   }
   console.log('\nImport complete. LOD1/LOD2 reduce skinned geometry and texture resolution.');
-  console.log('Canonical LOD0 is the approved hero rig. Meshopt LOD1/LOD2 are generated but stay unreferenced until runtime review.');
+  console.log('Canonical LOD0 is the CC0 Hoodie Teen hero. Meshopt LOD1/LOD2 stay unreferenced until runtime review.');
 } finally {
   for (const file of temporary) {
     try { unlinkSync(file); } catch {}
