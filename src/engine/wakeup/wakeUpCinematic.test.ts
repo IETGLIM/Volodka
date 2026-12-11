@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import {
-  DESK_POSITION,
-  STAND_POSITION,
+  CHAIR_FACING_DESK_YAW,
+  CHAIR_POSITION,
   facingYBetween,
   facingYFromDirection,
 } from './wakeUpCinematic';
@@ -16,15 +16,11 @@ describe('wakeUpCinematic facing helpers', () => {
     expect(facingYFromDirection(0, 1)).toBeCloseTo(0, 5);
   });
 
-  it('walk from stand to desk faces toward desk, not backward (+Z)', () => {
-    const facing = facingYBetween(STAND_POSITION, DESK_POSITION);
-    // Desk is generally -Z of stand in room layout — facing should be near ±π.
-    expect(Math.abs(facing)).toBeGreaterThan(Math.PI / 2);
-  });
-
-  it('sit slide from desk to chair faces toward chair', () => {
-    const facing = facingYBetween(DESK_POSITION, new THREE.Vector3(0, 0, -1.3));
-    expect(Math.abs(facing)).toBeGreaterThan(Math.PI / 2);
+  it('faces the workstation from the canonical seated actor anchor', () => {
+    const deskDirection = new THREE.Vector3(0, 0, -2.5);
+    const facing = facingYBetween(CHAIR_POSITION, deskDirection);
+    expect(facing).toBeCloseTo(CHAIR_FACING_DESK_YAW, 5);
+    expect(CHAIR_POSITION.z).toBeCloseTo(-2.03, 2);
   });
 
   // Regression: yaw must match +Z-facing models with FORWARD_OFFSET=0
