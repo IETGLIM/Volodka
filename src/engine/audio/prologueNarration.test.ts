@@ -7,20 +7,20 @@ import {
 } from './prologueNarration';
 
 describe('authored prologue narration', () => {
-  it('has one ordered narration cue for each of the thirteen film shots', () => {
+  it('keeps thirteen edited shots with two deliberate silent visual holds', () => {
     expect(PROLOGUE_FILM_NARRATION).toHaveLength(13);
-    expect(PROLOGUE_FILM_NARRATION.map(({ cueId }) => cueId)).toEqual([
+    expect(PROLOGUE_FILM_NARRATION.map((cue) => cue?.cueId ?? null)).toEqual([
       'film_city',
       'film_window',
       'film_corridor',
       'film_door',
-      'film_desk',
+      null,
       'film_volodka',
       'film_first_signal',
       'film_repeat_signal',
       'film_dream',
       'film_return',
-      'film_reaction',
+      null,
       'film_final_signal',
       'film_end',
     ]);
@@ -39,20 +39,19 @@ describe('authored prologue narration', () => {
   it('keeps each spoken cue inside the shared, authored cue registry', () => {
     const ids = Object.keys(PROLOGUE_NARRATION_CUES);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const { cueId, startAtMs } of PROLOGUE_FILM_NARRATION) {
-      expect(PROLOGUE_NARRATION_CUES[cueId].file).toMatch(/^\/audio\/narration\/prologue\/.+\.mp3$/);
-      expect(PROLOGUE_NARRATION_CUES[cueId].transcript.length).toBeGreaterThan(12);
-      expect(startAtMs).toBeGreaterThanOrEqual(0);
-      expect(startAtMs).toBeLessThan(1500);
+    for (const cue of PROLOGUE_FILM_NARRATION) {
+      if (!cue) continue;
+      expect(PROLOGUE_NARRATION_CUES[cue.cueId].file).toMatch(/^\/audio\/narration\/prologue\/.+\.mp3$/);
+      expect(PROLOGUE_NARRATION_CUES[cue.cueId].transcript.length).toBeGreaterThan(12);
+      expect(cue.startAtMs).toBeGreaterThanOrEqual(0);
+      expect(cue.startAtMs).toBeLessThan(1500);
     }
   });
 
-  it('covers the critical gameplay-owned wake-up beats without platform TTS', () => {
+  it('covers the workstation signal and handoff beats without platform TTS', () => {
     expect(INTRO_WAKE_NARRATION).toEqual({
-      terminal: 'wake_terminal',
-      rise: 'wake_rise',
-      walking: 'wake_walk',
-      monitor: 'wake_monitor',
+      signal: 'wake_terminal',
+      response: 'wake_monitor',
       handoff: 'wake_handoff',
     });
     expect(PROLOGUE_NARRATOR_PROFILE.language).toBe('ru-RU');
