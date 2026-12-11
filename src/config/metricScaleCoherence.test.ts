@@ -9,7 +9,7 @@ import {
   STREET_SHUTTER_WINDOW_SCALE,
   URBAN_FACADE_NATIVE_HEIGHT_M,
 } from './metricScaleCoherence';
-import { WAKEUP_CAMERA_WAYPOINTS } from '@/engine/wakeup/wakeUpCinematic';
+import { INTRO_FILM_CAMERA_START } from '@/engine/cinematic/introWakeTimeline';
 
 describe('metricScaleCoherence', () => {
   it('anchors player metric at 1.75 m', () => {
@@ -43,14 +43,10 @@ describe('metricScaleCoherence', () => {
     expect(METRIC_SCALE_AUDIT.some((row) => row.status === 'debt')).toBe(true);
   });
 
-  it('wake standing/walking camera lookAt targets eye band for 1.75 m player', () => {
-    // v4.48.14: индексы сдвинуты — вейпоинт dismount вставлен на позицию 2.
-    const standing = WAKEUP_CAMERA_WAYPOINTS[3];
-    const walking = WAKEUP_CAMERA_WAYPOINTS[4];
-    expect(standing.lookAt.y).toBeGreaterThan(1.4);
-    expect(standing.lookAt.y).toBeLessThan(1.7);
-    expect(walking.lookAt.y).toBeGreaterThan(1.35);
-    expect(walking.lookAt.y).toBeLessThan(1.65);
+  it('workstation handoff camera targets the seated eye band for a 1.75 m player', () => {
+    expect(INTRO_FILM_CAMERA_START.lookAt.y).toBeGreaterThan(1.1);
+    expect(INTRO_FILM_CAMERA_START.lookAt.y).toBeLessThan(1.35);
+    expect(INTRO_FILM_CAMERA_START.lookAt.z).toBeCloseTo(-1.7, 1);
   });
 
   it('street facade multipliers map measured 17 m native into 15–25 m silhouette band', () => {
