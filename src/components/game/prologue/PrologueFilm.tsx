@@ -86,14 +86,14 @@ const DIRECTED_SHOTS: DirectedShot[] = [
   },
   {
     // 05 — reveal the workstation and the seated figure in one readable composition.
-    camera: [[3.5, 2.7, 1.8], [2.5, 2.1, 0.7], [1.2, 1.65, -0.2]],
-    focus: [[0.1, 1.25, -1.7], [0.08, 1.28, -1.7], [0.02, 1.34, -1.7]],
+    camera: [[3.5, 2.7, 1.8], [2.55, 2.05, -0.55], [1.3, 1.62, -1.62]],
+    focus: [[0.1, 1.28, -1.15], [0.08, 1.34, -1.15], [0.02, 1.38, -1.15]],
     fov: 40,
   },
   {
     // 06 — profile close-up: the monitor lights the hero's face at the workstation.
-    camera: [[1.45, 1.55, -0.05], [0.82, 1.42, -0.85], [0.28, 1.34, -1.38]],
-    focus: [[0.04, 1.42, -1.05], [0.02, 1.46, -1.16], [0, 1.5, -1.24]],
+    camera: [[1.55, 1.62, -1.52], [1.05, 1.55, -1.68], [0.72, 1.48, -1.78]],
+    focus: [[0.04, 1.38, -1.15], [0.02, 1.44, -1.15], [0, 1.48, -1.15]],
     fov: 30,
   },
   {
@@ -122,8 +122,8 @@ const DIRECTED_SHOTS: DirectedShot[] = [
   },
   {
     // 11 — intimate portrait; let the impossible reflection register before the warning.
-    camera: [[1.0, 1.55, 0.0], [0.55, 1.5, -0.85], [0.25, 1.42, -1.3]],
-    focus: [[0, 1.45, -1.4], [0, 1.45, -1.55], [0, 1.45, -1.65]],
+    camera: [[1.25, 1.62, -1.48], [0.82, 1.56, -1.64], [0.42, 1.48, -1.78]],
+    focus: [[0, 1.46, -1.15], [0, 1.49, -1.15], [0, 1.52, -1.15]],
     fov: 28,
   },
   {
@@ -134,8 +134,8 @@ const DIRECTED_SHOTS: DirectedShot[] = [
   },
   {
     // 13 — the final knock lands on the hero's face; gameplay owns the actual wake-up.
-    camera: [[2.3, 1.65, -0.1], [1.5, 1.35, -0.7], [0.65, 1.24, -1.25]],
-    focus: [[0.1, 1.1, -1.45], [0.08, 1.22, -1.55], [0.02, 1.32, -1.7]],
+    camera: [[2.2, 1.72, -1.28], [1.48, 1.44, -1.58], [0.86, 1.34, -1.78]],
+    focus: [[0.1, 1.22, -1.15], [0.08, 1.34, -1.15], [0.02, 1.45, -1.15]],
     fov: 26,
   },
 ];
@@ -494,7 +494,7 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
   const playerPosition = useMemo(() => new Vector3(CHAIR_POSITION.x, CHAIR_POSITION.y, CHAIR_POSITION.z), []);
   const playerPositionRef = useRef(playerPosition);
   playerPositionRef.current = playerPosition;
-  const currentAnimRef = useRef('working');
+  const currentAnimRef = useRef('sitting');
   const currentHSpeedRef = useRef(0);
   const rotationRef = useRef(CHAIR_FACING_DESK_YAW);
 
