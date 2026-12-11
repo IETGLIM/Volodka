@@ -8,10 +8,10 @@
  * прогон в 3 прогонах подряд).
  *
  * Контракт:
- *  1. intro_wakeup получает РОВНО 2 бита: monitor на 16.0с, handoff на 20.0с
- *     (суммы длительностей предшествующих фаз — mirrors tick-path semantics).
- *  2. durationMs бита = остаток таймлайна от фазы до конца (v4.17.1-контракт):
- *     monitor 6.6с, handoff 2.6с.
+ *  1. intro_wakeup получает 3 бита: signal на 0с, response на 2.6с,
+ *     handoff на 5.6с (суммы длительностей предыдущих фаз).
+ *  2. durationMs бита = остаток таймлайна от фазы до конца:
+ *     signal 7.8с, response 5.2с, handoff 2.2с.
  *  3. Таймлайн без оверлеев → пустое расписание (без фантомных таймеров).
  *  4. Оверлей с letterboxStyle 'none' НЕ планируются (тик-путь их не эмитил).
  *  5. Отрицательные/нулевые длительности не двигают расписание в минус.
@@ -27,16 +27,18 @@ import {
 import type { CinematicTimelineDef } from './cinematicTimelineTypes';
 
 describe('computeTimelineOverlaySchedule (v4.48.20 wall-clock beats)', () => {
-  it('intro_wakeup: ровно 2 бита — monitor@18900, handoff@22900', () => {
+  it('intro_wakeup: schedules all three authored beats at phase starts', () => {
     const beats = computeTimelineOverlaySchedule(INTRO_WAKE_TIMELINE);
-    expect(beats).toHaveLength(2);
+    expect(beats).toHaveLength(3);
 
-    const monitor = INTRO_WAKE_TIMELINE.phases.findIndex((p) => p.id === 'monitor');
+    const signal = INTRO_WAKE_TIMELINE.phases.findIndex((p) => p.id === 'signal');
+    const response = INTRO_WAKE_TIMELINE.phases.findIndex((p) => p.id === 'response');
     const handoff = INTRO_WAKE_TIMELINE.phases.findIndex((p) => p.id === 'handoff');
-    expect(beats[0].phaseIndex).toBe(monitor);
-    expect(beats[0].atMs).toBe(18_900); // 3.4+4.4+1.1+1.6+3.6+2.8+2.0
-    expect(beats[1].phaseIndex).toBe(handoff);
-    expect(beats[1].atMs).toBe(22_900); // 18.9 + monitor 4.0
+    expect(beats).toEqual([
+      { phaseIndex: signal, atMs: 0 },
+      { phaseIndex: response, atMs: 2_600 },
+      { phaseIndex: handoff, atMs: 5_600 },
+    ]);
   });
 
   it('биты идут в порядке фаз и внутри хронометража таймлайна', () => {
@@ -49,11 +51,13 @@ describe('computeTimelineOverlaySchedule (v4.48.20 wall-clock beats)', () => {
     }
   });
 
-  it('timelineRemainingMs: monitor 6600, handoff 2600 (остаток таймлайна)', () => {
-    const monitor = INTRO_WAKE_TIMELINE.phases.findIndex((p) => p.id === 'monitor');
+  it('timelineRemainingMs returns the tail duration from each current intro phase', () => {
+    const signal = INTRO_WAKE_TIMELINE.phases.findIndex((p) => p.id === 'signal');
+    const response = INTRO_WAKE_TIMELINE.phases.findIndex((p) => p.id === 'response');
     const handoff = INTRO_WAKE_TIMELINE.phases.findIndex((p) => p.id === 'handoff');
-    expect(timelineRemainingMs(INTRO_WAKE_TIMELINE, monitor)).toBe(6_600);
-    expect(timelineRemainingMs(INTRO_WAKE_TIMELINE, handoff)).toBe(2_600);
+    expect(timelineRemainingMs(INTRO_WAKE_TIMELINE, signal)).toBe(7_800);
+    expect(timelineRemainingMs(INTRO_WAKE_TIMELINE, response)).toBe(5_200);
+    expect(timelineRemainingMs(INTRO_WAKE_TIMELINE, handoff)).toBe(2_200);
   });
 
   it('таймлайн без оверлеев → пустое расписание', () => {
