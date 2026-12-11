@@ -117,9 +117,9 @@ export const ASSET_MANIFEST: Record<string, GltfAssetDefinition> = {
   player_volodka: {
     id: 'player_volodka',
     category: 'character',
-    // The approved man-base-character-rigged.glb is the canonical hero rig.
-    // Keep one truthful LOD until optimized skinned variants are generated.
-    // All graphics presets now load this same character identity.
+    // Grab3D Hoodie Teen (CC0), production-baked with Quaternius UAL clips (CC0).
+    // Its 24-joint skin matches the previous Volodka rig; all presets use this
+    // one canonical identity until visual review approves optimized LOD variants.
     lods: [
       { url: `${MODELS}/characters/volodka/volodka_lod0.glb`, maxDistance: 0 },
     ],
