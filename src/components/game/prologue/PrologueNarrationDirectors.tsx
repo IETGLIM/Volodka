@@ -70,7 +70,7 @@ export function ProloguePhaseNarrationDirector({ phase }: { phase: ProloguePhase
   return null;
 }
 
-/** Bridges the same narrator into the gameplay-owned intro_wakeup timeline. */
+/** Bridges the same narrator into the gameplay-owned workstation handoff timeline. */
 export function IntroWakeNarrationDirector() {
   useEffect(() => {
     const onPhase = (payload: { timelineId: string; phaseId: string }) => {
