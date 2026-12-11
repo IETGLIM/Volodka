@@ -1,33 +1,32 @@
-VOLodka HERO CHARACTER — ASSET PROVENANCE
+VOLODKA HERO CHARACTER — ASSET PROVENANCE
 
 Runtime file:
   public/models/characters/volodka/volodka_lod0.glb
 
 Source model:
-  Grab3D — “Hoodie Teen”
-  https://grab3d.com/models/characters/hoodie-teen/
+  Grab3D — “Man in T-Shirt and Jeans” (rigged)
+  https://grab3d.com/models/characters/man-in-t-shirt/
   License: CC0 1.0 (public domain dedication)
   https://creativecommons.org/publicdomain/zero/1.0/
-  Original source GLB SHA-256 recorded by the upstream production asset ledger:
-  19a4e86810479ce1586b8447b97f8de2186341534795b22305e904c70e2527f9
+  Rigged source download:
+  https://grab3d.com/dl/man-in-t-shirt-rigged/man-in-t-shirt-rigged.glb
 
-Animation source:
-  Quaternius — Universal Animation Library, Standard (Unreal/Godot GLB)
-  License: CC0 1.0
-  https://quaternius.com/packs/universalanimationlibrary.html
-  https://creativecommons.org/publicdomain/zero/1.0/
+Prepared export:
+  signlinkjp/shootout4-game
+  main:assets/models/player.glb
+  Git blob: c89bd7cdc4c71747607e947a6f5f64b83b2caf91
+  The prepared file is simplified, normal-smoothed and glTF-quantized.
+  It retains the source 24-joint humanoid skin and the embedded walk/run clips.
 
-Preparation lineage:
-  The upstream production export was retargeted to the Grab3D 24-joint humanoid rig,
-  baked into in-place clips, and passed through a skinned-sole grounding correction.
-  Its 24 joint names and order match the former Volodka hero skeleton exactly.
-  The runtime file contains nine clips: idle, walk, jog, sprint, crouch,
-  crouch-idle, interact, chat and turn.
+Runtime geometry:
+  2,570,868 bytes
+  41,609 vertices
+  61,776 triangles
+  Three embedded JPEG texture images
+  One skinned mesh, one material, GLB 2.0
 
-Upstream prepared export:
-  shashanthnetha/BUNK-BELL
-  release/rc1:public/assets/production/student-hero.glb
-  Git blob: ee4c77482861b8f49ea06ba9e13928ec0860aa2d
+The separate Volodka cinematic clips (sitting, sleeping, working, etc.) remain
+Volodka project assets and target the same 24-joint bone hierarchy.
 
 This notice is retained for provenance and redistribution clarity.
-The upstream source and animation licenses are CC0; no attribution is required.
+Grab3D declares the source model CC0 1.0; no attribution is required.
