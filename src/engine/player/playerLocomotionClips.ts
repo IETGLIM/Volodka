@@ -35,7 +35,7 @@ export function bindPlayerClipActions(
 
   const runClip = findPlayerAnimationClip(
     animations,
-    /run/i,
+    /(?:run|sprint)/i,
     walkAction?.getClip() ?? idleAction?.getClip(),
   );
   const runAction = runClip
