@@ -1937,8 +1937,19 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - Rebuilt camera paths around motivated wide / profile / terminal / face close-ups. The dream gateway now carries an authored CCTV image, the room reveal includes the impossible duplicate silhouette, and the last shot has a paired low door-impact cue.
 - Consolidated city/corridor/room/dream rendering by physical location. The room and seated hero stay mounted across all contiguous room inserts; the heavy room model is no longer destroyed and re-created at every caption cut.
 - Added a film-only quality mode to `VolodkaRoomVisual`: authored GLB furniture and shell are selected regardless of gameplay preset, with shadow maps disabled. The film canvas uses a fixed DPR ceiling of 1.25 and no shadow-map pass; rain streaks were reduced from 220 to 128 and camera projection updates are skipped when the FOV has not materially changed.
-- Replaced the active `player_volodka` LOD0 bytes with the exact `man-base-character-rigged.glb` source from the repository root and removed the retired Draco variant. The manifest now declares one truthful canonical LOD instead of routing some tiers to the old model.
-- The approved source rig is 11.35 MB and has 262,348 triangles. It is the same character identity on all tiers, but optimized Meshopt LOD1/LOD2 files have not yet been generated or activated. The dedicated importer remains available for that follow-up; this commit does not claim a tested low-end frame rate.
+- Historical state on 2026-12-10: `player_volodka` LOD0 used the user-supplied `man-base-character-rigged.glb`; the manifest had one canonical LOD and no active LOD1/LOD2.
+- Historical source metrics: 11.35 MB and 262,348 triangles. That model has since been superseded; see the 2026-12-12 replacement below. No device FPS claim was made for the old or new model.
 - Updated all nineteen VO transcripts to the new story. The existing MP3s still contain the previous script and must be regenerated locally before the new film's narration is considered complete.
 
 **Acceptance boundary:** source-level changes and asset identity are committed; the revised film has not yet been visually reviewed in a running browser. No build, typecheck, unit tests, GPU profiling, device playback, or CI run was performed. Camera framing, model fit/retargeting, visual readability and actual frame pacing still require a real runtime pass.
+
+
+## Canonical hero replacement — 2026-12-12
+
+- Replaced the active `player_volodka` GLB bytes in place. All graphics presets, cinematics and gameplay still resolve the same asset-manifest key and URL; no preset-specific model fork was introduced.
+- New source is Grab3D's **Hoodie Teen** character (CC0 1.0), with Quaternius Universal Animation Library clips (CC0 1.0). Provenance and redistribution notice are stored beside the runtime GLB in `public/models/characters/volodka/ASSET-NOTICE.txt`.
+- The prepared GLB retains the exact same 24 skin joint names and order as the previous Volodka rig. The new mesh contains 26,258 vertices and 25,993 triangles, with three embedded texture images; the file is 2.57 MB rather than 11.35 MB.
+- Nine embedded clips are present: idle, walk, jog, sprint, crouch, crouch-idle, interact, chat and turn. The runtime clip resolver now selects the baked `sprint` clip and keeps legacy `Run` names as fallbacks. Existing `sitting` / `sleeping` Mixamo clips continue to target the unchanged 24-joint hierarchy.
+- The upstream preparation pass includes a skinned-sole grounding correction. The game still applies its standard measured character fit and foot pivot; actual seat contact, face close-ups, animation deformation and floor contact remain runtime review gates.
+- Added a binary GLB contract test for the header, exact skeleton, mesh budget, embedded textures and nine clips. Added a sprint-resolution test and changed the hero importer to default to the currently shipped canonical asset so a future import cannot silently restore the retired man-base source.
+- No test suite, typecheck, build, browser capture or device profiling was run as part of this update.
