@@ -210,12 +210,12 @@ describe('retargetClipTracksToSkeleton', () => {
       ],
     );
     const hipsPosition = new THREE.VectorKeyframeTrack(
-      'Hips.position',
+      'mixamorig:Hips.position',
       [0, 1],
       [0.0027939714, 0.3314985931, 0.5415391922, 0.0027939714, 0.3314985931, 0.5415391922],
     );
     const hipsRotation = new THREE.QuaternionKeyframeTrack(
-      'Hips.quaternion',
+      'mixamorig:Hips.quaternion',
       [0, 1],
       [
         sourceHips.quaternion.x, sourceHips.quaternion.y, sourceHips.quaternion.z, sourceHips.quaternion.w,
