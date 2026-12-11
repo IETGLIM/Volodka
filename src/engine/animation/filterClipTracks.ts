@@ -1,7 +1,7 @@
 /* ─── Volodka RPG – filter AnimationClip tracks to bones that exist in the target skeleton ─── */
 
 import { AnimationClip, Object3D, Quaternion, Vector3 } from 'three';
-import { resolveDestinationBoneName } from './mixamoQuaterniusBoneMap';
+import { normalizeBoneAliasKey, resolveDestinationBoneName } from './mixamoQuaterniusBoneMap';
 
 /**
  * Collect the names of all named Object3D nodes under `root` (including root
@@ -119,6 +119,18 @@ export function filterClipTracksToExistingNodes(
   );
 }
 
+function findSourceAnimationNode(root: Object3D, name: string): Object3D | undefined {
+  const exact = root.getObjectByName(name);
+  if (exact) return exact;
+
+  const normalized = normalizeBoneAliasKey(name);
+  let match: Object3D | undefined;
+  root.traverse((node) => {
+    if (!match && normalizeBoneAliasKey(node.name) === normalized) match = node;
+  });
+  return match;
+}
+
 /**
  * Retarget local animation deltas from the source GLTF rest pose onto the
  * destination skeleton's rest pose.
@@ -164,7 +176,7 @@ export function retargetClipTracksToSkeleton(
     const key = `${targetName}.${parts.property.toLowerCase()}`;
     if (occupied.has(key)) return track;
 
-    const sourceNode = sourceRoot.getObjectByName(parts.nodeName);
+    const sourceNode = findSourceAnimationNode(sourceRoot, parts.nodeName);
     if (!sourceNode?.parent || !targetNode.parent) {
       // Keep a direct name mapping for unusual source exports with no bind node.
       if (targetName === parts.nodeName) return track;
