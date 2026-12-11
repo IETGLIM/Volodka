@@ -70,6 +70,8 @@ interface Fit {
 }
 
 interface CesiumPlayerModelInnerProps extends ProceduralPlayerModelProps {
+  /** Film callers may wait until this named clip is registered, not just until the mesh streams. */
+  requiredAnimation?: string;
   headRotationRef?: MutableRefObject<[number, number, number]>;
   torsoRotationRef?: MutableRefObject<[number, number, number] | null>;
   leftArmRotationRef?: MutableRefObject<[number, number, number] | null>;
@@ -85,6 +87,7 @@ function CesiumPlayerModelInner({
   currentHSpeedRef,
   rotationRef,
   onReadyChange,
+  requiredAnimation,
   hideGlasses = false,
   headRotationRef,
   torsoRotationRef,
@@ -101,10 +104,10 @@ function CesiumPlayerModelInner({
   const yawRef = useRef<Group>(null);
   const [fit, setFit] = useState<Fit>({ scale: 1, rotX: 0, y: 0 });
 
+  const requiredAnimationReady = !requiredAnimation || Boolean(actions?.[requiredAnimation]);
   useEffect(() => {
-    onReadyChange?.(ready);
-    return () => onReadyChange?.(false);
-  }, [ready, onReadyChange]);
+    onReadyChange?.(ready && requiredAnimationReady);
+  }, [ready, requiredAnimationReady, onReadyChange]);
 
   useLayoutEffect(() => {
     const bounds = measureCharacterGltfBounds(scene);
@@ -387,6 +390,8 @@ function CesiumPlayerModelInner({
  *  the GLB path so any runtime GLB failure degrades gracefully to procedural.
  */
 export function CesiumPlayerModel(props: ProceduralPlayerModelProps & {
+  /** Optional cinematic gate: report readiness only after this action is registered. */
+  requiredAnimation?: string;
   headRotationRef?: MutableRefObject<[number, number, number]>;
   torsoRotationRef?: MutableRefObject<[number, number, number] | null>;
   leftArmRotationRef?: MutableRefObject<[number, number, number] | null>;
