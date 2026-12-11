@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {
   filterClipTracksToExistingNodes,
   remapClipTracksToSkeleton,
+  retargetClipTracksToSkeleton,
   stripRootTranslationTracks,
 } from './filterClipTracks';
 import {
@@ -174,6 +175,78 @@ describe('remapClipTracksToSkeleton', () => {
     const clip = new THREE.AnimationClip('talking', 1, [arm]);
     const remapped = remapClipTracksToSkeleton(clip, root);
     expect(remapped.tracks[0]?.name).toBe('UpperArm.L.quaternion');
+  });
+});
+
+describe('retargetClipTracksToSkeleton', () => {
+  it('removes the source Root container rotation and preserves the seated bind pose', () => {
+    const source = new THREE.Object3D();
+    const sourceRoot = bone('Root');
+    sourceRoot.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+    source.add(sourceRoot);
+    const sourceHips = bone('Hips');
+    sourceHips.position.set(0, 0.0501, 0.9167);
+    sourceHips.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), 1.82);
+    sourceRoot.add(sourceHips);
+
+    const target = new THREE.Object3D();
+    const armature = new THREE.Object3D();
+    armature.name = 'Armature';
+    armature.scale.setScalar(0.01);
+    target.add(armature);
+    const targetHips = bone('Hips');
+    targetHips.position.set(0, 98.06, -4.46);
+    armature.add(targetHips);
+
+    source.updateWorldMatrix(true, true);
+    target.updateWorldMatrix(true, true);
+
+    const rootRotation = new THREE.QuaternionKeyframeTrack(
+      'Root.quaternion',
+      [0, 1],
+      [
+        sourceRoot.quaternion.x, sourceRoot.quaternion.y, sourceRoot.quaternion.z, sourceRoot.quaternion.w,
+        sourceRoot.quaternion.x, sourceRoot.quaternion.y, sourceRoot.quaternion.z, sourceRoot.quaternion.w,
+      ],
+    );
+    const hipsPosition = new THREE.VectorKeyframeTrack(
+      'Hips.position',
+      [0, 1],
+      [0, 0.0501, 0.9167, 0, 0.3315, 0.5415],
+    );
+    const hipsRotation = new THREE.QuaternionKeyframeTrack(
+      'Hips.quaternion',
+      [0, 1],
+      [
+        sourceHips.quaternion.x, sourceHips.quaternion.y, sourceHips.quaternion.z, sourceHips.quaternion.w,
+        sourceHips.quaternion.x, sourceHips.quaternion.y, sourceHips.quaternion.z, sourceHips.quaternion.w,
+      ],
+    );
+
+    const clip = new THREE.AnimationClip('sitting', 1, [rootRotation, hipsPosition, hipsRotation]);
+    const retargeted = retargetClipTracksToSkeleton(clip, source, target);
+    const compatible = filterClipTracksToExistingNodes(retargeted, target);
+
+    expect(compatible.tracks.map((track) => track.name)).toEqual([
+      'Hips.position',
+      'Hips.quaternion',
+    ]);
+
+    const positionValues = Array.from(compatible.tracks[0]!.values);
+    // Source Root rotates source Y/Z into destination Z/Y; the destination
+    // Armature scale of 0.01 is compensated so metre deltas become local cm.
+    expect(positionValues[0]).toBeCloseTo(0, 3);
+    expect(positionValues[1]).toBeCloseTo(98.06, 2);
+    expect(positionValues[2]).toBeCloseTo(-4.46, 2);
+    expect(positionValues[3]).toBeCloseTo(0, 3);
+    expect(positionValues[4]).toBeCloseTo(60.54, 1);
+    expect(positionValues[5]).toBeCloseTo(-32.6, 1);
+
+    const rotationValues = Array.from(compatible.tracks[1]!.values);
+    expect(rotationValues[0]).toBeCloseTo(targetHips.quaternion.x, 4);
+    expect(rotationValues[1]).toBeCloseTo(targetHips.quaternion.y, 4);
+    expect(rotationValues[2]).toBeCloseTo(targetHips.quaternion.z, 4);
+    expect(rotationValues[3]).toBeCloseTo(targetHips.quaternion.w, 4);
   });
 });
 
