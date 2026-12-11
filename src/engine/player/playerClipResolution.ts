@@ -18,6 +18,10 @@ export const PLAYER_WALK_CLIP_NAMES = [
 ] as const;
 
 export const PLAYER_RUN_CLIP_NAMES = [
+  // The canonical Volodka hoodie rig ships Quaternius UAL's sprint clip.
+  'sprint',
+  'Sprint',
+  // Compatibility aliases for older Quaternius / Mixamo exports.
   'Run',
   'running',
   'Running',
