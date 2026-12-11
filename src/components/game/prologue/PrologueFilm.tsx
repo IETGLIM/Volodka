@@ -38,7 +38,7 @@ const SCENES: FilmScene[] = [
   { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ПОДЪЕЗД', time: '06:47:16 · ШЕСТОЙ ЭТАЖ', line: 'На шестом этаже никто не ждал гостей.', accent: '#b8a4c9', durationMs: 3000 },
   { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДВЕРЬ №14', time: '06:47:19 · ПОД ДВЕРЬЮ', line: 'Из-под двери потянулся свет.', accent: '#d1b4d9', durationMs: 2800 },
   { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47:21 · КОМНАТА', line: 'На столе лежало сообщение без отправителя.', accent: '#d8ad72', durationMs: 4200 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'МОНИТОР', time: '06:47:24 · ПРОБУЖДЕНИЕ', line: 'Монитор включился раньше него.', accent: '#e3c18f', durationMs: 3200 },
+  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'МОНИТОР', time: '06:47:24 · ПИТАНИЕ ПОДАНО', line: 'Монитор включился раньше него.', accent: '#e3c18f', durationMs: 3200 },
   { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'ВХОДЯЩИЙ ПАКЕТ', time: '06:47:27 · АВТОРСТВО', line: 'Отправитель: Володька. Подпись совпала.', accent: '#72d9c2', durationMs: 3200 },
   { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'НЕВОЗМОЖНАЯ ДАТА', time: '06:47:30 · ЗАВТРА', line: 'Время отправки — завтрашнее утро.', accent: '#91f0dc', durationMs: 3500 },
   { id: 'dream', location: 'dream', musicScene: 'sleep_dream', place: 'КАМЕРА 04', time: '06:47:34 · ЗАДЕРЖКА 00:03', line: 'Камера показала следующие три секунды.', accent: '#b9a2ff', durationMs: 4200 },
@@ -496,7 +496,7 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
   playerPositionRef.current = playerPosition;
   const currentAnimRef = useRef('working');
   const currentHSpeedRef = useRef(0);
-  const rotationRef = useRef(Math.PI);
+  const rotationRef = useRef(CHAIR_FACING_DESK_YAW);
 
   return (
     <group>
