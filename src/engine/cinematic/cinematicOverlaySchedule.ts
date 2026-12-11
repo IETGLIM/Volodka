@@ -6,8 +6,8 @@
  * driven (dt clamped to 0.05s — cinematicTimelineController), while the
  * runner's fallback timer is wall-clock driven ((total + 2s)·1000). On any
  * machine below ~20 fps the frame clock lags behind the wall clock, the
- * fallback fires first, and tail-phase overlays (intro_wakeup: monitor at
- * 16.0s, handoff title «Володька.» at 20.0s) NEVER reach their first tick —
+ * fallback fires first, and tail-phase overlays (intro_wakeup: signal at 0s, response at
+ * 2.6s, handoff at 5.6s) NEVER reach their first tick —
  * the emit is lost. In a throttled/headless browser (~2 rAF/s) the loss is
  * total: 0 overlay occurrences across entire runs (QA v4.48.19, 3 прогонов).
  *
