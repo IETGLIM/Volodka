@@ -32,7 +32,7 @@ function buildMockAudioContext() {
       type: 'lowpass' as BiquadFilterType,
       frequency: { value: 1000, setValueAtTime: vi.fn() },
       Q: { value: 0.7 },
-gain: { value: 0, setValueAtTime: vi.fn() },
+      gain: { value: 0, setValueAtTime: vi.fn() },
       connect: vi.fn(),
       disconnect: vi.fn(),
     }),
@@ -133,15 +133,15 @@ describe('MusicEngine deferred music ownership', () => {
   it('rebuilds the active bed when the shared AudioContext is closed', () => {
     const oldContext = buildInstrumentedAudioContext().ctx;
     const freshContext = buildInstrumentedAudioContext().ctx;
-    mockGetSharedAudioContext
-      .mockReturnValueOnce(oldContext)
-      .mockReturnValueOnce(freshContext);
+    let sharedContext = oldContext;
+    mockGetSharedAudioContext.mockImplementation(() => sharedContext);
 
     musicEngine.playSceneMusic('volodka_room');
     vi.advanceTimersByTime(10);
     expect(musicEngine.getCurrentScene()).toBe('volodka_room');
 
     (oldContext as unknown as { state: AudioContextState }).state = 'closed';
+    sharedContext = freshContext;
     musicEngine.playSceneMusic('volodka_room');
     vi.advanceTimersByTime(10);
 
@@ -356,7 +356,7 @@ function buildInstrumentedAudioContext() {
       type: 'lowpass' as BiquadFilterType,
       frequency: { value: 1000, setValueAtTime: vi.fn() },
       Q: { value: 0.7 },
-gain: { value: 0, setValueAtTime: vi.fn() },
+      gain: { value: 0, setValueAtTime: vi.fn() },
       connect: vi.fn(),
       disconnect: vi.fn(),
     }),
@@ -445,8 +445,8 @@ describe('MusicEngine dispose', () => {
       const node = {
         type: 'lowpass' as BiquadFilterType,
         frequency: { value: 2000 },
-        Q: { value: 0.5 },
-gain: { value: 0, setValueAtTime: vi.fn() },
+        Q: { value: 0.7 },
+        gain: { value: 0, setValueAtTime: vi.fn() },
         connect: vi.fn(),
         disconnect: vi.fn(),
       };
