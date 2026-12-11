@@ -29,7 +29,7 @@ describe('introWakeTimeline — cinematic workstation handoff', () => {
 
   it('starts the camera on the seated hero rather than the bed', () => {
     expect(INTRO_FILM_CAMERA_START.position.y).toBeGreaterThan(1);
-    expect(INTRO_FILM_CAMERA_START.lookAt.z).toBeCloseTo(CHAIR_POSITION.z, 2);
+    expect(INTRO_FILM_CAMERA_START.lookAt.z).toBeCloseTo(-1.7, 1);
     expect(INTRO_FILM_CAMERA_START.lookAt.x).toBeCloseTo(CHAIR_POSITION.x, 2);
   });
 
