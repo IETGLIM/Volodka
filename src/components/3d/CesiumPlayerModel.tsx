@@ -104,11 +104,6 @@ function CesiumPlayerModelInner({
   const yawRef = useRef<Group>(null);
   const [fit, setFit] = useState<Fit>({ scale: 1, rotX: 0, y: 0 });
 
-  const requiredAnimationReady = !requiredAnimation || Boolean(actions?.[requiredAnimation]);
-  useEffect(() => {
-    onReadyChange?.(ready && requiredAnimationReady);
-  }, [ready, requiredAnimationReady, onReadyChange]);
-
   useLayoutEffect(() => {
     const bounds = measureCharacterGltfBounds(scene);
     const { scale, rotX, footY } = fitCharacterGltf(bounds, {
@@ -152,6 +147,11 @@ function CesiumPlayerModelInner({
 
   const mixamoActions = useMixamoAnimationClips(mixer, scene, embeddedActions);
   const actions = mixamoActions ?? embeddedActions;
+  const requiredAnimationReady = !requiredAnimation || Boolean(actions?.[requiredAnimation]);
+
+  useEffect(() => {
+    onReadyChange?.(ready && requiredAnimationReady);
+  }, [ready, requiredAnimationReady, onReadyChange]);
 
   usePlayerLocomotionController({
     mixer: ready ? mixer : null,
