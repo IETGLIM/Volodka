@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 
-/** Quaternius / Mixamo humanoid clip names on the hero GLB (priority order). */
+/** Canonical Grab3D hero clip names plus legacy Mixamo aliases (priority order). */
 export const PLAYER_IDLE_CLIP_NAMES = [
   // Canonical staged clip first: useMixamoAnimationClips registers optional
   // retargeted overrides under this name; embedded clips remain fallbacks.
@@ -18,14 +18,13 @@ export const PLAYER_WALK_CLIP_NAMES = [
 ] as const;
 
 export const PLAYER_RUN_CLIP_NAMES = [
-  // The canonical Volodka hoodie rig ships Quaternius UAL's sprint clip.
-  'sprint',
-  'Sprint',
-  // Compatibility aliases for older Quaternius / Mixamo exports.
+  // The canonical adult hero ships "run"; accept "sprint" in alternate UAL rigs.
+  'run',
   'Run',
   'running',
   'Running',
-  'run',
+  'sprint',
+  'Sprint',
 ] as const;
 
 export function pickPlayerClipAction(
