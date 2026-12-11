@@ -74,7 +74,12 @@ describe('PrologueFilm', () => {
 
     expect(screen.getByText(beats[0])).toBeInTheDocument();
     for (let index = 1; index < beats.length; index += 1) {
-      act(() => vi.advanceTimersByTime(PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS));
+      act(() => {
+        vi.advanceTimersByTime(PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS);
+        // Reduced-motion advances through a zero-delay transition timer after
+        // the shot timer; advance one tick so React observes the next scene.
+        vi.advanceTimersByTime(1);
+      });
       expect(screen.getByText(beats[index])).toBeInTheDocument();
       if (index === 6) {
         expect(audioEngine.playSfx).toHaveBeenCalledWith('notify');
