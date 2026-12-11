@@ -28,7 +28,9 @@ export function PrologueFilmNarrationDirector({ sceneIndex, ready }: { sceneInde
       return;
     }
 
-    const nextCue = PROLOGUE_FILM_NARRATION[sceneIndex + 1];
+    const nextCue = PROLOGUE_FILM_NARRATION
+      .slice(sceneIndex + 1)
+      .find((item): item is NonNullable<typeof item> => item !== null);
     if (nextCue) preloadPrologueNarration([nextCue.cueId]);
 
     const timer = window.setTimeout(
@@ -85,7 +87,7 @@ export function IntroWakeNarrationDirector() {
     const offSkip = eventBus.on('cinematic:timeline_skip', onEnd);
     const offComplete = eventBus.on('cinematic:timeline_complete', onEnd);
 
-    preloadPrologueNarration(['wake_terminal', 'wake_rise']);
+    preloadPrologueNarration(['wake_terminal', 'wake_monitor', 'wake_handoff']);
     return () => {
       offPhase();
       offStop();
