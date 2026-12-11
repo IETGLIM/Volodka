@@ -86,7 +86,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
       transition={{ duration: reducedMotion ? 0 : 0.7, ease: [0.16, 1, 0.3, 1] }}
       role="dialog"
       aria-modal="true"
-      aria-label="Пролог — пробуждение"
+      aria-label="Пролог — сигнал из завтрашнего дня"
     >
       <div
         data-testid="prologue-capture-frame"
@@ -185,7 +185,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
               </div>
             </div>
             <div className="relative z-10">
-              <CinematicTitleCard title="ЗАВТРА" subtitle={titleSubtitle} accentColor="#46b96e" type="act_transition" reducedMotion={reducedMotion} />
+              <CinematicTitleCard title="ЗАВТРА" subtitle={titleSubtitle} accentColor="#72d9c2" type="act_transition" reducedMotion={reducedMotion} />
               {!captureMode && (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 0.52, y: 0 }} transition={{ delay: 0.9, duration: 0.9 }} className="mt-8 text-center font-mono text-[10px] tracking-[0.24em] uppercase text-stone-500/50">
                 <span className="inline-block px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.06] backdrop-blur-sm">volodka://signal --origin=tomorrow</span>
