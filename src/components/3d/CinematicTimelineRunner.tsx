@@ -25,11 +25,7 @@ import {
 } from '@/engine/camera/cameraOwnerState';
 import { getNPCGroup } from '@/engine/interaction/npcRegistry';
 import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
-import {
-  BED_POSITION,
-  CHAIR_POSITION,
-  WAKEUP_CAMERA_START,
-} from '@/engine/wakeup/wakeUpCinematic';
+import { CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
 import {
   shouldOpenAct1PrologueStory,
   shouldReassertAct1PrologueStory,
@@ -49,7 +45,7 @@ import {
   updateCinematicTimelineState,
   type CinematicTimelineState,
 } from '@/engine/cinematic/cinematicTimelineController';
-import { INTRO_WAKE_TIMELINE } from '@/engine/cinematic/introWakeTimeline';
+import { INTRO_FILM_CAMERA_START, INTRO_WAKE_TIMELINE } from '@/engine/cinematic/introWakeTimeline';
 import {
   computeTimelineOverlaySchedule,
   timelineRemainingMs,
@@ -487,15 +483,16 @@ export function CinematicTimelineRunner() {
 
     if (def.id === 'intro_wakeup') {
       const store = getGameStore();
-      store.setPlayerPosition([BED_POSITION.x, BED_POSITION.y, BED_POSITION.z]);
-      store.setPlayerRotation(Math.PI);
-      camera.position.copy(WAKEUP_CAMERA_START.position);
-      camera.lookAt(WAKEUP_CAMERA_START.lookAt);
-      camera.fov = WAKEUP_CAMERA_START.fov;
+      // The film and gameplay now share one continuous seated workstation pose.
+      store.setPlayerPosition([CHAIR_POSITION.x, CHAIR_POSITION.y, CHAIR_POSITION.z]);
+      store.setPlayerRotation(0);
+      camera.position.copy(INTRO_FILM_CAMERA_START.position);
+      camera.lookAt(INTRO_FILM_CAMERA_START.lookAt);
+      camera.fov = INTRO_FILM_CAMERA_START.fov;
       camera.updateProjectionMatrix();
-      state.prevCamera.position.copy(WAKEUP_CAMERA_START.position);
-      state.prevCamera.lookAt.copy(WAKEUP_CAMERA_START.lookAt);
-      state.prevCamera.fov = WAKEUP_CAMERA_START.fov;
+      state.prevCamera.position.copy(INTRO_FILM_CAMERA_START.position);
+      state.prevCamera.lookAt.copy(INTRO_FILM_CAMERA_START.lookAt);
+      state.prevCamera.fov = INTRO_FILM_CAMERA_START.fov;
       audioEngine.playStinger('mystery');
     }
 
