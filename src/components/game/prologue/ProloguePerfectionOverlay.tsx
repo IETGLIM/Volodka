@@ -23,6 +23,12 @@ interface Props {
   onComplete: () => void;
 }
 
+export function getPrologueCaptureFrameStyle(format: 'vertical' | 'landscape') {
+  return format === 'vertical'
+    ? { width: 'min(56.25vh, 100vw)', height: 'min(177.7778vw, 100vh)' }
+    : { width: 'min(177.7778vh, 100vw)', height: 'min(56.25vw, 100vh)' };
+}
+
 export function ProloguePerfectionOverlay({ onComplete }: Props) {
   const reducedMotion = useEffectiveReducedMotion();
   const captureMode = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('trailer') === '1';
@@ -90,12 +96,9 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
     >
       <div
         data-testid="prologue-capture-frame"
+        data-capture-format={captureMode ? captureFormat : undefined}
         className={captureMode ? 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden bg-black' : 'absolute inset-0'}
-        style={captureMode
-          ? captureFormat === 'vertical'
-            ? { width: 'min(56.25vh, 100vw)', height: 'min(177.7778vw, 100vh)' }
-            : { width: 'min(177.7778vh, 100vw)', height: 'min(56.25vw, 100vh)' }
-          : undefined}
+        style={captureMode ? getPrologueCaptureFrameStyle(captureFormat) : undefined}
       >
       <PrologueAudioDirector phase={phase} reducedMotion={reducedMotion} />
       <ProloguePhaseNarrationDirector phase={phase} />
