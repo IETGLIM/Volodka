@@ -12,6 +12,7 @@ import { VolodkaRoomVisual } from '@/components/3d/VolodkaRoomVisual';
 import { VolodkaCorridorVisual } from '@/components/3d/VolodkaCorridorVisual';
 import { StreetVisual } from '@/components/3d/StreetVisual';
 import { CesiumPlayerModel } from '@/components/3d/CesiumPlayerModel';
+import { CHAIR_FACING_DESK_YAW, CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
 import { PrologueFilmNarrationDirector } from './PrologueNarrationDirectors';
 
 type FilmMusicScene = 'street_night' | 'volodka_corridor' | 'volodka_room' | 'sleep_dream';
@@ -36,13 +37,13 @@ const SCENES: FilmScene[] = [
   { id: 'city', location: 'street', musicScene: 'street_night', place: 'ШЕСТОЙ ЭТАЖ', time: '06:47:14 · ОДИН СИГНАЛ', line: 'Один экран продолжал светиться.', accent: '#a8d1df', durationMs: 3200 },
   { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ПОДЪЕЗД', time: '06:47:16 · ШЕСТОЙ ЭТАЖ', line: 'На шестом этаже никто не ждал гостей.', accent: '#b8a4c9', durationMs: 3000 },
   { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДВЕРЬ №14', time: '06:47:19 · ПОД ДВЕРЬЮ', line: 'Из-под двери потянулся свет.', accent: '#d1b4d9', durationMs: 2800 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47:21 · КОМНАТА', line: 'Володька спал прямо за компьютером.', accent: '#d8ad72', durationMs: 4200 },
+  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47:21 · КОМНАТА', line: 'На столе лежало сообщение без отправителя.', accent: '#d8ad72', durationMs: 4200 },
   { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'МОНИТОР', time: '06:47:24 · ПРОБУЖДЕНИЕ', line: 'Монитор включился раньше него.', accent: '#e3c18f', durationMs: 3200 },
   { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'ВХОДЯЩИЙ ПАКЕТ', time: '06:47:27 · АВТОРСТВО', line: 'Отправитель: Володька. Подпись совпала.', accent: '#72d9c2', durationMs: 3200 },
   { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'НЕВОЗМОЖНАЯ ДАТА', time: '06:47:30 · ЗАВТРА', line: 'Время отправки — завтрашнее утро.', accent: '#91f0dc', durationMs: 3500 },
   { id: 'dream', location: 'dream', musicScene: 'sleep_dream', place: 'КАМЕРА 04', time: '06:47:34 · ЗАДЕРЖКА 00:03', line: 'Камера показала следующие три секунды.', accent: '#b9a2ff', durationMs: 4200 },
   { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'ЗА ЕГО СПИНОЙ', time: '06:47:38 · ВТОРАЯ ФИГУРА', line: 'За его спиной стоял второй Володька.', accent: '#d8ad72', durationMs: 3600 },
-  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47:43 · БЕЗ ДВИЖЕНИЯ', line: 'А настоящий всё ещё спал.', accent: '#e3c18f', durationMs: 3000 },
+  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47:43 · БЕЗ ДВИЖЕНИЯ', line: 'Запись не показала, откуда он появился.', accent: '#e3c18f', durationMs: 3000 },
   { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'ПРЕДУПРЕЖДЕНИЕ', time: '06:47:47 · НЕ ОБОРАЧИВАЙСЯ', line: 'На экране вспыхнуло: «Не оборачивайся».', accent: '#72d9c2', durationMs: 3800 },
   { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ЗА КАДРОМ', time: '06:47:52 · ТРИ УДАРА', line: 'И тут постучали. Изнутри комнаты.', accent: '#e3c18f', durationMs: 4200 },
 ];
@@ -84,15 +85,15 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 28,
   },
   {
-    // 05 — reveal the entire workstation and the sleeping figure in one readable composition.
+    // 05 — reveal the workstation and the seated figure in one readable composition.
     camera: [[3.5, 2.7, 1.8], [2.5, 2.1, 0.7], [1.2, 1.65, -0.2]],
     focus: [[0.1, 1.25, -1.7], [0.08, 1.28, -1.7], [0.02, 1.34, -1.7]],
     fov: 40,
   },
   {
-    // 06 — profile close-up: the hero is physically slumped in the chair, not on the bed.
+    // 06 — profile close-up: the monitor lights the hero's face at the workstation.
     camera: [[1.45, 1.55, -0.05], [0.82, 1.42, -0.85], [0.28, 1.34, -1.38]],
-    focus: [[0.04, 1.18, -1.42], [0.02, 1.24, -1.55], [0, 1.32, -1.66]],
+    focus: [[0.04, 1.42, -1.05], [0.02, 1.46, -1.16], [0, 1.5, -1.24]],
     fov: 30,
   },
   {
@@ -114,13 +115,13 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 43,
   },
   {
-    // 10 — match back into the room; the camera arcs toward the still-sleeping hero.
+    // 10 — match back into the room; the second figure is now physically present.
     camera: [[3.8, 2.6, 1.7], [2.1, 2.0, 0.5], [0.85, 1.55, -0.7]],
     focus: [[0.3, 1.15, -1.7], [0.1, 1.22, -1.7], [0, 1.3, -1.7]],
     fov: 39,
   },
   {
-    // 11 — intimate face shot; the tiny response must read before the warning.
+    // 11 — intimate portrait; let the impossible reflection register before the warning.
     camera: [[1.0, 1.55, 0.0], [0.55, 1.5, -0.85], [0.25, 1.42, -1.3]],
     focus: [[0, 1.45, -1.4], [0, 1.45, -1.55], [0, 1.45, -1.65]],
     fov: 28,
@@ -382,21 +383,19 @@ function CorridorShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reduc
 }
 
 /**
- * Subtle breathing and micro-reactions on one seated workstation pose.
- * The body remains at the desk until the gameplay-owned wake-up begins.
+ * Restrained breathing and micro-reactions on a stable workstation pose.
+ * No sleep clip or animation root translation is used in the film.
  */
-function useSleepingActorPerformance(sceneIndex: number, reducedMotion: boolean) {
-  // Volodka stays seated at the workstation. The gameplay wake-up timeline
-  // remains the only owner of the actual sit-up.
-  const baseHeadPitch = 0.27;
-  const baseTorsoPitch = 0.065;
+function useWorkstationActorPerformance(sceneIndex: number, reducedMotion: boolean) {
+  // The authored working clip owns the torso; only a restrained head cue is layered.
+  const baseHeadPitch = 0.035;
   const headRotationRef = useRef<[number, number, number]>([baseHeadPitch, 0, 0]);
-  const torsoRotationRef = useRef<[number, number, number] | null>([baseTorsoPitch, 0, 0]);
+  const torsoRotationRef = useRef<[number, number, number] | null>(null);
   const shotStartedAt = useRef<number | null>(null);
   useEffect(() => {
     shotStartedAt.current = null;
     headRotationRef.current = [baseHeadPitch, 0, 0];
-    torsoRotationRef.current = [baseTorsoPitch, 0, 0];
+    torsoRotationRef.current = null;
   }, [sceneIndex]);
   useFrameTick('misc', ({ state }) => {
     if (shotStartedAt.current === null) shotStartedAt.current = state.clock.elapsedTime;
@@ -405,24 +404,16 @@ function useSleepingActorPerformance(sceneIndex: number, reducedMotion: boolean)
       const t = Math.min(1, Math.max(0, (value - start) / (end - start)));
       return t * t * (3 - 2 * t);
     };
-    const breath = reducedMotion ? 0 : Math.sin((elapsed / 3.1) * Math.PI * 2);
+    const breath = reducedMotion ? 0 : Math.sin((elapsed / 3.5) * Math.PI * 2);
     let response = 0;
-    if (!reducedMotion && sceneIndex === 5) response = smooth(elapsed, 0.6, 1.5) * (1 - smooth(elapsed, 2.8, 3.8));
-    else if (!reducedMotion && sceneIndex === 10) response = smooth(elapsed, 0.35, 1.1) * (1 - smooth(elapsed, 2.4, 3.3));
+    if (!reducedMotion && sceneIndex === 5) response = smooth(elapsed, 0.45, 1.15) * (1 - smooth(elapsed, 2.5, 3.4));
+    else if (!reducedMotion && sceneIndex === 9) response = smooth(elapsed, 0.25, 0.95) * (1 - smooth(elapsed, 2.3, 3.1));
     else if (!reducedMotion && sceneIndex === 12) response = smooth(elapsed, 0.18, 0.8) * (1 - smooth(elapsed, 2.4, 3.4));
-    const sleepNod = !reducedMotion && sceneIndex === 5
-      ? Math.sin(Math.min(elapsed, 3.2) * Math.PI * 0.72) * 0.045
-      : 0;
     const head = headRotationRef.current;
-    head[0] = baseHeadPitch + breath * 0.007 + sleepNod + response * 0.11;
+    head[0] = baseHeadPitch + breath * 0.004 + response * 0.075;
     head[1] = -response * (sceneIndex === 12 ? 0.085 : 0.052);
     head[2] = breath * 0.003 + response * 0.018;
-    const torso = torsoRotationRef.current;
-    if (torso) {
-      torso[0] = baseTorsoPitch + breath * 0.005 + response * 0.024;
-      torso[1] = response * -0.018;
-      torso[2] = breath * 0.003;
-    }
+    // The working clip owns spine and shoulder animation; do not override it.
   });
   return { headRotationRef, torsoRotationRef };
 }
@@ -463,7 +454,7 @@ function CinematicBedroomLightRig({ signalActivity = false }: { signalActivity?:
 function ImpossibleDouble({ visible }: { visible: boolean }) {
   const currentAnimRef = useRef('idle');
   const currentHSpeedRef = useRef(0);
-  const rotationRef = useRef(Math.PI);
+  const rotationRef = useRef(CHAIR_FACING_DESK_YAW);
   if (!visible) return null;
 
   // The duplicate is the same canonical skinned hero rig, not a cheap proxy.
@@ -498,12 +489,12 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
     const timeout = window.setTimeout(() => onReady(sceneIndex), 1800);
     return () => window.clearTimeout(timeout);
   }, [heroModelReady, sceneIndex, onReady]);
-  const { headRotationRef, torsoRotationRef } = useSleepingActorPerformance(sceneIndex, reducedMotion);
+  const { headRotationRef, torsoRotationRef } = useWorkstationActorPerformance(sceneIndex, reducedMotion);
   const scene = SCENES[sceneIndex];
-  const playerPosition = useMemo(() => new Vector3(0, 0.42, -1.7), []);
+  const playerPosition = useMemo(() => new Vector3(CHAIR_POSITION.x, CHAIR_POSITION.y, CHAIR_POSITION.z), []);
   const playerPositionRef = useRef(playerPosition);
   playerPositionRef.current = playerPosition;
-  const currentAnimRef = useRef('sleeping');
+  const currentAnimRef = useRef('working');
   const currentHSpeedRef = useRef(0);
   const rotationRef = useRef(Math.PI);
 
@@ -661,7 +652,7 @@ function DreamSignalGateway({ reducedMotion }: { reducedMotion: boolean }) {
     ctx.beginPath(); ctx.arc(520, 425, 54, Math.PI, 0); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(466, 425); ctx.lineTo(466, 520); ctx.moveTo(574, 425); ctx.lineTo(574, 520); ctx.stroke();
 
-    // Sleeping figure, bent toward the keyboard.
+    // Seated workstation figure; the film no longer depicts a bed wake-up.
     ctx.fillStyle = '#9eb6b4';
     ctx.beginPath(); ctx.ellipse(510, 350, 24, 31, -0.42, 0, Math.PI * 2); ctx.fill();
     ctx.fillRect(500, 372, 64, 82);
