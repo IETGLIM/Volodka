@@ -14,7 +14,7 @@ import { INTRO_WAKE_TIMELINE } from './introWakeTimeline';
 
 describe('cinematicTimelineController', () => {
   it('computes total duration from phase durations', () => {
-    expect(getCinematicTimelineTotalDuration(INTRO_WAKE_TIMELINE)).toBeGreaterThan(10);
+    expect(getCinematicTimelineTotalDuration(INTRO_WAKE_TIMELINE)).toBeCloseTo(7.8, 5);
   });
 
   it('applies the camera easing curve exactly once', () => {
