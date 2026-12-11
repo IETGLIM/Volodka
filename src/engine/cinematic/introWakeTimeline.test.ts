@@ -15,7 +15,7 @@ describe('introWakeTimeline — cinematic workstation handoff', () => {
     for (const phase of INTRO_WAKE_TIMELINE.phases) {
       expect(phase.actor.mode).toBe('in_place');
       if (phase.actor.mode !== 'in_place') continue;
-      expect(phase.actor.clip).toBe('working');
+      expect(phase.actor.clip).toBe('sitting');
       expect(phase.actor.keyframes).toHaveLength(2);
       for (const key of phase.actor.keyframes) {
         expect(key.position[0]).toBeCloseTo(CHAIR_POSITION.x, 5);
