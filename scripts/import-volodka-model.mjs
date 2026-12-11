@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Rebuild the canonical Volodka Hoodie Teen hero and prepare animation-safe variants.
+ * Rebuild the canonical adult Volodka hero and prepare animation-safe variants.
  *
  * Default input is the currently shipped, grounded CC0 production GLB.
  * An alternate source may be supplied with --source <file>, but must retain
@@ -203,7 +203,7 @@ if (!existsSync(source)) {
 mkdirSync(SOURCE_DIR, { recursive: true });
 mkdirSync(OUT_DIR, { recursive: true });
 
-const stagedSource = path.join(SOURCE_DIR, 'hoodie-teen-production.glb');
+const stagedSource = path.join(SOURCE_DIR, 'man-in-t-shirt-production.glb');
 if (path.resolve(source) !== path.resolve(stagedSource)) copyFileSync(source, stagedSource);
 
 const outputs = [
@@ -263,7 +263,7 @@ try {
     console.log(`✓ ${path.relative(ROOT, entry.final)} — ${(statSync(entry.final).size / 1024 / 1024).toFixed(2)} MB`);
   }
   console.log('\nImport complete. LOD1/LOD2 reduce skinned geometry and texture resolution.');
-  console.log('Canonical LOD0 is the CC0 Hoodie Teen hero. Meshopt LOD1/LOD2 stay unreferenced until runtime review.');
+  console.log('Canonical LOD0 is the adult CC0 Man in T-Shirt and Jeans hero. Meshopt LOD1/LOD2 stay unreferenced until runtime review.');
 } finally {
   for (const file of temporary) {
     try { unlinkSync(file); } catch {}
