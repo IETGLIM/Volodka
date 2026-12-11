@@ -192,7 +192,7 @@ export function CinematicTimelineRunner() {
         (ctrl as unknown as { onSceneEnter?: (id: unknown, n: number) => void }).onSceneEnter?.('volodka_room' as any, 0);
       });
     } catch {}
-    // Publish the completed wake state BEFORE clearing intro_wakeup.
+    // Publish the completed opening state BEFORE clearing the legacy intro timeline id.
     // setCutscene notifies Zustand subscribers synchronously; clearing it first
     // briefly exposed currentNodeId='start' with woke_up=false and no active
     // cutscene, allowing useCutsceneController to launch act1_prologue in the
