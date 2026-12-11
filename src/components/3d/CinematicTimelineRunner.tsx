@@ -25,7 +25,7 @@ import {
 } from '@/engine/camera/cameraOwnerState';
 import { getNPCGroup } from '@/engine/interaction/npcRegistry';
 import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
-import { CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
+import { CHAIR_FACING_DESK_YAW, CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
 import {
   shouldOpenAct1PrologueStory,
   shouldReassertAct1PrologueStory,
@@ -177,11 +177,9 @@ export function CinematicTimelineRunner() {
     clearOverlayTimers();
 
     const store = getGameStore();
-    // Face the desk (monitors at Z=-2.35) instead of the door (Z=+3.5).
-    // Rotation 0 = facing -Z in Three.js.
-    // FIX S15-CHAIR-CLIP: используем CHAIR_POSITION -1.15, а не -1.3 чтобы не клиповать сквозь кресло
+    // Preserve the exact seated pose used by the film and menu spawn.
     store.setPlayerPosition([CHAIR_POSITION.x, CHAIR_POSITION.y, CHAIR_POSITION.z]);
-    store.setPlayerRotation(0);
+    store.setPlayerRotation(CHAIR_FACING_DESK_YAW);
 
     // FIX S15-MUSIC: явно резюмим аудио и запускаем ambient после пробуждения
     // иначе музыка отсутствует после пролога из-за suspended AudioContext
@@ -217,13 +215,11 @@ export function CinematicTimelineRunner() {
     // via the easeBackPending flag.
     setCinematicPresentationMode('third_person', { easeMs: 600 });
 
-    // The cinematic can leave the live physics rotation ref at the bed pose
-    // (π) even though the store now says the seated pose (0). Recenter with
-    // the authoritative handoff yaw so the camera-relative WASD basis faces
-    // the room door (+Z) immediately after the prologue choice. This also
+    // Recenter using the same desk-facing yaw as the film and live player rig.
+    // This keeps camera-relative movement aligned with the workstation. This also
     // updates the live rotation ref inside cameraStateMachine before the
     // delayed completeCinematicTimeline recenter runs.
-    eventBus.emit('camera:recenter', { playerRotation: 0 });
+    eventBus.emit('camera:recenter', { playerRotation: CHAIR_FACING_DESK_YAW });
     // Session 12-B: removed the orphaned `intro:wakeup_complete` emit —
     // grep confirmed zero subscribers across the codebase (only the type
     // declaration in introEvents.ts existed). The cutscene:overlay_end +
@@ -485,7 +481,7 @@ export function CinematicTimelineRunner() {
       const store = getGameStore();
       // The film and gameplay now share one continuous seated workstation pose.
       store.setPlayerPosition([CHAIR_POSITION.x, CHAIR_POSITION.y, CHAIR_POSITION.z]);
-      store.setPlayerRotation(0);
+      store.setPlayerRotation(CHAIR_FACING_DESK_YAW);
       camera.position.copy(INTRO_FILM_CAMERA_START.position);
       camera.lookAt(INTRO_FILM_CAMERA_START.lookAt);
       camera.fov = INTRO_FILM_CAMERA_START.fov;
