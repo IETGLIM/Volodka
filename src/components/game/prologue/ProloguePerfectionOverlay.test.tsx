@@ -48,7 +48,7 @@ describe('ProloguePerfectionOverlay viewport host', () => {
   it('portals the 3D film to the viewport and does not double-letterbox it', () => {
     render(<ProloguePerfectionOverlay onComplete={vi.fn()} />);
 
-    const root = document.querySelector('[aria-label="Пролог — пробуждение"]');
+    const root = document.querySelector('[aria-label="Пролог — сигнал из завтрашнего дня"]');
     expect(root).toBeInTheDocument();
     expect(root?.parentElement).toBe(document.body);
     expect(root).toHaveClass('fixed', 'inset-0', 'w-screen', 'h-[100dvh]');
@@ -63,10 +63,9 @@ describe('ProloguePerfectionOverlay viewport host', () => {
 
     const frame = screen.getByTestId('prologue-capture-frame');
     expect(prologueState.startInFilm).toBe(true);
-    expect(frame).toHaveStyle({
-      width: 'min(56.25vh, 100vw)',
-      height: 'min(177.7778vw, 100vh)',
-    });
+    const captureStyle = frame.getAttribute('style') ?? '';
+    expect(captureStyle).toMatch(/width:\s*min\(56\.25vh,\s*100vw\)/);
+    expect(captureStyle).toMatch(/height:\s*min\(177\.7778vw,\s*100vh\)/);
     expect(screen.queryByTestId('prologue-skip')).not.toBeInTheDocument();
     expect(screen.getByTestId('prologue-film')).toHaveAttribute('data-capture-mode', 'true');
   });
