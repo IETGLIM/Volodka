@@ -2,7 +2,6 @@
 
 import { AnimationClip, Object3D, Quaternion, Vector3 } from 'three';
 import { resolveDestinationBoneName } from './mixamoQuaterniusBoneMap';
-import { resolveDestinationBoneName } from './mixamoQuaterniusBoneMap';
 
 /**
  * Collect the names of all named Object3D nodes under `root` (including root
