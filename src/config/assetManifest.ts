@@ -117,9 +117,9 @@ export const ASSET_MANIFEST: Record<string, GltfAssetDefinition> = {
   player_volodka: {
     id: 'player_volodka',
     category: 'character',
-    // Grab3D Hoodie Teen (CC0), production-baked with Quaternius UAL clips (CC0).
-    // Its 24-joint skin matches the previous Volodka rig; all presets use this
-    // one canonical identity until visual review approves optimized LOD variants.
+    // Grab3D's adult “Man in T-Shirt and Jeans” (CC0), simplified and quantized.
+    // Its 24-joint skin exactly matches the previous Volodka rig; all presets
+    // resolve this same canonical hero asset.
     lods: [
       { url: `${MODELS}/characters/volodka/volodka_lod0.glb`, maxDistance: 0 },
     ],
