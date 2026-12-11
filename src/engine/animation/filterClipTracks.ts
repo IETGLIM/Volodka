@@ -181,7 +181,7 @@ export function retargetClipTracksToSkeleton(
     const property = parts.property.toLowerCase();
     const valueSize = next.getValueSize();
 
-    if (property === 'position' && valueSize === 3 && values.length % 3 === 0) {
+    if (property === 'position' && valueSize === 3 && values.length === next.times.length * 3) {
       const sourceBindWorld = sourceNode.getWorldPosition(new Vector3());
       const targetBindWorld = targetNode.getWorldPosition(new Vector3());
       const targetParentInverse = targetNode.parent.matrixWorld.clone().invert();
@@ -197,7 +197,7 @@ export function retargetClipTracksToSkeleton(
         values[i + 2] = targetLocal.z;
       }
       changed = true;
-    } else if (property === 'quaternion' && valueSize === 4 && values.length % 4 === 0) {
+    } else if (property === 'quaternion' && valueSize === 4 && values.length === next.times.length * 4) {
       const sourceParentWorld = sourceNode.parent.getWorldQuaternion(new Quaternion());
       const targetParentWorld = targetNode.parent.getWorldQuaternion(new Quaternion());
       const sourceBindWorld = sourceParentWorld.clone().multiply(sourceNode.quaternion);
@@ -217,7 +217,7 @@ export function retargetClipTracksToSkeleton(
         values[i + 3] = targetLocal.w;
       }
       changed = true;
-    } else if (property === 'scale' && valueSize === 3 && values.length % 3 === 0) {
+    } else if (property === 'scale' && valueSize === 3 && values.length === next.times.length * 3) {
       for (let i = 0; i < values.length; i += 3) {
         values[i] = Math.abs(sourceNode.scale.x) > 1e-8
           ? targetNode.scale.x * values[i] / sourceNode.scale.x
