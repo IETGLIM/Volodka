@@ -11,6 +11,13 @@ describe('introWakeTimeline — cinematic workstation handoff', () => {
     ]);
   });
 
+  it('places the retargeted pelvis on the chair while the feet anchor stays on the floor', () => {
+    expect(CHAIR_POSITION.y).toBeCloseTo(0.01, 3);
+    expect(CHAIR_POSITION.z).toBeCloseTo(-2.03, 2);
+    // Sitting.glb Hips offset after source Root conversion is +0.33m in world Z.
+    expect(CHAIR_POSITION.z + 0.33).toBeCloseTo(-1.7, 2);
+  });
+
   it('keeps the actor at the canonical workstation anchor in every keyframe', () => {
     for (const phase of INTRO_WAKE_TIMELINE.phases) {
       expect(phase.actor.mode).toBe('in_place');
