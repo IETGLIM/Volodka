@@ -40,6 +40,17 @@ describe('assetManifest effective shipped', () => {
     expect(urls).toEqual(['/models/npcs/albert.draco.glb']);
   });
 
+  it('falls back to the raw variant for a variant-only asset', () => {
+    const asset: GltfAssetDefinition = {
+      id: 'test_variant_only',
+      category: 'prop',
+      lods: [],
+      variants: { none: '/models/test/raw.glb' },
+    };
+    expect(resolveAssetUrlsForQuality(asset, 'none', 1)).toEqual(['/models/test/raw.glb']);
+    expect(resolveAssetUrlsForQuality(asset, 'draco', 1)).toEqual(['/models/test/raw.glb']);
+  });
+
   it('keeps real distant LODs while compressing only the highest-detail mesh', () => {
     const asset: GltfAssetDefinition = {
       id: 'test_lod_chain',
