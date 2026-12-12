@@ -179,6 +179,33 @@ describe('remapClipTracksToSkeleton', () => {
 });
 
 describe('retargetClipTracksToSkeleton', () => {
+  it('drops unsupported cubic-spline bone transforms instead of renaming raw source-space values', () => {
+    const source = new THREE.Object3D();
+    const sourceRoot = new THREE.Object3D();
+    sourceRoot.name = 'Root';
+    source.add(sourceRoot);
+    sourceRoot.add(bone('Hips'));
+
+    const target = new THREE.Object3D();
+    const targetRoot = new THREE.Object3D();
+    targetRoot.name = 'Armature';
+    targetRoot.scale.setScalar(0.01);
+    target.add(targetRoot);
+    targetRoot.add(bone('Hips'));
+
+    const cubicSplinePosition = new THREE.KeyframeTrack(
+      'mixamorig:Hips.position',
+      [0, 1],
+      new Array(18).fill(0),
+    );
+    expect(cubicSplinePosition.getValueSize()).toBe(9);
+    const clip = new THREE.AnimationClip('cubic-spline', 1, [cubicSplinePosition]);
+
+    const retargeted = retargetClipTracksToSkeleton(clip, source, target);
+
+    expect(retargeted).not.toBe(clip);
+    expect(retargeted.tracks).toHaveLength(0);
+  });
   it('removes the source Root container rotation and preserves the seated bind pose', () => {
     const source = new THREE.Object3D();
     const sourceRoot = bone('Root');
