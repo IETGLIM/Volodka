@@ -231,11 +231,13 @@ export async function dismissExamineDialog(page: Page, titlePattern: RegExp): Pr
   if (!(await examineDialog.isVisible({ timeout: 5000 }).catch(() => false))) {
     return false;
   }
-  const continueBtn = page.getByRole('button', { name: /Продолжить/i });
-  if (await continueBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-    await continueBtn.click({ force: true });
-    await page.waitForTimeout(600);
-  }
+
+  // ExaminePanel's actual close control is labelled "Esc". Looking for a
+  // generic "Continue" button left the modal mounted and stole every WASD key.
+  const closeButton = examineDialog.getByRole('button', { name: /^(?:Esc|Продолжить)$/i }).first();
+  await expect(closeButton).toBeVisible({ timeout: 3000 });
+  await closeButton.click({ force: true });
+  await expect(examineDialog).not.toBeVisible({ timeout: 5000 });
   return true;
 }
 
@@ -409,6 +411,11 @@ export async function waitForExplorationInputReady(page: Page) {
 
   await expect(page.getByRole('dialog', { name: /Голос/i })).not.toBeVisible({ timeout: 5000 });
   await expect(page.getByTestId('diegetic-dialogue-hud')).not.toBeVisible({ timeout: 5000 });
+
+  // Examine panels also own keyboard focus; movement must not start behind
+  // an automatically-opened inspection card left by the authored wake beat.
+  await dismissExamineDialog(page, /^Осмотр:/);
+  await expect(page.getByRole('dialog', { name: /^Осмотр:/ })).not.toBeVisible({ timeout: 5000 });
 }
 
 export async function settleAfterWake(page: Page) {
