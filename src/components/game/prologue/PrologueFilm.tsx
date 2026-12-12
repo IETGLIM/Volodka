@@ -870,7 +870,15 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
           hideProceduralFallback
         />
       </group>
-      <ImpossibleDouble visible={['double_reveal', 'double_hold', 'camera_motion'].includes(scene.event)} />
+      <ImpossibleDouble visible={[
+        'double_reveal',
+        'double_hold',
+        'hero_still',
+        'camera_motion',
+        'warning',
+        'final_knock',
+        'final_aftershock',
+      ].includes(scene.event)} />
       {(['identity_packet', 'identity_proof', 'future_date', 'warning'] as FilmBeat[]).includes(scene.event) && (
         <TerminalAnomaly
           event={scene.event as 'identity_packet' | 'identity_proof' | 'future_date' | 'warning'}
@@ -1243,11 +1251,27 @@ function FilmWorld({ sceneIndex, reducedMotion, sceneReady, onReady }: { sceneIn
  */
 function PrologueFrameReadyMarker({ sceneIndex, ready }: { sceneIndex: number; ready: boolean }) {
   const markedSceneRef = useRef(-1);
+  const readyFrameRef = useRef<number | null>(null);
+  const readySceneRef = useRef(-1);
+
   useFrame(({ gl }) => {
-    // R3F useFrame runs before Three.js renders the current tick. Require the
-    // renderer's counter to prove that at least one completed draw already
-    // contains this mounted scene before exposing the smoke-test marker.
-    if (!ready || gl.info.render.frame < 1 || markedSceneRef.current === sceneIndex) return;
+    if (!ready) {
+      readySceneRef.current = -1;
+      readyFrameRef.current = null;
+      return;
+    }
+    if (markedSceneRef.current === sceneIndex) return;
+
+    // useFrame runs before the current draw. Capture the frame counter on the
+    // first ready tick, then wait until it advances: that next tick proves a
+    // complete render of this exact ready scene has happened.
+    if (readySceneRef.current !== sceneIndex || readyFrameRef.current === null) {
+      readySceneRef.current = sceneIndex;
+      readyFrameRef.current = gl.info.render.frame;
+      return;
+    }
+    if (gl.info.render.frame <= readyFrameRef.current) return;
+
     gl.domElement.dataset.prologueReadyScene = String(sceneIndex);
     markedSceneRef.current = sceneIndex;
   });
@@ -1353,7 +1377,9 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
     } else {
       // City, corridor and dream carry a moving suspense pulse; the room
       // returns to its warmer major-key folk arrangement.
-      musicEngine.setIntensityLayer(scene.location === 'room' && scene.id !== 'reaction' ? previousMusicIntensityRef.current : 'tension');
+      const holdTension = scene.event === 'identity_proof' || scene.id === 'reaction'
+        || scene.location === 'dream' || scene.location === 'corridor' || scene.location === 'street';
+      musicEngine.setIntensityLayer(holdTension ? 'tension' : previousMusicIntensityRef.current);
     }
   }, [scene.event, scene.id, scene.location]);
 
