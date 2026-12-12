@@ -488,8 +488,8 @@ function CityGridWindows({ event, reducedMotion }: { event: FilmBeat; reducedMot
   });
 
   return (
-    {/* Keep these emissive panes in front of the authored facade, like the surviving signal window. */}
     <group position={[0.2, 6.4, -24.34]}>
+      {/* Keep these emissive panes in front of the authored facade, like the surviving signal window. */}
       {CITY_FACADE_WINDOWS.map(([x, y], index) => (
         <mesh key={index} position={[x, y, 0]}>
           <planeGeometry args={[0.62, 0.92]} />
