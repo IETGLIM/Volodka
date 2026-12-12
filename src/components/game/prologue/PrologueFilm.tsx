@@ -119,9 +119,9 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 43,
   },
   {
-    // 10 — match back into the room; the second figure is now physically present.
-    camera: [[3.8, 2.6, 1.7], [2.1, 2.0, 0.5], [0.85, 1.55, -0.7]],
-    focus: [[0.3, 1.15, -1.7], [0.1, 1.22, -1.7], [0, 1.3, -1.7]],
+    // 10 — hold both Volodkas in one composed two-shot; never drive through the double.
+    camera: [[3.8, 2.6, 1.7], [3.2, 2.25, 1.35], [2.75, 2.0, 1.15]],
+    focus: [[0.2, 1.2, -1.9], [0.35, 1.15, -1.45], [0.41, 1.1, -1.18]],
     fov: 39,
   },
   {
