@@ -54,6 +54,12 @@ function averageFps(): number {
   return fpsSamples.reduce((a, b) => a + b, 0) / fpsSamples.length;
 }
 
+/** Drop historical FPS samples after a scene switch or a renderer idle period. */
+export function resetRuntimeBudgetFpsSamples(): void {
+  fpsSamples.length = 0;
+  lastEmitMs = 0;
+}
+
 function evaluateGpuBudgetViolations(gpu: GpuResourceBudgetSnapshot): BudgetViolation[] {
   const violations: BudgetViolation[] = [];
   const memBudget = PERFORMANCE_BUDGETS.gpuMemoryEstimateMb;
