@@ -5,6 +5,8 @@
 
 import { ColorSpace, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, NoColorSpace, RepeatWrapping, SRGBColorSpace, Texture, Vector2 } from 'three';
 import { seededRand } from '@/shared/utils/seededRand';
+import { subscribeGfxPressureLevel } from './gfxPressureState';
+import { registerHmrDispose } from '@/shared/dev/hmrDispose';
 
 export type SurfaceDetailKind = 'asphalt' | 'concrete' | 'plaster' | 'wood' | 'sidewalk';
 
@@ -366,3 +368,14 @@ function disposePrevSurfaceDetailClone(tex: Texture | null | undefined): void {
     tex.dispose();
   }
 }
+
+
+/**
+ * Procedural detail maps are shared GPU allocations. When the adaptive quality
+ * overlay changes their resolution, release the old tier's source textures;
+ * active materials own their own clones and replace those on the next render.
+ */
+const unsubscribeGfxPressureCache = subscribeGfxPressureLevel(() => {
+  clearSurfaceDetailCache();
+});
+registerHmrDispose(unsubscribeGfxPressureCache);
