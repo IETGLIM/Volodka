@@ -42,7 +42,7 @@ import {
 import { INTERIOR_SHELL_MODELS } from '../../config/interiorShellModels';
 import { AuthoredInteriorShell } from './AuthoredInteriorShell';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
-import { allowsGlbAssetRendering, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
+import { allowsGlbAssetRendering, getEffectiveShadowMapResolution } from '@/engine/graphics/qualityPresets';
 // FIX v4.48.15: allowsSelectiveMeshPhysicalWet / getWetGlassPhysicalParams
 // удалены из импортов — обе ветки панелей окна слиты (transmission всё равно 0).
 import { weatherEnvironmentMaterials } from '@/engine/graphics/materials/weatherEnvironmentMaterials';
@@ -488,12 +488,11 @@ function AuthoredVolodkaRoomDressing({ castShadow, backDressingZ }: { castShadow
 // shallow props comparison is sufficient to prevent wasted renders.
 export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPositionRef: _livePlayerPositionRef, cinematic = false }: VolodkaRoomVisualProps) {
   const { preset: gamePreset } = useGraphicsQuality();
-  const underRuntimePressure = !cinematic && isRuntimeQualityPressureActive(gamePreset);
-  const roomShadowSize = cinematic || !gamePreset.shadows
-    ? 0
-    : underRuntimePressure
-      ? Math.min(512, gamePreset.effectsScale < 0.5 ? 128 : 256)
-      : 512;
+  const roomShadowSize = cinematic ? 0 : getEffectiveShadowMapResolution(512, gamePreset, {
+    normal: 512,
+    memory: 256,
+    critical: 128,
+  });
   // Gameplay settings must not change the art direction or room composition of the film.
   // The cinematic room uses the authored GLB set on every preset and disables shadow maps.
   const preset = cinematic
