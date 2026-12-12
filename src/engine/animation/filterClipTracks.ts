@@ -187,13 +187,31 @@ export function retargetClipTracksToSkeleton(
       return renamed;
     }
 
-    const next = track.clone();
-    next.name = `${targetName}.${parts.property}`;
-    const values = next.values;
     const property = parts.property.toLowerCase();
-    const valueSize = next.getValueSize();
+    const valueSize = track.getValueSize();
+    const expectedValueSize = property === 'quaternion' ? 4 : 3;
+    const isTransformTrack = property === 'position' || property === 'quaternion' || property === 'scale';
 
-    if (property === 'position' && valueSize === 3 && values.length === next.times.length * 3) {
+    // Never rename raw source-space CUBICSPLINE values onto a destination bone.
+    // glTF CUBICSPLINE stores in-tangent/value/out-tangent per key, so its
+    // valueSize is 3× the regular transform size and needs a dedicated
+    // tangent-aware retargeter. Dropping that unsupported channel is safer
+    // than silently applying source bind-space values to the target skeleton.
+    if (isTransformTrack && (
+      valueSize !== expectedValueSize ||
+      track.values.length !== track.times.length * expectedValueSize
+    )) {
+      changed = true;
+      return null;
+    }
+
+    if (!isTransformTrack) return track;
+
+    const next = track.clone();
+    next.name = targetName + '.' + parts.property;
+    const values = next.values;
+
+    if (property === 'position') {
       const sourceBindWorld = sourceNode.getWorldPosition(new Vector3());
       const targetBindWorld = targetNode.getWorldPosition(new Vector3());
       const targetParentInverse = targetNode.parent.matrixWorld.clone().invert();
@@ -209,7 +227,7 @@ export function retargetClipTracksToSkeleton(
         values[i + 2] = targetLocal.z;
       }
       changed = true;
-    } else if (property === 'quaternion' && valueSize === 4 && values.length === next.times.length * 4) {
+    } else if (property === 'quaternion') {
       const sourceParentWorld = sourceNode.parent.getWorldQuaternion(new Quaternion());
       const targetParentWorld = targetNode.parent.getWorldQuaternion(new Quaternion());
       const sourceBindWorld = sourceParentWorld.clone().multiply(sourceNode.quaternion);
@@ -229,7 +247,7 @@ export function retargetClipTracksToSkeleton(
         values[i + 3] = targetLocal.w;
       }
       changed = true;
-    } else if (property === 'scale' && valueSize === 3 && values.length === next.times.length * 3) {
+    } else if (property === 'scale') {
       for (let i = 0; i < values.length; i += 3) {
         values[i] = Math.abs(sourceNode.scale.x) > 1e-8
           ? targetNode.scale.x * values[i] / sourceNode.scale.x
@@ -246,7 +264,7 @@ export function retargetClipTracksToSkeleton(
 
     occupied.add(key);
     return next;
-  });
+  }).filter((track): track is AnimationClip['tracks'][number] => track !== null);
 
   return changed
     ? new AnimationClip(clip.name, clip.duration, tracks, clip.blendMode)
