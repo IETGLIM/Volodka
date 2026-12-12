@@ -63,14 +63,14 @@ export function BattleVisual({ livePlayerPositionRef: _livePlayerPositionRef }: 
       {/* ═══════════════════════════════════════════════ */}
       {/* ── CONCRETE BARRIERS ── */}
       {/* ═══════════════════════════════════════════════ */}
-      <ConcreteBarrier position={[-4, 0, -2]} rotation={0.3} />
-      <ConcreteBarrier position={[3, 0, -3]} rotation={-0.2} />
-      <ConcreteBarrier position={[-2, 0, 3]} rotation={0.5} />
-      <ConcreteBarrier position={[4, 0, 2]} rotation={-0.4} />
-      <ConcreteBarrier position={[0, 0, -4]} rotation={0.1} />
+      <ConcreteBarrier position={[-4, 0, -2]} rotation={0.3} castShadow={castShadowEnabled} />
+      <ConcreteBarrier position={[3, 0, -3]} rotation={-0.2} castShadow={castShadowEnabled} />
+      <ConcreteBarrier position={[-2, 0, 3]} rotation={0.5} castShadow={castShadowEnabled} />
+      <ConcreteBarrier position={[4, 0, 2]} rotation={-0.4} castShadow={castShadowEnabled} />
+      <ConcreteBarrier position={[0, 0, -4]} rotation={0.1} castShadow={castShadowEnabled} />
 
       {/* Wrecked car — central cover piece */}
-      <WreckedCar position={[2.8, 0, 3.6]} rotation={-0.7} />
+      <WreckedCar position={[2.8, 0, 3.6]} rotation={-0.7} castShadow={castShadowEnabled} />
 
       {/* ═══════════════════════════════════════════════ */}
       {/* ── NEON-LIT ARENA EDGES ── */}
@@ -98,9 +98,9 @@ export function BattleVisual({ livePlayerPositionRef: _livePlayerPositionRef }: 
       {/* ═══════════════════════════════════════════════ */}
       {/* ── HOLOGRAPHIC DISPLAYS ── */}
       {/* ═══════════════════════════════════════════════ */}
-      <HolographicDisplay position={[-3, 0, -5]} color="#ff2244" />
-      <HolographicDisplay position={[3, 0, -5]} color="#2244ff" />
-      <HolographicDisplay position={[0, 0, 5]} color="#22ffaa" />
+      <HolographicDisplay position={[-3, 0, -5]} color="#ff2244" castShadow={castShadowEnabled} />
+      <HolographicDisplay position={[3, 0, -5]} color="#2244ff" castShadow={castShadowEnabled} />
+      <HolographicDisplay position={[0, 0, 5]} color="#22ffaa" castShadow={castShadowEnabled} />
 
       {/* ═══════════════════════════════════════════════ */}
       {/* ── DEBRIS ── */}
@@ -279,15 +279,15 @@ function ArenaReactiveGrid({ size }: { size: number }) {
 }
 
 /** Wrecked car — low-poly cover prop with a flickering hazard light */
-function WreckedCar({ position, rotation }: { position: [number, number, number]; rotation: number }) {
+function WreckedCar({ position, rotation, castShadow }: { position: [number, number, number]; rotation: number; castShadow: boolean }) {
   return (
     <group position={position} rotation={[0, rotation, 0]}>
       {/* Body */}
-      <mesh position={[0, 0.45, 0]} castShadow={castShadowEnabled} receiveShadow geometry={getSharedBoxGeometry(2.6, 0.6, 1.2)}>
+      <mesh position={[0, 0.45, 0]} castShadow={castShadow} receiveShadow geometry={getSharedBoxGeometry(2.6, 0.6, 1.2)}>
         <meshStandardMaterial color="#37404a" metalness={0.5} roughness={0.6} />
       </mesh>
       {/* Crushed cabin */}
-      <mesh position={[-0.25, 0.92, 0]} rotation={[0, 0, 0.06]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(1.3, 0.42, 1.05)}>
+      <mesh position={[-0.25, 0.92, 0]} rotation={[0, 0, 0.06]} castShadow={castShadow} geometry={getSharedBoxGeometry(1.3, 0.42, 1.05)}>
         <meshStandardMaterial color="#2c343c" metalness={0.4} roughness={0.7} />
       </mesh>
       {/* Shattered windshield */}
@@ -300,12 +300,12 @@ function WreckedCar({ position, rotation }: { position: [number, number, number]
         [0.9, 0.22, 0.62],
         [-0.9, 0.22, -0.62],
       ].map(([x, y, z], i) => (
-        <mesh key={`wheel-${i}`} position={[x, y, z]} rotation={[Math.PI / 2, 0, 0]} castShadow={castShadowEnabled} geometry={getSharedCylinderGeometry(0.22, 0.22, 0.16, 10)}>
+        <mesh key={`wheel-${i}`} position={[x, y, z]} rotation={[Math.PI / 2, 0, 0]} castShadow={castShadow} geometry={getSharedCylinderGeometry(0.22, 0.22, 0.16, 10)}>
           <meshStandardMaterial color="#181818" roughness={0.9} />
         </mesh>
       ))}
       {/* Brick under the missing wheel */}
-      <mesh position={[0.9, 0.12, -0.62]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(0.3, 0.24, 0.2)}>
+      <mesh position={[0.9, 0.12, -0.62]} castShadow={castShadow} geometry={getSharedBoxGeometry(0.3, 0.24, 0.2)}>
         <meshStandardMaterial color="#5a4438" roughness={0.95} />
       </mesh>
       {/* Hazard light still blinking */}
@@ -344,10 +344,10 @@ function createArenaGridTexture(): CanvasTexture {
 }
 
 /** Concrete barrier */
-function ConcreteBarrier({ position, rotation }: { position: [number, number, number]; rotation: number }) {
+function ConcreteBarrier({ position, rotation, castShadow }: { position: [number, number, number]; rotation: number; castShadow: boolean }) {
   return (
     <group position={position} rotation={[0, rotation, 0]}>
-      <mesh position={[0, 0.4, 0]} castShadow={castShadowEnabled} receiveShadow geometry={getSharedBoxGeometry(1.2, 0.8, 0.4)}>
+      <mesh position={[0, 0.4, 0]} castShadow={castShadow} receiveShadow geometry={getSharedBoxGeometry(1.2, 0.8, 0.4)}>
         <meshStandardMaterial color="#5a5a5a" roughness={0.9} />
       </mesh>
       {/* Scuff marks */}
@@ -359,11 +359,11 @@ function ConcreteBarrier({ position, rotation }: { position: [number, number, nu
 }
 
 /** Holographic display panel */
-function HolographicDisplay({ position, color }: { position: [number, number, number]; color: string }) {
+function HolographicDisplay({ position, color, castShadow }: { position: [number, number, number]; color: string; castShadow: boolean }) {
   return (
     <group position={position}>
       {/* Display stand */}
-      <mesh position={[0, 0.5, 0]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(0.1, 1.0, 0.1)}>
+      <mesh position={[0, 0.5, 0]} castShadow={castShadow} geometry={getSharedBoxGeometry(0.1, 1.0, 0.1)}>
         <meshStandardMaterial color="#3a3a3a" metalness={0.6} roughness={0.4} />
       </mesh>
       {/* Holographic screen */}
@@ -389,15 +389,15 @@ function HolographicDisplay({ position, color }: { position: [number, number, nu
 }
 
 /** Spotlight tower */
-function SpotlightTower({ position, lightColor }: { position: [number, number, number]; lightColor: string }) {
+function SpotlightTower({ position, lightColor, castShadow }: { position: [number, number, number]; lightColor: string; castShadow: boolean }) {
   return (
     <group position={position}>
       {/* Tower pole */}
-      <mesh position={[0, 3, 0]} castShadow={castShadowEnabled} geometry={getSharedCylinderGeometry(0.06, 0.08, 6, 6)}>
+      <mesh position={[0, 3, 0]} castShadow={castShadow} geometry={getSharedCylinderGeometry(0.06, 0.08, 6, 6)}>
         <meshStandardMaterial color="#3a3a3a" metalness={0.7} roughness={0.3} />
       </mesh>
       {/* Light housing */}
-      <mesh position={[0, 6.1, 0]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(0.4, 0.15, 0.3)}>
+      <mesh position={[0, 6.1, 0]} castShadow={castShadow} geometry={getSharedBoxGeometry(0.4, 0.15, 0.3)}>
         <meshStandardMaterial color="#2a2a2a" metalness={0.6} roughness={0.4} />
       </mesh>
       {/* Spotlight glow */}
