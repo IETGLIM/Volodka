@@ -113,6 +113,7 @@ function AuthoredPlazaProp({
   groundAnchor?: boolean;
 }) {
   const gltf = useGLTF(url, true, true, extendLoader);
+  const { preset } = useGraphicsQuality();
   const [scene, setScene] = useState<Object3D | null>(null);
   const [footLift, setFootLift] = useState(0);
   const cloneRef = useRef<Object3D | null>(null);
@@ -138,7 +139,7 @@ function AuthoredPlazaProp({
         cloneRef.current = null;
       }
     };
-  }, [gltf.scene, castShadow, groundAnchor]);
+  }, [gltf.scene, castShadow, groundAnchor, preset.proceduralTextureScale]);
 
   if (!scene) return null;
 
