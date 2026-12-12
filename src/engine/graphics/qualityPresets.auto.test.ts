@@ -6,6 +6,7 @@ import {
   capQualityTierForPixelBudget,
   detectAutoQualityPreset,
   isPostProcessingEnabled,
+  getTextureAnisotropy,
   isRuntimeQualityPressureActive,
   resetBatteryQualityCapForTests,
   setBatteryQualityCapForTests,
@@ -60,6 +61,17 @@ describe('capQualityTierForGpuMemory', () => {
 
   it('forces low on <=2 GB device memory', () => {
     expect(capQualityTierForGpuMemory('ultra', 1, 2)).toBe('low');
+  });
+});
+
+describe('getTextureAnisotropy', () => {
+  it('keeps authored tiers crisp and reduces filtering only under active pressure', () => {
+    expect(getTextureAnisotropy(QUALITY_PRESETS.low)).toBe(2);
+    expect(getTextureAnisotropy(QUALITY_PRESETS.medium)).toBe(4);
+    expect(getTextureAnisotropy(QUALITY_PRESETS.high)).toBe(8);
+    expect(getTextureAnisotropy(QUALITY_PRESETS.ultra)).toBe(8);
+    expect(getTextureAnisotropy(applyGfxPressureToPreset(QUALITY_PRESETS.high, 'memory'))).toBe(4);
+    expect(getTextureAnisotropy(applyGfxPressureToPreset(QUALITY_PRESETS.high, 'critical'))).toBe(2);
   });
 });
 
