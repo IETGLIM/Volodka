@@ -58,7 +58,7 @@ const SCENES: FilmScene[] = [
   { id: 'corridor', event: 'door_signal', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДВЕРЬ №14', time: '06:47:19 · ПОД ДВЕРЬЮ', line: 'Из-под двери потянулся свет.', accent: '#d1b4d9', durationMs: 6000 },
   { id: 'room', event: 'desk_message', location: 'room', musicScene: 'volodka_room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47:21 · КОМНАТА', line: 'На столе лежало сообщение без отправителя.', accent: '#d8ad72', durationMs: 9000 },
   { id: 'room', event: 'room_reveal', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47:22 · ВСЁ НА МЕСТЕ', line: 'Бумага была ещё тёплой.', accent: '#c9a982', durationMs: 8000 },
-  { id: 'room', event: 'hero_profile', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47:23 · РАБОЧЕЕ МЕСТО', line: 'В комнате уже кто-то работал.', accent: '#e3c18f', durationMs: 6000 },
+  { id: 'room', event: 'hero_profile', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47:23 · РАБОЧЕЕ МЕСТО', line: 'Володька сидел перед тремя мониторами.', accent: '#e3c18f', durationMs: 6000 },
   { id: 'room', event: 'monitor_wake', location: 'room', musicScene: 'volodka_room', place: 'МОНИТОР', time: '06:47:24 · ПИТАНИЕ ПОДАНО', line: 'Монитор включился раньше него.', accent: '#e3c18f', durationMs: 6000 },
   { id: 'signal', event: 'identity_packet', location: 'room', musicScene: 'volodka_room', place: 'ВХОДЯЩИЙ ПАКЕТ', time: '06:47:27 · АВТОРСТВО', line: 'Отправитель: Володька. Подпись совпала.', accent: '#72d9c2', durationMs: 8000 },
   { id: 'room', event: 'identity_proof', location: 'room', musicScene: 'volodka_room', place: 'ЦИФРОВОЙ ОТПЕЧАТОК', time: '06:47:28 · ПРОВЕРКА', line: 'Цифровой отпечаток был подлинным.', accent: '#80d5c5', durationMs: 6000 },
@@ -472,7 +472,8 @@ function CityGridWindows({ event, reducedMotion }: { event: FilmBeat; reducedMot
   });
 
   return (
-    <group position={[0.2, 6.4, -24.47]}>
+    {/* Keep these emissive panes in front of the authored facade, like the surviving signal window. */}
+    <group position={[0.2, 6.4, -24.34]}>
       {CITY_FACADE_WINDOWS.map(([x, y], index) => (
         <mesh key={index} position={[x, y, 0]}>
           <planeGeometry args={[0.62, 0.92]} />
