@@ -135,7 +135,7 @@ export function normalizeBoneAliasKey(boneName: string): string {
     .replace(/\s+/g, '')
     .toLowerCase()
     .replace(/[._]/g, '');
-  const sideQualified = compact.match(/^(upperarm|lowerarm|shoulder|wrist|upperleg|lowerleg|foot|pt)([lr])$/);
+  const sideQualified = compact.match(/^(upperarm|lowerarm|shoulder|wrist|upperleg|lowerleg|foot|pt|hand|handslot)([lr])$/);
   return sideQualified ? `${sideQualified[1]}.${sideQualified[2]}` : compact;
 }
 
