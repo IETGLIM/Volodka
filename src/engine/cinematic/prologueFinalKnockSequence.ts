@@ -5,8 +5,7 @@
  * so the physical event reads as a single directed beat instead of loose timers.
  */
 export const PROLOGUE_FINAL_KNOCK_OFFSETS_MS = [320, 610, 900] as const;
-
-const KNOCK_STRENGTHS = [0.62, 0.78, 1] as const;
+export const PROLOGUE_FINAL_KNOCK_INTENSITIES = [0.62, 0.78, 1] as const;
 const KNOCK_RESPONSE_WINDOW_MS = 360;
 
 /** A fast attack and soft decay, with the final strike carrying the most weight. */
@@ -20,7 +19,7 @@ export function getPrologueFinalKnockPulse(elapsedMs: number): number {
 
     const attack = 1 - Math.exp(-ageMs / 18);
     const decay = Math.exp(-ageMs / 118);
-    const pulse = KNOCK_STRENGTHS[index] * attack * decay;
+    const pulse = PROLOGUE_FINAL_KNOCK_INTENSITIES[index] * attack * decay;
     strongestPulse = Math.max(strongestPulse, pulse);
   }
 

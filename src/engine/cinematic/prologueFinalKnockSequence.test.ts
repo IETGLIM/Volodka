@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   getPrologueFinalKnockPulse,
   PROLOGUE_FINAL_KNOCK_OFFSETS_MS,
+  PROLOGUE_FINAL_KNOCK_INTENSITIES,
 } from './prologueFinalKnockSequence';
 
 describe('prologue final knock sequence', () => {
-  it('defines exactly three strikes in the authored rhythm', () => {
+  it('defines exactly three strikes whose physical intensity escalates', () => {
     expect(PROLOGUE_FINAL_KNOCK_OFFSETS_MS).toEqual([320, 610, 900]);
+    expect(PROLOGUE_FINAL_KNOCK_INTENSITIES).toEqual([0.62, 0.78, 1]);
+    expect(PROLOGUE_FINAL_KNOCK_INTENSITIES[0]).toBeLessThan(PROLOGUE_FINAL_KNOCK_INTENSITIES[1]);
+    expect(PROLOGUE_FINAL_KNOCK_INTENSITIES[1]).toBeLessThan(PROLOGUE_FINAL_KNOCK_INTENSITIES[2]);
   });
 
   it('does not react before the first strike and decays after the final one', () => {

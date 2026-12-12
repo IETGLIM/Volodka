@@ -960,6 +960,92 @@ class AudioEngine {
     this.currentAmbientScene = null;
   }
 
+  /**
+   * A short, diegetic wooden-panel knock. Unlike interaction_door's UI-style
+   * oscillator preset, this layers a filtered knuckle transient with the low
+   * body resonance of a hollow apartment door and routes through scene reverb.
+   */
+  playDoorKnock(intensity = 1): void {
+    if (this.disposed) return;
+    const strength = Math.max(0.4, Math.min(1.2, Number.isFinite(intensity) ? intensity : 1));
+    whenAudioReady(() => this._playDoorKnockInternal(strength));
+  }
+
+  private _playDoorKnockInternal(intensity: number): void {
+    this.initContext();
+    this.resume();
+
+    const ctx = this.ctx;
+    if (!ctx || !this.masterGain) return;
+
+    const now = ctx.currentTime;
+
+    // Knuckle contact: a very short, band-limited noise impulse.
+    const contactDuration = 0.11;
+    const contactLength = Math.ceil(ctx.sampleRate * contactDuration);
+    const contactBuffer = ctx.createBuffer(1, contactLength, ctx.sampleRate);
+    const contactData = contactBuffer.getChannelData(0);
+    for (let i = 0; i < contactLength; i += 1) {
+      const t = i / ctx.sampleRate;
+      const envelope = Math.exp(-t * 38);
+      contactData[i] = (Math.random() * 2 - 1) * envelope;
+    }
+
+    const contactSource = ctx.createBufferSource();
+    contactSource.buffer = contactBuffer;
+    const contactFilter = ctx.createBiquadFilter();
+    contactFilter.type = 'bandpass';
+    contactFilter.frequency.setValueAtTime(760, now);
+    contactFilter.Q.value = 0.82;
+    const contactGain = ctx.createGain();
+    contactGain.gain.setValueAtTime(0.0001, now);
+    contactGain.gain.exponentialRampToValueAtTime(0.13 * intensity, now + 0.004);
+    contactGain.gain.exponentialRampToValueAtTime(0.001, now + contactDuration);
+
+    contactSource.connect(contactFilter);
+    contactFilter.connect(contactGain);
+    this.connectSpatialOneShot(contactGain);
+    contactSource.start(now);
+    safeStop(contactSource, now + contactDuration + 0.01);
+    contactSource.onended = () => {
+      releaseBufferSource(contactSource);
+      this.disconnectOneShot(contactFilter, contactGain);
+    };
+
+    // Hollow wood resonance supplies the low, physical weight of the impact.
+    const bodyOscillator = ctx.createOscillator();
+    bodyOscillator.type = 'sine';
+    bodyOscillator.frequency.setValueAtTime(138, now);
+    bodyOscillator.frequency.exponentialRampToValueAtTime(104, now + 0.075);
+    const bodyGain = ctx.createGain();
+    bodyGain.gain.setValueAtTime(0.0001, now);
+    bodyGain.gain.exponentialRampToValueAtTime(0.105 * intensity, now + 0.006);
+    bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    bodyOscillator.connect(bodyGain);
+    this.connectSpatialOneShot(bodyGain);
+    bodyOscillator.start(now);
+    safeStop(bodyOscillator, now + 0.14);
+    bodyOscillator.onended = () => {
+      this.disconnectOneShot(bodyOscillator, bodyGain);
+    };
+
+    // A quiet upper partial keeps the hit articulate on small speakers.
+    const articulation = ctx.createOscillator();
+    articulation.type = 'triangle';
+    articulation.frequency.setValueAtTime(620, now);
+    const articulationGain = ctx.createGain();
+    articulationGain.gain.setValueAtTime(0.0001, now);
+    articulationGain.gain.exponentialRampToValueAtTime(0.022 * intensity, now + 0.002);
+    articulationGain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+    articulation.connect(articulationGain);
+    this.connectSpatialOneShot(articulationGain);
+    articulation.start(now);
+    safeStop(articulation, now + 0.035);
+    articulation.onended = () => {
+      this.disconnectOneShot(articulation, articulationGain);
+    };
+  }
+
   /* ─── Door Sounds ─── */
 
 

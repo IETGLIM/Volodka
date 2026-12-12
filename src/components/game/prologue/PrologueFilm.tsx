@@ -17,6 +17,7 @@ import { PrologueFilmNarrationDirector } from './PrologueNarrationDirectors';
 import {
   getPrologueFinalKnockPulse,
   PROLOGUE_FINAL_KNOCK_OFFSETS_MS,
+  PROLOGUE_FINAL_KNOCK_INTENSITIES,
 } from '@/engine/cinematic/prologueFinalKnockSequence';
 
 type FilmMusicScene = 'street_night' | 'volodka_corridor' | 'volodka_room' | 'sleep_dream';
@@ -1068,8 +1069,8 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
       } catch { /* Audio unlock may still be pending. */ }
     } else if (sceneIndex === 12) {
       musicEngine.setIntensityLayer('tension');
-      const knockTimers = PROLOGUE_FINAL_KNOCK_OFFSETS_MS.map((delayMs) => window.setTimeout(() => {
-        try { audioEngine.playSfx('interaction_door'); } catch { /* Audio may not be unlocked. */ }
+      const knockTimers = PROLOGUE_FINAL_KNOCK_OFFSETS_MS.map((delayMs, index) => window.setTimeout(() => {
+        try { audioEngine.playDoorKnock(PROLOGUE_FINAL_KNOCK_INTENSITIES[index]); } catch { /* Audio may not be unlocked. */ }
       }, delayMs));
       return () => knockTimers.forEach((timer) => window.clearTimeout(timer));
     } else {
