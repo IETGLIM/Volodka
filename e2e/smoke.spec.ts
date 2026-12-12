@@ -9,7 +9,9 @@ test.describe('Volodka smoke', () => {
   test('starts new game and mounts WebGL canvas', async ({ page }) => {
     await waitForMenuReady(page);
     await startNewGameFromMenu(page);
-    await expect(page.locator('canvas[data-engine]')).toHaveCount(1);
+    // The gameplay canvas may remain mounted behind the portal film. Assert
+    // the film's own renderer, not a page-wide count across both WebGL layers.
+    await expect(page.locator('[data-testid="prologue-film"] canvas[data-engine]')).toHaveCount(1);
   });
 
   test('canvas renders the first authored prologue shot after new game', async ({ page }, testInfo) => {
