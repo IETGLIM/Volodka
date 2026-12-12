@@ -119,17 +119,29 @@ export const PROLOGUE_FILM_NARRATION: readonly (
 )[] = [
   { cueId: 'film_city', startAtMs: 250 },
   { cueId: 'film_window', startAtMs: 220 },
+  null,
+  null,
+  null,
   { cueId: 'film_corridor', startAtMs: 240 },
+  null,
   { cueId: 'film_door', startAtMs: 180 },
-  null, // The workstation portrait is carried by music and image.
+  null,
+  null,
+  null,
   { cueId: 'film_volodka', startAtMs: 180 },
   { cueId: 'film_first_signal', startAtMs: 180 },
+  null,
   { cueId: 'film_repeat_signal', startAtMs: 220 },
   { cueId: 'film_dream', startAtMs: 240 },
+  null,
+  null,
   { cueId: 'film_return', startAtMs: 220 },
-  null, // Let the second-figure reveal breathe without explanatory VO.
+  null,
+  null,
+  null,
   { cueId: 'film_final_signal', startAtMs: 180 },
   { cueId: 'film_end', startAtMs: 180 },
+  null,
 ] as const;
 
 /** Only the deliberately authored story beats receive narration. */

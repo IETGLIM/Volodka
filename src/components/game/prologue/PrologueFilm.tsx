@@ -22,8 +22,18 @@ import {
 
 type FilmMusicScene = 'street_night' | 'volodka_corridor' | 'volodka_room' | 'sleep_dream';
 
+type FilmBeat =
+  | 'city_blackout' | 'window_signal' | 'grid_collapse' | 'empty_street' | 'origin_signal'
+  | 'corridor_approach' | 'door_camera' | 'door_signal'
+  | 'desk_message' | 'room_reveal' | 'hero_profile' | 'monitor_wake'
+  | 'identity_packet' | 'identity_proof' | 'future_date'
+  | 'dream_entry' | 'dream_glitch' | 'dream_figure'
+  | 'double_reveal' | 'double_hold' | 'hero_still' | 'camera_motion'
+  | 'warning' | 'final_knock' | 'final_aftershock';
+
 type FilmScene = {
   id: 'city' | 'corridor' | 'room' | 'signal' | 'dream' | 'reaction';
+  event: FilmBeat;
   location: 'street' | 'corridor' | 'room' | 'dream';
   musicScene: FilmMusicScene;
   place: string;
@@ -35,22 +45,34 @@ type FilmScene = {
 
 const RAIN_STREAK_COUNT = 64;
 
-// A 45-second, thirteen-shot thriller trailer. Each beat adds evidence;
-// the last cut lands on a physical threat instead of another explanation.
+// A three-minute, twenty-five-shot thriller. The city blackout escalates into a
+// physical impossibility in Volodka's room; the final cut lands on a threat.
 const SCENES: FilmScene[] = [
-  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ГОРОД', time: '06:47:13 · СБОЙ СЕТИ', line: 'В 06:47 город исчез из сети.', accent: '#8bb6c7', durationMs: 3500 },
-  { id: 'city', location: 'street', musicScene: 'street_night', place: 'ШЕСТОЙ ЭТАЖ', time: '06:47:14 · ОДИН СИГНАЛ', line: 'Один экран продолжал светиться.', accent: '#a8d1df', durationMs: 3200 },
-  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ПОДЪЕЗД', time: '06:47:16 · ШЕСТОЙ ЭТАЖ', line: 'На шестом этаже никто не ждал гостей.', accent: '#b8a4c9', durationMs: 3000 },
-  { id: 'corridor', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДВЕРЬ №14', time: '06:47:19 · ПОД ДВЕРЬЮ', line: 'Из-под двери потянулся свет.', accent: '#d1b4d9', durationMs: 2800 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47:21 · КОМНАТА', line: 'На столе лежало сообщение без отправителя.', accent: '#d8ad72', durationMs: 4200 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'МОНИТОР', time: '06:47:24 · ПИТАНИЕ ПОДАНО', line: 'Монитор включился раньше него.', accent: '#e3c18f', durationMs: 3200 },
-  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'ВХОДЯЩИЙ ПАКЕТ', time: '06:47:27 · АВТОРСТВО', line: 'Отправитель: Володька. Подпись совпала.', accent: '#72d9c2', durationMs: 3200 },
-  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'НЕВОЗМОЖНАЯ ДАТА', time: '06:47:30 · ЗАВТРА', line: 'Время отправки — завтрашнее утро.', accent: '#91f0dc', durationMs: 3500 },
-  { id: 'dream', location: 'dream', musicScene: 'sleep_dream', place: 'КАМЕРА 04', time: '06:47:34 · ЗАДЕРЖКА 00:03', line: 'Камера показала следующие три секунды.', accent: '#b9a2ff', durationMs: 4200 },
-  { id: 'room', location: 'room', musicScene: 'volodka_room', place: 'ЗА ЕГО СПИНОЙ', time: '06:47:38 · ВТОРАЯ ФИГУРА', line: 'За его спиной стоял второй Володька.', accent: '#d8ad72', durationMs: 3600 },
-  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47:43 · БЕЗ ДВИЖЕНИЯ', line: 'Запись не показала, откуда он появился.', accent: '#e3c18f', durationMs: 3000 },
-  { id: 'signal', location: 'room', musicScene: 'volodka_room', place: 'ПРЕДУПРЕЖДЕНИЕ', time: '06:47:47 · НЕ ОБОРАЧИВАЙСЯ', line: 'На экране вспыхнуло: «Не оборачивайся».', accent: '#72d9c2', durationMs: 3800 },
-  { id: 'reaction', location: 'room', musicScene: 'volodka_room', place: 'ЗА КАДРОМ', time: '06:47:52 · ТРИ УДАРА', line: 'И тут постучали. Изнутри комнаты.', accent: '#e3c18f', durationMs: 4200 },
+  { id: 'city', event: 'city_blackout', location: 'street', musicScene: 'street_night', place: 'ГОРОД', time: '06:47:13 · СБОЙ СЕТИ', line: 'В 06:47 город исчез из сети.', accent: '#8bb6c7', durationMs: 9000 },
+  { id: 'city', event: 'window_signal', location: 'street', musicScene: 'street_night', place: 'ШЕСТОЙ ЭТАЖ', time: '06:47:14 · ОДИН СИГНАЛ', line: 'Один экран продолжал светиться.', accent: '#a8d1df', durationMs: 7000 },
+  { id: 'city', event: 'grid_collapse', location: 'street', musicScene: 'street_night', place: 'ЭНЕРГОСЕТЬ', time: '06:47:16 · ЦЕПНАЯ ОТКАЗ', line: 'Свет гас не по районам. По этажам.', accent: '#9bbac9', durationMs: 9000 },
+  { id: 'city', event: 'empty_street', location: 'street', musicScene: 'street_night', place: 'ПЕРЕКРЁСТОК', time: '06:47:18 · НИКАКОГО ДВИЖЕНИЯ', line: 'Ни один светофор не сменил сигнал.', accent: '#879eae', durationMs: 6000 },
+  { id: 'city', event: 'origin_signal', location: 'street', musicScene: 'street_night', place: 'ИСТОЧНИК ПАКЕТА', time: '06:47:20 · ДОМ №14', line: 'Последний пакет пришёл из дома №14.', accent: '#a8d1df', durationMs: 6000 },
+  { id: 'corridor', event: 'corridor_approach', location: 'corridor', musicScene: 'volodka_corridor', place: 'ПОДЪЕЗД', time: '06:47:21 · ШЕСТОЙ ЭТАЖ', line: 'На шестом этаже никто не ждал гостей.', accent: '#b8a4c9', durationMs: 8000 },
+  { id: 'corridor', event: 'door_camera', location: 'corridor', musicScene: 'volodka_corridor', place: 'КАМЕРА ПОДЪЕЗДА', time: '06:47:18 · ПОТЕРЯ КАДРА', line: 'Камера не видела, кто поднялся по лестнице.', accent: '#aa9cbd', durationMs: 6000 },
+  { id: 'corridor', event: 'door_signal', location: 'corridor', musicScene: 'volodka_corridor', place: 'ДВЕРЬ №14', time: '06:47:19 · ПОД ДВЕРЬЮ', line: 'Из-под двери потянулся свет.', accent: '#d1b4d9', durationMs: 6000 },
+  { id: 'room', event: 'desk_message', location: 'room', musicScene: 'volodka_room', place: 'РАБОЧЕЕ МЕСТО', time: '06:47:21 · КОМНАТА', line: 'На столе лежало сообщение без отправителя.', accent: '#d8ad72', durationMs: 9000 },
+  { id: 'room', event: 'room_reveal', location: 'room', musicScene: 'volodka_room', place: 'КОМНАТА ВОЛОДЬКИ', time: '06:47:22 · ВСЁ НА МЕСТЕ', line: 'Бумага была ещё тёплой.', accent: '#c9a982', durationMs: 8000 },
+  { id: 'room', event: 'hero_profile', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47:23 · РАБОЧЕЕ МЕСТО', line: 'В комнате уже кто-то работал.', accent: '#e3c18f', durationMs: 6000 },
+  { id: 'room', event: 'monitor_wake', location: 'room', musicScene: 'volodka_room', place: 'МОНИТОР', time: '06:47:24 · ПИТАНИЕ ПОДАНО', line: 'Монитор включился раньше него.', accent: '#e3c18f', durationMs: 6000 },
+  { id: 'signal', event: 'identity_packet', location: 'room', musicScene: 'volodka_room', place: 'ВХОДЯЩИЙ ПАКЕТ', time: '06:47:27 · АВТОРСТВО', line: 'Отправитель: Володька. Подпись совпала.', accent: '#72d9c2', durationMs: 8000 },
+  { id: 'room', event: 'identity_proof', location: 'room', musicScene: 'volodka_room', place: 'ЦИФРОВОЙ ОТПЕЧАТОК', time: '06:47:28 · ПРОВЕРКА', line: 'Цифровой отпечаток был подлинным.', accent: '#80d5c5', durationMs: 6000 },
+  { id: 'signal', event: 'future_date', location: 'room', musicScene: 'volodka_room', place: 'НЕВОЗМОЖНАЯ ДАТА', time: '06:47:30 · ЗАВТРА', line: 'Время отправки — завтрашнее утро.', accent: '#91f0dc', durationMs: 8000 },
+  { id: 'dream', event: 'dream_entry', location: 'dream', musicScene: 'sleep_dream', place: 'КАМЕРА 04', time: '06:47:34 · ЗАДЕРЖКА 00:03', line: 'Камера показала следующие три секунды.', accent: '#b9a2ff', durationMs: 8000 },
+  { id: 'dream', event: 'dream_glitch', location: 'dream', musicScene: 'sleep_dream', place: 'СБОЙ ЗАПИСИ', time: '06:47:35 · КАДР НЕ СОВПАЛ', line: 'Плёнка перескочила. Часы — нет.', accent: '#9b8bda', durationMs: 7000 },
+  { id: 'dream', event: 'dream_figure', location: 'dream', musicScene: 'sleep_dream', place: 'КАМЕРА 04', time: '06:47:37 · ЛИШНЯЯ ФИГУРА', line: 'В кадре стоял человек, которого не было в комнате.', accent: '#c5a9ff', durationMs: 6000 },
+  { id: 'reaction', event: 'double_reveal', location: 'room', musicScene: 'volodka_room', place: 'ЗА ЕГО СПИНОЙ', time: '06:47:38 · ВТОРАЯ ФИГУРА', line: 'За его спиной стоял второй Володька.', accent: '#d8ad72', durationMs: 7000 },
+  { id: 'reaction', event: 'double_hold', location: 'room', musicScene: 'volodka_room', place: 'ДВЕ ФИГУРЫ', time: '06:47:40 · ОДИН КАДР', line: 'Один сидел. Второй стоял.', accent: '#e3c18f', durationMs: 8000 },
+  { id: 'reaction', event: 'hero_still', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47:42 · БЕЗ ДВИЖЕНИЯ', line: 'Настоящий Володька не пошевелился.', accent: '#e3c18f', durationMs: 6000 },
+  { id: 'reaction', event: 'camera_motion', location: 'room', musicScene: 'volodka_room', place: 'КАМЕРА 04', time: '06:47:44 · ДВИЖЕНИЕ ЗА СПИНОЙ', line: 'Камера отметила движение за его спиной.', accent: '#c9a982', durationMs: 7000 },
+  { id: 'signal', event: 'warning', location: 'room', musicScene: 'volodka_room', place: 'ПРЕДУПРЕЖДЕНИЕ', time: '06:47:47 · НЕ ОБОРАЧИВАЙСЯ', line: 'На экране вспыхнуло: «Не оборачивайся».', accent: '#72d9c2', durationMs: 6000 },
+  { id: 'reaction', event: 'final_knock', location: 'room', musicScene: 'volodka_room', place: 'ЗА КАДРОМ', time: '06:47:52 · ТРИ УДАРА', line: 'И тут постучали. Изнутри комнаты.', accent: '#e3c18f', durationMs: 8000 },
+  { id: 'reaction', event: 'final_aftershock', location: 'room', musicScene: 'volodka_room', place: 'ПОСЛЕДНИЙ КАДР', time: '06:47:56 · ТИШИНА', line: 'Три удара. Ответа не последовало.', accent: '#d8ad72', durationMs: 9000 },
 ];
 
 export const PROLOGUE_FILM_DURATION_MS = SCENES.reduce((total, shot) => total + shot.durationMs, 0);
@@ -66,82 +88,154 @@ type DirectedShot = {
 
 const DIRECTED_SHOTS: DirectedShot[] = [
   {
-    // 01 — skyline establish, dropping from the rain into the powerless block.
-    camera: [[6.2, 8.4, 10.5], [1.8, 5.1, 2.0], [-5.8, 3.0, -8.4]],
-    focus: [[-4.2, 2.4, -5.5], [-8.8, 1.9, -10.4], [-12.6, 1.8, -15.0]],
+    // 01 — wide skyline descent into the powerless city.
+    camera: [[6.2,8.4,10.5],[1.8,5.1,2],[-5.8,3,-8.4]],
+    focus: [[-4.2,2.4,-5.5],[-8.8,1.9,-10.4],[-12.6,1.8,-15]],
     fov: 43,
   },
   {
-    // 02 — the only lit window; a fast, controlled push through the rain.
-    camera: [[3.1, 6.45, -15.3], [1.75, 6.25, -18.8], [0.8, 6.15, -21.9]],
-    focus: [[0.2, 6.4, -24.48], [0.2, 6.4, -24.48], [0.2, 6.4, -24.48]],
+    // 02 — long-lens push to the only lit window.
+    camera: [[3.1,6.45,-15.3],[1.75,6.25,-18.8],[0.8,6.15,-21.9]],
+    focus: [[0.2,6.4,-24.48],[0.2,6.4,-24.48],[0.2,6.4,-24.48]],
     fov: 29,
   },
   {
-    // 03 — forward dolly down the corridor, keeping the vanishing point centred.
-    camera: [[1.45, 1.78, 7.65], [0.82, 1.9, 5.45], [0.18, 1.82, 3.65]],
-    focus: [[0.25, 1.46, -3.6], [0.08, 1.49, -5.3], [0, 1.52, -7.2]],
-    fov: 37,
+    // 03 — slow lateral reveal as the grid fails floor by floor.
+    camera: [[4.1,7.2,-13.8],[2.35,6.3,-17.3],[0.9,5.8,-20.2]],
+    focus: [[0.2,6.4,-24.48],[0.2,6.4,-24.48],[0.2,6.4,-24.48]],
+    fov: 34,
   },
   {
-    // 04 — hard insert on the apartment number; a short lateral move reveals the open seam.
-    camera: [[1.45, 1.65, 8.15], [1.1, 1.55, 7.75], [0.85, 1.49, 7.55]],
-    focus: [[0.62, 1.45, 8.9], [0.62, 1.45, 8.9], [0.62, 1.45, 8.9]],
-    fov: 28,
-  },
-  {
-    // 05 — begin on the unsigned warning, then reveal the seated figure at the workstation.
-    camera: [[2.2, 1.75, -0.5], [2.25, 1.95, -0.75], [1.3, 1.62, -1.62]],
-    focus: [[0.59, 0.82, -2.28], [0.35, 1.1, -1.95], [0.02, 1.38, -1.7]],
-    fov: 40,
-  },
-  {
-    // 06 — profile close-up: the monitor lights the hero's face at the workstation.
-    camera: [[1.55, 1.62, -2.32], [1.05, 1.55, -2.14], [0.72, 1.48, -1.98]],
-    focus: [[0.04, 1.38, -1.7], [0.02, 1.44, -1.7], [0, 1.48, -1.7]],
-    fov: 30,
-  },
-  {
-    // 07 — first terminal insert; perspective compresses the room around the incoming packet.
-    camera: [[0.82, 1.65, -0.55], [0.48, 1.42, -1.4], [0.16, 1.3, -1.95]],
-    focus: [[0, 1.18, -2.5], [0, 1.18, -2.5], [0, 1.18, -2.5]],
-    fov: 27,
-  },
-  {
-    // 08 — extreme screen detail; the date is the reveal, not another explanatory monologue.
-    camera: [[0.25, 1.4, -1.55], [0.02, 1.25, -2.0], [-0.1, 1.18, -2.18]],
-    focus: [[0, 1.08, -2.5], [0, 1.08, -2.5], [0, 1.08, -2.5]],
-    fov: 23,
-  },
-  {
-    // 09 — the impossible camera feed becomes a passage into the signal-space.
-    camera: [[-4.2, 4.7, 9.5], [-2.0, 3.8, 3.1], [1.4, 3.25, -0.4]],
-    focus: [[0, 2.7, -7.9], [0, 2.65, -8.0], [0, 2.65, -8.0]],
-    fov: 43,
-  },
-  {
-    // 10 — hold both Volodkas in one composed two-shot; never drive through the double.
-    camera: [[3.8, 2.6, 1.7], [3.2, 2.25, 1.35], [2.75, 2.0, 1.15]],
-    focus: [[0.2, 1.2, -1.9], [0.35, 1.15, -1.45], [0.41, 1.1, -1.18]],
+    // 04 — empty street and dead intersection.
+    camera: [[-4.3,4.2,-15.6],[-2.1,4.4,-19.1],[0.8,4.1,-22.3]],
+    focus: [[0,2.8,-24.3],[0,2.8,-24.3],[0.1,2.8,-24.3]],
     fov: 39,
   },
   {
-    // 11 — intimate portrait; let the impossible reflection register before the warning.
-    camera: [[1.25, 1.62, -2.28], [0.82, 1.56, -2.12], [0.42, 1.48, -1.96]],
-    focus: [[0, 1.46, -1.7], [0, 1.49, -1.7], [0, 1.52, -1.7]],
+    // 05 — isolate the signal source in the dark façade.
+    camera: [[2.3,5.9,-23.5],[1.2,5.1,-24.5],[0.2,4.8,-25.2]],
+    focus: [[0.2,6.4,-24.48],[0.2,6.4,-24.48],[0.2,6.4,-24.48]],
+    fov: 31,
+  },
+  {
+    // 06 — controlled dolly down the apartment corridor.
+    camera: [[1.45,1.78,7.65],[0.82,1.9,5.45],[0.18,1.82,3.65]],
+    focus: [[0.25,1.46,-3.6],[0.08,1.49,-5.3],[0,1.52,-7.2]],
+    fov: 37,
+  },
+  {
+    // 07 — locked insert on apartment 14 and the blind camera angle.
+    camera: [[1.45,1.65,8.15],[1.1,1.55,7.75],[0.85,1.49,7.55]],
+    focus: [[0.62,1.45,8.9],[0.62,1.45,8.9],[0.62,1.45,8.9]],
     fov: 28,
   },
   {
-    // 12 — return to the monitor from a tighter, lower angle for the warning.
-    camera: [[0.8, 1.35, -1.45], [0.35, 1.28, -1.9], [0.08, 1.18, -2.13]],
-    focus: [[0, 1.08, -2.5], [0, 1.08, -2.5], [0, 1.08, -2.5]],
+    // 08 — low macro on the cold light under the door.
+    camera: [[0.55,1.42,7.9],[0.42,1.18,8.35],[0.3,1.22,8.58]],
+    focus: [[0.62,0.1,8.92],[0.62,0.1,8.92],[0.62,0.1,8.92]],
+    fov: 33,
+  },
+  {
+    // 09 — start on the warning note, then reveal the workstation.
+    camera: [[2.2,1.75,-0.5],[2.25,1.95,-0.75],[1.3,1.62,-1.62]],
+    focus: [[0.59,0.82,-2.28],[0.35,1.1,-1.95],[0.02,1.38,-1.7]],
+    fov: 40,
+  },
+  {
+    // 10 — room geography before the anomaly.
+    camera: [[3.8,2.9,2.4],[2.9,2.3,0.2],[1.7,1.9,-1.4]],
+    focus: [[0,1.15,-1.9],[0,1.2,-1.8],[0,1.32,-1.7]],
+    fov: 42,
+  },
+  {
+    // 11 — profile portrait held in monitor light.
+    camera: [[1.55,1.62,-2.32],[1.05,1.55,-2.14],[0.72,1.48,-1.98]],
+    focus: [[0.04,1.38,-1.7],[0.02,1.44,-1.7],[0,1.48,-1.7]],
+    fov: 30,
+  },
+  {
+    // 12 — push to the terminal as it wakes.
+    camera: [[0.82,1.65,-0.55],[0.48,1.42,-1.4],[0.16,1.3,-1.95]],
+    focus: [[0,1.18,-2.5],[0,1.18,-2.5],[0,1.18,-2.5]],
+    fov: 27,
+  },
+  {
+    // 13 — extreme insert on the incoming identity packet.
+    camera: [[0.25,1.4,-1.55],[0.02,1.25,-2],[-0.1,1.18,-2.18]],
+    focus: [[0,1.08,-2.5],[0,1.08,-2.5],[0,1.08,-2.5]],
     fov: 23,
   },
   {
-    // 13 — the final knock lands on the hero's face; the title card hands control to the workstation.
-    camera: [[2.2, 1.72, -2.3], [1.48, 1.44, -2.12], [0.86, 1.34, -1.96]],
-    focus: [[0.1, 1.22, -1.7], [0.08, 1.34, -1.7], [0.02, 1.45, -1.7]],
+    // 14 — rack focus across the signed packet proof.
+    camera: [[0.62,1.52,-1.35],[0.32,1.35,-1.95],[0.12,1.27,-2.24]],
+    focus: [[0,1.1,-2.52],[0,1.1,-2.52],[0,1.1,-2.52]],
+    fov: 25,
+  },
+  {
+    // 15 — the impossible date fills the frame.
+    camera: [[0.25,1.4,-1.55],[0.02,1.25,-2],[-0.1,1.18,-2.18]],
+    focus: [[0,1.08,-2.5],[0,1.08,-2.5],[0,1.08,-2.5]],
+    fov: 23,
+  },
+  {
+    // 16 — match cut through the surveillance feed into signal space.
+    camera: [[-4.2,4.7,9.5],[-2,3.8,3.1],[1.4,3.25,-0.4]],
+    focus: [[0,2.7,-7.9],[0,2.65,-8],[0,2.65,-8]],
+    fov: 43,
+  },
+  {
+    // 17 — unstable orbit while the camera loses frames.
+    camera: [[4.4,4.1,8.2],[2.1,3.5,3.2],[0.3,2.95,-0.8]],
+    focus: [[0,2.65,-8],[0,2.65,-8],[0,2.65,-8]],
+    fov: 38,
+  },
+  {
+    // 18 — compressed surveillance close-up: a second silhouette appears.
+    camera: [[-1.2,3.15,0.8],[0.1,3,-2.2],[1.1,2.9,-4.5]],
+    focus: [[0,2.65,-8],[0,2.65,-8],[0,2.65,-8]],
+    fov: 31,
+  },
+  {
+    // 19 — composed two-shot; hold both Volodkas in the same frame.
+    camera: [[3.8,2.6,1.7],[3.2,2.25,1.35],[2.75,2,1.15]],
+    focus: [[0.2,1.2,-1.9],[0.35,1.15,-1.45],[0.41,1.1,-1.18]],
+    fov: 39,
+  },
+  {
+    // 20 — slow push toward the impossible duplicate.
+    camera: [[4.3,2.3,1.8],[3.8,2.1,1.3],[3.1,1.92,0.95]],
+    focus: [[0.25,1.12,-1.72],[0.38,1.12,-1.38],[0.42,1.15,-1.1]],
+    fov: 37,
+  },
+  {
+    // 21 — close portrait: the seated figure refuses to react.
+    camera: [[1.25,1.62,-2.28],[0.82,1.56,-2.12],[0.42,1.48,-1.96]],
+    focus: [[0,1.46,-1.7],[0,1.49,-1.7],[0,1.52,-1.7]],
+    fov: 28,
+  },
+  {
+    // 22 — a measured arc keeps both silhouettes in peripheral view.
+    camera: [[2.7,1.9,0.55],[2.15,1.7,0.05],[1.6,1.55,-0.48]],
+    focus: [[0.1,1.35,-1.7],[0.2,1.35,-1.52],[0.28,1.35,-1.28]],
+    fov: 34,
+  },
+  {
+    // 23 — the warning returns to the monitor in an extreme insert.
+    camera: [[0.8,1.35,-1.45],[0.35,1.28,-1.9],[0.08,1.18,-2.13]],
+    focus: [[0,1.08,-2.5],[0,1.08,-2.5],[0,1.08,-2.5]],
+    fov: 23,
+  },
+  {
+    // 24 — the three knocks land while we stay on the hero's face.
+    camera: [[2.2,1.72,-2.3],[1.48,1.44,-2.12],[0.86,1.34,-1.96]],
+    focus: [[0.1,1.22,-1.7],[0.08,1.34,-1.7],[0.02,1.45,-1.7]],
     fov: 26,
+  },
+  {
+    // 25 — pull back into an unresolved silence; hand control to the player.
+    camera: [[1.4,1.72,-2.4],[1.65,1.58,-2.2],[2.1,1.5,-1.9]],
+    focus: [[0,1.45,-1.7],[0.04,1.42,-1.7],[0.08,1.4,-1.7]],
+    fov: 29,
   },
 ];
 
@@ -181,7 +275,7 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
     if (shotStartedAt.current === null) shotStartedAt.current = clock.elapsedTime;
     const shotElapsedMs = Math.max(0, (clock.elapsedTime - shotStartedAt.current) * 1000);
     const raw = Math.min(1, shotElapsedMs / SCENES[sceneIndex].durationMs);
-    const knockPulse = !reducedMotion && sceneIndex === 12
+    const knockPulse = !reducedMotion && SCENES[sceneIndex].event === 'final_knock'
       ? getPrologueFinalKnockPulse(shotElapsedMs)
       : 0;
     const t = reducedMotion ? 0 : raw;
@@ -348,19 +442,19 @@ function CityShot({ highlightWindow, reducedMotion }: { highlightWindow: boolean
   );
 }
 
-function CorridorSignalLeak({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
+function CorridorSignalLeak({ event, reducedMotion }: { event: FilmBeat; reducedMotion: boolean }) {
   const glowRef = useRef<MeshBasicMaterial>(null);
   const lightRef = useRef<PointLight>(null);
   const shotStartedAt = useRef<number | null>(null);
 
   useEffect(() => {
     shotStartedAt.current = null;
-  }, [sceneIndex]);
+  }, [event]);
 
   useFrameTick('misc', ({ state }) => {
     if (shotStartedAt.current === null) shotStartedAt.current = state.clock.elapsedTime;
     const elapsed = state.clock.elapsedTime - shotStartedAt.current;
-    const active = sceneIndex === 3;
+    const active = event === 'door_signal';
     const pulse = !active
       ? 0
       : reducedMotion
@@ -382,13 +476,13 @@ function CorridorSignalLeak({ sceneIndex, reducedMotion }: { sceneIndex: number;
   );
 }
 
-function CorridorShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
+function CorridorShot({ event, reducedMotion }: { event: FilmBeat; reducedMotion: boolean }) {
   return (
     <group>
       <color attach="background" args={['#111018']} />
       <fog attach="fog" args={['#17151d', 7, 22]} />
       <VolodkaCorridorVisual />
-      <CorridorSignalLeak sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
+      <CorridorSignalLeak event={event} reducedMotion={reducedMotion} />
       <ambientLight intensity={0.34} color="#c2b5a8" />
       {/* Cool dawn spill separates the far end of the hall from the warm, failing bulb. */}
       <pointLight position={[0, 2.35, -7.25]} intensity={1.55} distance={7.5} color="#879ec8" />
@@ -401,7 +495,7 @@ function CorridorShot({ sceneIndex, reducedMotion }: { sceneIndex: number; reduc
  * Restrained breathing and micro-reactions on a stable workstation pose.
  * No sleep clip or animation root translation is used in the film.
  */
-function useWorkstationActorPerformance(sceneIndex: number, reducedMotion: boolean) {
+function useWorkstationActorPerformance(scene: FilmScene, reducedMotion: boolean) {
   // The authored working clip owns the torso; only a restrained head cue is layered.
   const baseHeadPitch = 0.035;
   const headRotationRef = useRef<[number, number, number]>([baseHeadPitch, 0, 0]);
@@ -411,7 +505,7 @@ function useWorkstationActorPerformance(sceneIndex: number, reducedMotion: boole
     shotStartedAt.current = null;
     headRotationRef.current = [baseHeadPitch, 0, 0];
     torsoRotationRef.current = null;
-  }, [sceneIndex]);
+  }, [scene.event]);
   useFrameTick('misc', ({ state }) => {
     if (shotStartedAt.current === null) shotStartedAt.current = state.clock.elapsedTime;
     const elapsed = state.clock.elapsedTime - shotStartedAt.current;
@@ -421,12 +515,18 @@ function useWorkstationActorPerformance(sceneIndex: number, reducedMotion: boole
     };
     const breath = reducedMotion ? 0 : Math.sin((elapsed / 3.5) * Math.PI * 2);
     let response = 0;
-    if (!reducedMotion && sceneIndex === 5) response = smooth(elapsed, 0.45, 1.15) * (1 - smooth(elapsed, 2.5, 3.4));
-    else if (!reducedMotion && sceneIndex === 9) response = smooth(elapsed, 0.25, 0.95) * (1 - smooth(elapsed, 2.3, 3.1));
-    else if (!reducedMotion && sceneIndex === 12) response = getPrologueFinalKnockPulse(elapsed * 1000);
+    if (!reducedMotion && scene.event === 'monitor_wake') {
+      response = smooth(elapsed, 0.35, 1.1) * (1 - smooth(elapsed, 2.4, 3.2));
+    } else if (!reducedMotion && (scene.event === 'identity_packet' || scene.event === 'future_date')) {
+      response = smooth(elapsed, 0.3, 0.9) * (1 - smooth(elapsed, 2.0, 2.8));
+    } else if (!reducedMotion && scene.event === 'final_knock') {
+      response = getPrologueFinalKnockPulse(elapsed * 1000);
+    } else if (!reducedMotion && scene.event === 'final_aftershock') {
+      response = smooth(elapsed, 0.2, 0.8) * (1 - smooth(elapsed, 2.2, 3.1));
+    }
     const head = headRotationRef.current;
     head[0] = baseHeadPitch + breath * 0.004 + response * 0.075;
-    head[1] = -response * (sceneIndex === 12 ? 0.085 : 0.052);
+    head[1] = -response * (scene.event === 'final_knock' ? 0.085 : 0.052);
     head[2] = breath * 0.003 + response * 0.018;
     // The working clip owns spine and shoulder animation; do not override it.
   });
@@ -438,18 +538,18 @@ function useWorkstationActorPerformance(sceneIndex: number, reducedMotion: boole
  * warm desk practical and restrained cyan monitor bounce. Only the monitor
  * bounce breathes; the authored room's own practical fixtures remain intact.
  */
-function CinematicBedroomLightRig({ signalActivity = false, sceneIndex }: { signalActivity?: boolean; sceneIndex: number }) {
+function CinematicBedroomLightRig({ signalActivity = false, scene }: { signalActivity?: boolean; scene: FilmScene }) {
   const screenBounceRef = useRef<PointLight>(null);
   const shotStartedAt = useRef<number | null>(null);
 
   useEffect(() => {
     shotStartedAt.current = null;
-  }, [sceneIndex]);
+  }, [scene.event]);
 
   useFrameTick('misc', ({ state }) => {
     const elapsed = state.clock.elapsedTime;
     if (shotStartedAt.current === null) shotStartedAt.current = elapsed;
-    const knockPulse = sceneIndex === 12
+    const knockPulse = scene.event === 'final_knock'
       ? getPrologueFinalKnockPulse((elapsed - shotStartedAt.current) * 1000)
       : 0;
     const slowBreath = 0.5 + 0.5 * Math.sin(elapsed * 1.35);
@@ -482,7 +582,7 @@ function ImpossibleDouble({ visible }: { visible: boolean }) {
   if (!visible) return null;
 
   // The duplicate is the same canonical skinned hero rig, not a cheap proxy.
-  // It appears only for one reveal shot, so the extra animated clone is brief.
+  // It remains mounted across a short sequence of connected reveal angles.
   return (
     <group position={[0.82, 0.02, -0.34]}>
       <CesiumPlayerModel
@@ -616,8 +716,8 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
     const timeout = window.setTimeout(() => onReady(sceneIndex), 2600);
     return () => window.clearTimeout(timeout);
   }, [heroModelReady, sceneIndex, onReady]);
-  const { headRotationRef, torsoRotationRef } = useWorkstationActorPerformance(sceneIndex, reducedMotion);
   const scene = SCENES[sceneIndex];
+  const { headRotationRef, torsoRotationRef } = useWorkstationActorPerformance(scene, reducedMotion);
   const playerPosition = useMemo(() => new Vector3(CHAIR_POSITION.x, CHAIR_POSITION.y, CHAIR_POSITION.z), []);
   const playerPositionRef = useRef(playerPosition);
   playerPositionRef.current = playerPosition;
@@ -631,7 +731,10 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
       <fog attach="fog" args={['#17120f', 9, 25]} />
       <VolodkaRoomVisual livePlayerPositionRef={playerPositionRef} cinematic />
       <AnonymousDeskMessage />
-      <CinematicBedroomLightRig sceneIndex={sceneIndex} signalActivity={scene.id === 'signal' || sceneIndex >= 10} />
+      <CinematicBedroomLightRig
+        scene={scene}
+        signalActivity={['monitor_wake', 'identity_packet', 'identity_proof', 'future_date', 'warning'].includes(scene.event)}
+      />
       <group position={playerPosition}>
         <CesiumPlayerModel
           modelScale={1}
@@ -647,17 +750,20 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
           hideProceduralFallback
         />
       </group>
-      <ImpossibleDouble visible={sceneIndex === 9} />
-      {scene.id === 'signal' && <TerminalAnomaly sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
+      <ImpossibleDouble visible={['double_reveal', 'double_hold', 'camera_motion'].includes(scene.event)} />
+      {(['identity_packet', 'future_date', 'warning'] as FilmBeat[]).includes(scene.event) && (
+        <TerminalAnomaly event={scene.event as 'identity_packet' | 'future_date' | 'warning'} reducedMotion={reducedMotion} />
+      )}
     </group>
   );
 }
 
 /** Diegetic terminal copy carries the plot without another layer of exposition. */
-function TerminalAnomaly({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
+function TerminalAnomaly({ event, reducedMotion }: { event: 'identity_packet' | 'future_date' | 'warning'; reducedMotion: boolean }) {
   const sweepRef = useRef<Mesh>(null);
   const materialRef = useRef<MeshBasicMaterial>(null);
-  const finalWarning = sceneIndex === 11;
+  const finalWarning = event === 'warning';
+  const futureDate = event === 'future_date';
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
@@ -679,19 +785,19 @@ function TerminalAnomaly({ sceneIndex, reducedMotion }: { sceneIndex: number; re
     ctx.fillText(finalWarning ? 'VOL // EMERGENCY' : 'VOL // INCOMING', 28, 42);
     ctx.fillStyle = 'rgba(210, 243, 240, 0.72)';
     ctx.font = '14px monospace';
-    ctx.fillText(sceneIndex === 6 ? 'IDENTITY MATCH: 100%' : sceneIndex === 7 ? 'DELIVERY: TOMORROW' : 'SOURCE: UNKNOWN', 28, 76);
-    ctx.fillText(sceneIndex === 6 ? 'SENDER: VOLODKA' : sceneIndex === 7 ? 'TIME: 06:47 / +1 DAY' : 'ROUTE: INSIDE THIS ROOM', 28, 101);
-    ctx.fillText(sceneIndex === 6 ? 'ACCESS KEY ACCEPTED' : sceneIndex === 7 ? 'PACKET SIGNED TOMORROW' : 'CAMERA FEED: LIVE', 28, 126);
+    ctx.fillText(event === 'identity_packet' ? 'IDENTITY MATCH: 100%' : futureDate ? 'DELIVERY: TOMORROW' : 'SOURCE: UNKNOWN', 28, 76);
+    ctx.fillText(event === 'identity_packet' ? 'SENDER: VOLODKA' : futureDate ? 'TIME: 06:47 / +1 DAY' : 'ROUTE: INSIDE THIS ROOM', 28, 101);
+    ctx.fillText(event === 'identity_packet' ? 'ACCESS KEY ACCEPTED' : futureDate ? 'PACKET SIGNED TOMORROW' : 'CAMERA FEED: LIVE', 28, 126);
     ctx.fillStyle = finalWarning ? '#fff1f2' : '#d7fff7';
     ctx.font = finalWarning ? 'bold 25px monospace' : 'bold 24px monospace';
-    ctx.fillText(finalWarning ? 'НЕ ОБОРАЧИВАЙСЯ' : sceneIndex === 6 ? 'ЭТО ТВОЁ ИМЯ' : 'ЭТО ТВОЁ БУДУЩЕЕ', 28, 190);
+    ctx.fillText(finalWarning ? 'НЕ ОБОРАЧИВАЙСЯ' : event === 'identity_packet' ? 'ЭТО ТВОЁ ИМЯ' : 'ЭТО ТВОЁ БУДУЩЕЕ', 28, 190);
     ctx.fillStyle = ink;
     ctx.font = '13px monospace';
     ctx.fillText(finalWarning ? '> WAITING BEHIND YOU_' : '> PACKET RECEIVED_', 28, 238);
     const tex = new CanvasTexture(canvas);
     tex.colorSpace = SRGBColorSpace;
     return tex;
-  }, [sceneIndex, finalWarning]);
+  }, [event, finalWarning, futureDate]);
   useEffect(() => () => texture.dispose(), [texture]);
   useFrameTick('misc', ({ state }) => {
     const elapsed = state.clock.elapsedTime;
@@ -718,7 +824,7 @@ function TerminalAnomaly({ sceneIndex, reducedMotion }: { sceneIndex: number; re
 
 /** A readable dream set-piece: the incoming signal becomes a doorway with a
  * stair of light and suspended monitor fragments. */
-function DreamSignalGateway({ reducedMotion }: { reducedMotion: boolean }) {
+function DreamSignalGateway({ reducedMotion, event }: { reducedMotion: boolean; event: FilmBeat }) {
   const screenRef = useRef<MeshBasicMaterial>(null);
   const recordLightRef = useRef<PointLight>(null);
   const surveillanceTexture = useMemo(() => {
@@ -821,9 +927,12 @@ function DreamSignalGateway({ reducedMotion }: { reducedMotion: boolean }) {
   useEffect(() => () => surveillanceTexture.dispose(), [surveillanceTexture]);
 
   useFrameTick('misc', ({ state }) => {
-    const pulse = reducedMotion ? 0 : 0.5 + 0.5 * Math.sin(state.clock.elapsedTime * 18);
-    if (screenRef.current) screenRef.current.opacity = 0.94 + pulse * 0.04;
-    if (recordLightRef.current) recordLightRef.current.intensity = reducedMotion ? 0.2 : 0.16 + pulse * 0.2;
+    const pulse = reducedMotion ? 0 : 0.5 + 0.5 * Math.sin(state.clock.elapsedTime * (event === 'dream_glitch' ? 31 : 18));
+    const dropout = !reducedMotion && event === 'dream_glitch'
+      ? Math.pow(Math.max(0, Math.sin(state.clock.elapsedTime * 11.7)), 20) * 0.3
+      : 0;
+    if (screenRef.current) screenRef.current.opacity = Math.max(0.58, 0.94 + pulse * 0.04 - dropout);
+    if (recordLightRef.current) recordLightRef.current.intensity = reducedMotion ? 0.2 : 0.16 + pulse * 0.2 + dropout * 0.6;
   });
 
   return (
@@ -849,12 +958,12 @@ function DreamSignalGateway({ reducedMotion }: { reducedMotion: boolean }) {
     </group>
   );
 }
-function DreamShot({ reducedMotion }: { reducedMotion: boolean }) {
+function DreamShot({ reducedMotion, event }: { reducedMotion: boolean; event: FilmBeat }) {
   return (
     <group>
       <color attach="background" args={['#03070c']} />
       <fog attach="fog" args={['#03070c', 10, 28]} />
-      <DreamSignalGateway reducedMotion={reducedMotion} />
+      <DreamSignalGateway reducedMotion={reducedMotion} event={event} />
       <ambientLight intensity={0.12} color="#7895a5" />
       <pointLight position={[0, 4.2, -7]} intensity={0.48} distance={13} color="#6a9da9" />
     </group>
@@ -950,11 +1059,11 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
       <DreiPerspectiveCamera makeDefault position={[0, 2, 8]} fov={42} near={0.1} far={100} />
       <CameraDirector sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
       {SCENES[sceneIndex].location === 'street' && (
-        <CityShot highlightWindow={sceneIndex === 1} reducedMotion={reducedMotion} />
+        <CityShot highlightWindow={SCENES[sceneIndex].event === 'window_signal'} reducedMotion={reducedMotion} />
       )}
-      {SCENES[sceneIndex].location === 'corridor' && <CorridorShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} />}
+      {SCENES[sceneIndex].location === 'corridor' && <CorridorShot event={SCENES[sceneIndex].event} reducedMotion={reducedMotion} />}
       {SCENES[sceneIndex].location === 'room' && <RoomShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} onReady={onReady} />}
-      {SCENES[sceneIndex].location === 'dream' && <DreamShot reducedMotion={reducedMotion} />}
+      {SCENES[sceneIndex].location === 'dream' && <DreamShot reducedMotion={reducedMotion} event={SCENES[sceneIndex].event} />}
     </>
   );
 }
@@ -1060,14 +1169,14 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
   }, [scene.location]);
 
   useEffect(() => {
-    if (scene.id === 'signal') {
-      const stage = sceneIndex === 6 ? 'first' : sceneIndex === 7 ? 'repeat' : 'final';
+    if (scene.event === 'identity_packet' || scene.event === 'future_date' || scene.event === 'warning') {
+      const stage = scene.event === 'identity_packet' ? 'first' : scene.event === 'future_date' ? 'repeat' : 'final';
       musicEngine.setIntensityLayer('tension');
       try {
         audioEngine.playCinematicSignal(stage);
         audioEngine.playSfx('notify');
       } catch { /* Audio unlock may still be pending. */ }
-    } else if (sceneIndex === 12) {
+    } else if (scene.event === 'final_knock') {
       musicEngine.setIntensityLayer('tension');
       const knockTimers = PROLOGUE_FINAL_KNOCK_OFFSETS_MS.map((delayMs, index) => window.setTimeout(() => {
         try { audioEngine.playDoorKnock(PROLOGUE_FINAL_KNOCK_INTENSITIES[index]); } catch { /* Audio may not be unlocked. */ }
@@ -1078,7 +1187,7 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
       // returns to its warmer major-key folk arrangement.
       musicEngine.setIntensityLayer(scene.location === 'room' && scene.id !== 'reaction' ? previousMusicIntensityRef.current : 'tension');
     }
-  }, [scene.id, scene.location, sceneIndex]);
+  }, [scene.event, scene.id, scene.location]);
 
   useEffect(() => {
     // Reduced-motion playback is a text-first editorial mode. It must not

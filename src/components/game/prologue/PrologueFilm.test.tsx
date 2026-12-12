@@ -49,27 +49,39 @@ describe('PrologueFilm', () => {
     vi.clearAllMocks();
   });
 
-  it('plays the complete forty-five-second thirteen-shot trailer in editorial order', () => {
+  it('plays the complete three-minute twenty-five-shot film in editorial order', () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
 
-    expect(PROLOGUE_FILM_DURATION_MS).toBe(45_400);
+    expect(PROLOGUE_FILM_DURATION_MS).toBe(180_000);
     render(<PrologueFilm onComplete={onComplete} reducedMotion />);
 
     const beats = [
       /В 06:47 город исчез из сети/,
       /Один экран продолжал светиться/,
+      /Свет гас не по районам\. По этажам\./,
+      /Ни один светофор не сменил сигнал/,
+      /Последний пакет пришёл из дома №14/,
       /На шестом этаже никто не ждал гостей/,
+      /Камера не видела, кто поднялся по лестнице/,
       /Из-под двери потянулся свет/,
       /На столе лежало сообщение без отправителя/,
+      /Бумага была ещё тёплой/,
+      /В комнате уже кто-то работал/,
       /Монитор включился раньше него/,
-      /Отправитель: Володька. Подпись совпала/,
+      /Отправитель: Володька\. Подпись совпала/,
+      /Цифровой отпечаток был подлинным/,
       /Время отправки — завтрашнее утро/,
       /Камера показала следующие три секунды/,
+      /Плёнка перескочила\. Часы — нет\./,
+      /В кадре стоял человек, которого не было в комнате/,
       /За его спиной стоял второй Володька/,
-      /Запись не показала, откуда он появился/,
+      /Один сидел\. Второй стоял/,
+      /Настоящий Володька не пошевелился/,
+      /Камера отметила движение за его спиной/,
       /На экране вспыхнуло/,
       /И тут постучали/,
+      /Три удара\. Ответа не последовало/,
     ];
 
     expect(screen.getByText(beats[0])).toBeInTheDocument();
@@ -81,13 +93,13 @@ describe('PrologueFilm', () => {
         vi.advanceTimersByTime(1);
       });
       expect(screen.getByText(beats[index])).toBeInTheDocument();
-      if (index === 6) {
+      if (index === 12) {
         expect(audioEngine.playSfx).toHaveBeenCalledWith('notify');
         expect(audioEngine.playCinematicSignal).toHaveBeenLastCalledWith('first');
       }
-      if (index === 7) expect(audioEngine.playCinematicSignal).toHaveBeenLastCalledWith('repeat');
-      if (index === 7) expect(audioEngine.playSfx).toHaveBeenCalledTimes(2);
-      if (index === 11) {
+      if (index === 14) expect(audioEngine.playCinematicSignal).toHaveBeenLastCalledWith('repeat');
+      if (index === 14) expect(audioEngine.playSfx).toHaveBeenCalledTimes(2);
+      if (index === 22) {
         expect(audioEngine.playSfx).toHaveBeenCalledTimes(3);
         expect(audioEngine.playCinematicSignal).toHaveBeenLastCalledWith('final');
       }
