@@ -40,6 +40,14 @@ function fpsWarnViolation(): BudgetViolation[] {
   return [{ id: 'fps', severity: 'warn', message: 'FPS warn', value: 40, limit: 60 }];
 }
 
+function drawCallsFailViolation(): BudgetViolation[] {
+  return [{ id: 'drawCalls', severity: 'fail', message: 'Draw calls high', value: 900, limit: 600 }];
+}
+
+function gpuMemoryFailViolation(): BudgetViolation[] {
+  return [{ id: 'gpuMemory', severity: 'fail', message: 'GPU memory high', value: 1400, limit: 1200 }];
+}
+
 describe('adaptiveQualityBridge', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -66,6 +74,33 @@ describe('adaptiveQualityBridge', () => {
   it('degrades after 15s sustained fps failures', () => {
     for (let i = 0; i < 15; i += 1) {
       emitRuntimeBudgetViolations(fpsFailViolation());
+      vi.advanceTimersByTime(1000);
+    }
+    expect(degradeQualityPresetOneTier).toHaveBeenCalledTimes(1);
+  });
+
+  it('degrades after sustained draw-call failures even while FPS is healthy', () => {
+    for (let i = 0; i < 60; i += 1) {
+      emitRuntimeBudgetViolations(drawCallsFailViolation());
+      vi.advanceTimersByTime(1000);
+    }
+    expect(degradeQualityPresetOneTier).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not degrade on draw-call warnings alone', () => {
+    const warning: BudgetViolation[] = [
+      { id: 'drawCalls', severity: 'warn', message: 'Draw calls near limit', value: 550, limit: 600 },
+    ];
+    for (let i = 0; i < 30; i += 1) {
+      emitRuntimeBudgetViolations(warning);
+      vi.advanceTimersByTime(1000);
+    }
+    expect(degradeQualityPresetOneTier).not.toHaveBeenCalled();
+  });
+
+  it('degrades on sustained hard GPU memory pressure', () => {
+    for (let i = 0; i < 15; i += 1) {
+      emitRuntimeBudgetViolations(gpuMemoryFailViolation());
       vi.advanceTimersByTime(1000);
     }
     expect(degradeQualityPresetOneTier).toHaveBeenCalledTimes(1);
