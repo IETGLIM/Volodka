@@ -13,7 +13,8 @@ import { createVolodkaCorridorRainySkyTexture } from '@/engine/graphics/procedur
 import { registerModuleGeometries } from '@/engine/three/moduleGeometryRegistry';
 import { PolyHavenStandardMaterial } from './PolyHavenStandardMaterial';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
-import { getShadowMapResolution, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
+import { getShadowMapResolution } from '@/engine/graphics/TimeOfDayLighting';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import {
   getRainSpillInFloorBoost,
 } from '@/engine/graphics/wetStreetScenes';
