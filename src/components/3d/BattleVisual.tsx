@@ -163,7 +163,6 @@ export function BattleVisual({ livePlayerPositionRef: _livePlayerPositionRef }: 
         color="#ffffff"
         intensity={2.0}
         distance={16}
-        castShadow
         castShadow={castShadowEnabled}
         shadow-mapSize-width={battleShadowSize || 256}
         shadow-mapSize-height={battleShadowSize || 256}
