@@ -146,6 +146,7 @@ export function ExplorationLighting() {
     renderVisualLite,
     selectedPreset,
     isMobile,
+    underRuntimePressure,
   );
   const config = getSceneConfig(sceneId);
   // Shadow quality tiers: low=off (0), medium=512, high=1024, ultra=2048
