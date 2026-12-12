@@ -187,9 +187,16 @@ export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId):
   const keepGltfAssetIds = new Set<string>();
   const keepPropIds = new Set<string>();
   const keepNpcIds = new Set<string>();
+  const activePreset = getCurrentQualityPreset();
+  const keepGltfUrls = new Set<string>();
   if (keepRoot !== undefined) {
     for (const assetId of getSceneGltfAssetIds(keepSceneId!)) {
       keepGltfAssetIds.add(assetId);
+      const asset = getAssetDefinition(assetId);
+      if (!asset) continue;
+      for (const url of resolveAssetUrlsForQuality(asset, activePreset.compression, activePreset.lodBias)) {
+        keepGltfUrls.add(url);
+      }
     }
     for (const propId of getScenePropIds(keepRoot)) {
       keepPropIds.add(propId);
@@ -200,8 +207,10 @@ export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId):
   }
 
   for (const assetId of SCENE_GLTF_ASSETS[fromRoot] ?? []) {
-    if (keepGltfAssetIds.has(assetId)) continue;
     for (const url of collectAssetUrls(assetId)) {
+      // Keep only variants that this session's active quality tier can render
+      // in the destination scene; stale compression/LOD entries are evicted.
+      if (keepGltfUrls.has(url)) continue;
       evictGltfUrl(url);
     }
   }
