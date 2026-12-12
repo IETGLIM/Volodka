@@ -18,7 +18,8 @@ import {
   resolveSoftWorkForQuality,
 } from './params';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
-import { getShadowMapResolution, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
+import { getShadowMapResolution } from '@/engine/graphics/TimeOfDayLighting';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 
 export function ProceduralAtmosphereLayer() {
   const { scene, camera } = useThree();
