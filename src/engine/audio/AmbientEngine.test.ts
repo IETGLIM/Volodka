@@ -61,7 +61,7 @@ function buildMockAudioContext() {
 }
 
 const { mockGetSharedAudioContext } = vi.hoisted(() => ({
-  mockGetSharedAudioContext: vi.fn(() => buildMockAudioContext()),
+  mockGetSharedAudioContext: vi.fn((): AudioContext | null => buildMockAudioContext()),
 }));
 
 vi.mock('../SharedAudioContext', () => ({
