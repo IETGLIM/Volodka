@@ -61,7 +61,7 @@ describe('graphicsGpuCleanup', () => {
     registerQualityGpuCleanupListener();
     expect(listeners.get('volodka:quality-gpu-cleanup')?.size).toBe(1);
 
-    resetQualityGpuCleanupListener();
+    resetQualityGpuCleanupListenerForTests();
 
     expect(listeners.get('volodka:quality-gpu-cleanup')?.size).toBe(0);
     registerQualityGpuCleanupListener();
