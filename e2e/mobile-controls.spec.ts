@@ -41,7 +41,7 @@ test.describe('Mobile portrait controls', () => {
     await expect(page.getByTestId('mobile-action-buttons')).toBeVisible();
 
     const joystickBox = await joystick.boundingBox();
-    const canvasBox = await page.locator('canvas[data-engine]').boundingBox();
+    const canvasBox = await page.locator('[data-game-canvas] canvas[data-engine]').boundingBox();
     expect(joystickBox).toBeTruthy();
     expect(canvasBox).toBeTruthy();
 

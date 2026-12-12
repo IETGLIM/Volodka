@@ -86,7 +86,7 @@ export async function startNewGameFromMenu(page: Page, options: StartNewGameOpti
   const activeCanvas =
     path === 'prologue'
       ? page.locator('[data-testid="prologue-film"] canvas[data-engine]')
-      : page.locator('canvas[data-engine]');
+      : page.locator('[data-game-canvas] canvas[data-engine]');
   await expect(activeCanvas).toBeVisible({ timeout: canvasTimeoutMs });
   if (path === 'prologue') {
     // Wait for the actual authored 3D scene to mount and reach the R3F frame
@@ -110,7 +110,7 @@ export async function skipWakeCinematic(page: Page) {
 /** Advance Act I wake prologue (start → explore_mode) so exploration HUD mounts. */
 export async function advancePastAct1WakePrologue(page: Page) {
   await dismissTitleCardIfPresent(page);
-  await expect(page.locator('canvas[data-engine]')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('[data-game-canvas] canvas[data-engine]')).toBeVisible({ timeout: 90_000 });
 
   const hubDialog = page.getByRole('dialog', { name: /Голос/i });
   const diegeticHud = page.getByTestId('diegetic-dialogue-hud');
@@ -533,7 +533,7 @@ export async function assertExplorationMovement(page: Page) {
   const movementMode = await page.evaluate(() => window.__volodka_e2e?.getMovementMode?.());
   expect(movementMode).toBe('kcc');
 
-  const canvas = page.locator('canvas[data-engine]');
+  const canvas = page.locator('[data-game-canvas] canvas[data-engine]');
   await expect(canvas).toBeVisible();
   await canvas.click({ force: true, position: { x: 400, y: 300 } });
 
