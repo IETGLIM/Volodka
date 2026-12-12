@@ -150,16 +150,17 @@ export function ExplorationLighting() {
     underRuntimePressure,
   );
   const config = getSceneConfig(sceneId);
-  // Shadow quality tiers: low=off (0), medium=512, high=1024, ultra=2048
+  // Apply the authored scene multiplier before the adaptive cap, so a hero
+  // scene's 1.25× shadow scale cannot exceed the session VRAM budget.
   const baseDirShadowRes = isMobile ? 512 : getShadowMapResolution(preset.id);
-  const dirShadowRes = getEffectiveShadowMapResolution(baseDirShadowRes, preset, {
-    normal: baseDirShadowRes,
+  const authoredShadowSize = baseDirShadowRes > 0
+    ? Math.min(4096, Math.round(baseDirShadowRes * rendering.shadowMapScale))
+    : 0;
+  const shadowSize = getEffectiveShadowMapResolution(authoredShadowSize, preset, {
+    normal: authoredShadowSize,
     memory: 512,
     critical: 256,
   });
-  const shadowSize = dirShadowRes > 0
-    ? Math.min(4096, Math.round(dirShadowRes * rendering.shadowMapScale))
-    : 0;
 
   const ambientColor = config.ambientColor ?? '#1a1a2e';
   const ambientIntensity =
