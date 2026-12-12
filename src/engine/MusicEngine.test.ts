@@ -5,6 +5,7 @@ function buildMockAudioContext() {
   const gainParam = {
     value: 1,
     setValueAtTime: vi.fn(),
+    setTargetAtTime: vi.fn(),
     linearRampToValueAtTime: vi.fn(),
     exponentialRampToValueAtTime: vi.fn(),
   };
@@ -21,7 +22,7 @@ function buildMockAudioContext() {
     }),
     createOscillator: () => ({
       type: 'sine' as OscillatorType,
-      frequency: { setValueAtTime: vi.fn() },
+      frequency: { setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
       detune: { setValueAtTime: vi.fn() },
       connect: vi.fn(),
       disconnect: vi.fn(),
@@ -30,9 +31,9 @@ function buildMockAudioContext() {
     }),
     createBiquadFilter: () => ({
       type: 'lowpass' as BiquadFilterType,
-      frequency: { value: 1000, setValueAtTime: vi.fn() },
+      frequency: { value: 1000, setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
       Q: { value: 0.7 },
-      gain: { value: 0, setValueAtTime: vi.fn() },
+      gain: { value: 0, setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
       connect: vi.fn(),
       disconnect: vi.fn(),
     }),
@@ -298,15 +299,17 @@ describe('MusicEngine musical variety (v4.47.0)', () => {
   });
 });
 
-/* ─── v4.38.0: инструментированный мок — регресс-тесты слышимости шины ───
+/* ─── v4.39.0: инструментированный мок — регресс-тесты слышимости шины ───
  * Фон: «музыка отсутствует» — padGain создавался в 0 и никогда не взводился
  * (пэд молчал с v3.1.0), а бас/мелодия лежали на −42…−48 дБ.
- * Фикс: ramp padGain 0→1, makeup ×30, бусты слоёв (бас ×12, мелодия ×10/×3), лимитер master→compressor→destination. */
+ * Калибровка: padGain 0→1, makeup ×30, бас ×8.4, мелодия ×7, шанс фразы ×3;
+ * компрессор стоит между мастер-шиной и destination и ограничивает пики выше −6 дБ. */
 function buildInstrumentedAudioContext() {
   const gainNodes: Array<{
     gain: {
       value: number;
       setValueAtTime: ReturnType<typeof vi.fn>;
+      setTargetAtTime: ReturnType<typeof vi.fn>;
       linearRampToValueAtTime: ReturnType<typeof vi.fn>;
       exponentialRampToValueAtTime: ReturnType<typeof vi.fn>;
     };
@@ -335,6 +338,7 @@ function buildInstrumentedAudioContext() {
         gain: {
           value: 1,
           setValueAtTime: vi.fn(),
+          setTargetAtTime: vi.fn(),
           linearRampToValueAtTime: vi.fn(),
           exponentialRampToValueAtTime: vi.fn(),
         },
@@ -346,7 +350,7 @@ function buildInstrumentedAudioContext() {
     },
     createOscillator: () => ({
       type: 'sine' as OscillatorType,
-      frequency: { setValueAtTime: vi.fn() },
+      frequency: { setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
       detune: { setValueAtTime: vi.fn() },
       connect: vi.fn(),
       disconnect: vi.fn(),
@@ -355,9 +359,9 @@ function buildInstrumentedAudioContext() {
     }),
     createBiquadFilter: () => ({
       type: 'lowpass' as BiquadFilterType,
-      frequency: { value: 1000, setValueAtTime: vi.fn() },
+      frequency: { value: 1000, setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
       Q: { value: 0.7 },
-      gain: { value: 0, setValueAtTime: vi.fn() },
+      gain: { value: 0, setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
       connect: vi.fn(),
       disconnect: vi.fn(),
     }),
@@ -459,6 +463,7 @@ describe('MusicEngine dispose', () => {
         gain: {
           value: 1,
           setValueAtTime: vi.fn(),
+          setTargetAtTime: vi.fn(),
           linearRampToValueAtTime: vi.fn(),
         },
         connect: vi.fn(),
