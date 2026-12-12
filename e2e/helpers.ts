@@ -76,9 +76,8 @@ export async function startNewGameFromMenu(page: Page, options: StartNewGameOpti
     // The opening film must play as a real part of the authored New Game path,
     // not merely exist as an unmounted component.
     await expect(page.getByTestId('prologue-film')).toBeVisible({ timeout: 20_000 });
-    // The current 13-shot edit opens on the city/window beat. The terminal
-    // Assert the first authored caption from the current thirteen-shot cut.
-    // This is a real opening-beat check, not a selector from the retired edit.
+    // The current 25-shot film opens on the citywide blackout.
+    // Assert the first authored caption, not merely the film container.
     await expect(page.getByText(/В 06:47 город исчез из сети/i)).toBeVisible({
       timeout: 35_000,
     });

@@ -1,9 +1,13 @@
 # Volodka — opening narrator assets
 
-The opening uses one consistent Russian narrator across the **45.4-second,
-thirteen-shot film** and the gameplay-owned **7.8-second, three-beat
+The opening uses one consistent Russian narrator across the **180-second,
+twenty-five-shot film** and the gameplay-owned **7.8-second, three-beat
 workstation handoff**. The text and cue list in
 `src/engine/audio/prologueNarration.ts` are the single source of truth.
+
+The film contains eleven recorded voice-over cues and fourteen deliberately
+silent visual beats. A silent beat is not a missing MP3; the image, score and
+diegetic sound carry that part of the edit.
 
 ## Recording specification
 
@@ -37,8 +41,12 @@ Film voice-over, in edit order:
 10. `film-final-signal.mp3`
 11. `film-end.mp3`
 
-Shots 5 (workstation portrait) and 11 (second-figure reveal) are deliberate
-silent visual holds. They are not missing recordings.
+Voice-over is intentionally limited to these eleven shots:
+1, 2, 6, 8, 12, 13, 15, 16, 19, 23 and 24.
+
+The remaining fourteen shots are deliberate visual beats without narration.
+They are not missing recordings. The three escalating door knocks occur during
+shot 24; shot 25 is a silent aftermath hold.
 
 Gameplay workstation handoff:
 - `wake-terminal.mp3` — signal phase

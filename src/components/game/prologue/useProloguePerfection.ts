@@ -88,7 +88,7 @@ export function useProloguePerfection(onComplete: () => void, startInFilm = fals
 
   useEffect(() => {
     if (phase === 'film') {
-      // PrologueFilm owns the thirteen-shot edit and advances only after its final shot.
+      // PrologueFilm owns the twenty-five-shot, 180-second edit and advances only after its final shot.
       return;
     }
     if (phase === 'eyeOpen') {
