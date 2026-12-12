@@ -182,6 +182,33 @@ describe('AudioEngine.playDoorKnock', () => {
     expect(source.disconnect).toHaveBeenCalled();
   });
 
+  it('releases an orphaned running context before rebuilding the SFX bus', () => {
+    const oldAudio = buildMockAudioContext();
+    const freshAudio = buildMockAudioContext();
+    const internal = audioEngine as unknown as {
+      initContext: () => void;
+      ctx: AudioContext | null;
+    };
+
+    mockGetSharedAudioContext.mockReturnValue(oldAudio.context);
+    internal.initContext();
+    expect(internal.ctx).toBe(oldAudio.context);
+    const oldMasterGain = oldAudio.gainNodes[0];
+
+    // The shared owner can clear its singleton before the old context reports closed.
+    mockGetSharedAudioContext.mockReturnValue(null);
+    internal.initContext();
+
+    expect(internal.ctx).toBeNull();
+    expect(oldAudio.context.state).toBe('running');
+    expect(oldMasterGain?.disconnect).toHaveBeenCalled();
+
+    mockGetSharedAudioContext.mockReturnValue(freshAudio.context);
+    internal.initContext();
+
+    expect(internal.ctx).toBe(freshAudio.context);
+  });
+
   it('uses full strength for a non-finite intensity instead of creating a silent hit', () => {
     audioEngine.playDoorKnock(Number.NaN);
 
