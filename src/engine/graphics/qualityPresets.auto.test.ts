@@ -140,6 +140,7 @@ describe('applyGfxPressureToPreset', () => {
     expect(degraded.effectsScale).toBeGreaterThanOrEqual(0.45);
     expect(degraded.visualLite).toBe(true);
     expect(degraded.proceduralTextureScale).toBe(0.25);
+    expect(degraded.dpr).toEqual([1, 1]);
   });
 
   it('selects the lite visual path under High memory pressure', () => {
@@ -148,12 +149,14 @@ describe('applyGfxPressureToPreset', () => {
     expect(degraded.visualLite).toBe(true);
     expect(degraded.effectsScale).toBeLessThan(0.7);
     expect(degraded.proceduralTextureScale).toBe(0.5);
+    expect(degraded.dpr).toEqual([1, 1.25]);
   });
 
   it('disables post-processing under critical pressure on medium', () => {
     const degraded = applyGfxPressureToPreset(QUALITY_PRESETS.medium, 'critical');
     expect(degraded.postProcessing).toBe(false);
     expect(degraded.effectsScale).toBeLessThan(QUALITY_PRESETS.medium.effectsScale);
+    expect(degraded.dpr).toEqual([0.9, 0.9]);
   });
 
   it('reduces effects scale under memory pressure', () => {
