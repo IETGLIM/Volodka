@@ -109,8 +109,16 @@ export function getSceneGltfAssetIds(sceneId: SceneId): readonly string[] {
 function collectAssetUrls(assetId: string): string[] {
   const asset = getAssetDefinition(assetId);
   if (!asset) return [];
-  const preset = getCurrentQualityPreset();
-  return resolveAssetUrlsForQuality(asset, preset.compression, preset.lodBias);
+  // Eviction considers every possible variant; the destination keep-set below
+  // retains only URLs selected by the current compression/LOD tier.
+  const urls = new Set<string>();
+  for (const lod of asset.lods) urls.add(lod.url);
+  if (asset.variants) {
+    for (const url of Object.values(asset.variants)) {
+      if (url) urls.add(url);
+    }
+  }
+  return [...urls];
 }
 
 function evictGltfUrl(url: string): void {
