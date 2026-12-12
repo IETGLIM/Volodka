@@ -7,6 +7,12 @@ on:
   pull_request:
     branches: [main]
 
+# Avoid running every intermediate main push concurrently. The newest source
+# snapshot supersedes older validation runs and prevents redundant CI load.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
