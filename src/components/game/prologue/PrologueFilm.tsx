@@ -89,9 +89,9 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 28,
   },
   {
-    // 05 — reveal the workstation and the seated figure in one readable composition.
-    camera: [[3.5, 2.7, 1.8], [2.55, 2.05, -0.95], [1.3, 1.62, -1.62]],
-    focus: [[0.1, 1.28, -1.7], [0.08, 1.34, -1.7], [0.02, 1.38, -1.7]],
+    // 05 — begin on the unsigned warning, then reveal the seated figure at the workstation.
+    camera: [[2.2, 1.75, -0.5], [2.25, 1.95, -0.75], [1.3, 1.62, -1.62]],
+    focus: [[0.59, 0.82, -2.28], [0.35, 1.1, -1.95], [0.02, 1.38, -1.7]],
     fov: 40,
   },
   {
@@ -587,7 +587,7 @@ function AnonymousDeskMessage() {
   useEffect(() => () => texture.dispose(), [texture]);
 
   return (
-    <group position={[0.59, 0.792, -2.28]} rotation={[-Math.PI / 2, 0, -0.12]}>
+    <group position={[0.59, 0.792, -2.28]} rotation={[-Math.PI / 2, -0.12, 0]}>
       <mesh castShadow={false} receiveShadow={false}>
         <boxGeometry args={[0.30, 0.21, 0.004]} />
         <meshStandardMaterial color="#d9c9a9" roughness={0.96} metalness={0} />
