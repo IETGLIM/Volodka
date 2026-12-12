@@ -6,6 +6,7 @@ import {
   capQualityTierForPixelBudget,
   detectAutoQualityPreset,
   isPostProcessingEnabled,
+  isRuntimeQualityPressureActive,
   resetBatteryQualityCapForTests,
   setBatteryQualityCapForTests,
 } from './qualityPresets';
@@ -59,6 +60,14 @@ describe('capQualityTierForGpuMemory', () => {
 
   it('forces low on <=2 GB device memory', () => {
     expect(capQualityTierForGpuMemory('ultra', 1, 2)).toBe('low');
+  });
+});
+
+describe('isRuntimeQualityPressureActive', () => {
+  it('distinguishes normal tier settings from a temporary runtime downgrade', () => {
+    expect(isRuntimeQualityPressureActive(QUALITY_PRESETS.high)).toBe(false);
+    expect(isRuntimeQualityPressureActive(applyGfxPressureToPreset(QUALITY_PRESETS.high, 'memory'))).toBe(true);
+    expect(isRuntimeQualityPressureActive(applyGfxPressureToPreset(QUALITY_PRESETS.ultra, 'critical'))).toBe(true);
   });
 });
 
