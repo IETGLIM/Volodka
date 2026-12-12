@@ -36,11 +36,6 @@ export function RuntimeBudgetBridge({ enabled }: { enabled: boolean }) {
     'misc',
     () => {
       const now = performance.now();
-      if (!enabled) {
-        lastFrameTimeRef.current = now;
-        return;
-      }
-
       const cpuFrameMs = Math.max(0, now - lastFrameTimeRef.current);
       lastFrameTimeRef.current = now;
       frameNumberRef.current += 1;
@@ -71,7 +66,7 @@ export function RuntimeBudgetBridge({ enabled }: { enabled: boolean }) {
       const sceneId = useGameStore.getState().exploration.currentSceneId as SceneId;
       publishRuntimeBudgetCheck(frame, sceneId);
     },
-    { label: 'RuntimeBudget', priority: 900 },
+    { label: 'RuntimeBudget', priority: 900, enabled },
   );
 
   return null;
