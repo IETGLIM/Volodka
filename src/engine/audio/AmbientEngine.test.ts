@@ -288,6 +288,33 @@ describe('AmbientSoundPlayer audible bus (v4.38.0)', () => {
     player.dispose();
   });
 
+  it('drops an orphaned running context when the shared owner clears it', () => {
+    const player = new AmbientSoundPlayer();
+    const oldContext = buildMockAudioContext();
+    const freshContext = buildMockAudioContext();
+    mockGetSharedAudioContext
+      .mockReturnValueOnce(oldContext)
+      .mockReturnValueOnce(null)
+      .mockReturnValueOnce(freshContext);
+    const internal = player as unknown as {
+      initContext: () => void;
+      ctx: AudioContext | null;
+    };
+
+    internal.initContext();
+    expect(internal.ctx).toBe(oldContext);
+
+    // The shared owner may close/clear the singleton before the old object's
+    // state changes; the ambient engine must still release its stale graph.
+    internal.initContext();
+    expect(internal.ctx).toBeNull();
+    expect(oldContext.state).toBe('running');
+
+    internal.initContext();
+    expect(internal.ctx).toBe(freshContext);
+    player.dispose();
+  });
+
   it('applies ×4 makeup to destination bus and refreshes it on setVolume', () => {
     const player = new AmbientSoundPlayer();
     const internal = player as unknown as {
