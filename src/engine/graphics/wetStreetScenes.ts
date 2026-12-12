@@ -1,6 +1,7 @@
 import type { SceneId } from '@/shared/types/game';
 import type { QualityPresetId } from './qualityPresets';
 import { allowsHeavyGfxFeature, type HeavyGfxFeatureOptions } from './qualityFeatureGates';
+import { getGfxPressureLevel } from './gfxPressureState';
 
 /**
  * Scenes with rain-wet planar ground reflections.
@@ -63,7 +64,8 @@ export function allowsSelectiveMeshPhysicalWet(
   options?: HeavyGfxFeatureOptions,
 ): boolean {
   return (
-    isSelectivePhysicalWetScene(sceneId)
+    getGfxPressureLevel() === 'none'
+    && isSelectivePhysicalWetScene(sceneId)
     && allowsHeavyGfxFeature(selectedPreset, 'meshPhysicalWet', options)
   );
 }
@@ -492,7 +494,8 @@ export function allowsUltraSsrWetStreet(
   options?: HeavyGfxFeatureOptions,
 ): boolean {
   return (
-    isWetStreetScene(sceneId)
+    getGfxPressureLevel() === 'none'
+    && isWetStreetScene(sceneId)
     && allowsHeavyGfxFeature(selectedPreset, 'ssrWetStreets', options)
     && !isWinterScene(sceneId)
   );
