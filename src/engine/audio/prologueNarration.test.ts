@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   INTRO_WAKE_NARRATION,
@@ -48,6 +50,17 @@ describe('authored prologue narration', () => {
     );
   });
 
+  it('ships exactly one MP3 per registered cue, with no stale or missing files', () => {
+    const assetDirectory = resolve(process.cwd(), 'public/audio/narration/prologue');
+    const registeredFiles = Object.values(PROLOGUE_NARRATION_CUES)
+      .map(({ file }) => basename(file))
+      .sort();
+    const packagedFiles = readdirSync(assetDirectory)
+      .filter((file) => file.toLowerCase().endsWith('.mp3'))
+      .sort();
+
+    expect(packagedFiles).toEqual(registeredFiles);
+  });
   it('keeps each spoken cue inside the shared, authored cue registry', () => {
     const ids = Object.keys(PROLOGUE_NARRATION_CUES);
     expect(new Set(ids).size).toBe(ids.length);
