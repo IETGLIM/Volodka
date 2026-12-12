@@ -74,7 +74,8 @@ import { AmbientSoundPlayer, getAmbientPlayer, disposeAmbientEngine, ambientEngi
 describe('AmbientSoundPlayer crossfade', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    mockGetSharedAudioContext.mockImplementation(() => buildMockAudioContext());
+    const sharedContext = buildMockAudioContext();
+    mockGetSharedAudioContext.mockReturnValue(sharedContext);
     disposeAmbientEngine();
   });
 
