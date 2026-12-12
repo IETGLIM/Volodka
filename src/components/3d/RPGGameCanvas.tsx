@@ -47,6 +47,7 @@ import { forceDisposeOrphanedWebGLResources } from '@/engine/canvas/canvasRender
 import { adoptCanvasWebGlRenderer } from '@/engine/canvas/webGlRendererSingleton';
 import { markCanvasMounted, markFirstFrame } from '@/engine/performance/LoadingTimeline';
 import { isPostfxActive } from '@/engine/graphics/postfxActiveState';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { RuntimeBudgetBridge } from './RuntimeBudgetBridge';
 import { SCENE_OVERLAY_MS } from '@/shared/constants/transitionTimings';
 import { useAccessibilitySettings } from '@/hooks/useAccessibilitySettings';
@@ -700,6 +701,7 @@ function RPGGameCanvasScene({
  *  simpler transparent cone meshes for wider scene coverage. */
 function QualityGatedVolumetricLightRays() {
   const { preset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const sceneId = useGameStore((s) => s.exploration.currentSceneId);
   // Geometry-based shafts are optional fill-rate/overdraw work. Keep them on
   // normal desktop High/Ultra, but remove them under transient GPU pressure.
@@ -707,6 +709,7 @@ function QualityGatedVolumetricLightRays() {
     preset.id === 'low'
     || preset.id === 'medium'
     || preset.visualLite
+    || underRuntimePressure
     || preset.effectsScale < 0.7
   ) return null;
   // The component internally checks both preset.id and selectedPreset
