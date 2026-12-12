@@ -42,7 +42,7 @@ import {
 import { INTERIOR_SHELL_MODELS } from '../../config/interiorShellModels';
 import { AuthoredInteriorShell } from './AuthoredInteriorShell';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
-import { allowsGlbAssetRendering } from '@/engine/graphics/qualityPresets';
+import { allowsGlbAssetRendering, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 // FIX v4.48.15: allowsSelectiveMeshPhysicalWet / getWetGlassPhysicalParams
 // удалены из импортов — обе ветки панелей окна слиты (transmission всё равно 0).
 import { weatherEnvironmentMaterials } from '@/engine/graphics/materials/weatherEnvironmentMaterials';
@@ -487,6 +487,12 @@ function AuthoredVolodkaRoomDressing({ castShadow, backDressingZ }: { castShadow
 // shallow props comparison is sufficient to prevent wasted renders.
 export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPositionRef: _livePlayerPositionRef, cinematic = false }: VolodkaRoomVisualProps) {
   const { preset: gamePreset } = useGraphicsQuality();
+  const underRuntimePressure = !cinematic && isRuntimeQualityPressureActive(gamePreset);
+  const roomShadowSize = cinematic || !gamePreset.shadows
+    ? 0
+    : underRuntimePressure
+      ? Math.min(512, gamePreset.effectsScale < 0.5 ? 128 : 256)
+      : 512;
   // Gameplay settings must not change the art direction or room composition of the film.
   // The cinematic room uses the authored GLB set on every preset and disables shadow maps.
   const preset = cinematic
@@ -1207,9 +1213,9 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         intensity={useGltfFurniture ? 2.8 : 3.2}
         distance={8}
         decay={2}
-        castShadow={preset.shadows}
-        shadow-mapSize-width={512}
-        shadow-mapSize-height={512}
+        castShadow={roomShadowSize > 0}
+        shadow-mapSize-width={roomShadowSize || 256}
+        shadow-mapSize-height={roomShadowSize || 256}
         shadow-bias={CANONICAL_SHADOW_BIAS}
         shadow-normalBias={CANONICAL_SHADOW_NORMAL_BIAS}
       />
