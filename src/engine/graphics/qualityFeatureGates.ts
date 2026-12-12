@@ -1,4 +1,5 @@
 import type { QualityPresetId } from './qualityPresets';
+import { getGfxPressureLevel } from './gfxPressureState';
 
 export type HeavyGfxFeature =
   | 'n8ao'
@@ -30,6 +31,10 @@ export function allowsHeavyGfxFeature(
   options?: HeavyGfxFeatureOptions,
 ): boolean {
   if (selectedPreset === 'auto') return false;
+  // A session pressure overlay is stronger than the user's base preset.
+  // Every heavy feature goes through this gate, so future scene consumers
+  // cannot accidentally bypass adaptive quality with a local tier check.
+  if (getGfxPressureLevel() !== 'none') return false;
 
   if (
     options?.coarsePointer
