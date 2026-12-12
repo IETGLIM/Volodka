@@ -388,7 +388,7 @@ function PostFXPipeline() {
 
   // AgX tone mapping (ultra-only, user-toggleable via SettingsPanel →
   // volodka_agx). Режим переключается сеттером ToneMappingEffect.mode.
-  const useAgx = agxToneMapping && preset.id === 'ultra' && selectedPreset === 'ultra';
+  const useAgx = agxToneMapping && !underRuntimePressure && preset.id === 'ultra' && selectedPreset === 'ultra';
   const toneMappingMode = useAgx ? ToneMappingMode.AGX : ToneMappingMode.ACES_FILMIC;
   const userBrightnessOffset = (userBrightness - 1) * 0.3;
 
@@ -399,10 +399,11 @@ function PostFXPipeline() {
     && (selectedPreset === 'high' || selectedPreset === 'ultra');
   // Bloom kernel: HUGE on ultra (soft filmic), MEDIUM on high (perf-friendly),
   // SMALL on medium/low. LARGE was too heavy for sustained 60fps on mid GPUs.
-  const bloomKernelSize =
-    preset.id === 'ultra' ? KernelSize.HUGE
-    : preset.id === 'high' ? KernelSize.MEDIUM
-    : KernelSize.SMALL;
+  const bloomKernelSize = renderVisualLite
+    ? KernelSize.SMALL
+    : preset.id === 'ultra' ? KernelSize.HUGE
+      : preset.id === 'high' ? KernelSize.MEDIUM
+        : KernelSize.SMALL;
   const noiseOpacity = preset.id === 'ultra' ? 0.018 : 0.035;
   // SMAA: Ultra=MEDIUM, High=LOW, Medium/Low=disabled.
   // SMAA is GPU-heavy; on Medium it's not worth the cost vs. native browser AA.
