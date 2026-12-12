@@ -183,6 +183,7 @@ function WetStreetGroundProceduralFallback({
   groundColor: groundColorOverride,
 }: WetStreetGroundProps) {
   const { preset, selectedPreset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const coarsePointer = useIsMobileVisual();
   const reducedMotion = useEffectiveReducedMotion();
   const reflectorSettings = getReflectorMaterialSettings(preset.id);
@@ -193,6 +194,7 @@ function WetStreetGroundProceduralFallback({
   const useUltraSsr =
     !isWinter
     && !reducedMotion
+    && !underRuntimePressure
     && allowsUltraSsrWetStreet(sceneId, selectedPreset, { coarsePointer });
   const useBasicReflector =
     ENABLE_BASIC_WET_REFLECTOR
@@ -200,6 +202,7 @@ function WetStreetGroundProceduralFallback({
     && !isWinter
     && !reducedMotion
     && isWetStreetScene(sceneId)
+    && !underRuntimePressure
     && allowsHeavyGfxFeature(selectedPreset, 'reflector', { coarsePointer });
   const usePlanarReflector = useUltraSsr || useBasicReflector;
   const groundColor = groundColorOverride ?? (winterSheen?.groundColor ?? '#3a3a52');
