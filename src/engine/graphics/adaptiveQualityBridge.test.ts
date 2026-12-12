@@ -106,6 +106,20 @@ describe('adaptiveQualityBridge', () => {
     expect(degradeQualityPresetOneTier).toHaveBeenCalledTimes(1);
   });
 
+  it('preserves explicit PostFX and particle preferences while adapting quality', () => {
+    localStorage.setItem('volodka_postfx', 'false');
+    localStorage.setItem('volodka_particles', 'true');
+
+    for (let i = 0; i < 15; i += 1) {
+      emitRuntimeBudgetViolations(fpsFailViolation());
+      vi.advanceTimersByTime(1000);
+    }
+
+    expect(degradeQualityPresetOneTier).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('volodka_postfx')).toBe('false');
+    expect(localStorage.getItem('volodka_particles')).toBe('true');
+  });
+
   it('does not degrade on a single fps failure spike', () => {
     emitRuntimeBudgetViolations(fpsFailViolation());
     vi.advanceTimersByTime(4000);
