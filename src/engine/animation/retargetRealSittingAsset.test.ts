@@ -49,7 +49,7 @@ describe('production sitting clip → canonical Volodka rig', () => {
 
     expect(compatible).not.toBe(sourceClip);
     expect(compatible.duration).toBeCloseTo(sourceClip.duration, 3);
-    expect(compatible.tracks.length).toBeGreaterThanOrEqual(45);
+    expect(compatible.tracks.length, `retargeted tracks: ${[...names].sort().join(', ')}`).toBeGreaterThanOrEqual(45);
     for (const track of [
       'Hips.position',
       'Hips.quaternion',
