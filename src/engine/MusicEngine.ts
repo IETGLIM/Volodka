@@ -1148,7 +1148,7 @@ class MusicEngine {
     // compare identities before reusing this engine's graph; otherwise new
     // scene requests can keep scheduling into an orphaned, still-running ctx.
     const sharedContext = getSharedAudioContext();
-    if (this.ctx && (this.ctx.state === 'closed' || (sharedContext && this.ctx !== sharedContext))) {
+    if (this.ctx && (this.ctx.state === 'closed' || this.ctx !== sharedContext)) {
       // The old graph cannot be resumed. Invalidate pending transitions and
       // release every node before attaching the engine to a fresh shared ctx.
       this.musicRequestGeneration++;
