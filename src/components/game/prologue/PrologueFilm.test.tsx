@@ -1,7 +1,14 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrthographicCamera, PerspectiveCamera as ThreePerspectiveCamera } from 'three';
-import { applyDirectedCameraFov, PrologueFilm, PROLOGUE_FILM_DURATION_MS, PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS } from './PrologueFilm';
+import {
+  applyDirectedCameraFov,
+  PrologueFilm,
+  PROLOGUE_FILM_CAMERA_SHOT_COUNT,
+  PROLOGUE_FILM_DURATION_MS,
+  PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS,
+  PROLOGUE_FILM_SHOT_COUNT,
+} from './PrologueFilm';
 
 vi.mock('@/engine/AudioEngine', () => ({
   audioEngine: { playSfx: vi.fn(), playCinematicSignal: vi.fn(), playDoorKnock: vi.fn() },
@@ -54,6 +61,8 @@ describe('PrologueFilm', () => {
     const onComplete = vi.fn();
 
     expect(PROLOGUE_FILM_DURATION_MS).toBe(180_000);
+    expect(PROLOGUE_FILM_SHOT_COUNT).toBe(25);
+    expect(PROLOGUE_FILM_CAMERA_SHOT_COUNT).toBe(PROLOGUE_FILM_SHOT_COUNT);
     render(<PrologueFilm onComplete={onComplete} reducedMotion />);
 
     const beats = [

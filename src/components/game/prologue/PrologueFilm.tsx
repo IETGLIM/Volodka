@@ -239,6 +239,15 @@ const DIRECTED_SHOTS: DirectedShot[] = [
   },
 ];
 
+export const PROLOGUE_FILM_SHOT_COUNT = SCENES.length;
+export const PROLOGUE_FILM_CAMERA_SHOT_COUNT = DIRECTED_SHOTS.length;
+
+if (PROLOGUE_FILM_CAMERA_SHOT_COUNT !== PROLOGUE_FILM_SHOT_COUNT) {
+  throw new Error(
+    `Prologue montage mismatch: ${PROLOGUE_FILM_SHOT_COUNT} story shots but ${PROLOGUE_FILM_CAMERA_SHOT_COUNT} camera plans.`,
+  );
+}
+
 export function applyDirectedCameraFov(
   camera: Camera,
   targetFov: number,
