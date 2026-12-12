@@ -146,7 +146,7 @@ describe('PrologueFilm', () => {
 
     fireEvent.click(screen.getByTestId('prologue-film'));
     act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByText(/На шестом этаже никто не ждал гостей/)).toBeInTheDocument();
+    expect(screen.getByText('Свет гас не по районам. По этажам.', { exact: true })).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
   });
 

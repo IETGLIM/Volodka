@@ -959,7 +959,7 @@ function TerminalAnomaly({ event, reducedMotion }: { event: 'identity_packet' | 
     const tex = new CanvasTexture(canvas);
     tex.colorSpace = SRGBColorSpace;
     return tex;
-  }, [event, finalWarning, futureDate]);
+  }, [event, finalWarning, futureDate, signatureProof]);
   useEffect(() => () => texture.dispose(), [texture]);
   useFrameTick('misc', ({ state }) => {
     const elapsed = state.clock.elapsedTime;
