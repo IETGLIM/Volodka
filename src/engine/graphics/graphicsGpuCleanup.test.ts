@@ -29,6 +29,7 @@ describe('graphicsGpuCleanup', () => {
   afterEach(() => {
     clearCanvasTextureCacheForTests();
     resetQualityGpuCleanupListenerForTests();
+    vi.unstubAllGlobals();
   });
 
   it('evicts GLTF loader cache and module texture pools', () => {
