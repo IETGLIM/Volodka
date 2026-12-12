@@ -69,6 +69,14 @@ describe('applyGfxPressureToPreset', () => {
     expect(degraded.shadows).toBe(true);
     expect(degraded.effectsScale).toBeLessThan(QUALITY_PRESETS.high.effectsScale);
     expect(degraded.effectsScale).toBeGreaterThanOrEqual(0.45);
+    expect(degraded.visualLite).toBe(true);
+  });
+
+  it('selects the lite visual path under High memory pressure', () => {
+    const degraded = applyGfxPressureToPreset(QUALITY_PRESETS.high, 'memory');
+    expect(degraded.postProcessing).toBe(true);
+    expect(degraded.visualLite).toBe(true);
+    expect(degraded.effectsScale).toBeLessThan(0.7);
   });
 
   it('disables post-processing under critical pressure on medium', () => {
