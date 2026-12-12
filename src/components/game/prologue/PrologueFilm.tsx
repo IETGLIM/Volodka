@@ -124,10 +124,10 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 37,
   },
   {
-    // 07 — locked insert on apartment 14 and the blind camera angle.
-    camera: [[1.45,1.65,8.15],[1.1,1.55,7.75],[0.85,1.49,7.55]],
-    focus: [[0.62,1.45,8.9],[0.62,1.45,8.9],[0.62,1.45,8.9]],
-    fov: 28,
+    // 07 — push into the live intercom lens; the blind spot is the clue.
+    camera: [[-0.8,1.82,6.0],[-1.35,1.62,5.98],[-1.82,1.48,5.97]],
+    focus: [[-2.96,1.44,5.96],[-2.96,1.44,5.96],[-2.96,1.44,5.96]],
+    fov: 31,
   },
   {
     // 08 — low macro on the cold light under the door.
@@ -544,6 +544,40 @@ function CorridorSignalLeak({ event, reducedMotion }: { event: FilmBeat; reduced
   );
 }
 
+function CorridorCameraRecordingLight({ active, reducedMotion }: { active: boolean; reducedMotion: boolean }) {
+  const lensMaterialRef = useRef<MeshBasicMaterial>(null);
+  const lensLightRef = useRef<PointLight>(null);
+
+  useFrameTick('misc', ({ state }) => {
+    const pulse = !active ? 0 : reducedMotion
+      ? 0.82
+      : 0.46 + 0.46 * (0.5 + 0.5 * Math.sin(state.clock.elapsedTime * 5.8));
+    if (lensMaterialRef.current) {
+      lensMaterialRef.current.opacity = active ? pulse : 0.08;
+    }
+    if (lensLightRef.current) {
+      lensLightRef.current.intensity = active ? 0.12 + pulse * 0.42 : 0.015;
+    }
+  });
+
+  return (
+    <>
+      {/* Physical red status LED sits beside the intercom's existing camera lens. */}
+      <mesh position={[-2.95, 1.44, 5.91]}>
+        <sphereGeometry args={[0.022, 10, 8]} />
+        <meshBasicMaterial
+          ref={lensMaterialRef}
+          color="#ff4050"
+          toneMapped={false}
+          transparent
+          opacity={0.08}
+        />
+      </mesh>
+      <pointLight ref={lensLightRef} position={[-2.9, 1.44, 5.92]} color="#ff3548" intensity={0.015} distance={0.7} decay={2} />
+    </>
+  );
+}
+
 function CorridorShot({ event, reducedMotion }: { event: FilmBeat; reducedMotion: boolean }) {
   return (
     <group>
@@ -551,7 +585,8 @@ function CorridorShot({ event, reducedMotion }: { event: FilmBeat; reducedMotion
       <fog attach="fog" args={['#17151d', 7, 22]} />
       <VolodkaCorridorVisual />
       <CorridorSignalLeak event={event} reducedMotion={reducedMotion} />
-      <ambientLight intensity={0.34} color="#c2b5a8" />
+      <CorridorCameraRecordingLight active={event === 'door_camera'} reducedMotion={reducedMotion} />
+      <ambientLight intensity={event === 'door_camera' ? 0.26 : 0.34} color="#c2b5a8" />
       {/* Cool dawn spill separates the far end of the hall from the warm, failing bulb. */}
       <pointLight position={[0, 2.35, -7.25]} intensity={1.55} distance={7.5} color="#879ec8" />
       <pointLight position={[0, 2.55, -2]} intensity={2.2} distance={8} color="#d7a96d" />
