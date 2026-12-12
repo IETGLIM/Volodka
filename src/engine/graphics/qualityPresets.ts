@@ -331,6 +331,16 @@ export function isPostProcessingEnabled(
   return preset.postProcessing && postfxUserEnabled;
 }
 
+type TextureQualityScale = QualityPreset['textureScale'];
+
+function capTextureBudget(preset: QualityPreset, cap: TextureQualityScale): QualityPreset {
+  return {
+    ...preset,
+    textureScale: Math.min(preset.textureScale, cap) as TextureQualityScale,
+    proceduralTextureScale: Math.min(preset.proceduralTextureScale, cap) as TextureQualityScale,
+  };
+}
+
 /** Gracefully reduce post-processing under memory/perf pressure instead of failing. */
 export function applyGfxPressureToPreset(
   preset: QualityPreset,
@@ -343,7 +353,7 @@ export function applyGfxPressureToPreset(
       // Medium + coarse pointer (phones/tablets): drop PostFX/shadow maps → contact-blob only.
       if (preset.id === 'medium' && hasCoarsePointer()) {
         return {
-          ...preset,
+          ...capTextureBudget(preset, 0.25),
           postProcessing: false,
           shadows: false,
           effectsScale: Math.min(preset.effectsScale, 0.4),
@@ -353,7 +363,7 @@ export function applyGfxPressureToPreset(
       if (preset.id === 'high' || preset.id === 'ultra') {
         const effectsScale = Math.max(0.55, preset.effectsScale * 0.82);
         return {
-          ...preset,
+          ...capTextureBudget(preset, 0.5),
           postProcessing: true,
           effectsScale,
           // High-tier memory pressure must actually select the lite render path
@@ -361,14 +371,15 @@ export function applyGfxPressureToPreset(
           visualLite: preset.visualLite || effectsScale < 0.7,
         };
       }
-      return preset.postProcessing
-        ? { ...preset, effectsScale: preset.effectsScale * 0.75 }
-        : preset;
+      return {
+        ...capTextureBudget(preset, 0.25),
+        effectsScale: preset.postProcessing ? preset.effectsScale * 0.75 : preset.effectsScale,
+      };
     case 'critical':
       // Desktop High: keep lite PostFX + contact shadows rather than gutting the look.
       if (preset.id === 'high' && !hasCoarsePointer()) {
         return {
-          ...preset,
+          ...capTextureBudget(preset, 0.25),
           postProcessing: true,
           shadows: true,
           effectsScale: Math.max(0.45, preset.effectsScale * 0.55),
@@ -377,7 +388,7 @@ export function applyGfxPressureToPreset(
         };
       }
       return {
-        ...preset,
+        ...capTextureBudget(preset, 0.25),
         postProcessing: false,
         shadows: false,
         effectsScale: preset.effectsScale * 0.5,
