@@ -21,7 +21,7 @@ import { useCachedCanvasTexture } from '@/hooks/useCachedCanvasTexture';
 import { useOwnedBufferGeometry } from '@/hooks/useOwnedBufferGeometry';
 import { useGameStore } from '@/store/gameStore';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
-import { allowsGlbAssetRendering } from '@/engine/graphics/qualityPresets';
+import { allowsGlbAssetRendering, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { allowsHeavyGfxFeature } from '@/engine/graphics/qualityFeatureGates';
 import { useIsMobileVisual } from '@/hooks/use-mobile';
 import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
@@ -53,6 +53,7 @@ function pierSeededRandom(seed: number): () => number {
 
 export function RiverPierVisual({ sceneId = 'river_pier' }: RiverPierVisualProps) {
   const { preset, selectedPreset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const coarsePointer = useIsMobileVisual();
   const reducedMotion = useEffectiveReducedMotion();
   const useGltfDressing = allowsGlbAssetRendering(preset.environmentRenderMode);
@@ -60,10 +61,11 @@ export function RiverPierVisual({ sceneId = 'river_pier' }: RiverPierVisualProps
   // Pier GLB is backdrop_dressing only (SceneBackdropShell far over water). Prop dressing is
   // sparse overlay — never strip railing/pilings/boat/reeds OR barrel/crate seats/wine.
   // The authored guitar is shared across presets; quality gates only effects and detail budgets.
-  const usePhysicalWater = allowsHeavyGfxFeature(selectedPreset, 'meshPhysicalWet', {
+  const usePhysicalWater = !underRuntimePressure && allowsHeavyGfxFeature(selectedPreset, 'meshPhysicalWet', {
     coarsePointer,
   });
-  const useWetGlass = allowsSelectiveMeshPhysicalWet(sceneId, selectedPreset, { coarsePointer });
+  const useWetGlass = !underRuntimePressure
+    && allowsSelectiveMeshPhysicalWet(sceneId, selectedPreset, { coarsePointer });
   const wetLanternGlass = useMemo(() => getWetGlassPhysicalParams('pierLanternGlass'), []);
   const plankTexture = useCachedCanvasTexture('river_pier:planks', createPlankTexture);
   const rainIntensity = useGameStore((s) => s.rainIntensity);
