@@ -18,6 +18,8 @@ The capture mode starts directly on the authored 3D film, keeps full camera moti
 3. Record the browser/game viewport with OBS or another screen recorder, including desktop audio.
 4. Let the sequence finish without interacting with the page.
 
-The authored film is 45.4 seconds. The title card and handoff follow it, so leave a few additional seconds in the recording.
+The authored film contains 25 shots and exactly 180 seconds of shot time. The
+title card and gameplay handoff follow it, so the complete browser capture runs
+longer than three minutes. Leave the recording active until the handoff finishes.
 
 The capture frame is centered on a black background and keeps the selected aspect ratio. The normal in-game prologue is unchanged when `trailer=1` is absent.
