@@ -12,6 +12,8 @@ import { useCachedCanvasTexture } from '@/hooks/useCachedCanvasTexture';
 import { createVolodkaCorridorRainySkyTexture } from '@/engine/graphics/proceduralSkyTextures';
 import { registerModuleGeometries } from '@/engine/three/moduleGeometryRegistry';
 import { PolyHavenStandardMaterial } from './PolyHavenStandardMaterial';
+import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { getShadowMapResolution, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import {
   getRainSpillInFloorBoost,
 } from '@/engine/graphics/wetStreetScenes';
@@ -233,6 +235,12 @@ function CorridorCeilingLeak({ rainIntensity }: { rainIntensity: number }) {
 }
 
 export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositionRef }: VolodkaCorridorVisualProps) {
+  const { preset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
+  const baseShadowSize = getShadowMapResolution(preset.id);
+  const corridorShadowSize = !preset.shadows ? 0 : underRuntimePressure
+    ? Math.min(baseShadowSize, preset.effectsScale < 0.5 ? 128 : 256)
+    : Math.min(baseShadowSize, 256);
   const floorTexture = useCachedCanvasTexture('volodka_corridor:floor', createCorridorFloorTexture);
   const wallTexture = useCachedCanvasTexture('volodka_corridor:wall', createCorridorWallTexture);
   const carpetTexture = useCachedCanvasTexture('volodka_corridor:carpet', createCorridorCarpetTexture);
@@ -512,8 +520,9 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
           intensity={26}
           distance={16}
           decay={2}
-          castShadow
-          shadow-mapSize-width={256}
+          castShadow={corridorShadowSize > 0}
+          shadow-mapSize-width={corridorShadowSize || 256}
+          shadow-mapSize-height={corridorShadowSize || 256}
           shadow-bias={CANONICAL_SHADOW_BIAS} shadow-normalBias={CANONICAL_SHADOW_NORMAL_BIAS}
         />
       </group>
