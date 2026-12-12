@@ -23,7 +23,7 @@ import {
 } from '@/engine/graphics/materials/weatherEnvironmentMaterials';
 import { usePolyHavenPbr } from '@/hooks/usePolyHavenPbr';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
-import { getTextureAnisotropy } from '@/engine/graphics/qualityPresets';
+import { getTextureAnisotropy, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import type { SceneId } from '@/shared/types/game';
 
 const extendLoader = extendGltfLoader as unknown as NonNullable<Parameters<typeof useGLTF>[3]>;
@@ -131,6 +131,7 @@ function cloneInteriorShell(
   castShadow: boolean,
   materialMood: EnvironmentMaterialMood,
   photoMapSet: PhotoPbrMapSet | null,
+  underRuntimePressure: boolean,
 ): Object3D {
   const clone = source.clone(true);
   clone.traverse((node) => {
@@ -158,13 +159,9 @@ function cloneInteriorShell(
     applyPhotoPbrMapSetToRoot(clone, photoMapSet, 1);
   }
   // WS18-C: upgrade floor-role shell materials to MeshPhysicalMaterial with
-  // clearcoat for wet/rainy surface effect. Only floor meshes (not walls/ceiling)
-  // get the wet sheen — keeps the read cohesive (damp floor near doorways/windows,
-  // dry walls/ceiling). AuthoredInteriorShell has no JSX material definitions
-  // (materials come from the GLB), so the upgrade is done imperatively in the
-  // clone traverse. Floor-role classification reuses classifyShellSurfaceRole
-  // (name heuristic + thin-horizontal-slab geometry heuristic).
-  clone.traverse((node) => {
+  // clearcoat for wet/rainy surface effect on normal-quality tiers. Under
+  // adaptive GPU pressure the same floor remains on its source PBR material.
+  if (!underRuntimePressure) clone.traverse((node) => {
     if (!(node as Mesh).isMesh) return;
     const mesh = node as Mesh;
     if (classifyShellSurfaceRole(mesh) !== 'floor') return;
@@ -200,6 +197,7 @@ function AuthoredInteriorShellModel({
 }: AuthoredInteriorShellProps) {
   const gltf = useGLTF(url, true, true, extendLoader);
   const { preset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const anisotropy = getTextureAnisotropy(preset);
   const ids = polyHavenIdsForMood(materialMood);
   const floorMaps = usePolyHavenPbr(ids.floor, materialMood === 'street' ? 1.2 : 1.05, anisotropy);
@@ -229,8 +227,8 @@ function AuthoredInteriorShellModel({
     ],
   );
   const scene = useMemo(
-    () => cloneInteriorShell(gltf.scene, castShadow, materialMood, photoMapSet),
-    [gltf.scene, castShadow, materialMood, photoMapSet],
+    () => cloneInteriorShell(gltf.scene, castShadow, materialMood, photoMapSet, underRuntimePressure),
+    [gltf.scene, castShadow, materialMood, photoMapSet, underRuntimePressure],
   );
 
   // GLTF source geometry/materials stay cached; release only the room-owned
