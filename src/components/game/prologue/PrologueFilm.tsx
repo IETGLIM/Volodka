@@ -264,7 +264,7 @@ export function applyDirectedCameraFov(
   }
 }
 
-function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; reducedMotion: boolean }) {
+function CameraDirector({ sceneIndex, reducedMotion, ready }: { sceneIndex: number; reducedMotion: boolean; ready: boolean }) {
   const shotStartedAt = useRef<number | null>(null);
   const position = useMemo(() => new Vector3(), []);
   const focus = useMemo(() => new Vector3(), []);
@@ -276,13 +276,18 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
   const focusTo = useMemo(() => new Vector3(), []);
 
   useEffect(() => {
+    // Asset readiness is the editorial zero point: do not spend camera travel
+    // while a room GLB is still loading behind the lightweight hold scene.
     shotStartedAt.current = null;
-  }, [sceneIndex]);
+  }, [sceneIndex, ready]);
 
   useFrame(({ camera, clock }, delta) => {
     const shot = DIRECTED_SHOTS[sceneIndex];
-    if (shotStartedAt.current === null) shotStartedAt.current = clock.elapsedTime;
-    const shotElapsedMs = Math.max(0, (clock.elapsedTime - shotStartedAt.current) * 1000);
+    if (!ready) shotStartedAt.current = null;
+    else if (shotStartedAt.current === null) shotStartedAt.current = clock.elapsedTime;
+    const shotElapsedMs = !ready || shotStartedAt.current === null
+      ? 0
+      : Math.max(0, (clock.elapsedTime - shotStartedAt.current) * 1000);
     const raw = Math.min(1, shotElapsedMs / SCENES[sceneIndex].durationMs);
     const knockPulse = !reducedMotion && SCENES[sceneIndex].event === 'final_knock'
       ? getPrologueFinalKnockPulse(shotElapsedMs)
@@ -1210,7 +1215,7 @@ class FilmSceneErrorBoundary extends Component<FilmSceneErrorBoundaryProps, Film
   }
 }
 
-function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; reducedMotion: boolean; onReady: (index: number) => void }) {
+function FilmWorld({ sceneIndex, reducedMotion, sceneReady, onReady }: { sceneIndex: number; reducedMotion: boolean; sceneReady: boolean; onReady: (index: number) => void }) {
   // This effect runs only after the Suspense subtree has actually mounted.
   // The parent uses it as the start signal for the authored shot clock.
   useEffect(() => {
@@ -1220,7 +1225,7 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
   return (
     <>
       <DreiPerspectiveCamera makeDefault position={[0, 2, 8]} fov={42} near={0.1} far={100} />
-      <CameraDirector sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
+      <CameraDirector sceneIndex={sceneIndex} reducedMotion={reducedMotion} ready={reducedMotion || sceneReady} />
       {SCENES[sceneIndex].location === 'street' && (
         <CityShot event={SCENES[sceneIndex].event} reducedMotion={reducedMotion} />
       )}
@@ -1402,7 +1407,12 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
           fallback={<FilmFailureScene sceneIndex={sceneIndex} onReady={handleSceneReady} />}
         >
           <Suspense fallback={<AssetLoadingScene />}>
-            <FilmWorld sceneIndex={sceneIndex} reducedMotion={reducedMotion} onReady={handleSceneReady} />
+            <FilmWorld
+              sceneIndex={sceneIndex}
+              reducedMotion={reducedMotion}
+              sceneReady={readySceneIndex === sceneIndex || failedSceneIndex === sceneIndex}
+              onReady={handleSceneReady}
+            />
           </Suspense>
         </FilmSceneErrorBoundary>
       </Canvas>
