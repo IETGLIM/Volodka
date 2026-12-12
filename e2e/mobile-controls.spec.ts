@@ -25,6 +25,15 @@ test.describe('Mobile portrait controls', () => {
     test.setTimeout(180_000);
     await waitForMenuReady(page);
     await startNewGameFromMenu(page);
+
+    // The new-game route intentionally keeps the authored film playable.
+    // This controls test exercises gameplay input, so use the real Skip action
+    // before advancing through the Act I wake handoff.
+    const prologueFilm = page.getByTestId('prologue-film');
+    await expect(prologueFilm).toBeVisible({ timeout: 20_000 });
+    await page.getByTestId('prologue-skip').click();
+    await expect(prologueFilm).not.toBeVisible({ timeout: 15_000 });
+
     await advancePastAct1WakePrologue(page);
     await waitForExplorationInputReady(page);
 
