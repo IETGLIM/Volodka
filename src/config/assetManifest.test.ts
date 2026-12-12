@@ -49,6 +49,8 @@ describe('assetManifest effective shipped', () => {
     };
     expect(resolveAssetUrlsForQuality(asset, 'none', 1)).toEqual(['/models/test/raw.glb']);
     expect(resolveAssetUrlsForQuality(asset, 'draco', 1)).toEqual(['/models/test/raw.glb']);
+    expect(resolveAssetUrl(asset, 'none', 0, 1)).toBe('/models/test/raw.glb');
+    expect(resolveAssetUrl(asset, 'draco', 0, 1)).toBe('/models/test/raw.glb');
   });
 
   it('keeps real distant LODs while compressing only the highest-detail mesh', () => {
