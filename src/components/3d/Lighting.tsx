@@ -91,7 +91,6 @@ const DEFAULT_INDOOR_FILL: NonNullable<typeof INDOOR_FILL[string]> = {
 function ScenePointLights() {
   const sceneId = useGameStore((s) => s.exploration.currentSceneId);
   const { preset } = useGraphicsQuality();
-  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const config = getSceneConfig(sceneId);
   const lights = config.lights ?? [];
   const heroLocalShadowScene =
@@ -573,7 +572,6 @@ const SCENE_ACCENT_LIGHTS: Record<string, AccentLight[]> = {
 
 function SceneAccentLights({ sceneId, isMobile }: { sceneId: string; isMobile: boolean }) {
   const { preset } = useGraphicsQuality();
-  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   // Variant scenes (pier_evening → river_pier, factory_roof → rooftop_edge, …)
   // share parent accents unless they define their own row.
   const lights =
