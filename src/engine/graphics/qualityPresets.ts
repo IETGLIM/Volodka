@@ -351,10 +351,14 @@ export function applyGfxPressureToPreset(
       }
       // High/ultra keep PostFX alive — only thin effectsScale so atmosphere survives.
       if (preset.id === 'high' || preset.id === 'ultra') {
+        const effectsScale = Math.max(0.55, preset.effectsScale * 0.82);
         return {
           ...preset,
           postProcessing: true,
-          effectsScale: Math.max(0.55, preset.effectsScale * 0.82),
+          effectsScale,
+          // High-tier memory pressure must actually select the lite render path
+          // (N8AO/SMAA/GodRays and secondary atmosphere), not just lower particles.
+          visualLite: preset.visualLite || effectsScale < 0.7,
         };
       }
       return preset.postProcessing
@@ -368,6 +372,7 @@ export function applyGfxPressureToPreset(
           postProcessing: true,
           shadows: true,
           effectsScale: Math.max(0.45, preset.effectsScale * 0.55),
+          visualLite: true,
           antialias: true,
         };
       }
@@ -376,6 +381,7 @@ export function applyGfxPressureToPreset(
         postProcessing: false,
         shadows: false,
         effectsScale: preset.effectsScale * 0.5,
+        visualLite: true,
         antialias: preset.id === 'low' ? false : preset.antialias,
       };
     default: {
