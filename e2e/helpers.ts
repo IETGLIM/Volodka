@@ -77,10 +77,9 @@ export async function startNewGameFromMenu(page: Page, options: StartNewGameOpti
     // not merely exist as an unmounted component.
     await expect(page.getByTestId('prologue-film')).toBeVisible({ timeout: 20_000 });
     // The current 13-shot edit opens on the city/window beat. The terminal
-    // anomaly is a later insert (~82 s into normal-speed playback), so this
-    // startup helper verifies the opening shot without waiting through half
-    // the film or relying on dialogue copy from the retired five-shot edit.
-    await expect(page.getByText(/На шестом этаже горит одно окно/i)).toBeVisible({
+    // Assert the first authored caption from the current thirteen-shot cut.
+    // This is a real opening-beat check, not a selector from the retired edit.
+    await expect(page.getByText(/В 06:47 город исчез из сети/i)).toBeVisible({
       timeout: 35_000,
     });
   }
