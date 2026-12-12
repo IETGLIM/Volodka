@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setSessionAutoResolvedTier, setSessionForcedPreset, clearAllSessionQualityOverrides } from './autoQualitySession';
+import { setGfxPressureLevel, resetGfxPressureLevel } from './gfxPressureState';
 import {
   QUALITY_PRESETS,
   applyGfxPressureToPreset,
@@ -7,6 +9,7 @@ import {
   detectAutoQualityPreset,
   isPostProcessingEnabled,
   getTextureAnisotropy,
+  getCurrentQualityPreset,
   isRuntimeQualityPressureActive,
   resetBatteryQualityCapForTests,
   setBatteryQualityCapForTests,
@@ -61,6 +64,50 @@ describe('capQualityTierForGpuMemory', () => {
 
   it('forces low on <=2 GB device memory', () => {
     expect(capQualityTierForGpuMemory('ultra', 1, 2)).toBe('low');
+  });
+});
+
+describe('getCurrentQualityPreset', () => {
+  afterEach(() => {
+    clearAllSessionQualityOverrides();
+    resetGfxPressureLevel();
+    vi.unstubAllGlobals();
+  });
+
+  it('matches the saved tier plus the session-forced tier and GPU pressure', () => {
+    const localStorage = { getItem: vi.fn(() => 'ultra') };
+    vi.stubGlobal('window', {
+      innerWidth: 1920,
+      devicePixelRatio: 1,
+      localStorage,
+      visualViewport: null,
+    });
+    setSessionForcedPreset('high');
+    setGfxPressureLevel('memory');
+
+    const preset = getCurrentQualityPreset();
+
+    expect(localStorage.getItem).toHaveBeenCalledWith('volodka_quality_preset');
+    expect(preset.id).toBe('high');
+    expect(preset.compression).toBe('draco');
+    expect(preset.lodBias).toBe(1);
+    expect(preset.visualLite).toBe(true);
+    expect(preset.proceduralTextureScale).toBe(0.5);
+  });
+
+  it('uses the session auto tier when the saved preference is auto', () => {
+    vi.stubGlobal('window', {
+      innerWidth: 1920,
+      devicePixelRatio: 1,
+      localStorage: { getItem: vi.fn(() => 'auto') },
+      visualViewport: null,
+    });
+    setSessionAutoResolvedTier('ultra');
+
+    const preset = getCurrentQualityPreset();
+
+    expect(preset.id).toBe('ultra');
+    expect(preset.lodBias).toBe(1.25);
   });
 });
 
