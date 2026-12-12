@@ -855,19 +855,23 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
         />
       </group>
       <ImpossibleDouble visible={['double_reveal', 'double_hold', 'camera_motion'].includes(scene.event)} />
-      {(['identity_packet', 'future_date', 'warning'] as FilmBeat[]).includes(scene.event) && (
-        <TerminalAnomaly event={scene.event as 'identity_packet' | 'future_date' | 'warning'} reducedMotion={reducedMotion} />
+      {(['identity_packet', 'identity_proof', 'future_date', 'warning'] as FilmBeat[]).includes(scene.event) && (
+        <TerminalAnomaly
+          event={scene.event as 'identity_packet' | 'identity_proof' | 'future_date' | 'warning'}
+          reducedMotion={reducedMotion}
+        />
       )}
     </group>
   );
 }
 
 /** Diegetic terminal copy carries the plot without another layer of exposition. */
-function TerminalAnomaly({ event, reducedMotion }: { event: 'identity_packet' | 'future_date' | 'warning'; reducedMotion: boolean }) {
+function TerminalAnomaly({ event, reducedMotion }: { event: 'identity_packet' | 'identity_proof' | 'future_date' | 'warning'; reducedMotion: boolean }) {
   const sweepRef = useRef<Mesh>(null);
   const materialRef = useRef<MeshBasicMaterial>(null);
   const finalWarning = event === 'warning';
   const futureDate = event === 'future_date';
+  const signatureProof = event === 'identity_proof';
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
@@ -886,18 +890,48 @@ function TerminalAnomaly({ event, reducedMotion }: { event: 'identity_packet' | 
     ctx.strokeRect(8, 8, 496, 272);
     ctx.fillStyle = ink;
     ctx.font = 'bold 20px monospace';
-    ctx.fillText(finalWarning ? 'VOL // EMERGENCY' : 'VOL // INCOMING', 28, 42);
+    ctx.fillText(finalWarning ? 'VOL // EMERGENCY' : signatureProof ? 'VOL // SIGNATURE AUDIT' : 'VOL // INCOMING', 28, 42);
     ctx.fillStyle = 'rgba(210, 243, 240, 0.72)';
     ctx.font = '14px monospace';
-    ctx.fillText(event === 'identity_packet' ? 'IDENTITY MATCH: 100%' : futureDate ? 'DELIVERY: TOMORROW' : 'SOURCE: UNKNOWN', 28, 76);
-    ctx.fillText(event === 'identity_packet' ? 'SENDER: VOLODKA' : futureDate ? 'TIME: 06:47 / +1 DAY' : 'ROUTE: INSIDE THIS ROOM', 28, 101);
-    ctx.fillText(event === 'identity_packet' ? 'ACCESS KEY ACCEPTED' : futureDate ? 'PACKET SIGNED TOMORROW' : 'CAMERA FEED: LIVE', 28, 126);
+    ctx.fillText(
+      event === 'identity_packet' ? 'IDENTITY MATCH: 100%'
+        : signatureProof ? 'SIGNATURE: CRYPTOGRAPHICALLY VALID'
+          : futureDate ? 'DELIVERY: TOMORROW' : 'SOURCE: UNKNOWN',
+      28,
+      76,
+    );
+    ctx.fillText(
+      event === 'identity_packet' ? 'SENDER: VOLODKA'
+        : signatureProof ? 'HASH: SHA-256 / MATCH'
+          : futureDate ? 'TIME: 06:47 / +1 DAY' : 'ROUTE: INSIDE THIS ROOM',
+      28,
+      101,
+    );
+    ctx.fillText(
+      event === 'identity_packet' ? 'ACCESS KEY ACCEPTED'
+        : signatureProof ? 'CERTIFICATE: NOT EXPIRED'
+          : futureDate ? 'PACKET SIGNED TOMORROW' : 'CAMERA FEED: LIVE',
+      28,
+      126,
+    );
     ctx.fillStyle = finalWarning ? '#fff1f2' : '#d7fff7';
     ctx.font = finalWarning ? 'bold 25px monospace' : 'bold 24px monospace';
-    ctx.fillText(finalWarning ? 'НЕ ОБОРАЧИВАЙСЯ' : event === 'identity_packet' ? 'ЭТО ТВОЁ ИМЯ' : 'ЭТО ТВОЁ БУДУЩЕЕ', 28, 190);
+    ctx.fillText(
+      finalWarning ? 'НЕ ОБОРАЧИВАЙСЯ'
+        : signatureProof ? 'ПОДПИСЬ ПОДТВЕРЖДЕНА'
+          : event === 'identity_packet' ? 'ЭТО ТВОЁ ИМЯ' : 'ЭТО ТВОЁ БУДУЩЕЕ',
+      28,
+      190,
+    );
     ctx.fillStyle = ink;
     ctx.font = '13px monospace';
-    ctx.fillText(finalWarning ? '> WAITING BEHIND YOU_' : '> PACKET RECEIVED_', 28, 238);
+    ctx.fillText(
+      finalWarning ? '> WAITING BEHIND YOU_'
+        : signatureProof ? '> NO TAMPERING DETECTED_'
+          : '> PACKET RECEIVED_',
+      28,
+      238,
+    );
     const tex = new CanvasTexture(canvas);
     tex.colorSpace = SRGBColorSpace;
     return tex;
@@ -999,18 +1033,32 @@ function DreamSignalGateway({ reducedMotion, event }: { reducedMotion: boolean; 
     ctx.lineWidth = 18;
     ctx.beginPath(); ctx.moveTo(512, 398); ctx.lineTo(474, 370); ctx.lineTo(456, 380); ctx.stroke();
 
-    // A second upright figure appears behind the chair.
-    ctx.fillStyle = '#d7e3df';
-    ctx.beginPath(); ctx.arc(760, 326, 28, 0, Math.PI * 2); ctx.fill();
-    ctx.fillRect(736, 358, 48, 114);
-    ctx.fillRect(724, 382, 14, 82);
-    ctx.fillRect(782, 382, 14, 82);
-    ctx.strokeStyle = '#ff6477';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(694, 282, 116, 210);
-    ctx.fillStyle = '#ff7584';
-    ctx.font = 'bold 18px monospace';
-    ctx.fillText('MOTION 02', 708, 516);
+    // The anomaly unfolds across three camera shots: clean feed, broken frame,
+    // then the complete second silhouette. Never reveal the answer in the first insert.
+    if (event === 'dream_glitch') {
+      ctx.fillStyle = 'rgba(215, 227, 223, 0.78)';
+      ctx.fillRect(746, 346, 20, 38);
+      ctx.fillRect(724, 389, 74, 9);
+      ctx.fillRect(751, 438, 13, 46);
+      ctx.fillStyle = 'rgba(255, 100, 119, 0.74)';
+      ctx.fillRect(708, 316, 106, 3);
+      ctx.fillRect(708, 486, 106, 3);
+      ctx.fillStyle = '#ff7584';
+      ctx.font = 'bold 17px monospace';
+      ctx.fillText('FRAME 02?', 708, 516);
+    } else if (event === 'dream_figure') {
+      ctx.fillStyle = '#d7e3df';
+      ctx.beginPath(); ctx.arc(760, 326, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(736, 358, 48, 114);
+      ctx.fillRect(724, 382, 14, 82);
+      ctx.fillRect(782, 382, 14, 82);
+      ctx.strokeStyle = '#ff6477';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(694, 282, 116, 210);
+      ctx.fillStyle = '#ff7584';
+      ctx.font = 'bold 18px monospace';
+      ctx.fillText('MOTION 02', 708, 516);
+    }
 
     // Analogue scan lines and a restrained recording indicator.
     ctx.fillStyle = 'rgba(1, 5, 8, 0.24)';
@@ -1027,7 +1075,7 @@ function DreamSignalGateway({ reducedMotion, event }: { reducedMotion: boolean; 
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     return texture;
-  }, []);
+  }, [event]);
   useEffect(() => () => surveillanceTexture.dispose(), [surveillanceTexture]);
 
   useFrameTick('misc', ({ state }) => {
