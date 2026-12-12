@@ -1,4 +1,5 @@
 import { Box3, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three';
+import { getCurrentQualityPreset } from '@/engine/graphics/qualityPresets';
 import {
   applySurfaceDetailMaps,
   type SurfaceDetailKind,
@@ -99,6 +100,10 @@ export function weatherEnvironmentMaterials(
 ): void {
   const cfg = MOOD[mood];
   const mapMode = options.applyMaps ?? 'large';
+  // GLTF weather surfaces share the same session-only procedural texture
+  // budget as React-owned surfaces; do not keep generating 512² wear maps
+  // after the adaptive quality controller has reduced VRAM pressure.
+  const proceduralTextureScale = getCurrentQualityPreset().proceduralTextureScale;
 
   root.traverse((node) => {
     if (!(node as Mesh).isMesh) return;
@@ -121,7 +126,7 @@ export function weatherEnvironmentMaterials(
 
       const hasPhotoMaps = Boolean(std.map && std.roughnessMap && std.normalMap);
       if (applyMaps && !hasPhotoMaps) {
-        applySurfaceDetailMaps(std, cfg.surface, 1, cfg.repeatScale);
+        applySurfaceDetailMaps(std, cfg.surface, proceduralTextureScale, cfg.repeatScale);
         if (std.color) {
           // Lived-in kit shells: pull albedo off candy Kenney whites.
           std.color.multiplyScalar(mood === 'interior' || mood === 'office' ? 0.86 : 0.9);
