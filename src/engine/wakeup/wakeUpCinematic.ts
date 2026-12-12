@@ -5,7 +5,6 @@
  */
 
 import { PerspectiveCamera, Vector3 } from 'three';
-import { PLAYER_METRIC } from '@/config/metricScaleCoherence';
 
 // Actor root/feet anchor for the authored seated Mixamo pose. The retargeted
 // Hips offset places the pelvis at the chair centre z=-1.7; the feet remain

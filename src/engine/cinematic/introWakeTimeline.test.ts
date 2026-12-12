@@ -9,7 +9,7 @@ import {
 import { INTRO_FILM_CAMERA_START, INTRO_WAKE_TIMELINE } from './introWakeTimeline';
 
 describe('introWakeTimeline — cinematic workstation handoff', () => {
-  it('contains no bed, rise, dismount, standing or walking phases', () => {
+  it('keeps the opening at the workstation and exits the chair only during handoff', () => {
     expect(INTRO_WAKE_TIMELINE.phases.map((phase) => phase.id)).toEqual([
       'signal',
       'response',

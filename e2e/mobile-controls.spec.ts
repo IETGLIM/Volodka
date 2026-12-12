@@ -144,8 +144,8 @@ test.describe('Mobile portrait controls', () => {
 
     const beforePosition = await e2eBridge.getPlayerPosition(page);
     expect(
-      Math.abs(beforePosition.z - (-0.75)),
-      'The chair handoff must publish a KCC-safe workstation position before gameplay input',
+      Math.hypot(beforePosition.x, beforePosition.z - (-0.75)),
+      'The chair handoff must publish the KCC-safe workstation position before gameplay input',
     ).toBeLessThan(0.15);
     const beforeCameraHeading = await e2eBridge.getCameraHeading(page);
     // Four cardinal probes can return the actor near the starting point.
