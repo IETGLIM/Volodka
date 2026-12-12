@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { resetGfxPressureLevel, setGfxPressureLevel } from './gfxPressureState';
 import { allowsHeavyGfxFeature } from './qualityFeatureGates';
 
 describe('allowsHeavyGfxFeature', () => {
+  afterEach(() => resetGfxPressureLevel());
   it('never enables heavy features on auto', () => {
     expect(allowsHeavyGfxFeature('auto', 'n8ao')).toBe(false);
     expect(allowsHeavyGfxFeature('auto', 'reflector')).toBe(false);
@@ -51,6 +53,27 @@ describe('allowsHeavyGfxFeature', () => {
     expect(allowsHeavyGfxFeature('high', 'ssrWetStreets')).toBe(false);
     expect(allowsHeavyGfxFeature('ultra', 'ssrWetStreets')).toBe(true);
     expect(allowsHeavyGfxFeature('ultra', 'ssrWetStreets', { coarsePointer: true })).toBe(false);
+  });
+
+  it('disables every heavy feature during temporary GPU pressure, regardless of saved tier', () => {
+    const features = [
+      'n8ao',
+      'reflector',
+      'galaxySky',
+      'godRays',
+      'meshPhysicalWet',
+      'ssrWetStreets',
+    ] as const;
+
+    setGfxPressureLevel('memory');
+    for (const feature of features) {
+      expect(allowsHeavyGfxFeature('ultra', feature)).toBe(false);
+    }
+
+    setGfxPressureLevel('critical');
+    for (const feature of features) {
+      expect(allowsHeavyGfxFeature('high', feature)).toBe(false);
+    }
   });
 
   it('disables reflector/godRays/meshPhysicalWet/ssrWetStreets on coarse pointer', () => {
