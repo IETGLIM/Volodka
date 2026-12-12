@@ -542,11 +542,14 @@ export async function assertExplorationMovement(page: Page) {
 
   const canvas = page.locator('[data-game-canvas] canvas[data-engine]');
   await expect(canvas).toBeVisible();
-  await canvas.click({ force: true, position: { x: 400, y: 300 } });
+  await canvas.focus();
+  await expect(canvas).toBeFocused();
 
   const initial = await e2eBridge.getPlayerPosition(page);
   let movedDistance = 0;
 
+  // Focus without dispatching a pointer click: the center crosshair can sit on
+  // an interactable (such as the desk), and clicking it opens ExaminePanel.
   // Try each cardinal input because the authored spawn may face furniture or
   // a wall in one direction. Every attempt is genuine keyboard input; no
   // teleport/setPlayerPosition fallback is allowed in this assertion.
