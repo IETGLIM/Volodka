@@ -80,7 +80,7 @@ describe('adaptiveQualityBridge', () => {
   });
 
   it('degrades after sustained draw-call failures even while FPS is healthy', () => {
-    for (let i = 0; i < 60; i += 1) {
+    for (let i = 0; i < 31; i += 1) {
       emitRuntimeBudgetViolations(drawCallsFailViolation());
       vi.advanceTimersByTime(1000);
     }
