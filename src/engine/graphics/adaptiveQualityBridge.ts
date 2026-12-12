@@ -48,6 +48,15 @@ function hasDrawCallsFail(violations: BudgetViolation[]): boolean {
   return violations.some((v) => v.id === 'drawCalls' && v.severity === 'fail');
 }
 
+/** Hard GPU resource pressure must also block automatic quality recovery. */
+function hasGpuResourceFail(violations: BudgetViolation[]): boolean {
+  return violations.some((v) =>
+    (v.id === 'gpuMemory' || v.id === 'gpuMemoryDrift'
+      || v.id === 'gpuTextures' || v.id === 'gpuGeometries')
+    && v.severity === 'fail',
+  );
+}
+
 function softenVisualSettingsOnDegrade(): void {
   try {
     localStorage.setItem('volodka_postfx', 'false');
@@ -91,7 +100,12 @@ function onRuntimeBudgetViolations(violations: BudgetViolation[]): void {
 
   const now = performance.now();
 
-  if (!hasFpsFail(violations)) {
+  const fpsFail = hasFpsFail(violations);
+  const drawCallsFail = hasDrawCallsFail(violations);
+  const gpuResourceFail = hasGpuResourceFail(violations);
+  const hasRenderPressure = fpsFail || drawCallsFail || gpuResourceFail;
+
+  if (!hasRenderPressure) {
     if (lastFailMs != null && now - lastFailMs > STRIKE_RESET_MS) {
       strikes = 0;
     }
@@ -103,14 +117,13 @@ function onRuntimeBudgetViolations(violations: BudgetViolation[]): void {
 
   if (lastStrikeMs > 0 && now - lastStrikeMs < STRIKE_INTERVAL_MS) return;
   lastStrikeMs = now;
-  /* FPS-fail = полный страйк; drawCalls-fail = полустрайк (×2 — страйк).
-   * Деградация: 15с плохого FPS ИЛИ 30с перегруза draw calls. */
-  if (hasFpsFail(violations)) {
+  /* FPS/GPU-resource fail = full strike; drawCalls-only fail = half strike.
+   * Degrade after 15s of sustained FPS/resource pressure or 30s of draw-call
+   * pressure. A simultaneous FPS + drawCalls failure is not double-counted. */
+  if (fpsFail || gpuResourceFail) {
     strikes += 1;
-  } else if (hasDrawCallsFail(violations)) {
+  } else if (drawCallsFail) {
     strikes += 0.5;
-  } else {
-    return;
   }
 
   if (strikes < STRIKES_REQUIRED) return;
