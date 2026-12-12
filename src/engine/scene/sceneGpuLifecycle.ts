@@ -184,14 +184,12 @@ export function preloadNpcModel(npcId: string): void {
 export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId): void {
   const fromRoot = resolveDerivedSceneId(fromSceneId);
   const keepRoot = keepSceneId !== undefined ? resolveDerivedSceneId(keepSceneId) : undefined;
-  const keepGltfAssetIds = new Set<string>();
   const keepPropIds = new Set<string>();
   const keepNpcIds = new Set<string>();
   const activePreset = getCurrentQualityPreset();
   const keepGltfUrls = new Set<string>();
   if (keepRoot !== undefined) {
     for (const assetId of getSceneGltfAssetIds(keepSceneId!)) {
-      keepGltfAssetIds.add(assetId);
       const asset = getAssetDefinition(assetId);
       if (!asset) continue;
       for (const url of resolveAssetUrlsForQuality(asset, activePreset.compression, activePreset.lodBias)) {
