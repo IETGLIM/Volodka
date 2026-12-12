@@ -129,8 +129,11 @@ export function MotionBlurEffect() {
   // Quality gate: ultra-only by default; force during cutscenes/dialogue opens
   // the gate on any preset that has postProcessing enabled (high/ultra).
   // Виталы/оверлеи читаются getState() в тике — без store-подписок на рендер.
-  const isUltra = preset.id === 'ultra' && selectedPreset === 'ultra';
-  const isHighOrUltra = (preset.id === 'high' || preset.id === 'ultra') && (selectedPreset === 'high' || selectedPreset === 'ultra');
+  const keepsCinematicPostFx = !preset.visualLite && preset.effectsScale >= 0.7;
+  const isUltra = keepsCinematicPostFx && preset.id === 'ultra' && selectedPreset === 'ultra';
+  const isHighOrUltra = keepsCinematicPostFx
+    && (preset.id === 'high' || preset.id === 'ultra')
+    && (selectedPreset === 'high' || selectedPreset === 'ultra');
   const softOk = isSoftWorkAffordable();
   const wantsMotionBlur = !reducedMotion && !isMobile && softOk && (isUltra || isHighOrUltra);
 
