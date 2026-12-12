@@ -8,6 +8,7 @@ import { musicEngine } from '@/engine/MusicEngine';
 import { AUDIO_SETTINGS_CHANGED, readAudioSettings } from './AudioSettings';
 import { eventBus } from '@/engine/EventBus';
 import { devWarn } from '@/shared/utils/devLog';
+import { registerHmrDispose } from '@/shared/dev/hmrDispose';
 import { publicAsset } from '@/config/publicAssetPath';
 import {
   getSharedAudioContext,
@@ -211,11 +212,29 @@ export function playPrologueNarration(cueId: PrologueNarrationCueId): void {
   void start();
 }
 
+const handleAudioSettingsChanged = (): void => {
+  if (!voiceBusGain || !voiceBusContext) return;
+  const now = voiceBusContext.currentTime;
+  voiceBusGain.gain.cancelScheduledValues(now);
+  voiceBusGain.gain.setTargetAtTime(resolveVoiceBusGain(), now, 0.035);
+};
+
 if (typeof window !== 'undefined') {
-  window.addEventListener(AUDIO_SETTINGS_CHANGED, () => {
-    if (!voiceBusGain || !voiceBusContext) return;
-    const now = voiceBusContext.currentTime;
-    voiceBusGain.gain.cancelScheduledValues(now);
-    voiceBusGain.gain.setTargetAtTime(resolveVoiceBusGain(), now, 0.035);
-  });
+  window.addEventListener(AUDIO_SETTINGS_CHANGED, handleAudioSettingsChanged);
 }
+
+/** Stop active narration and release its bus when Vite replaces this module. */
+function disposePrologueNarrationPlayer(): void {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener(AUDIO_SETTINGS_CHANGED, handleAudioSettingsChanged);
+  }
+  finishActivePlayback(true, 0.18);
+  try { voiceBusGain?.disconnect(); } catch { /* old context */ }
+  try { voiceCompressor?.disconnect(); } catch { /* old context */ }
+  voiceBusContext = null;
+  voiceBusGain = null;
+  voiceCompressor = null;
+  decodedCues.clear();
+}
+
+registerHmrDispose(disposePrologueNarrationPlayer);
