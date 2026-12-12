@@ -701,9 +701,14 @@ function RPGGameCanvasScene({
 function QualityGatedVolumetricLightRays() {
   const { preset } = useGraphicsQuality();
   const sceneId = useGameStore((s) => s.exploration.currentSceneId);
-  // Skip on low/medium quality — self-gated inside VolumetricLightRays too,
-  // but early exit avoids hook invocation overhead
-  if (preset.id === 'low' || preset.id === 'medium') return null;
+  // Geometry-based shafts are optional fill-rate/overdraw work. Keep them on
+  // normal desktop High/Ultra, but remove them under transient GPU pressure.
+  if (
+    preset.id === 'low'
+    || preset.id === 'medium'
+    || preset.visualLite
+    || preset.effectsScale < 0.7
+  ) return null;
   // The component internally checks both preset.id and selectedPreset
   return <VolumetricLightRays sceneId={sceneId} />;
 }
@@ -713,10 +718,15 @@ function QualityGatedVolumetricLightRays() {
  *  Reads weather state from explorationStore (fade in/out based on rainIntensity). */
 function QualityGatedRainEffect() {
   const { preset } = useGraphicsQuality();
-  // Skip on low quality — the basic RainSystem sprite rain is already sufficient
+  // Skip on low quality — the basic RainSystem sprite rain is already sufficient.
   if (preset.id === 'low') return null;
-  // Scale density with quality tier
-  const density = preset.id === 'ultra' ? 4500 : preset.id === 'high' ? 3000 : 2000;
+  // Preset densities are authored per tier; apply only the transient-pressure
+  // ratio so a GPU downgrade thins this supplemental layer without double-
+  // penalising the normal Medium/High defaults.
+  const baseDensity = preset.id === 'ultra' ? 4500 : preset.id === 'high' ? 3000 : 2000;
+  const baselineScale = preset.id === 'ultra' ? 1 : preset.id === 'high' ? 0.78 : 0.62;
+  const pressureScale = Math.max(0.25, Math.min(1, preset.effectsScale / baselineScale));
+  const density = Math.max(500, Math.round(baseDensity * pressureScale));
   return <RainEffect density={density} />;
 }
 
