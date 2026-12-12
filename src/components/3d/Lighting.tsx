@@ -10,7 +10,7 @@ import { getSceneConfig } from '@/config/scenes';
 import { resolveDerivedSceneId } from '@/config/sceneInheritance';
 import { useIsMobileVisual, useMobileVisualPerf } from '@/hooks/use-mobile';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
-import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
+import { getEffectiveShadowMapResolution, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { resolveSceneRenderingPipeline } from '@/engine/graphics/resolveSceneRenderingPipeline';
 import { SCENE_VISIBILITY } from '@/shared/constants/sceneVisibility';
 import { getShadowMapResolution } from '@/engine/graphics/TimeOfDayLighting';
@@ -103,10 +103,11 @@ function ScenePointLights() {
 
   // Shadow quality tiers: low=off, medium=512, high=1024, ultra=2048
   const basePointShadowSize = getShadowMapResolution(preset.id);
-  const pressureShadowCap = preset.effectsScale < 0.5 ? 256 : 512;
-  const pointShadowSize = underRuntimePressure
-    ? Math.min(basePointShadowSize, pressureShadowCap)
-    : basePointShadowSize;
+  const pointShadowSize = getEffectiveShadowMapResolution(basePointShadowSize, preset, {
+    normal: basePointShadowSize,
+    memory: 512,
+    critical: 256,
+  });
 
   if (lights.length === 0) return null;
 
@@ -151,10 +152,11 @@ export function ExplorationLighting() {
   const config = getSceneConfig(sceneId);
   // Shadow quality tiers: low=off (0), medium=512, high=1024, ultra=2048
   const baseDirShadowRes = isMobile ? 512 : getShadowMapResolution(preset.id);
-  const pressureShadowCap = preset.effectsScale < 0.5 ? 256 : 512;
-  const dirShadowRes = underRuntimePressure
-    ? Math.min(baseDirShadowRes, pressureShadowCap)
-    : baseDirShadowRes;
+  const dirShadowRes = getEffectiveShadowMapResolution(baseDirShadowRes, preset, {
+    normal: baseDirShadowRes,
+    memory: 512,
+    critical: 256,
+  });
   const shadowSize = dirShadowRes > 0
     ? Math.min(4096, Math.round(dirShadowRes * rendering.shadowMapScale))
     : 0;
@@ -580,10 +582,11 @@ function SceneAccentLights({ sceneId, isMobile }: { sceneId: string; isMobile: b
 
   // Shadow quality tier for accent lights
   const baseAccentShadowRes = getShadowMapResolution(preset.id);
-  const pressureShadowCap = preset.effectsScale < 0.5 ? 256 : 512;
-  const accentShadowRes = underRuntimePressure
-    ? Math.min(baseAccentShadowRes, pressureShadowCap)
-    : baseAccentShadowRes;
+  const accentShadowRes = getEffectiveShadowMapResolution(baseAccentShadowRes, preset, {
+    normal: baseAccentShadowRes,
+    memory: 512,
+    critical: 256,
+  });
 
   // On mobile, limit accent lights to prevent performance issues
   const effectiveLights = isMobile ? lights.slice(0, 2) : lights;
