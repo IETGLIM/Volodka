@@ -391,6 +391,15 @@ export function applyGfxPressureToPreset(
   }
 }
 
+/**
+ * Distinguishes a session pressure overlay from a user's normal tier.
+ * Feature gates use this instead of selectedPreset so optional GPU-heavy
+ * features cannot remain active after the runtime has downgraded the preset.
+ */
+export function isRuntimeQualityPressureActive(preset: QualityPreset): boolean {
+  return preset.effectsScale < QUALITY_PRESETS[preset.id].effectsScale - 0.001;
+}
+
 export function resolveQualityPreset(
   selected: QualityPresetId,
   viewportWidth: number,
