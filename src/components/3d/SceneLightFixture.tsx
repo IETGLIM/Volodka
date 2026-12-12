@@ -14,7 +14,7 @@ import { DoubleSide, Mesh, MeshBasicMaterial, PlaneGeometry, PointLight, SphereG
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 import { getShadowMapResolution } from '@/engine/graphics/TimeOfDayLighting';
-import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
+import { getEffectiveShadowMapResolution } from '@/engine/graphics/qualityPresets';
 
 export type FixtureType = 'neon_sign' | 'street_lamp' | 'monitor_glow' | 'candle' | 'industrial';
 
@@ -56,10 +56,11 @@ export function NeonSignFixture({
   const meshRef = useRef<Mesh>(null);
   const timeRef = useRef(0);
   const baseShadowRes = getShadowMapResolution(preset.id);
-  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
-  const shadowRes = !preset.shadows ? 0 : underRuntimePressure
-    ? Math.min(baseShadowRes, preset.effectsScale < 0.5 ? 256 : 512)
-    : baseShadowRes;
+  const shadowRes = getEffectiveShadowMapResolution(baseShadowRes, preset, {
+    normal: baseShadowRes,
+    memory: 512,
+    critical: 256,
+  });
 
   const geometry = useMemo(
     () => new PlaneGeometry(width, height),
@@ -145,10 +146,11 @@ export function StreetLampFixture({
   const meshRef = useRef<Mesh>(null);
   const timeRef = useRef(0);
   const baseShadowRes = getShadowMapResolution(preset.id);
-  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
-  const shadowRes = !preset.shadows ? 0 : underRuntimePressure
-    ? Math.min(baseShadowRes, preset.effectsScale < 0.5 ? 256 : 512)
-    : baseShadowRes;
+  const shadowRes = getEffectiveShadowMapResolution(baseShadowRes, preset, {
+    normal: baseShadowRes,
+    memory: 512,
+    critical: 256,
+  });
 
   const geometry = useMemo(() => new SphereGeometry(0.12, 8, 6), []);
 
@@ -209,10 +211,11 @@ export function EntrywayLampFixture({
   const meshRef = useRef<Mesh>(null);
   const timeRef = useRef(0);
   const baseShadowRes = getShadowMapResolution(preset.id);
-  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
-  const shadowRes = !preset.shadows ? 0 : underRuntimePressure
-    ? Math.min(baseShadowRes, preset.effectsScale < 0.5 ? 256 : 512)
-    : baseShadowRes;
+  const shadowRes = getEffectiveShadowMapResolution(baseShadowRes, preset, {
+    normal: baseShadowRes,
+    memory: 512,
+    critical: 256,
+  });
 
   const geometry = useMemo(() => new SphereGeometry(0.09, 8, 6), []);
 
