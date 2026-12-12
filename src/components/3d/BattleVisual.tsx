@@ -142,10 +142,10 @@ export function BattleVisual({ livePlayerPositionRef: _livePlayerPositionRef }: 
       {/* ═══════════════════════════════════════════════ */}
       {/* ── SPOTLIGHT TOWERS ── */}
       {/* ═══════════════════════════════════════════════ */}
-      <SpotlightTower position={[-5, 0, -5]} lightColor="#ff2244" />
-      <SpotlightTower position={[5, 0, -5]} lightColor="#2244ff" />
-      <SpotlightTower position={[-5, 0, 5]} lightColor="#2244ff" />
-      <SpotlightTower position={[5, 0, 5]} lightColor="#ff2244" />
+      <SpotlightTower position={[-5, 0, -5]} lightColor="#ff2244" castShadow={castShadowEnabled} />
+      <SpotlightTower position={[5, 0, -5]} lightColor="#2244ff" castShadow={castShadowEnabled} />
+      <SpotlightTower position={[-5, 0, 5]} lightColor="#2244ff" castShadow={castShadowEnabled} />
+      <SpotlightTower position={[5, 0, 5]} lightColor="#ff2244" castShadow={castShadowEnabled} />
 
       {/* ═══════════════════════════════════════════════ */}
       {/* ── LIGHTS ── */}
