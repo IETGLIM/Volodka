@@ -69,12 +69,21 @@ test.describe('Mobile portrait controls', () => {
     await expect(page.getByTestId('mobile-action-buttons')).toBeVisible();
 
     const joystickBox = await joystick.boundingBox();
+    const floatingLayer = page.getByTestId('virtual-joystick-floating-layer');
+    const floatingLayerBox = await floatingLayer.boundingBox();
     const canvasBox = await page.locator('[data-game-canvas] canvas[data-engine]').boundingBox();
     expect(joystickBox).toBeTruthy();
     expect(canvasBox).toBeTruthy();
 
-    const leftX = joystickBox!.x + joystickBox!.width / 2;
-    const leftY = joystickBox!.y + joystickBox!.height / 2;
+    // Floating mode captures touches across the left half of the screen.
+    // The visible slider is only a visual base (initially parked at 0,0), so
+    // its bounding-box center is not a valid gameplay touch point.
+    const leftX = floatingLayerBox
+      ? floatingLayerBox.x + floatingLayerBox.width * 0.52
+      : joystickBox!.x + joystickBox!.width / 2;
+    const leftY = floatingLayerBox
+      ? floatingLayerBox.y + floatingLayerBox.height * 0.70
+      : joystickBox!.y + joystickBox!.height / 2;
     const cameraTouchPoint = await page.evaluate(() => {
       const canvas = document.querySelector<HTMLCanvasElement>(
         '[data-game-canvas] canvas[data-engine]',
@@ -147,7 +156,7 @@ test.describe('Mobile portrait controls', () => {
 
     const cdp = await context.newCDPSession(page);
     try {
-      // First finger owns the fixed left joystick.
+      // First finger owns the floating left-half movement zone.
       await cdp.send('Input.dispatchTouchEvent', {
         type: 'touchStart',
         touchPoints: [touchPoint(1, leftX, leftY)],
