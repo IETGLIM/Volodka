@@ -736,6 +736,7 @@ function PostFXPipeline() {
     renderVisualLite,
     selectedPreset,
     coarsePointer,
+    underRuntimePressure,
     reducedMotion,
     noirMode,
     userBrightnessOffset,
