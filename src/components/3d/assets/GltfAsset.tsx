@@ -1,7 +1,8 @@
 /* eslint-disable react-refresh/only-export-components -- co-located helpers and lazy exports */
 import { Suspense, useMemo, useState, useEffect, useLayoutEffect } from 'react';
 import { useGLTF } from '@react-three/drei';
-import { getAssetDefinition, isAssetEffectiveShipped, resolveAssetUrl } from '@/config/assetManifest';
+import { getAssetDefinition, isAssetEffectiveShipped, resolveAssetUrl, resolveAssetUrlsForQuality } from '@/config/assetManifest';
+import type { CompressionPreference } from '@/engine/graphics/qualityPresets';
 import { extendGltfLoader } from '@/engine/assets/gltfPipeline';
 import {
   GltfPreloadPriority,
@@ -148,22 +149,30 @@ function GltfLodBranches({
   const [activeUrl, setActiveUrl] = useState(activeUrlRef.current);
 
   useEffect(() => {
-    // Sync ref → state on LOD changes. Only fires setState when the URL
-    // actually changes, so no per-frame re-renders.
-    // FIX (v4.17.1): общий 5Hz-тикер вместо setInterval на каждый ассет —
-    // N ассетов больше не создают N интервалов (INP).
-    let lastUrl = activeUrlRef.current;
-    setActiveUrl(lastUrl);
+    // Sync quality/LOD selection into the mounted branch. Only change React
+    // state when the actual asset URL changes, never once per frame.
+    // FIX (v4.17.1): one shared 5Hz ticker avoids one interval per asset.
+    const initialUrl = activeUrlRef.current && urls.includes(activeUrlRef.current)
+      ? activeUrlRef.current
+      : (urls[0] ?? '');
+    if (initialUrl) activeUrlRef.current = initialUrl;
+    let lastUrl = initialUrl;
+    setActiveUrl(initialUrl);
     const unsubscribe = subscribeLodUrlTick(() => {
-      if (activeUrlRef.current !== lastUrl) {
-        lastUrl = activeUrlRef.current;
-        setActiveUrl(lastUrl);
+      const nextUrl = urls.includes(activeUrlRef.current)
+        ? activeUrlRef.current
+        : (urls[0] ?? '');
+      if (nextUrl && nextUrl !== lastUrl) {
+        lastUrl = nextUrl;
+        setActiveUrl(nextUrl);
       }
     });
     return unsubscribe;
-  }, [activeUrlRef]);
+  }, [activeUrlRef, urls]);
 
-  const activeUrlSafe = activeUrl && urls.includes(activeUrl) ? activeUrl : urls[0];
+  const activeUrlSafe = activeUrl && urls.includes(activeUrl)
+    ? activeUrl
+    : (urls.includes(activeUrlRef.current) ? activeUrlRef.current : (urls[0] ?? ''));
 
   return (
     <Suspense fallback={null}>
@@ -192,26 +201,18 @@ export function GltfAsset({ fallback = null, assetId, ...props }: GltfAssetProps
 export function preloadGltfAsset(
   assetId: string,
   priority: GltfPreloadPriority = GltfPreloadPriority.Critical,
+  compression: CompressionPreference = 'draco',
+  lodBias = 1,
 ): void {
   if (!isAssetEffectiveShipped(assetId)) return;
   const asset = getAssetDefinition(assetId);
   if (!asset) return;
-  for (const lod of asset.lods) {
+
+  for (const url of resolveAssetUrlsForQuality(asset, compression, lodBias)) {
     scheduleGltfPreload(
-      lod.url,
-      () => useGLTF.preload(lod.url, true, true, extendLoader),
+      url,
+      () => useGLTF.preload(url, true, true, extendLoader),
       priority,
     );
-  }
-  if (asset.variants) {
-    for (const url of Object.values(asset.variants)) {
-      if (url) {
-        scheduleGltfPreload(
-          url,
-          () => useGLTF.preload(url, true, true, extendLoader),
-          priority,
-        );
-      }
-    }
   }
 }
