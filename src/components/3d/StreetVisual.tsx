@@ -21,6 +21,7 @@ import { createStreetNightSynthwaveSkyTexture } from '@/engine/graphics/procedur
 import { AmbientParticles } from './AmbientParticles';
 import { WetStreetGround } from './WetStreetGround';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { getCachedSurfaceDetailMaps } from '@/engine/graphics/proceduralSurfaceTextures';
 import { PBR_PRESETS } from '@/engine/graphics/materials/pbrPresets';
 import {
@@ -49,15 +50,18 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
   const isWinter = sceneId === 'street_winter';
   const rainIntensity = useGameStore((s) => s.rainIntensity);
   const envProfile = useMemo(() => getEnvironmentLodProfile(sceneId), [sceneId]);
-  const { selectedPreset } = useGraphicsQuality();
+  const { preset, selectedPreset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const coarsePointer = useIsMobileVisual();
   // Authored GLTF dressing replaces benches/lamps — NeonSigns + drip/broken-window stay always.
   const usePhysicalPuddles =
     !isWinter
+    && !underRuntimePressure
     && allowsHeavyGfxFeature(selectedPreset, 'meshPhysicalWet', { coarsePointer });
   const usePhysicalWetGlass =
     !isWinter
     && sceneId === 'street_night'
+    && !underRuntimePressure
     && allowsSelectiveMeshPhysicalWet('street_night', selectedPreset, { coarsePointer });
   const wetPuddle = useMemo(
     () => getWetPuddlePhysicalParams(rainIntensity),
@@ -67,13 +71,16 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
   const wetNeonFascia = useMemo(() => getWetGlassPhysicalParams('neonFascia'), []);
 
   // High/ultra (or ?proceduralAaa=1) — hybrid: Poly Haven grounds/facades + procedural atmosphere/landmarks
+  // Debug quality overrides reveal the hybrid art path, but cannot bypass
+  // a runtime pressure downgrade on constrained GPUs.
   const hybridAaa =
     !isWinter
     && sceneId === 'street_night'
     && (
       isProceduralAaaFlagActive()
       || allowsHeavyGfxFeature(selectedPreset, 'meshPhysicalWet', { coarsePointer })
-    );
+    )
+    && !underRuntimePressure;
 
   return (
     <group>
