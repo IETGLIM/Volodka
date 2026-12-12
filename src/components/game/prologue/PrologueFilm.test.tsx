@@ -4,7 +4,7 @@ import { OrthographicCamera, PerspectiveCamera as ThreePerspectiveCamera } from 
 import { applyDirectedCameraFov, PrologueFilm, PROLOGUE_FILM_DURATION_MS, PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS } from './PrologueFilm';
 
 vi.mock('@/engine/AudioEngine', () => ({
-  audioEngine: { playSfx: vi.fn(), playCinematicSignal: vi.fn() },
+  audioEngine: { playSfx: vi.fn(), playCinematicSignal: vi.fn(), playDoorKnock: vi.fn() },
 }));
 
 vi.mock('@/engine/audio/AmbientEngine', () => ({
@@ -95,9 +95,13 @@ describe('PrologueFilm', () => {
     }
 
     act(() => vi.advanceTimersByTime(700));
-    expect(vi.mocked(audioEngine.playSfx).mock.calls.filter(([name]) => name === 'interaction_door')).toHaveLength(2);
+    expect(audioEngine.playDoorKnock).toHaveBeenNthCalledWith(1, 0.62);
+    expect(audioEngine.playDoorKnock).toHaveBeenNthCalledWith(2, 0.78);
+    expect(audioEngine.playDoorKnock).toHaveBeenCalledTimes(2);
     act(() => {
       vi.advanceTimersByTime(PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS - 700);
+      expect(audioEngine.playDoorKnock).toHaveBeenNthCalledWith(3, 1);
+      expect(audioEngine.playDoorKnock).toHaveBeenCalledTimes(3);
       // The final shot schedules its completion handoff at zero delay.
       vi.advanceTimersByTime(1);
     });
