@@ -332,13 +332,15 @@ export function isPostProcessingEnabled(
   return preset.postProcessing && postfxUserEnabled;
 }
 
-type TextureQualityScale = QualityPreset['textureScale'];
+type ProceduralTextureScale = QualityPreset['proceduralTextureScale'];
 
-function capTextureBudget(preset: QualityPreset, cap: TextureQualityScale): QualityPreset {
+function capProceduralTextureBudget(
+  preset: QualityPreset,
+  cap: ProceduralTextureScale,
+): QualityPreset {
   return {
     ...preset,
-    textureScale: Math.min(preset.textureScale, cap) as TextureQualityScale,
-    proceduralTextureScale: Math.min(preset.proceduralTextureScale, cap) as TextureQualityScale,
+    proceduralTextureScale: Math.min(preset.proceduralTextureScale, cap) as ProceduralTextureScale,
   };
 }
 
@@ -354,7 +356,7 @@ export function applyGfxPressureToPreset(
       // Medium + coarse pointer (phones/tablets): drop PostFX/shadow maps → contact-blob only.
       if (preset.id === 'medium' && hasCoarsePointer()) {
         return {
-          ...capTextureBudget(preset, 0.25),
+          ...capProceduralTextureBudget(preset, 0.25),
           postProcessing: false,
           shadows: false,
           effectsScale: Math.min(preset.effectsScale, 0.4),
@@ -364,7 +366,7 @@ export function applyGfxPressureToPreset(
       if (preset.id === 'high' || preset.id === 'ultra') {
         const effectsScale = Math.max(0.55, preset.effectsScale * 0.82);
         return {
-          ...capTextureBudget(preset, 0.5),
+          ...capProceduralTextureBudget(preset, 0.5),
           postProcessing: true,
           effectsScale,
           // High-tier memory pressure must actually select the lite render path
@@ -373,14 +375,14 @@ export function applyGfxPressureToPreset(
         };
       }
       return {
-        ...capTextureBudget(preset, 0.25),
+        ...capProceduralTextureBudget(preset, 0.25),
         effectsScale: preset.postProcessing ? preset.effectsScale * 0.75 : preset.effectsScale,
       };
     case 'critical':
       // Desktop High: keep lite PostFX + contact shadows rather than gutting the look.
       if (preset.id === 'high' && !hasCoarsePointer()) {
         return {
-          ...capTextureBudget(preset, 0.25),
+          ...capProceduralTextureBudget(preset, 0.25),
           postProcessing: true,
           shadows: true,
           effectsScale: Math.max(0.45, preset.effectsScale * 0.55),
@@ -389,7 +391,7 @@ export function applyGfxPressureToPreset(
         };
       }
       return {
-        ...capTextureBudget(preset, 0.25),
+        ...capProceduralTextureBudget(preset, 0.25),
         postProcessing: false,
         shadows: false,
         effectsScale: preset.effectsScale * 0.5,
