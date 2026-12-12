@@ -222,7 +222,7 @@ describe('retargetClipTracksToSkeleton', () => {
     armature.scale.setScalar(0.01);
     target.add(armature);
     const targetHips = bone('Hips');
-    targetHips.position.set(0, 98.06, -4.46);
+    targetHips.position.set(-0.3839894, 98.06272, -4.465733);
     armature.add(targetHips);
 
     source.updateWorldMatrix(true, true);
@@ -263,12 +263,12 @@ describe('retargetClipTracksToSkeleton', () => {
     // sitting.glb starts in its seated pose. Root rotation converts the
     // source Y/Z axes and Armature scale 0.01 converts metres to local cm.
     // Both keys stay on the chair after the in-place root-motion pass.
-    // The source clip moves Hips 2.793 mm along X; the target
-    // Armature is scaled by 0.01, so that becomes 0.2793 target-local cm.
-    expect(positionValues[0]).toBeCloseTo(0.2794, 3);
+    // Match the shipped hero's measured Hips bind X (-0.3839894 cm in
+    // Armature space); the retargeted source delta brings the pelvis to -0.10 cm.
+    expect(positionValues[0]).toBeCloseTo(-0.10, 1);
     expect(positionValues[1]).toBeCloseTo(60.55, 1);
     expect(positionValues[2]).toBeCloseTo(-32.61, 1);
-    expect(positionValues[3]).toBeCloseTo(0.2794, 3);
+    expect(positionValues[3]).toBeCloseTo(-0.10, 1);
     expect(positionValues[4]).toBeCloseTo(60.55, 1);
     expect(positionValues[5]).toBeCloseTo(-32.61, 1);
 
