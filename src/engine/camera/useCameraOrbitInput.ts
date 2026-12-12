@@ -24,6 +24,7 @@ import { getVisualSettings } from '@/engine/visualSettings';
 import { isCanvasAreaTarget } from '@/engine/input/domUtils';
 import { isCinematicTimelineActive } from '@/engine/cinematic/cinematicTimelineOrchestrator';
 import { sharedCameraYawRef } from '@/engine/PlayerRotationState';
+import { areCameraPinchTouches, isCameraLookTouch } from './cameraTouchInput';
 
 const PITCH_MIN = -0.5;
 const PITCH_MAX = 1.3;
@@ -386,20 +387,9 @@ export function useCameraOrbitInput(
       return undefined;
     };
 
-    // Mobile RPG convention: reserve the left half for movement and the right
-    // half for camera look. The joystick's visible hit area can be smaller
-    // than the movement zone (fixed-stick mode), so relying only on DOM
-    // overlay detection lets stray left-thumb drags rotate the camera.
-    const isCameraLookTouch = (touch: Touch): boolean => {
-      if (!canvasEl || !isCanvasAreaTarget(touch.target)) return false;
-      const bounds = canvasEl.getBoundingClientRect();
-      return (
-        touch.clientX >= bounds.left + bounds.width * 0.5
-        && touch.clientX <= bounds.right
-        && touch.clientY >= bounds.top
-        && touch.clientY <= bounds.bottom
-      );
-    };
+    // Camera touch ownership uses the same right-half classification for
+    // both single-finger orbit and two-finger pinch. A movement-zone touch
+    // must never be reinterpreted as one half of a camera pinch.
 
     const onTouchStart = (e: TouchEvent) => {
       if (shouldBlockOrbit()) return;
@@ -410,7 +400,7 @@ export function useCameraOrbitInput(
       if (e.touches.length === 2) {
         const first = e.touches.item(0);
         const second = e.touches.item(1);
-        if (first && second && isCanvasAreaTarget(first.target) && isCanvasAreaTarget(second.target)) {
+        if (areCameraPinchTouches(first, second, canvasEl)) {
           e.preventDefault();
           _isPinching = true;
           _pinchTouchIds = [first.identifier, second.identifier];
