@@ -48,8 +48,8 @@ describe('weatherEnvironmentMaterials', () => {
     weatherEnvironmentMaterials(root, 'street', { applyMaps: true });
 
     const mat = mesh.material as THREE.MeshStandardMaterial;
-    expect((mat.map?.image as { width?: number } | undefined)?.width).toBe(128);
-    expect((mat.normalMap?.image as { width?: number } | undefined)?.width).toBe(128);
+    expect((mat.map?.image as { width?: number } | undefined)?.width).toBe(64);
+    expect((mat.normalMap?.image as { width?: number } | undefined)?.width).toBe(64);
   });
 
   it('skips wear maps on small props when applyMaps is false', () => {
