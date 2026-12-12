@@ -19,7 +19,7 @@ import {
 } from './params';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 import { getShadowMapResolution } from '@/engine/graphics/TimeOfDayLighting';
-import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
+import { getEffectiveShadowMapResolution, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 
 export function ProceduralAtmosphereLayer() {
   const { scene, camera } = useThree();
@@ -29,9 +29,11 @@ export function ProceduralAtmosphereLayer() {
   const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const pressureRayScale = !underRuntimePressure ? 1 : preset.effectsScale < 0.5 ? 0 : 0.35;
   const shadowBase = getShadowMapResolution(preset.id);
-  const atmosphereShadowSize = !preset.shadows ? 0 : underRuntimePressure
-    ? Math.min(shadowBase, preset.effectsScale < 0.5 ? 128 : 256)
-    : Math.min(shadowBase, 1024);
+  const atmosphereShadowSize = getEffectiveShadowMapResolution(shadowBase, preset, {
+    normal: 1024,
+    memory: 256,
+    critical: 128,
+  });
 
   const rays = useMemo(() => {
     const p = getProceduralAaaParams();
