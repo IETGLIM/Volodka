@@ -473,7 +473,9 @@ function CityGridWindows({ event, reducedMotion }: { event: FilmBeat; reducedMot
         const fadeStart = 0.55 + order * (event === 'city_blackout' ? 0.34 : 0.21);
         const t = Math.min(1, Math.max(0, (elapsed - fadeStart) / 0.72));
         const smooth = t * t * (3 - 2 * t);
-        opacity = 0.48 * (1 - smooth);
+        // The second failure is only the remaining floor lights, not a reset to a lit city.
+        const peakOpacity = event === 'city_blackout' ? 0.48 : 0.16;
+        opacity = peakOpacity * (1 - smooth);
       }
 
       material.opacity = opacity;
