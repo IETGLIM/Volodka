@@ -30,6 +30,7 @@ export interface PolyHavenPbrTextures {
 export function usePolyHavenPbr(
   materialId: PolyHavenMaterialId,
   repeatScale = 1,
+  maxAnisotropy = 8,
 ): PolyHavenPbrTextures {
   const gl = useThree((state) => state.gl);
 
@@ -51,6 +52,10 @@ export function usePolyHavenPbr(
   const maps = use(setPromise);
 
   const repeat = urls.repeat * repeatScale;
+  const effectiveAnisotropy = Math.max(
+    1,
+    Math.min(maxAnisotropy, Math.floor(gl.capabilities.getMaxAnisotropy())),
+  );
 
   // v4.33.0 fix (tiling cross-talk): configure CLONES, not the shared cached
   // textures. Загрузчик возвращает ОДИН shared Texture на URL — мутация
@@ -63,7 +68,7 @@ export function usePolyHavenPbr(
       const t = src.clone();
       t.colorSpace = colorSpace;
       t.wrapS = t.wrapT = RepeatWrapping;
-      t.anisotropy = 8;
+      t.anisotropy = effectiveAnisotropy;
       t.repeat.set(repeat, repeat);
       return t;
     };
@@ -74,7 +79,7 @@ export function usePolyHavenPbr(
       roughnessMap: configure(maps.roughnessMap, NoColorSpace),
       aoMap: configure(maps.aoMap, NoColorSpace),
     };
-  }, [maps, repeat]);
+  }, [maps, repeat, effectiveAnisotropy]);
 
   // Each consumer owns these configured Texture clones. The loader cache
   // retains the source textures; release only the per-consumer clones.
