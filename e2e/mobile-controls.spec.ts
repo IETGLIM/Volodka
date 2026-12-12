@@ -68,22 +68,17 @@ test.describe('Mobile portrait controls', () => {
     await expect(joystick).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('mobile-action-buttons')).toBeVisible();
 
+    // Portrait layout intentionally uses the fixed visible stick; floating
+    // mode is reserved for landscape. Assert that the actual hit layer matches
+    // the authored layout instead of waiting for a layer that is not mounted.
+    await expect(page.getByTestId('virtual-joystick-floating-layer')).toHaveCount(0);
     const joystickBox = await joystick.boundingBox();
-    const floatingLayer = page.getByTestId('virtual-joystick-floating-layer');
-    const floatingLayerBox = await floatingLayer.boundingBox();
     const canvasBox = await page.locator('[data-game-canvas] canvas[data-engine]').boundingBox();
     expect(joystickBox).toBeTruthy();
     expect(canvasBox).toBeTruthy();
 
-    // Floating mode captures touches across the left half of the screen.
-    // The visible slider is only a visual base (initially parked at 0,0), so
-    // its bounding-box center is not a valid gameplay touch point.
-    const leftX = floatingLayerBox
-      ? floatingLayerBox.x + floatingLayerBox.width * 0.52
-      : joystickBox!.x + joystickBox!.width / 2;
-    const leftY = floatingLayerBox
-      ? floatingLayerBox.y + floatingLayerBox.height * 0.70
-      : joystickBox!.y + joystickBox!.height / 2;
+    const leftX = joystickBox!.x + joystickBox!.width / 2;
+    const leftY = joystickBox!.y + joystickBox!.height / 2;
     const cameraTouchPoint = await page.evaluate(() => {
       const canvas = document.querySelector<HTMLCanvasElement>(
         '[data-game-canvas] canvas[data-engine]',
@@ -122,7 +117,7 @@ test.describe('Mobile portrait controls', () => {
           target.tagName.toLowerCase(),
           target.id ? `#${target.id}` : '',
           typeof target.className === 'string' && target.className
-            ? `.${target.className.trim().split(/\\s+/).join('.')}`
+            ? `.${target.className.trim().split(/\s+/).join('.')}`
             : '',
           target.hasAttribute('data-exploration-ui') ? '[data-exploration-ui]' : '',
         ].join('');
