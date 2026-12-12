@@ -127,14 +127,16 @@ export const MIXAMO_TO_QUATERNIUS_BONE_ALIASES: Readonly<Record<string, string>>
 export function normalizeBoneAliasKey(boneName: string): string {
   // Three.js PropertyBinding.sanitizeNodeName removes reserved punctuation;
   // some GLTF tracks therefore arrive as UpperArmL, while other exporters
-  // preserve UpperArm.L or UpperArm_L. Canonicalize all three to upperarm.l.
+  // preserve UpperArm.L or UpperArm_L. Canonicalize known side-qualified
+  // joints only — never interpret the final "r" in LeftShoulder as a side.
   const compact = boneName
     .trim()
     .replace(/^mixamorig:?/i, '')
     .replace(/\s+/g, '')
     .toLowerCase()
     .replace(/[._]/g, '');
-  return compact.replace(/([lr])$/, '.$1');
+  const sideQualified = compact.match(/^(upperarm|lowerarm|shoulder|wrist|upperleg|lowerleg|foot|pt)([lr])$/);
+  return sideQualified ? `${sideQualified[1]}.${sideQualified[2]}` : compact;
 }
 
 /** Additional aliases used by the bundled KayKit sleep clip and AI3DGen armature. */

@@ -44,6 +44,7 @@ describe('mixamoQuaterniusBoneMap', () => {
   it('normalizes GLTFLoader-sanitized underscore side names to dotted bone aliases', () => {
     expect(normalizeBoneAliasKey('UpperArm_L')).toBe('upperarm.l');
     expect(normalizeBoneAliasKey('UpperArmL')).toBe('upperarm.l');
+    expect(normalizeBoneAliasKey('mixamorig:LeftShoulder')).toBe('leftshoulder');
     expect(normalizeBoneAliasKey('LowerArm_R')).toBe('lowerarm.r');
     expect(normalizeBoneAliasKey('mixamorig:Shoulder_L')).toBe('shoulder.l');
     expect(normalizeBoneAliasKey('ShoulderL')).toBe('shoulder.l');
