@@ -57,6 +57,9 @@ let baselineBytes: number | null = null;
 let baselineSettled = false;
 let consecutiveDriftViolations = 0;
 let lastSampleMs = 0;
+const GPU_SNAPSHOT_REFRESH_INTERVAL_MS = 250;
+let lastSnapshotBuildMs = Number.NEGATIVE_INFINITY;
+let snapshotDirty = true;
 let lastSnapshot: GpuResourceBudgetSnapshot = createEmptySnapshot();
 
 function createEmptySnapshot(): GpuResourceBudgetSnapshot {
@@ -182,27 +185,51 @@ function buildSnapshot(now: number): GpuResourceBudgetSnapshot {
   };
 }
 
+function refreshGpuResourceSnapshot(now: number): void {
+  lastSnapshot = buildSnapshot(now);
+  lastSnapshotBuildMs = now;
+  snapshotDirty = false;
+}
+
 export function trackModuleGeometry(geometry: BufferGeometry): void {
   if (trackedGeometries.has(geometry)) return;
   trackedGeometries.set(geometry, estimateBufferGeometryBytes(geometry));
+  snapshotDirty = true;
 }
 
 export function untrackModuleGeometry(geometry: BufferGeometry): void {
-  trackedGeometries.delete(geometry);
+  if (trackedGeometries.delete(geometry)) snapshotDirty = true;
 }
 
 export function trackModuleMaterial(material: Material): void {
   if (trackedMaterials.has(material)) return;
   trackedMaterials.set(material, estimateMaterialBytes(material));
+  snapshotDirty = true;
 }
 
 export function untrackModuleMaterial(material: Material): void {
-  trackedMaterials.delete(material);
+  if (trackedMaterials.delete(material)) snapshotDirty = true;
 }
 
+/**
+ * Renderer counters arrive every active frame, but byte estimation traverses
+ * all tracked module resources. Refresh that heavier snapshot at most 4 Hz;
+ * count changes bypass the throttle so geometry/texture pressure is visible
+ * immediately. Triangle-derived estimates are refreshed on the next interval.
+ */
 export function publishGpuRendererSnapshot(partial: GpuRendererSnapshot): void {
+  if (
+    rendererSnapshot.geometryCount !== partial.geometryCount
+    || rendererSnapshot.textureCount !== partial.textureCount
+  ) {
+    snapshotDirty = true;
+  }
   rendererSnapshot = partial;
-  lastSnapshot = buildSnapshot(performance.now());
+
+  const now = performance.now();
+  if (snapshotDirty || now - lastSnapshotBuildMs >= GPU_SNAPSHOT_REFRESH_INTERVAL_MS) {
+    refreshGpuResourceSnapshot(now);
+  }
 }
 
 export function notifyGpuResourceSceneChange(nextSceneId: SceneId | null): void {
@@ -211,18 +238,22 @@ export function notifyGpuResourceSceneChange(nextSceneId: SceneId | null): void 
   baselineBytes = null;
   baselineSettled = false;
   consecutiveDriftViolations = 0;
-  lastSampleMs = performance.now();
-  lastSnapshot = buildSnapshot(performance.now());
+  const now = performance.now();
+  lastSampleMs = now;
+  snapshotDirty = true;
+  refreshGpuResourceSnapshot(now);
 }
 
 /** Freeze baseline at the current post-load snapshot (idempotent). */
 export function settleGpuResourceBaseline(): void {
+  const now = performance.now();
+  refreshGpuResourceSnapshot(now);
   if (lastSnapshot.estimatedTotalBytes > 0) {
     baselineBytes = lastSnapshot.estimatedTotalBytes;
   }
   baselineSettled = true;
   consecutiveDriftViolations = 0;
-  lastSnapshot = buildSnapshot(performance.now());
+  refreshGpuResourceSnapshot(now);
 }
 
 export function getGpuResourceBudgetSnapshot(): GpuResourceBudgetSnapshot {
@@ -238,5 +269,7 @@ export function resetGpuResourceBudgetTracker(): void {
   baselineSettled = false;
   consecutiveDriftViolations = 0;
   lastSampleMs = 0;
+  lastSnapshotBuildMs = Number.NEGATIVE_INFINITY;
+  snapshotDirty = true;
   lastSnapshot = createEmptySnapshot();
 }
