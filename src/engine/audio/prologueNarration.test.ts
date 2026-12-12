@@ -9,22 +9,34 @@ import {
 } from './prologueNarration';
 
 describe('authored prologue narration', () => {
-  it('keeps thirteen edited shots with two deliberate silent visual holds', () => {
-    expect(PROLOGUE_FILM_NARRATION).toHaveLength(13);
+  it('maps the eleven recorded voice-over cues across all twenty-five edited shots', () => {
+    expect(PROLOGUE_FILM_NARRATION).toHaveLength(25);
     expect(PROLOGUE_FILM_NARRATION.map((cue) => cue?.cueId ?? null)).toEqual([
       'film_city',
       'film_window',
+      null,
+      null,
+      null,
       'film_corridor',
+      null,
       'film_door',
+      null,
+      null,
       null,
       'film_volodka',
       'film_first_signal',
+      null,
       'film_repeat_signal',
       'film_dream',
+      null,
+      null,
       'film_return',
+      null,
+      null,
       null,
       'film_final_signal',
       'film_end',
+      null,
     ]);
   });
 
