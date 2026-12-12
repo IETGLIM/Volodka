@@ -400,11 +400,11 @@ const PAINTED_CABINET_TOP_Y = 1.12;
  *  (или при отказе загрузки) кровати НЕ БЫЛО ВООБЩЕ, а спавн-зона у кровати
  *  читалась как «Володька висит в воздухе» (репорт игрока v4.15). Теперь кровать
  *  видна всегда: box-заглушка заменяется GLB по мере готовности. */
-function BoxBed() {
+function BoxBed({ castShadow }: { castShadow: boolean }) {
   return (
     <group position={[1.78, 0, 2.05]} scale={[1.48, 1, 1]}>
-      <mesh position={[0, 0.35, 0]} castShadow geometry={geo_box_38} material={mat_29} />
-      <mesh position={[0, 0.6, -0.95]} castShadow geometry={geo_box_39} material={mat_30} />
+      <mesh position={[0, 0.35, 0]} castShadow={castShadow} geometry={geo_box_38} material={mat_29} />
+      <mesh position={[0, 0.6, -0.95]} castShadow={castShadow} geometry={geo_box_39} material={mat_30} />
       <mesh position={[0, 0.55, -0.7]} geometry={geo_box_40} material={mat_31} />
       {/* Blanket is rendered by the deformable cloth mesh outside the bed frame. */}
     </group>
@@ -414,7 +414,7 @@ function BoxBed() {
 function AuthoredVolodkaRoomDressing({ castShadow, backDressingZ }: { castShadow: boolean; backDressingZ: number }) {
   return (
     <group>
-      <Suspense fallback={<BoxBed />}>
+      <Suspense fallback={<BoxBed castShadow={castShadow} />}>
         <AuthoredRoomProp
           url={POLYHAVEN_MODELS.gothicBed}
           position={[1.78, 0, 2.05]}
@@ -493,6 +493,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
     memory: 256,
     critical: 128,
   });
+  const roomCastShadows = roomShadowSize > 0;
   // Gameplay settings must not change the art direction or room composition of the film.
   // The cinematic room uses the authored GLB set on every preset and disables shadow maps.
   const preset = cinematic
@@ -651,7 +652,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           shellModelId="volodkaBedroom"
           url={INTERIOR_SHELL_MODELS.volodkaBedroom}
           scale={getInteriorShellScale('volodkaBedroom', [W, H, D])}
-          castShadow={preset.shadows}
+          castShadow={roomCastShadows}
         />
       ) : (
         <>
@@ -791,7 +792,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
                 </mesh>
               }
             >
-              <AuthoredHingedDoorLeaf castShadow={preset.shadows} />
+              <AuthoredHingedDoorLeaf castShadow={roomCastShadows} />
             </Suspense>
           ) : (
             <>
@@ -810,7 +811,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
       {!useGltfFurniture ? (
       <group position={[-1.9, 0, -2.45]} scale={[1.425, 1, 1]}>
         {/* Wardrobe body */}
-        <mesh position={[0, 1.0, 0]} castShadow geometry={geo_box_10} material={mat_6} />
+        <mesh position={[0, 1.0, 0]} castShadow={roomCastShadows} geometry={geo_box_10} material={mat_6} />
         {/* Wardrobe top */}
         <mesh position={[0, 2.02, 0]} geometry={geo_box_11} material={mat_7} />
         {/* Wardrobe shelf */}
@@ -844,7 +845,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
               position={[0, 0, 0]}
               rotationY={0}
               scale={0.82}
-              castShadow={preset.shadows}
+              castShadow={roomCastShadows}
             />
           </Suspense>
         ) : (
@@ -857,7 +858,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
               position={[-0.55, deskSurfaceY, 0.18]}
               rotationY={0.65}
               scale={0.55}
-              castShadow={preset.shadows}
+              castShadow={roomCastShadows}
             />
           </Suspense>
         ) : null}
@@ -912,7 +913,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
               position={[0.55, deskSurfaceY + 0.01, 0.05]}
               rotationY={0.2}
               scale={0.32}
-              castShadow={preset.shadows}
+              castShadow={roomCastShadows}
             />
           </Suspense>
         ) : null}
@@ -923,7 +924,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
             <mesh position={[0.6, deskSurfaceY + 0.02, 0.1]} rotation={[0, 0.1, 0]} geometry={getSharedBoxGeometry(0.18, 0.004, 0.2)} material={mat_18} />
             {/* FIX v4.48.19: кассетный плеер теперь есть и на Low-ките —
                 зона room_cassette_player не должна вести в пустоту. */}
-            <mesh position={[0.55, deskSurfaceY + 0.025, 0.05]} rotation={[0, 0.2, 0]} castShadow={preset.shadows} geometry={getSharedBoxGeometry(0.19, 0.05, 0.12)} material={mat_39} />
+            <mesh position={[0.55, deskSurfaceY + 0.025, 0.05]} rotation={[0, 0.2, 0]} castShadow={roomCastShadows} geometry={getSharedBoxGeometry(0.19, 0.05, 0.12)} material={mat_39} />
             <mesh position={[0.55, deskSurfaceY + 0.051, 0.05]} rotation={[0, 0.2, 0]} geometry={getSharedBoxGeometry(0.05, 0.004, 0.03)} material={mat_21} />
             <group position={[-0.55, deskSurfaceY + 0.02, 0.25]}>
               <mesh position={[0, 0.04, 0]} geometry={geo_cyl_27} material={mat_20} />
@@ -964,7 +965,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
               position={[-1.9, 0, -2.45]}
               rotationY={Math.PI / 2}
               scale={0.95}
-              castShadow={preset.shadows}
+              castShadow={roomCastShadows}
               colorTint="#e8c84a"
             />
           </Suspense>
@@ -974,7 +975,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
               position={[-1.9, PAINTED_CABINET_TOP_Y, -2.45]}
               rotationY={Math.PI / 2}
               scale={0.55}
-              castShadow={preset.shadows}
+              castShadow={roomCastShadows}
               colorTint="#d4b43a"
             />
           </Suspense>
@@ -985,9 +986,9 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
       {!useGltfFurniture ? (
       <group position={[0, 0, -1.7]} scale={[1.33, 0.7, 1.33]}>
         {/* Seat */}
-        <mesh position={[0, 0.45, 0]} castShadow geometry={geo_box_33} material={mat_25} />
+        <mesh position={[0, 0.45, 0]} castShadow={roomCastShadows} geometry={geo_box_33} material={mat_25} />
         {/* Backrest */}
-        <mesh position={[0, 0.75, -0.22]} castShadow geometry={geo_box_34} material={mat_25} />
+        <mesh position={[0, 0.75, -0.22]} castShadow={roomCastShadows} geometry={geo_box_34} material={mat_25} />
         {/* Legs */}
         {[[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]].map(([x, z], i) => (
           <mesh key={i} position={[x, 0.225, z]} geometry={geo_box_35} material={mat_26} />
@@ -997,7 +998,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
       {/* ── Bookshelf — единая процедурная полка для ВСЕХ пресетов (см. FIX v4.15 выше) ── */}
       <group position={[1.65, 0, -2.55]}>
-        <mesh position={[0, 1.0, 0]} castShadow geometry={geo_box_36} material={mat_27} />
+        <mesh position={[0, 1.0, 0]} castShadow={roomCastShadows} geometry={geo_box_36} material={mat_27} />
         {/* Shelf dividers */}
         {[0.5, 1.0, 1.5].map((y, i) => (
           <mesh key={i} position={[0, y, 0.02]} geometry={geo_box_37} material={mat_28} />
@@ -1055,10 +1056,10 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
       {/* ── Bed — box kit on Low; Medium+ uses Poly Haven GothicBed (dressing,
           Suspense-fallback = тот же box-комплект, кровать не исчезает) ── */}
-      {!useGltfFurniture ? <BoxBed /> : null}
+      {!useGltfFurniture ? <BoxBed castShadow={roomCastShadows} /> : null}
       {/* Soft cloth overlay: folded mesh only — no rigid box insert that reads as a slab. */}
       <group ref={bedBlanketRef} position={[1.78, 0.625, 2.05]}>
-        <mesh ref={bedBlanketMeshRef} rotation-x={-Math.PI / 2} castShadow receiveShadow geometry={bedBlanketGeometry} material={mat_bedBlanket} />
+        <mesh ref={bedBlanketMeshRef} rotation-x={-Math.PI / 2} castShadow={roomCastShadows} receiveShadow geometry={bedBlanketGeometry} material={mat_bedBlanket} />
       </group>
 
       {/* ── Window (right wall) — FIX v4.48.15: выровнено по РЕАЛЬНОМУ проёму
@@ -1124,7 +1125,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
       {/* ── ENVIRONMENTAL CLUTTER / STORYTELLING (lazy chunk) ── */}
       {!useGltfFurniture ? <VolodkaRoomClutter /> : null}
-      {useGltfFurniture ? <AuthoredVolodkaRoomDressing castShadow={preset.shadows} backDressingZ={backDressingZ} /> : null}
+      {useGltfFurniture ? <AuthoredVolodkaRoomDressing castShadow={roomCastShadows} backDressingZ={backDressingZ} /> : null}
 
       {/* FIX v4.48.19 «комната обещала — комната показывает» (общая секция,
           все пресеты): раньше зоны осмотра висели на пустых местах —
@@ -1135,7 +1136,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           полупрозрачной голограммой «НейроСинтез» (текст examine_poster). */}
       <group position={[2.94, 1.5, 0.5]} rotation={[0, -Math.PI / 2, 0]}>
         {/* алюминиевая овальная рама */}
-        <mesh position={[0, 0, -0.012]} castShadow={preset.shadows}>
+        <mesh position={[0, 0, -0.012]} castShadow={roomCastShadows}>
           <cylinderGeometry args={[0.22, 0.22, 0.024, 24]} />
           <meshStandardMaterial color="#9aa3a8" metalness={0.75} roughness={0.35} />
         </mesh>
@@ -1152,7 +1153,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
       </group>
       <group position={[2.94, 1.5, -0.3]} rotation={[0, -Math.PI / 2, 0]}>
         {/* Lower layer: faded Soviet civic poster, worn into the wallpaper. */}
-        <mesh position={[0, -0.02, -0.002]} castShadow={preset.shadows}>
+        <mesh position={[0, -0.02, -0.002]} castShadow={roomCastShadows}>
           <planeGeometry args={[0.52, 0.72]} />
           <meshStandardMaterial map={sovietPosterTexture} color="#ffffff" roughness={0.92} />
         </mesh>
@@ -1196,7 +1197,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
       {/* ── PC case — Low only; box tower reads kit on Medium+ ── */}
       {!useGltfFurniture ? (
       <group position={[0.9, 0, -2.8]}>
-        <mesh position={[0, 0.25, 0]} castShadow geometry={geo_box_50} material={mat_39} />
+        <mesh position={[0, 0.25, 0]} castShadow={roomCastShadows} geometry={geo_box_50} material={mat_39} />
         <mesh position={[-0.1, 0.25, 0]} geometry={geo_box_51} material={mat_40} />
         <mesh position={[-0.101, 0.42, 0.12]} geometry={geo_sph_52} material={mat_led_power} />
         <mesh position={[-0.101, 0.42, 0.08]} geometry={geo_sph_53} material={mat_41} />
@@ -1302,7 +1303,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
       {/* ── Compact bedside table — shared by Low and GLB presets. ── */}
       <group position={[2.68, 0, 2.0]} scale={[0.8, 1, 0.8]}>
-          <mesh position={[0, 0.25, 0]} castShadow geometry={geo_box_68} material={mat_6} />
+          <mesh position={[0, 0.25, 0]} castShadow={roomCastShadows} geometry={geo_box_68} material={mat_6} />
           <mesh position={[0, 0.3, 0.18]} geometry={geo_box_69} material={mat_55} />
           <mesh position={[0, 0.3, 0.2]} rotation={[0, 0, Math.PI / 2]} geometry={geo_cyl_70} material={mat_56} />
           <mesh position={[0, 0.52, 0.05]} rotation={[0, 0.2, 0]} geometry={geo_box_71} material={mat_57} />
@@ -1322,7 +1323,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
       {/* ── Backpack on floor near door — fallback only; Poly Haven boxes dress this corner on GLB presets ── */}
       {!useGltfFurniture ? (
       <group position={[-1.5, 0, 2.8]} rotation={[0, 0.5, 0]}>
-        <mesh position={[0, 0.2, 0]} castShadow geometry={geo_box_79} material={mat_65} />
+        <mesh position={[0, 0.2, 0]} castShadow={roomCastShadows} geometry={geo_box_79} material={mat_65} />
         {/* Straps */}
         <mesh position={[-0.08, 0.25, 0.08]} geometry={geo_box_80} material={mat_66} />
         <mesh position={[0.08, 0.25, 0.08]} geometry={geo_box_80} material={mat_66} />
