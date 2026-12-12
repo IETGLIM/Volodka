@@ -9,6 +9,7 @@
  */
 
 import { eventBus } from '@/engine/EventBus';
+import { registerHmrDispose } from '@/shared/dev/hmrDispose';
 import { readVoiceOverEnabled } from './voiceOverSettings';
 import { AUDIO_SETTINGS_CHANGED, readAudioSettings } from './AudioSettings';
 import {
@@ -26,6 +27,7 @@ export interface VoiceLinePlayOptions {
 
 let activeAudio: HTMLAudioElement | null = null;
 let activeNodeId: string | null = null;
+let activeVoicesChangedHandler: SpeechSynthesis['onvoiceschanged'] = null;
 
 /** FIX v4.35.0: VO обходил мастер-мьют и ползунки громкости (audio.volume = 0.9
  *  и utterance.volume жёстко) — «Без звука» не глушал голос. Теперь:
@@ -39,10 +41,12 @@ function resolveVoiceGain(): number {
   return Math.max(0, Math.min(1, s.sfxVolume));
 }
 
+const handleAudioSettingsChanged = (): void => {
+  if (activeAudio) activeAudio.volume = resolveVoiceGain();
+};
+
 if (typeof window !== 'undefined') {
-  window.addEventListener(AUDIO_SETTINGS_CHANGED, () => {
-    if (activeAudio) activeAudio.volume = resolveVoiceGain();
-  });
+  window.addEventListener(AUDIO_SETTINGS_CHANGED, handleAudioSettingsChanged);
 }
 
 /* ─── Web Speech API state ─── */
@@ -71,7 +75,7 @@ function warmUpVoices(): void {
   try {
     if (voicesWarmedUp) return;
     window.speechSynthesis.getVoices();
-    window.speechSynthesis.onvoiceschanged = () => {
+    const onVoicesChanged: NonNullable<SpeechSynthesis['onvoiceschanged']> = () => {
       try {
         const voices = window.speechSynthesis.getVoices();
         voicesWarmedUp = voices.length > 0;
@@ -80,6 +84,8 @@ function warmUpVoices(): void {
         /* ignore */
       }
     };
+    activeVoicesChangedHandler = onVoicesChanged;
+    window.speechSynthesis.onvoiceschanged = onVoicesChanged;
   } catch {
     /* ignore */
   }
@@ -265,3 +271,24 @@ export function registerSpineVoiceLineSeeds(entries: readonly VoiceLineEntry[]):
     }
   }
 }
+
+
+/** Release media and global listeners when Vite replaces this module. */
+function disposeVoiceLinePlayer(): void {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener(AUDIO_SETTINGS_CHANGED, handleAudioSettingsChanged);
+    if (
+      activeVoicesChangedHandler
+      && 'speechSynthesis' in window
+      && window.speechSynthesis.onvoiceschanged === activeVoicesChangedHandler
+    ) {
+      window.speechSynthesis.onvoiceschanged = null;
+    }
+  }
+  activeVoicesChangedHandler = null;
+  cachedRuVoice = null;
+  voicesWarmedUp = false;
+  stopVoiceLinePlayback();
+}
+
+registerHmrDispose(disposeVoiceLinePlayer);
