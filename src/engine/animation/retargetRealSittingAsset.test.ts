@@ -41,6 +41,19 @@ describe('production sitting clip → canonical Volodka rig', () => {
     source.scene.updateWorldMatrix(true, true);
     target.scene.updateWorldMatrix(true, true);
 
+    const sourceTrackNodeNames = [...new Set(
+      sourceClip.tracks.map((track) => track.name.replace(/\.(position|quaternion|scale)$/i, '')),
+    )].filter((name) => /shoulder|arm|wrist|hand|leg|foot|toe/i.test(name)).sort();
+    const sourceSceneNodeNames: string[] = [];
+    source.scene.traverse((node) => {
+      if (/shoulder|arm|wrist|hand|leg|foot|toe/i.test(node.name)) {
+        sourceSceneNodeNames.push(node.name);
+      }
+    });
+    const targetBoneNames = new Set<string>();
+    target.scene.traverse((node) => {
+      if ((node as typeof node & { isBone?: boolean }).isBone) targetBoneNames.add(node.name);
+    });
     const retargeted = retargetClipTracksToSkeleton(sourceClip, source.scene, target.scene);
     const compatible = stripRootTranslationTracks(
       filterClipTracksToExistingNodes(retargeted, target.scene),
@@ -49,7 +62,15 @@ describe('production sitting clip → canonical Volodka rig', () => {
 
     expect(compatible).not.toBe(sourceClip);
     expect(compatible.duration).toBeCloseTo(sourceClip.duration, 3);
-    expect(compatible.tracks.length, `retargeted tracks: ${[...names].sort().join(', ')}`).toBeGreaterThanOrEqual(45);
+    expect(
+      compatible.tracks.length,
+      JSON.stringify({
+        retargetedTracks: [...names].sort(),
+        sourceTrackNodeNames,
+        sourceSceneNodeNames: sourceSceneNodeNames.sort(),
+        targetBoneNames: [...targetBoneNames].sort(),
+      }),
+    ).toBeGreaterThanOrEqual(45);
     for (const track of [
       'Hips.position',
       'Hips.quaternion',
