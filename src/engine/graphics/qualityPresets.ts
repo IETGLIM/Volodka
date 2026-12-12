@@ -411,6 +411,31 @@ export function applyGfxPressureToPreset(
   }
 }
 
+export interface ShadowResolutionCaps {
+  /** Normal authored cap; defaults to the base preset resolution. */
+  normal?: number;
+  /** Temporary cap for memory/draw-call pressure. */
+  memory?: number;
+  /** Temporary cap for critical FPS/VRAM pressure. */
+  critical?: number;
+}
+
+/** Apply the session pressure tier to an authored shadow-map resolution. */
+export function getEffectiveShadowMapResolution(
+  baseResolution: number,
+  preset: QualityPreset,
+  caps: ShadowResolutionCaps = {},
+): number {
+  if (!preset.shadows || baseResolution <= 0) return 0;
+  const pressure = isRuntimeQualityPressureActive(preset);
+  const cap = !pressure
+    ? (caps.normal ?? baseResolution)
+    : preset.effectsScale < 0.5
+      ? (caps.critical ?? 256)
+      : (caps.memory ?? 512);
+  return Math.max(0, Math.min(baseResolution, cap));
+}
+
 /** Texture filtering budget: preserve crisp surfaces without over-spending fill bandwidth. */
 export function getTextureAnisotropy(preset: QualityPreset): number {
   if (isRuntimeQualityPressureActive(preset)) {
