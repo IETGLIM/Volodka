@@ -178,13 +178,10 @@ export function retargetClipTracksToSkeleton(
 
     const sourceNode = findSourceAnimationNode(sourceRoot, parts.nodeName);
     if (!sourceNode?.parent || !targetNode.parent) {
-      // Keep a direct name mapping for unusual source exports with no bind node.
-      if (targetName === parts.nodeName) return track;
-      const renamed = track.clone();
-      renamed.name = `${targetName}.${parts.property}`;
-      occupied.add(key);
-      changed = true;
-      return renamed;
+      // Without both bind parents there is no safe source→target transform.
+      // A direct same-name track may remain authored in the same local space;
+      // an aliased source bone must not be renamed with unconverted values.
+      return track;
     }
 
     const property = parts.property.toLowerCase();
