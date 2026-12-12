@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setGfxPressureLevel, resetGfxPressureLevel } from '@/engine/graphics/gfxPressureState';
-import { clearAllSessionQualityOverrides, setSessionForcedPreset } from '@/engine/graphics/autoQualitySession';
+import { clearAllSessionQualityOverrides, setSessionAutoResolvedTier } from '@/engine/graphics/autoQualitySession';
 import { clearSurfaceDetailCache } from '@/engine/graphics/proceduralSurfaceTextures';
 import * as THREE from 'three';
 import { weatherEnvironmentMaterials } from './weatherEnvironmentMaterials';
@@ -35,7 +35,7 @@ describe('weatherEnvironmentMaterials', () => {
 
   it('uses the reduced procedural map tier for GLTF environment materials under critical pressure', () => {
     clearSurfaceDetailCache();
-    setSessionForcedPreset('high');
+    setSessionAutoResolvedTier('high');
     setGfxPressureLevel('critical');
 
     const root = new THREE.Group();
