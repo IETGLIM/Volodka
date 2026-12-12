@@ -159,16 +159,17 @@ class AudioEngine {
     // Individual blur/focus handlers removed — managed centrally.
   }
 
-  /** Lazily get the shared AudioContext (P1-3.5 FIX) */
+  /** Lazily get the shared AudioContext (P1-3.5 FIX). */
   private initContext(): void {
-    if (this.ctx?.state === 'closed') {
-      // Reuse the normal teardown path so SFX, ambient nodes, timers and
-      // footstep voices from the dead context cannot leak into the new graph.
+    // The shared owner can clear or replace a still-running context during
+    // HMR/recovery. Tear down every node and timer before rebuilding this graph.
+    const sharedContext = getSharedAudioContext();
+    if (this.ctx && (this.ctx.state === 'closed' || this.ctx !== sharedContext)) {
       this.dispose();
       this.revive();
     }
     if (this.ctx) return;
-    this.ctx = getSharedAudioContext();
+    this.ctx = sharedContext;
     if (this.ctx) {
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = this.volume;
