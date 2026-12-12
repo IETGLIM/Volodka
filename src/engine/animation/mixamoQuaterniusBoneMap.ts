@@ -120,9 +120,17 @@ export const MIXAMO_TO_QUATERNIUS_BONE_ALIASES: Readonly<Record<string, string>>
   rigmedium: 'CharacterArmature',
 };
 
-/** Normalize bone names for alias lookup (strip Mixamo prefix; keep `.` / `_`). */
+/** Normalize bone names for alias lookup.
+ * GLTFLoader sanitizes side separators in node names (e.g. UpperArm.L → UpperArm_L).
+ * Treat a trailing _L/_R exactly like the authored .L/.R aliases.
+ */
 export function normalizeBoneAliasKey(boneName: string): string {
-  return boneName.trim().replace(/^mixamorig:?/i, '').replace(/\s+/g, '').toLowerCase();
+  return boneName
+    .trim()
+    .replace(/^mixamorig:?/i, '')
+    .replace(/\s+/g, '')
+    .toLowerCase()
+    .replace(/_([lr])$/, '.$1');
 }
 
 /** Additional aliases used by the bundled KayKit sleep clip and AI3DGen armature. */

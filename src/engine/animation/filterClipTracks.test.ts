@@ -41,6 +41,28 @@ describe('mixamoQuaterniusBoneMap', () => {
     expect(normalizeBoneAliasKey('hand.l')).toBe('hand.l');
   });
 
+  it('normalizes GLTFLoader-sanitized underscore side names to dotted bone aliases', () => {
+    expect(normalizeBoneAliasKey('UpperArm_L')).toBe('upperarm.l');
+    expect(normalizeBoneAliasKey('LowerArm_R')).toBe('lowerarm.r');
+    expect(normalizeBoneAliasKey('mixamorig:Shoulder_L')).toBe('shoulder.l');
+
+    const dest = new Set([
+      'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm',
+      'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand',
+      'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg',
+      'LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase',
+    ]);
+    expect(resolveDestinationBoneName('Shoulder_L', dest)).toBe('LeftShoulder');
+    expect(resolveDestinationBoneName('Shoulder_R', dest)).toBe('RightShoulder');
+    expect(resolveDestinationBoneName('UpperArm_L', dest)).toBe('LeftArm');
+    expect(resolveDestinationBoneName('LowerArm_R', dest)).toBe('RightForeArm');
+    expect(resolveDestinationBoneName('Wrist_L', dest)).toBe('LeftHand');
+    expect(resolveDestinationBoneName('UpperLeg_R', dest)).toBe('RightUpLeg');
+    expect(resolveDestinationBoneName('LowerLeg_L', dest)).toBe('LeftLeg');
+    expect(resolveDestinationBoneName('Foot_R', dest)).toBe('RightFoot');
+    expect(resolveDestinationBoneName('PT_L', dest)).toBe('LeftToeBase');
+  });
+
   it('resolves Mixamo and KayKit aliases onto Quaternius bones', () => {
     const dest = new Set(['Hips', 'UpperArm.L', 'Wrist.L', 'CharacterArmature']);
     expect(resolveDestinationBoneName('mixamorig:LeftArm', dest)).toBe('UpperArm.L');
