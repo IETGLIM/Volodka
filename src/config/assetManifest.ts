@@ -293,6 +293,7 @@ export function resolveLodUrl(
   distance: number,
   lodBias: number,
 ): string {
+  if (asset.lods.length === 0) return asset.variants?.none ?? '';
   const sorted = [...asset.lods].sort((a, b) => b.maxDistance - a.maxDistance);
   const threshold = distance / Math.max(lodBias, 0.1);
   for (const lod of sorted) {
@@ -320,6 +321,9 @@ export function resolveAssetUrl(
   distance: number,
   lodBias: number,
 ): string {
+  if (asset.lods.length === 0) {
+    return asset.variants?.[compression] ?? asset.variants?.none ?? '';
+  }
   const lodUrl = resolveLodUrl(asset, distance, lodBias);
   const lod0Url = asset.lods[0]?.url;
   if (lod0Url && lodUrl === lod0Url && compression !== 'none') {
