@@ -16,6 +16,8 @@ import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { eventBus } from '@/engine/EventBus';
 import { EnvironmentDetail } from './lod/PropDistanceGate';
 import { useCachedCanvasTexture } from '@/hooks/useCachedCanvasTexture';
+import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { getShadowMapResolution, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 
 interface BattleVisualProps {
   livePlayerPositionRef?: React.MutableRefObject<Vector3>;
@@ -23,6 +25,13 @@ interface BattleVisualProps {
 
 /** CyberPunk2077/MatrixRain combat arena (12×12m) */
 export function BattleVisual({ livePlayerPositionRef: _livePlayerPositionRef }: BattleVisualProps) {
+  const { preset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
+  const baseShadowSize = getShadowMapResolution(preset.id);
+  const battleShadowSize = !preset.shadows ? 0 : underRuntimePressure
+    ? Math.min(baseShadowSize, preset.effectsScale < 0.5 ? 128 : 256)
+    : Math.min(baseShadowSize, 512);
+  const castShadowEnabled = battleShadowSize > 0;
   const floorTexture = useCachedCanvasTexture('battle:floor', createArenaFloorTexture);
 
   const W = 12;
@@ -66,19 +75,19 @@ export function BattleVisual({ livePlayerPositionRef: _livePlayerPositionRef }: 
       {/* ── NEON-LIT ARENA EDGES ── */}
       {/* ═══════════════════════════════════════════════ */}
       {/* Red neon strip - back */}
-      <mesh position={[0, 0.15, -6]} castShadow geometry={getSharedBoxGeometry(12, 0.3, 0.1)}>
+      <mesh position={[0, 0.15, -6]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(12, 0.3, 0.1)}>
         <meshStandardMaterial color="#330011" emissive="#ff2244" emissiveIntensity={1.5} />
       </mesh>
       {/* Blue neon strip - left */}
-      <mesh position={[-6, 0.15, 0]} rotation={[0, Math.PI / 2, 0]} castShadow geometry={getSharedBoxGeometry(12, 0.3, 0.1)}>
+      <mesh position={[-6, 0.15, 0]} rotation={[0, Math.PI / 2, 0]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(12, 0.3, 0.1)}>
         <meshStandardMaterial color="#001133" emissive="#2244ff" emissiveIntensity={1.5} />
       </mesh>
       {/* Red neon strip - front */}
-      <mesh position={[0, 0.15, 6]} castShadow geometry={getSharedBoxGeometry(12, 0.3, 0.1)}>
+      <mesh position={[0, 0.15, 6]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(12, 0.3, 0.1)}>
         <meshStandardMaterial color="#330011" emissive="#ff2244" emissiveIntensity={1.5} />
       </mesh>
       {/* Blue neon strip - right */}
-      <mesh position={[6, 0.15, 0]} rotation={[0, Math.PI / 2, 0]} castShadow geometry={getSharedBoxGeometry(12, 0.3, 0.1)}>
+      <mesh position={[6, 0.15, 0]} rotation={[0, Math.PI / 2, 0]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(12, 0.3, 0.1)}>
         <meshStandardMaterial color="#001133" emissive="#2244ff" emissiveIntensity={1.5} />
       </mesh>
 
@@ -100,7 +109,7 @@ export function BattleVisual({ livePlayerPositionRef: _livePlayerPositionRef }: 
         const x = Math.sin(i * 2.7) * 4;
         const z = Math.cos(i * 3.1) * 4;
         return (
-          <mesh key={i} position={[x, 0.08, z]} rotation={[(i * 0.37) % 0.5, (i * 1.17) % Math.PI, 0]} castShadow geometry={getSharedBoxGeometry(0.2 + (i * 0.13) % 0.3, 0.1, 0.15 + (i * 0.07) % 0.2)}>
+          <mesh key={i} position={[x, 0.08, z]} rotation={[(i * 0.37) % 0.5, (i * 1.17) % Math.PI, 0]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(0.2 + (i * 0.13) % 0.3, 0.1, 0.15 + (i * 0.07) % 0.2)}>
             <meshStandardMaterial color="#4a4a4a" roughness={0.9} />
           </mesh>
         );
@@ -112,7 +121,7 @@ export function BattleVisual({ livePlayerPositionRef: _livePlayerPositionRef }: 
       <group position={[0, 0, -5.8]}>
         {/* Fence posts */}
         {[-5, -2.5, 0, 2.5, 5].map((x, i) => (
-          <mesh key={i} position={[x, 1.5, 0]} castShadow geometry={getSharedCylinderGeometry(0.03, 0.03, 3, 6)}>
+          <mesh key={i} position={[x, 1.5, 0]} castShadow={castShadowEnabled} geometry={getSharedCylinderGeometry(0.03, 0.03, 3, 6)}>
             <meshStandardMaterial color="#4a4a4a" metalness={0.6} roughness={0.4} />
           </mesh>
         ))}
@@ -155,8 +164,9 @@ export function BattleVisual({ livePlayerPositionRef: _livePlayerPositionRef }: 
         intensity={2.0}
         distance={16}
         castShadow
-        shadow-mapSize-width={512}
-        shadow-mapSize-height={512}
+        castShadow={castShadowEnabled}
+        shadow-mapSize-width={battleShadowSize || 256}
+        shadow-mapSize-height={battleShadowSize || 256}
         shadow-bias={CANONICAL_SHADOW_BIAS}
         shadow-normalBias={CANONICAL_SHADOW_NORMAL_BIAS}
       />
@@ -172,7 +182,7 @@ export function BattleVisual({ livePlayerPositionRef: _livePlayerPositionRef }: 
       {/* ── Broken monitors (shattered glass effect) ── */}
       <group position={[4, 0, -1]} rotation={[0, 0.8, 0]}>
         {/* Monitor frame on ground */}
-        <mesh position={[0, 0.15, 0]} rotation={[0.3, 0, 0.2]} castShadow geometry={getSharedBoxGeometry(0.55, 0.35, 0.03)}>
+        <mesh position={[0, 0.15, 0]} rotation={[0.3, 0, 0.2]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(0.55, 0.35, 0.03)}>
           <meshStandardMaterial color="#2a2a2a" metalness={0.5} roughness={0.5} />
         </mesh>
         {/* Cracked screen glow */}
@@ -208,10 +218,10 @@ export function BattleVisual({ livePlayerPositionRef: _livePlayerPositionRef }: 
 
       {/* ── Overturned chair ── */}
       <group position={[-1, 0, 2.5]} rotation={[0.3, 0.5, Math.PI / 2.5]}>
-        <mesh position={[0, 0.2, 0]} castShadow geometry={getSharedBoxGeometry(0.45, 0.04, 0.45)}>
+        <mesh position={[0, 0.2, 0]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(0.45, 0.04, 0.45)}>
           <meshStandardMaterial color="#2a2a3a" roughness={0.7} />
         </mesh>
-        <mesh position={[0, 0.5, -0.2]} castShadow geometry={getSharedBoxGeometry(0.45, 0.45, 0.04)}>
+        <mesh position={[0, 0.5, -0.2]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(0.45, 0.45, 0.04)}>
           <meshStandardMaterial color="#2a2a3a" roughness={0.7} />
         </mesh>
       </group>
@@ -273,11 +283,11 @@ function WreckedCar({ position, rotation }: { position: [number, number, number]
   return (
     <group position={position} rotation={[0, rotation, 0]}>
       {/* Body */}
-      <mesh position={[0, 0.45, 0]} castShadow receiveShadow geometry={getSharedBoxGeometry(2.6, 0.6, 1.2)}>
+      <mesh position={[0, 0.45, 0]} castShadow={castShadowEnabled} receiveShadow geometry={getSharedBoxGeometry(2.6, 0.6, 1.2)}>
         <meshStandardMaterial color="#37404a" metalness={0.5} roughness={0.6} />
       </mesh>
       {/* Crushed cabin */}
-      <mesh position={[-0.25, 0.92, 0]} rotation={[0, 0, 0.06]} castShadow geometry={getSharedBoxGeometry(1.3, 0.42, 1.05)}>
+      <mesh position={[-0.25, 0.92, 0]} rotation={[0, 0, 0.06]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(1.3, 0.42, 1.05)}>
         <meshStandardMaterial color="#2c343c" metalness={0.4} roughness={0.7} />
       </mesh>
       {/* Shattered windshield */}
@@ -290,12 +300,12 @@ function WreckedCar({ position, rotation }: { position: [number, number, number]
         [0.9, 0.22, 0.62],
         [-0.9, 0.22, -0.62],
       ].map(([x, y, z], i) => (
-        <mesh key={`wheel-${i}`} position={[x, y, z]} rotation={[Math.PI / 2, 0, 0]} castShadow geometry={getSharedCylinderGeometry(0.22, 0.22, 0.16, 10)}>
+        <mesh key={`wheel-${i}`} position={[x, y, z]} rotation={[Math.PI / 2, 0, 0]} castShadow={castShadowEnabled} geometry={getSharedCylinderGeometry(0.22, 0.22, 0.16, 10)}>
           <meshStandardMaterial color="#181818" roughness={0.9} />
         </mesh>
       ))}
       {/* Brick under the missing wheel */}
-      <mesh position={[0.9, 0.12, -0.62]} castShadow geometry={getSharedBoxGeometry(0.3, 0.24, 0.2)}>
+      <mesh position={[0.9, 0.12, -0.62]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(0.3, 0.24, 0.2)}>
         <meshStandardMaterial color="#5a4438" roughness={0.95} />
       </mesh>
       {/* Hazard light still blinking */}
@@ -337,7 +347,7 @@ function createArenaGridTexture(): CanvasTexture {
 function ConcreteBarrier({ position, rotation }: { position: [number, number, number]; rotation: number }) {
   return (
     <group position={position} rotation={[0, rotation, 0]}>
-      <mesh position={[0, 0.4, 0]} castShadow receiveShadow geometry={getSharedBoxGeometry(1.2, 0.8, 0.4)}>
+      <mesh position={[0, 0.4, 0]} castShadow={castShadowEnabled} receiveShadow geometry={getSharedBoxGeometry(1.2, 0.8, 0.4)}>
         <meshStandardMaterial color="#5a5a5a" roughness={0.9} />
       </mesh>
       {/* Scuff marks */}
@@ -353,7 +363,7 @@ function HolographicDisplay({ position, color }: { position: [number, number, nu
   return (
     <group position={position}>
       {/* Display stand */}
-      <mesh position={[0, 0.5, 0]} castShadow geometry={getSharedBoxGeometry(0.1, 1.0, 0.1)}>
+      <mesh position={[0, 0.5, 0]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(0.1, 1.0, 0.1)}>
         <meshStandardMaterial color="#3a3a3a" metalness={0.6} roughness={0.4} />
       </mesh>
       {/* Holographic screen */}
@@ -383,11 +393,11 @@ function SpotlightTower({ position, lightColor }: { position: [number, number, n
   return (
     <group position={position}>
       {/* Tower pole */}
-      <mesh position={[0, 3, 0]} castShadow geometry={getSharedCylinderGeometry(0.06, 0.08, 6, 6)}>
+      <mesh position={[0, 3, 0]} castShadow={castShadowEnabled} geometry={getSharedCylinderGeometry(0.06, 0.08, 6, 6)}>
         <meshStandardMaterial color="#3a3a3a" metalness={0.7} roughness={0.3} />
       </mesh>
       {/* Light housing */}
-      <mesh position={[0, 6.1, 0]} castShadow geometry={getSharedBoxGeometry(0.4, 0.15, 0.3)}>
+      <mesh position={[0, 6.1, 0]} castShadow={castShadowEnabled} geometry={getSharedBoxGeometry(0.4, 0.15, 0.3)}>
         <meshStandardMaterial color="#2a2a2a" metalness={0.6} roughness={0.4} />
       </mesh>
       {/* Spotlight glow */}
