@@ -101,6 +101,7 @@ function GltfAssetInner({
         <LodSwitcher asset={asset}>
           {({ activeUrlRef, urls }) => (
             <GltfLodBranches
+              key={`${assetId}:${preset.proceduralTextureScale}`}
               urls={urls}
               activeUrlRef={activeUrlRef}
               castShadow={castShadow}
@@ -112,6 +113,7 @@ function GltfAssetInner({
       ) : (
         <Suspense fallback={null}>
           <GltfAssetScene
+            key={`${defaultUrl}:${preset.proceduralTextureScale}`}
             url={defaultUrl}
             castShadow={castShadow}
             receiveShadow={receiveShadow}
