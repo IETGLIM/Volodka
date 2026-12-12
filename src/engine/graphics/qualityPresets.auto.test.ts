@@ -113,6 +113,27 @@ describe('getCurrentQualityPreset', () => {
 });
 
 describe('getEffectiveShadowMapResolution', () => {
+  afterEach(() => resetGfxPressureLevel());
+
+  it('uses the explicit session severity when effectsScale crosses the heuristic threshold', () => {
+    const mediumMemory = applyGfxPressureToPreset(QUALITY_PRESETS.medium, 'memory');
+    expect(mediumMemory.effectsScale).toBeLessThan(0.5);
+
+    setGfxPressureLevel('memory');
+    expect(getEffectiveShadowMapResolution(1024, mediumMemory, {
+      normal: 1024, memory: 512, critical: 128,
+    })).toBe(512);
+    expect(getTextureAnisotropy(mediumMemory)).toBe(4);
+
+    setGfxPressureLevel('critical');
+    const ultraCritical = applyGfxPressureToPreset(QUALITY_PRESETS.ultra, 'critical');
+    expect(ultraCritical.effectsScale).toBe(0.5);
+    expect(getEffectiveShadowMapResolution(1024, ultraCritical, {
+      normal: 1024, memory: 512, critical: 128,
+    })).toBe(128);
+    expect(getTextureAnisotropy(ultraCritical)).toBe(2);
+  });
+
   it('preserves the authored cap normally and applies memory/critical caps only under pressure', () => {
     expect(getEffectiveShadowMapResolution(2048, QUALITY_PRESETS.ultra, {
       normal: 2048, memory: 512, critical: 128,
