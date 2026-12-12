@@ -379,4 +379,7 @@ function disposePrevSurfaceDetailClone(tex: Texture | null | undefined): void {
 const unsubscribeGfxPressureCache = subscribeGfxPressureLevel(() => {
   clearSurfaceDetailCache();
 });
-registerHmrDispose(unsubscribeGfxPressureCache);
+registerHmrDispose(() => {
+  unsubscribeGfxPressureCache();
+  clearSurfaceDetailCache();
+});
