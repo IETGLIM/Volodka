@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ASSET_MANIFEST,
   isAssetEffectiveShipped,
+  resolveAssetUrl,
   resolveAssetUrlsForQuality,
   type GltfAssetDefinition,
 } from '@/config/assetManifest';
