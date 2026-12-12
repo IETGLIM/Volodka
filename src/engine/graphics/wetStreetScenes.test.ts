@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { resetGfxPressureLevel, setGfxPressureLevel } from './gfxPressureState';
 import {
   allowsSelectiveMeshPhysicalWet,
   allowsUltraSsrWetStreet,
@@ -22,6 +23,7 @@ import {
 } from './wetStreetScenes';
 
 describe('wetStreetScenes', () => {
+  afterEach(() => resetGfxPressureLevel());
   it('lists night street scenes eligible for planar wet reflections', () => {
     expect(WET_STREET_SCENE_IDS).toEqual([
       'street_night',
@@ -109,6 +111,16 @@ describe('wetStreetScenes', () => {
     expect(
       allowsSelectiveMeshPhysicalWet('city_square', 'ultra', { coarsePointer: true }),
     ).toBe(false);
+  });
+
+  it('disables all selective physical wet features during transient GPU pressure', () => {
+    setGfxPressureLevel('memory');
+    expect(allowsSelectiveMeshPhysicalWet('street_night', 'ultra')).toBe(false);
+    expect(allowsUltraSsrWetStreet('street_night', 'ultra')).toBe(false);
+    resetGfxPressureLevel();
+
+    expect(allowsSelectiveMeshPhysicalWet('street_night', 'ultra')).toBe(true);
+    expect(allowsUltraSsrWetStreet('street_night', 'ultra')).toBe(true);
   });
 
   it('scales wet puddle and glass physical knobs for selective accents', () => {
