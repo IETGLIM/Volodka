@@ -74,7 +74,7 @@ export function PolyHavenStandardMaterial({
   const tuning = useMemo(() => getAaaTuning(materialId), [materialId]);
   const normalScale = useMemo(() => new Vector2(tuning.normalScale, tuning.normalScale), [tuning]);
 
-  const usePhysical = forcePhysical || preset.id === 'high' || preset.id === 'ultra';
+  const usePhysical = forcePhysical || ((preset.id === 'high' || preset.id === 'ultra') && !preset.visualLite && preset.effectsScale >= 0.7);
 
   // De-plasticize: never allow roughness <0.55 for walls/floors, clamp metalness 0.02-0.12
   const finalRoughness = Math.min(1, Math.max(0.55, roughness + tuning.roughnessBias));
