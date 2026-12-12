@@ -1963,3 +1963,15 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - Added a focused regression test reproducing the actual Mixamo Root rotation and 0.01 target Armature scale. It asserts that Root rotation is discarded, the seated Hips offset lands at the expected chair-space position, and the target bind rotation is preserved.
 - The trailer continues to use the static seated `sitting` clip; the separate `working` clip is not substituted because its authored Hips track is a sit/stand transition, not a stable typing idle.
 - Source-level regression coverage has been added; the test suite, browser capture, face-close-up review and device verification have not yet been run.
+
+
+## Current prologue cut and narration package — 2026-12-12
+
+- The 65-second edit above is retained as historical production context. It is superseded by the current runtime cut: **45.4 seconds, thirteen shots**, with two deliberate silent visual holds.
+- The gameplay-owned workstation handoff has three narrated beats; it does not return to the old bed-rise-walk staging. The seated film actor remains anchored at the workstation.
+- Consolidated the voice registry to **15 live cues**: one boot cue, eleven film cues and three handoff cues. Removed four recordings from the retired script (`film-desk`, `film-reaction`, `wake-rise`, `wake-walk`) and added a test that requires the packaged MP3 filenames to exactly match the runtime registry.
+- Updated the production README, voice brief and local Voicy/Qwen3-TTS workflow to use the 15-cue package. The remaining committed MP3s are legacy takes, not approved recordings for every current transcript; generation, single-voice audition and human listening review remain a production gate.
+- The local production workflow intentionally rejects remote TTS endpoints. The local Voicy model and audio audition cannot be run from the GitHub Actions runner; no claim of re-recorded or approved narration is made.
+- Added a binary integration test that loads the actual `sitting.glb` and canonical hero GLB through Three.js, retargets the clip, then checks required torso/limb tracks, container exclusion and seated pelvis coordinates. It exposed that Three.js sanitizes bone names by removing reserved separators; the resolver now canonicalizes dotted, underscore and separator-free side suffixes.
+- Retargeting now drops transform channels when a valid source/target bind parent is unavailable, when the resolved destination is a container rather than a bone, when a destination transform channel is duplicated, or when the channel uses an unsupported cubic-spline value layout. The intent is to fail closed rather than silently applying source-space transforms to the centimetre-scaled hero rig.
+- Verification boundary: source and regression tests are committed. Full CI, production build, Playwright smoke, mobile control and visual review must be read from the current GitHub run before this iteration is considered accepted; no visual claim is inferred from source code or a green unit suite alone.
