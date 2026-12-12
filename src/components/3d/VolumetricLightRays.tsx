@@ -15,6 +15,7 @@ import { useRef, useMemo } from 'react';
 import { AdditiveBlending, CylinderGeometry, DoubleSide, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 import type { SceneId } from '@/shared/types/game';
 
@@ -140,11 +141,13 @@ function VolumetricShaft({ config, seed }: { config: VolumetricRayConfig; seed: 
  */
 export function VolumetricLightRays({ sceneId }: { sceneId: SceneId }) {
   const { preset, selectedPreset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const reducedMotion = useEffectiveReducedMotion();
 
   // Volumetric rays: high/ultra only, not reduced motion
   const enabled =
     !reducedMotion
+    && !underRuntimePressure
     && !preset.visualLite
     && preset.effectsScale >= 0.7
     && (preset.id === 'high' || preset.id === 'ultra')
