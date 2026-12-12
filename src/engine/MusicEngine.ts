@@ -1702,7 +1702,8 @@ class MusicEngine {
     }
 
     // ── Fade in master gain over 2 seconds ──
-    // v4.38.0: makeup ×6 — без него шина лежит на −30…−48 дБ (неслышимо).
+    // v4.39.0: makeup ×30 выводит калиброванные стемы в слышимый диапазон;
+    // компрессор общей шины ограничивает пики выше порога −6 дБ.
     const effectiveGain =
       config.masterGain * MUSIC_BUS_MAKEUP_GAIN * this.musicVolume * PRESENTATION_DUCK_GAIN[this.presentationDuckProfile] * this.cinematicTimelineDuckFactor * this.voiceOverDuckFactor;
     dest.gain.setValueAtTime(0, now);
