@@ -23,6 +23,7 @@ import {
 } from '@/engine/three/bufferGeometrySanitize';
 import { useIsMobileVisual, useMobileVisualPerf } from '@/hooks/use-mobile';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Mesh, Points, PointsMaterial, ShaderMaterial } from 'three';
 import type { SceneId } from '@/shared/types/game';
@@ -967,6 +968,7 @@ export function VolumetricLightShafts({ shafts, sceneId }: VolumetricLightShafts
   const isMobile = useIsMobileVisual();
   const { visualLite } = useMobileVisualPerf();
   const { preset, selectedPreset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const reducedMotion = useEffectiveReducedMotion();
 
   const maxShafts = isMobile ? 2 : 4;
@@ -981,6 +983,7 @@ export function VolumetricLightShafts({ shafts, sceneId }: VolumetricLightShafts
   const enabled =
     configs.length > 0
     && !visualLite
+    && !underRuntimePressure
     && !reducedMotion
     && (preset.id === 'high' || preset.id === 'ultra')
     && (selectedPreset === 'high' || selectedPreset === 'ultra');
