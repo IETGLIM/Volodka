@@ -4,6 +4,7 @@
  */
 
 import { Cache } from 'three';
+import { registerHmrDispose } from '@/shared/dev/hmrDispose';
 import { useGLTF } from '@react-three/drei';
 import { ASSET_MANIFEST } from '@/config/assetManifest';
 import { FPS_ARMS_URL } from '@/config/fpsArmsUrl';
@@ -54,20 +55,23 @@ export function evictQualityDependentGpuCache(): void {
   clearAmbientCrowdImpostorTexture();
 }
 
-let listenerRegistered = false;
+let qualityGpuCleanupListener: EventListener | null = null;
 
 export function registerQualityGpuCleanupListener(): void {
-  if (listenerRegistered || typeof window === 'undefined') return;
-  listenerRegistered = true;
-  window.addEventListener(QUALITY_GPU_CLEANUP, () => {
-    evictQualityDependentGpuCache();
-  });
+  if (qualityGpuCleanupListener || typeof window === 'undefined') return;
+  qualityGpuCleanupListener = () => evictQualityDependentGpuCache();
+  window.addEventListener(QUALITY_GPU_CLEANUP, qualityGpuCleanupListener);
 }
 
-/** Reset listener guard after HMR so GltfPipelineInit can re-register. */
+/** Detach the actual listener before HMR or test re-registration. */
 export function resetQualityGpuCleanupListener(): void {
-  listenerRegistered = false;
+  if (typeof window !== 'undefined' && qualityGpuCleanupListener) {
+    window.removeEventListener(QUALITY_GPU_CLEANUP, qualityGpuCleanupListener);
+  }
+  qualityGpuCleanupListener = null;
 }
+
+registerHmrDispose(resetQualityGpuCleanupListener);
 
 /** Test-only reset */
 export function resetQualityGpuCleanupListenerForTests(): void {
