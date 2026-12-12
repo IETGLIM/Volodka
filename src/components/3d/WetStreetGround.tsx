@@ -5,6 +5,7 @@ import { MeshReflectorMaterial } from '@react-three/drei';
 import { useWetSurfaceMaterial } from '@/hooks/useWetSurfaceMaterial';
 import { registerFrameTick, unregisterFrameTick } from '@/engine/frame/FrameBudgetRegistry';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { useIsMobileVisual } from '@/hooks/use-mobile';
 import { allowsHeavyGfxFeature } from '@/engine/graphics/qualityFeatureGates';
 import { useReflectorCleanup } from '@/hooks/useReflectorCleanup';
@@ -41,6 +42,7 @@ function WetStreetGroundPbr({
   groundColor: groundColorOverride,
 }: WetStreetGroundProps) {
   const { preset, selectedPreset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const coarsePointer = useIsMobileVisual();
   const reducedMotion = useEffectiveReducedMotion();
   const reflectorSettings = getReflectorMaterialSettings(preset.id);
@@ -55,6 +57,7 @@ function WetStreetGroundPbr({
   const useUltraSsr =
     !isWinter
     && !reducedMotion
+    && !underRuntimePressure
     && allowsUltraSsrWetStreet(sceneId, selectedPreset, { coarsePointer });
   const useBasicReflector =
     ENABLE_BASIC_WET_REFLECTOR
@@ -62,6 +65,7 @@ function WetStreetGroundPbr({
     && !isWinter
     && !reducedMotion
     && isWetStreetScene(sceneId)
+    && !underRuntimePressure
     && allowsHeavyGfxFeature(selectedPreset, 'reflector', { coarsePointer });
   const usePlanarReflector = useUltraSsr || useBasicReflector;
   const groundColor = groundColorOverride ?? (winterSheen?.groundColor ?? '#ffffff');
