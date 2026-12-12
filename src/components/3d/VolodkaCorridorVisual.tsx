@@ -243,6 +243,7 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
     memory: 256,
     critical: 128,
   });
+  const corridorCastShadows = corridorShadowSize > 0;
   const floorTexture = useCachedCanvasTexture('volodka_corridor:floor', createCorridorFloorTexture);
   const wallTexture = useCachedCanvasTexture('volodka_corridor:wall', createCorridorWallTexture);
   const carpetTexture = useCachedCanvasTexture('volodka_corridor:carpet', createCorridorCarpetTexture);
@@ -482,7 +483,7 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
       <EnvironmentDetail minLod="standard" position={[-2.15, 0, 5.5]}>
       {/* ── Shoe Rack (left wall, near entrance) ── */}
       <group position={[-W / 2 + 0.35, 0, 5.5]}>
-        <mesh position={[0, 0.35, 0]} castShadow geometry={geo_box_5} material={mat_1} />
+        <mesh position={[0, 0.35, 0]} castShadow={corridorCastShadows} geometry={geo_box_5} material={mat_1} />
         {/* Shelves */}
         {[0.2, 0.5].map((y, i) => (
           <mesh key={i} position={[0, y, 0.01]} geometry={geo_box_6} material={mat_2} />
@@ -500,7 +501,7 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
           blocked the kitchen door. Moved to Z=-5.5 (between kitchen door Z=-2 and
           front wall Z=-8), clear of all doorways. */}
       <group position={[W / 2 - 0.12, 0, -5.5]}>
-        <mesh position={[0, 0.4, 0]} castShadow geometry={geo_box_7} material={mat_3} />
+        <mesh position={[0, 0.4, 0]} castShadow={corridorCastShadows} geometry={geo_box_7} material={mat_3} />
         {/* Ribs */}
         {Array.from({ length: 6 }).map((_, i) => (
           <mesh key={i} position={[0.03, 0.1 + i * 0.12, 0]} geometry={geo_box_8} material={mat_4} />
@@ -675,7 +676,7 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
           (d≈1.68 > range 1.3). Box on the wall + ajar door + porcelain plugs; zone lowered
           to [-2.85,1.3,2.5] size [1.0,0.7,0.4] (reachable: d≈1.31 < range 1.5). */}
       <group position={[-W / 2 + 0.07, 1.5, 2.5]} rotation-y={Math.PI / 2}>
-        <mesh castShadow geometry={geo_box_66} material={mat_42} />
+        <mesh castShadow={corridorCastShadows} geometry={geo_box_66} material={mat_42} />
         {/* ajar door (rotated open to the right) */}
         <mesh position={[0.22, 0, 0.09]} rotation-y={-0.9} geometry={geo_box_67} material={mat_29} />
         {/* porcelain plugs (three whole, two melted look via scale) */}
@@ -695,7 +696,7 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
           blocked the door). Moved to Z=6.0 (between solnysh door Z=4 and front wall Z=8). */}
       <group position={[W / 2 - 0.15, 0, 6.0]} rotation-y={-Math.PI / 2}>
         {/* Mailbox panel */}
-        <mesh position={[0, 1.0, 0]} castShadow geometry={geo_box_31} material={mat_25} />
+        <mesh position={[0, 1.0, 0]} castShadow={corridorCastShadows} geometry={geo_box_31} material={mat_25} />
         {/* Individual mailbox slots */}
         {/* FIX P2-CORR-B1: slot Ys were [0.35,0.1,-0.15,-0.4] relative to the group at Y=0 →
             three of four slots buried in the floor (panel spans Y 0.4..1.6). Re-seated onto
@@ -757,7 +758,7 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.004, D / 2 - 0.3]} renderOrder={1} geometry={geo_pln_48} material={mat_40} />
 
       {/* ── Exposed pipe along ceiling (left wall side) ── */}
-      <mesh position={[-W / 2 + 0.08, H - 0.08, 0]} castShadow geometry={geo_cyl_49} material={mat_41} />
+      <mesh position={[-W / 2 + 0.08, H - 0.08, 0]} castShadow={corridorCastShadows} geometry={geo_cyl_49} material={mat_41} />
       {/* Pipe brackets */}
       {[-4.0, -1.0, 2.0, 5.0].map((z, i) => (
         <mesh key={`pbracket-${i}`} position={[-W / 2 + 0.08, H - 0.08, z]} geometry={geo_box_50} material={mat_42} />
