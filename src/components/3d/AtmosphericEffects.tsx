@@ -89,7 +89,11 @@ export function AtmosphericEffects() {
   const reducedMotion = useEffectiveReducedMotion();
   const fxTier = tierFromPresetId(preset.id);
   const heroScene = isHeroScene(sceneId as SceneId);
-  const heavyEffects = (visualLite || effectsScale < 0.85) && !heroScene;
+  const baselineEffectsScale = preset.id === 'ultra' ? 1
+    : preset.id === 'high' ? 0.78
+      : preset.id === 'medium' ? 0.62 : 0.25;
+  const underRuntimePressure = effectsScale < baselineEffectsScale - 0.001;
+  const heavyEffects = (visualLite || effectsScale < 0.85) && (!heroScene || underRuntimePressure);
   const effectsEnabled = gameMode !== 'menu' && postfxActive;
 
   const wantsFog = sceneHasFog(sceneId);
@@ -140,6 +144,7 @@ export function AtmosphericEffects() {
   const showFog = heavyFx.fog;
   const showGodRays =
     heavyFx.godRays
+    && !underRuntimePressure
     && allowsHeavyGfxFeature(selectedPreset, 'godRays', { coarsePointer })
     && !reducedMotion;
   const showSteam = particlesEnabled && STEAM_SCENES.has(sceneId);
@@ -148,19 +153,23 @@ export function AtmosphericEffects() {
   const showEmbers = particlesEnabled && EMBER_SCENES.has(sceneId);
   const showFireflies = particlesEnabled && FIREFLY_SCENES.has(sceneId);
   const showLensFlare = LENSFLARE_SCENES.has(sceneId);
-  const showNeonReflections = particlesEnabled && NEON_REFLECTION_SCENES.has(sceneId) && weatherEnabled;
+  const showNeonReflections = particlesEnabled && !underRuntimePressure
+    && NEON_REFLECTION_SCENES.has(sceneId) && weatherEnabled;
   const showMist = particlesEnabled && MIST_SCENES.has(sceneId);
   const showFlickeringLights = FLICKERING_LIGHT_SCENES.has(sceneId);
 
-  const effectiveDust = showDust || cinematicBoost > 0.2;
-  const effectiveGodRays = showGodRays || cinematicBoost > 0.3;
-  const effectiveEmbers = showEmbers || cinematicBoost > 0.5;
+  // Cinematic authoring may temporarily request extra atmosphere, but it must
+  // not re-enable expensive full-scene layers after the runtime has downgraded.
+  const activeCinematicBoost = underRuntimePressure ? 0 : cinematicBoost;
+  const effectiveDust = showDust || activeCinematicBoost > 0.2;
+  const effectiveGodRays = showGodRays || activeCinematicBoost > 0.3;
+  const effectiveEmbers = showEmbers || activeCinematicBoost > 0.5;
 
   return (
     <>
       {showFog && <VolumetricFog sceneId={sceneId} config={fogConfig} />}
 
-      {(effectiveGodRays || cinematicBoost > 0) && (
+      {(effectiveGodRays || activeCinematicBoost > 0) && (
         <GodRays sceneId={sceneId} liteMode={heavyEffects} />
       )}
 
@@ -186,7 +195,7 @@ export function AtmosphericEffects() {
       {showLensFlare && <LensFlare sceneId={sceneId} />}
 
       {/* Extra cinematic density during cutscenes (god-ray dust + thick air) */}
-      {cinematicBoost > 0.15 && (
+      {activeCinematicBoost > 0.15 && (
         <group>
           {/* Subtle extra dust layer for luxurious cutscenes */}
           <mesh position={[0, 2.2, 0]} rotation-x={-Math.PI / 2}>
@@ -194,7 +203,7 @@ export function AtmosphericEffects() {
             <meshBasicMaterial
               color="#d4c8a8"
               transparent
-              opacity={0.035 * cinematicBoost}
+              opacity={0.035 * activeCinematicBoost}
               depthWrite={false}
               toneMapped={false}
             />
