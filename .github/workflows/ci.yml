@@ -65,3 +65,15 @@ jobs:
       # First playable slice: start a new game, validate movement, reach the corridor door.
       - name: First playable vertical slice
         run: npm run test:e2e:vertical-slice
+
+      # Retain the opening-film browser frame and Playwright failure traces for review.
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-evidence-${{ github.run_id }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

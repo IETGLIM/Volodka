@@ -832,6 +832,21 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
   );
 }
 
+/**
+ * Marks the exact shot whose authored scene subtree has mounted. The marker
+ * is written from the R3F frame loop, not from React mount, so browser smoke
+ * tests can distinguish a live rendered shot from an empty canvas element.
+ */
+function PrologueFrameReadyMarker({ sceneIndex, ready }: { sceneIndex: number; ready: boolean }) {
+  const markedSceneRef = useRef(-1);
+  useFrame(({ gl }) => {
+    if (!ready || markedSceneRef.current === sceneIndex) return;
+    gl.domElement.dataset.prologueReadyScene = String(sceneIndex);
+    markedSceneRef.current = sceneIndex;
+  });
+  return null;
+}
+
 export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }: { onComplete: () => void; reducedMotion: boolean; captureMode?: boolean }) {
   const [sceneIndex, setSceneIndex] = useState(0);
   const [readySceneIndex, setReadySceneIndex] = useState(-1);
@@ -981,6 +996,10 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
         }}
         camera={{ position: [0, 2, 8], fov: 42, near: 0.1, far: 100 }}
       >
+        <PrologueFrameReadyMarker
+          sceneIndex={sceneIndex}
+          ready={readySceneIndex === sceneIndex || failedSceneIndex === sceneIndex}
+        />
         <FilmSceneErrorBoundary
           key={scene.location}
           onError={(error) => handleSceneError(sceneIndex, error)}

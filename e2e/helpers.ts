@@ -88,6 +88,14 @@ export async function startNewGameFromMenu(page: Page, options: StartNewGameOpti
       ? page.locator('[data-testid="prologue-film"] canvas[data-engine]')
       : page.locator('canvas[data-engine]');
   await expect(activeCanvas).toBeVisible({ timeout: canvasTimeoutMs });
+  if (path === 'prologue') {
+    // Wait for the actual authored 3D scene to mount and reach the R3F frame
+    // loop; a canvas node with non-zero dimensions alone is not a rendered shot.
+    await expect.poll(
+      () => activeCanvas.getAttribute('data-prologue-ready-scene'),
+      { timeout: canvasTimeoutMs },
+    ).toBe('0');
+  }
 }
 
 export async function skipWakeCinematic(page: Page) {
