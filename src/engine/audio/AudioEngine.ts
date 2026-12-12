@@ -871,7 +871,7 @@ class AudioEngine {
 
   private flushPendingAmbientCleanup(): void {
     if (this.pendingAmbientCleanupTimer) {
-      clearTimeout(this.pendingAmbientCleanupTimer);
+      this.clearTrackedTimer(this.pendingAmbientCleanupTimer);
       this.pendingAmbientCleanupTimer = null;
     }
     this.pendingAmbientCleanup?.();

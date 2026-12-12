@@ -50,7 +50,7 @@ export function PrologueFilmNarrationDirector({ sceneIndex, ready }: { sceneInde
 /** Title card and unmount boundaries belong to the outer prologue phase owner. */
 export function ProloguePhaseNarrationDirector({ phase }: { phase: ProloguePhase }) {
   useEffect(() => {
-    let bootCueTimer: ReturnType<typeof setTimeout> | null = null;
+    let bootCueTimer: ReturnType<typeof window.setTimeout> | null = null;
 
     if (phase === 'boot') {
       stopPrologueNarration();
