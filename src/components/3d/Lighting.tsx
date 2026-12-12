@@ -10,6 +10,7 @@ import { getSceneConfig } from '@/config/scenes';
 import { resolveDerivedSceneId } from '@/config/sceneInheritance';
 import { useIsMobileVisual, useMobileVisualPerf } from '@/hooks/use-mobile';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { resolveSceneRenderingPipeline } from '@/engine/graphics/resolveSceneRenderingPipeline';
 import { SCENE_VISIBILITY } from '@/shared/constants/sceneVisibility';
 import { getShadowMapResolution } from '@/engine/graphics/TimeOfDayLighting';
@@ -90,6 +91,7 @@ const DEFAULT_INDOOR_FILL: NonNullable<typeof INDOOR_FILL[string]> = {
 function ScenePointLights() {
   const sceneId = useGameStore((s) => s.exploration.currentSceneId);
   const { preset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const config = getSceneConfig(sceneId);
   const lights = config.lights ?? [];
   const heroLocalShadowScene =
@@ -100,7 +102,11 @@ function ScenePointLights() {
     sceneId === 'abandoned_factory';
 
   // Shadow quality tiers: low=off, medium=512, high=1024, ultra=2048
-  const pointShadowSize = getShadowMapResolution(preset.id);
+  const basePointShadowSize = getShadowMapResolution(preset.id);
+  const pressureShadowCap = preset.effectsScale < 0.5 ? 256 : 512;
+  const pointShadowSize = underRuntimePressure
+    ? Math.min(basePointShadowSize, pressureShadowCap)
+    : basePointShadowSize;
 
   if (lights.length === 0) return null;
 
@@ -130,18 +136,24 @@ export function ExplorationLighting() {
   const sceneId = useGameStore((s) => s.exploration.currentSceneId) as SceneId;
   const isMobile = useIsMobileVisual();
   const { preset, selectedPreset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const { visualLite } = useMobileVisualPerf();
+  const renderVisualLite = visualLite || underRuntimePressure;
   const timeOfDay = useGameStore((s) => s.exploration.timeOfDay);
   const rendering = resolveSceneRenderingPipeline(
     sceneId,
     preset,
-    visualLite,
+    renderVisualLite,
     selectedPreset,
     isMobile,
   );
   const config = getSceneConfig(sceneId);
   // Shadow quality tiers: low=off (0), medium=512, high=1024, ultra=2048
-  const dirShadowRes = isMobile ? 512 : getShadowMapResolution(preset.id);
+  const baseDirShadowRes = isMobile ? 512 : getShadowMapResolution(preset.id);
+  const pressureShadowCap = preset.effectsScale < 0.5 ? 256 : 512;
+  const dirShadowRes = underRuntimePressure
+    ? Math.min(baseDirShadowRes, pressureShadowCap)
+    : baseDirShadowRes;
   const shadowSize = dirShadowRes > 0
     ? Math.min(4096, Math.round(dirShadowRes * rendering.shadowMapScale))
     : 0;
@@ -557,6 +569,7 @@ const SCENE_ACCENT_LIGHTS: Record<string, AccentLight[]> = {
 
 function SceneAccentLights({ sceneId, isMobile }: { sceneId: string; isMobile: boolean }) {
   const { preset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   // Variant scenes (pier_evening → river_pier, factory_roof → rooftop_edge, …)
   // share parent accents unless they define their own row.
   const lights =
@@ -565,7 +578,11 @@ function SceneAccentLights({ sceneId, isMobile }: { sceneId: string; isMobile: b
   if (!lights) return null;
 
   // Shadow quality tier for accent lights
-  const accentShadowRes = getShadowMapResolution(preset.id);
+  const baseAccentShadowRes = getShadowMapResolution(preset.id);
+  const pressureShadowCap = preset.effectsScale < 0.5 ? 256 : 512;
+  const accentShadowRes = underRuntimePressure
+    ? Math.min(baseAccentShadowRes, pressureShadowCap)
+    : baseAccentShadowRes;
 
   // On mobile, limit accent lights to prevent performance issues
   const effectiveLights = isMobile ? lights.slice(0, 2) : lights;
