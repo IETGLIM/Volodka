@@ -22,6 +22,8 @@ const STRIKE_RESET_MS = 5000;
 /** Upgrade one tier after this long without FPS fail since last failure. */
 const CLEAN_BUDGET_MS = 30_000;
 const CLEAN_CHECK_INTERVAL_MS = 1000;
+/** Recovery requires recent frame-budget observations; idle time is not proof of a clean GPU. */
+const BUDGET_SAMPLE_STALE_MS = 5000;
 /** After a successful upgrade, wait this long before attempting another recovery step. */
 const RECOVERY_COOLDOWN_MS = 20_000;
 
@@ -33,6 +35,7 @@ let lastStrikeMs = 0;
 let lastFailMs: number | null = null;
 /** Timestamp of the last successful upgrade, used to pace multi-step recovery. */
 let lastUpgradeMs: number | null = null;
+let lastBudgetSampleMs = 0;
 let enabled = true;
 
 function hasFpsFail(violations: BudgetViolation[]): boolean {
@@ -59,6 +62,7 @@ function hasGpuResourceFail(violations: BudgetViolation[]): boolean {
 
 function tryUpgradeAfterCleanBudget(now: number): void {
   if (!enabled || lastFailMs == null) return;
+  if (lastBudgetSampleMs === 0 || now - lastBudgetSampleMs > BUDGET_SAMPLE_STALE_MS) return;
   if (now - lastFailMs < CLEAN_BUDGET_MS) return;
   // Pace multi-step recovery: don't upgrade again too soon after a previous upgrade
   if (lastUpgradeMs != null && now - lastUpgradeMs < RECOVERY_COOLDOWN_MS) return;
@@ -82,6 +86,7 @@ function onRuntimeBudgetViolations(violations: BudgetViolation[]): void {
   if (!enabled) return;
 
   const now = performance.now();
+  lastBudgetSampleMs = now;
 
   const fpsFail = hasFpsFail(violations);
   const drawCallsFail = hasDrawCallsFail(violations);
@@ -129,6 +134,7 @@ export function setAdaptiveQualityBridgeEnabled(value: boolean): void {
     lastStrikeMs = 0;
     lastFailMs = null;
     lastUpgradeMs = null;
+    lastBudgetSampleMs = 0;
     setGfxPressureLevel('none');
   }
 }
@@ -143,6 +149,7 @@ export function bindAdaptiveQualityBridge(): void {
   lastStrikeMs = 0;
   lastFailMs = null;
   lastUpgradeMs = null;
+  lastBudgetSampleMs = 0;
   enabled = true;
   setGfxPressureLevel('none');
   unsubViolations = subscribeRuntimeBudgetViolations(onRuntimeBudgetViolations);
@@ -162,6 +169,7 @@ export function unbindAdaptiveQualityBridge(): void {
   lastStrikeMs = 0;
   lastFailMs = null;
   lastUpgradeMs = null;
+  lastBudgetSampleMs = 0;
   setGfxPressureLevel('none');
 }
 
@@ -171,6 +179,7 @@ export function resetAdaptiveQualityBridgeState(): void {
   lastStrikeMs = 0;
   lastFailMs = null;
   lastUpgradeMs = null;
+  lastBudgetSampleMs = 0;
 }
 
 registerHmrDispose(unbindAdaptiveQualityBridge);
