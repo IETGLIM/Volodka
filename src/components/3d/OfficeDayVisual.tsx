@@ -1,7 +1,7 @@
 
 /* ─── Volodka RPG – IT Guild Office procedural 3D visual ─── */
 
-import { Suspense, useMemo, type MutableRefObject } from 'react';
+import { Suspense, useEffect, useMemo, type MutableRefObject } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { CanvasTexture, DoubleSide, Mesh, Object3D, RepeatWrapping, Vector3 } from 'three';
 import { seededRand } from '@/shared/utils/seededRand';
@@ -29,6 +29,7 @@ import {
 } from '@/engine/graphics/wetStreetScenes';
 import { useIsMobileVisual } from '@/hooks/use-mobile';
 import { weatherEnvironmentMaterials } from '@/engine/graphics/materials/weatherEnvironmentMaterials';
+import { createSourceSkipSet, disposeClonedScene } from '@/engine/three/disposeThreeResources';
 
 interface OfficeDayVisualProps {
   livePlayerPositionRef?: MutableRefObject<Vector3>;
@@ -161,7 +162,14 @@ function AuthoredOfficeProp({
   castShadow: boolean;
 }) {
   const gltf = useGLTF(url, true, true, extendLoader);
-  const scene = useMemo(() => cloneOfficeAsset(gltf.scene, castShadow), [gltf.scene, castShadow]);
+  const { preset } = useGraphicsQuality();
+  const scene = useMemo(
+    () => cloneOfficeAsset(gltf.scene, castShadow),
+    [gltf.scene, castShadow, preset.proceduralTextureScale],
+  );
+  useEffect(() => () => {
+    disposeClonedScene(scene, { skip: createSourceSkipSet(gltf.scene) });
+  }, [scene, gltf.scene]);
   return (
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <primitive object={scene} />
