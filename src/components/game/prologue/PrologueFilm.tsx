@@ -498,6 +498,108 @@ function ImpossibleDouble({ visible }: { visible: boolean }) {
   );
 }
 
+/**
+ * Anonymous physical note on the workstation. It turns the fourth room shot
+ * into an actual clue rather than asking the subtitle to describe an invisible prop.
+ */
+function AnonymousDeskMessage() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 720;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Unable to create the prologue desk-message texture.');
+
+    const paper = ctx.createLinearGradient(0, 0, 1024, 720);
+    paper.addColorStop(0, '#e7dcc3');
+    paper.addColorStop(0.52, '#d9ccb0');
+    paper.addColorStop(1, '#c9b99a');
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 0, 1024, 720);
+
+    // Restrained fibres and handling marks keep the note from reading as a UI card.
+    for (let i = 0; i < 620; i += 1) {
+      const x = (i * 619 + 73) % 1024;
+      const y = (i * 373 + 41) % 720;
+      const alpha = 0.025 + ((i * 17) % 9) * 0.004;
+      ctx.fillStyle = i % 3 === 0
+        ? `rgba(76, 57, 37, ${alpha})`
+        : `rgba(255, 249, 231, ${alpha})`;
+      ctx.fillRect(x, y, 2 + (i % 3), 1);
+    }
+
+    const stain = ctx.createRadialGradient(170, 585, 8, 170, 585, 118);
+    stain.addColorStop(0, 'rgba(104, 72, 42, 0.13)');
+    stain.addColorStop(1, 'rgba(104, 72, 42, 0)');
+    ctx.fillStyle = stain;
+    ctx.fillRect(40, 450, 260, 250);
+
+    ctx.strokeStyle = 'rgba(72, 58, 42, 0.24)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(28, 28, 968, 664);
+    ctx.strokeStyle = 'rgba(72, 58, 42, 0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(74, 154);
+    ctx.lineTo(950, 154);
+    ctx.stroke();
+
+    ctx.fillStyle = '#685a49';
+    ctx.font = '22px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('06:47', 78, 112);
+    ctx.textAlign = 'right';
+    ctx.fillText('БЕЗ ПОДПИСИ', 944, 112);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#29241f';
+    ctx.font = 'italic 54px Georgia, "Times New Roman", serif';
+    ctx.fillText('Когда услышишь стук —', 512, 350);
+    ctx.font = 'bold italic 68px Georgia, "Times New Roman", serif';
+    ctx.fillText('не отвечай.', 512, 454);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(58, 48, 37, 0.48)';
+    ctx.font = '18px monospace';
+    ctx.fillText('— — —', 78, 638);
+
+    // A folded corner catches the desk light and gives the paper a tactile silhouette.
+    ctx.fillStyle = 'rgba(70, 55, 38, 0.15)';
+    ctx.beginPath();
+    ctx.moveTo(875, 30);
+    ctx.lineTo(994, 30);
+    ctx.lineTo(994, 149);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#cdbd9f';
+    ctx.beginPath();
+    ctx.moveTo(884, 30);
+    ctx.lineTo(994, 140);
+    ctx.lineTo(994, 30);
+    ctx.closePath();
+    ctx.fill();
+
+    const result = new CanvasTexture(canvas);
+    result.colorSpace = SRGBColorSpace;
+    return result;
+  }, []);
+
+  useEffect(() => () => texture.dispose(), [texture]);
+
+  return (
+    <group position={[0.59, 0.792, -2.28]} rotation={[-Math.PI / 2, 0, -0.12]}>
+      <mesh castShadow={false} receiveShadow={false}>
+        <boxGeometry args={[0.30, 0.21, 0.004]} />
+        <meshStandardMaterial color="#d9c9a9" roughness={0.96} metalness={0} />
+      </mesh>
+      <mesh position={[0, 0, 0.0021]} renderOrder={4}>
+        <planeGeometry args={[0.30, 0.21]} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
 function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; reducedMotion: boolean; onReady: (index: number) => void }) {
   const [heroModelReady, setHeroModelReady] = useState(false);
   const onHeroModelReady = useCallback((ready: boolean) => {
@@ -527,6 +629,7 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
       <color attach="background" args={['#17120f']} />
       <fog attach="fog" args={['#17120f', 9, 25]} />
       <VolodkaRoomVisual livePlayerPositionRef={playerPositionRef} cinematic />
+      <AnonymousDeskMessage />
       <CinematicBedroomLightRig sceneIndex={sceneIndex} signalActivity={scene.id === 'signal' || sceneIndex >= 10} />
       <group position={playerPosition}>
         <CesiumPlayerModel
