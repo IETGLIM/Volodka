@@ -69,6 +69,40 @@ describe('GpuResourceBudgetTracker', () => {
     geometry.dispose();
   });
 
+  it('throttles triangle-derived byte estimates but refreshes resource-count changes immediately', () => {
+    publishGpuRendererSnapshot({
+      geometryCount: 5,
+      textureCount: 3,
+      triangleCount: 1200,
+    });
+    expect(getGpuResourceBudgetSnapshot().rendererTriangleCount).toBe(1200);
+
+    vi.advanceTimersByTime(50);
+    publishGpuRendererSnapshot({
+      geometryCount: 6,
+      textureCount: 3,
+      triangleCount: 2400,
+    });
+    expect(getGpuResourceBudgetSnapshot().rendererGeometryCount).toBe(6);
+    expect(getGpuResourceBudgetSnapshot().rendererTriangleCount).toBe(2400);
+
+    vi.advanceTimersByTime(50);
+    publishGpuRendererSnapshot({
+      geometryCount: 6,
+      textureCount: 3,
+      triangleCount: 4800,
+    });
+    expect(getGpuResourceBudgetSnapshot().rendererTriangleCount).toBe(2400);
+
+    vi.advanceTimersByTime(200);
+    publishGpuRendererSnapshot({
+      geometryCount: 6,
+      textureCount: 3,
+      triangleCount: 4800,
+    });
+    expect(getGpuResourceBudgetSnapshot().rendererTriangleCount).toBe(4800);
+  });
+
   it('resets baseline on scene change and detects drift growth', () => {
     notifyGpuResourceSceneChange('volodka_room');
 
