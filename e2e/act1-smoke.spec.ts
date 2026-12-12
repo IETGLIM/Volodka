@@ -288,8 +288,8 @@ test.describe('Act I smoke', () => {
     const canvas = page.locator('canvas[data-engine]');
     await expect(canvas).toBeVisible();
     const gameSurface = page.locator('[data-game-canvas]');
-  await gameSurface.focus();
-  await expect(gameSurface).toBeFocused();
+    await gameSurface.focus();
+    await expect(gameSurface).toBeFocused();
 
     const kitchenDoorDistance = async () => {
       const pos = await e2eBridge.getPlayerPosition(page);
