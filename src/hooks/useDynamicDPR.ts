@@ -85,6 +85,11 @@ export function useDynamicDPR(options: DynamicDPROptions): [number, number] {
   // Continuously measure FPS
   useEffect(() => {
     if (!enabled) return;
+    // A demand-mode pause or a newly applied pressure cap must not be counted
+    // as a slow rendered frame when the measurement loop resumes.
+    lastTime.current = performance.now();
+    lowFpsStreak.current = 0;
+    highFpsStreak.current = 0;
     const capacity = bufferCapacityRef.current;
     frameTimes.current = new Float64Array(capacity);
     frameFps.current = new Float64Array(capacity);
@@ -184,6 +189,10 @@ export function useDynamicDPR(options: DynamicDPROptions): [number, number] {
 
   // Re-sync when quality preset changes
   useEffect(() => {
+    // A pressure-tier change owns the DPR ceiling; clear hysteresis accumulated
+    // under the previous ceiling so a stale high-FPS streak cannot undo it.
+    lowFpsStreak.current = 0;
+    highFpsStreak.current = 0;
     setDpr([targetDprMin, targetDprMax]);
   }, [targetDprMin, targetDprMax]);
 
