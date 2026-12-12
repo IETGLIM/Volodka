@@ -119,6 +119,7 @@ export const QUALITY_PRESETS: Record<Exclude<QualityPresetId, 'auto'>, QualityPr
     effectsScale: 1,
     lodBias: 1.25,
     textureScale: 1,
+    proceduralTextureScale: 1,
     maxDrawDistance: 120,
     /* Этап 123: было 'meshopt' — из-за этого в деплой попадали NPC-варианты
      * .meshopt.glb (~12 MB). Теперь ultra тоже на draco (пары есть для всех
