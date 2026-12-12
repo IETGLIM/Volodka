@@ -5,7 +5,8 @@
 
 import { Suspense, useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
-import { Material, Mesh, Object3D } from 'three';
+import { Mesh, Object3D } from 'three';
+import { createSourceSkipSet, disposeClonedScene } from '@/engine/three/disposeThreeResources';
 import { extendGltfLoader } from '@/engine/assets/gltfPipeline';
 import { POLYHAVEN_MODELS } from '@/config/polyhavenAssets';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
@@ -46,7 +47,6 @@ const STREET_HYBRID_LANDMARKS: LandmarkDef[] = [
 function clonePreparedScene(
   source: Object3D,
   castShadow: boolean,
-  clonedMaterials?: Set<Material>,
 ): Object3D {
   const clone = source.clone(true);
   clone.traverse((obj) => {
@@ -55,25 +55,12 @@ function clonePreparedScene(
     mesh.castShadow = castShadow;
     mesh.receiveShadow = true;
     if (Array.isArray(mesh.material)) {
-      mesh.material = mesh.material.map((m) => m.clone());
+      mesh.material = mesh.material.map((material) => material.clone());
     } else if (mesh.material) {
       mesh.material = mesh.material.clone();
     }
   });
   weatherEnvironmentMaterials(clone, 'street');
-  // Финальный обход: собираем ВСЕ материалы клона. После clone(true) и
-  // weatherEnvironmentMaterials каждый материал — это клон (не shared с source
-  // GLTF), поэтому их можно безопасно dispose на unmount без ущерба для кэша useGLTF.
-  if (clonedMaterials) {
-    clone.traverse((obj) => {
-      if (!(obj as Mesh).isMesh) return;
-      const mesh = obj as Mesh;
-      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const m of mats) {
-        if (m) clonedMaterials.add(m);
-      }
-    });
-  }
   return clone;
 }
 
@@ -85,23 +72,17 @@ function LandmarkProp({
   castShadow,
 }: LandmarkDef & { castShadow: boolean }) {
   const gltf = useGLTF(url, true, true, extendLoader);
-  // Возвращаем и сцену, и Set клонированных материалов, чтобы cleanup-effect
-  // мог их освободить. Set меняет identity только при пересоздании сцены —
-  // это и есть триггер для cleanup.
-  const { scene, clonedMaterials } = useMemo(() => {
-    const set = new Set<Material>();
-    const s = clonePreparedScene(gltf.scene, castShadow, set);
-    return { scene: s, clonedMaterials: set };
-  }, [gltf.scene, castShadow]);
+  const { preset } = useGraphicsQuality();
+  const scene = useMemo(
+    () => clonePreparedScene(gltf.scene, castShadow),
+    [gltf.scene, castShadow, preset.proceduralTextureScale],
+  );
 
-  useEffect(() => {
-    return () => {
-      // Освобождаем только шейдеры клонированных материалов. Текстуры НЕ диспозим —
-      // они shared с source GLTF (кэш useGLTF), и их dispose сломал бы кэш и
-      // другие инстансы того же URL.
-      for (const m of clonedMaterials) m.dispose();
-    };
-  }, [clonedMaterials]);
+  useEffect(() => () => {
+    // Dispose the owned detail-map clones while preserving shared GLTF source
+    // geometry/materials/textures used by other instances of the same URL.
+    disposeClonedScene(scene, { skip: createSourceSkipSet(gltf.scene) });
+  }, [scene, gltf.scene]);
 
   return (
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
