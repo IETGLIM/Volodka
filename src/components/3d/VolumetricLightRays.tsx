@@ -145,6 +145,8 @@ export function VolumetricLightRays({ sceneId }: { sceneId: SceneId }) {
   // Volumetric rays: high/ultra only, not reduced motion
   const enabled =
     !reducedMotion
+    && !preset.visualLite
+    && preset.effectsScale >= 0.7
     && (preset.id === 'high' || preset.id === 'ultra')
     && (selectedPreset === 'high' || selectedPreset === 'ultra');
 
