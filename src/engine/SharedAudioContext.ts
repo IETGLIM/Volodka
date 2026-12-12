@@ -20,6 +20,7 @@ let sharedCtx: AudioContext | null = null;
 let _userInteracted = false;
 /** Queue of callbacks to run once AudioContext is resumed */
 let _pendingQueue: Array<() => void> = [];
+let gestureResumeHandlersRegistered = false;
 
 /**
  * Get the shared AudioContext, creating it lazily if needed.
@@ -123,6 +124,9 @@ export function safeResume(): Promise<void> {
 }
 
 const resumeOnce = () => {
+  // One gesture unlocks audio for the session. Remove all three listeners,
+  // not just the event type that happened first.
+  unregisterGestureResumeHandlers();
   _userInteracted = true;
   // FIX S13-3: Create the context HERE (inside the gesture call stack) so
   // Chrome's autoplay policy allows it. Previously safeResume() ran before
@@ -143,10 +147,19 @@ const resumeOnce = () => {
 };
 
 function registerGestureResumeHandlers(): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || gestureResumeHandlersRegistered) return;
   window.addEventListener('click', resumeOnce, { once: true });
   window.addEventListener('keydown', resumeOnce, { once: true });
   window.addEventListener('touchstart', resumeOnce, { once: true, passive: true });
+  gestureResumeHandlersRegistered = true;
+}
+
+function unregisterGestureResumeHandlers(): void {
+  if (typeof window === 'undefined' || !gestureResumeHandlersRegistered) return;
+  window.removeEventListener('click', resumeOnce);
+  window.removeEventListener('keydown', resumeOnce);
+  window.removeEventListener('touchstart', resumeOnce);
+  gestureResumeHandlersRegistered = false;
 }
 
 let tabVisibilityHandlersRegistered = false;
@@ -209,8 +222,9 @@ export function resumeSharedAudioContext(): void {
 // Tab blur/focus handlers — managed centrally for both engines
 registerTabVisibilityHandlers();
 
-/** Close shared AudioContext and drop tab blur/focus hooks (unmount / HMR). */
-export function disposeSharedAudioContext(): void {
+/** Release the singleton and every listener owned by this module instance. */
+function teardownSharedAudioContext(): void {
+  unregisterGestureResumeHandlers();
   unregisterTabVisibilityHandlers();
   if (sharedCtx) {
     sharedCtx.close().catch(() => {});
@@ -221,7 +235,17 @@ export function disposeSharedAudioContext(): void {
   _pendingQueue = [];
   _userInteracted = false;
   resetListenerCache();
+}
+
+/** Close the shared context; React StrictMode may re-arm the gesture hook. */
+export function disposeSharedAudioContext(): void {
+  teardownSharedAudioContext();
   registerGestureResumeHandlers();
+}
+
+/** HMR replaces this module, so the old instance must not re-arm its listeners. */
+function disposeSharedAudioContextForHmr(): void {
+  teardownSharedAudioContext();
 }
 
 /** Re-arm tab blur/focus hooks after dispose (React StrictMode). Idempotent. */
@@ -357,4 +381,4 @@ function resetListenerCache(): void {
   _listenerLastZ = NaN;
 }
 
-registerHmrDispose(disposeSharedAudioContext);
+registerHmrDispose(disposeSharedAudioContextForHmr);
