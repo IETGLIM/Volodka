@@ -94,8 +94,9 @@ async function enterStreetViaCorridorDoor(page: import('@playwright/test').Page)
 
   const canvas = page.locator('canvas[data-engine]');
   await expect(canvas).toBeVisible();
-  await canvas.focus();
-  await expect(canvas).toBeFocused();
+  const gameSurface = page.locator('[data-game-canvas]');
+  await gameSurface.focus();
+  await expect(gameSurface).toBeFocused();
 
   const streetDoorDistance = async () => {
     const pos = await e2eBridge.getPlayerPosition(page);
@@ -140,8 +141,9 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
 
   const canvas = page.locator('canvas[data-engine]');
   await expect(canvas).toBeVisible();
-  await canvas.focus();
-  await expect(canvas).toBeFocused();
+  const gameSurface = page.locator('[data-game-canvas]');
+  await gameSurface.focus();
+  await expect(gameSurface).toBeFocused();
 
   const doorDistance = async () => {
     const pos = await e2eBridge.getPlayerPosition(page);
@@ -285,8 +287,9 @@ test.describe('Act I smoke', () => {
 
     const canvas = page.locator('canvas[data-engine]');
     await expect(canvas).toBeVisible();
-    await canvas.focus();
-  await expect(canvas).toBeFocused();
+    const gameSurface = page.locator('[data-game-canvas]');
+  await gameSurface.focus();
+  await expect(gameSurface).toBeFocused();
 
     const kitchenDoorDistance = async () => {
       const pos = await e2eBridge.getPlayerPosition(page);
