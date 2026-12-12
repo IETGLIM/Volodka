@@ -13,11 +13,18 @@ import { PLAYER_METRIC } from '@/config/metricScaleCoherence';
 export const CHAIR_POSITION = new Vector3(0.0, 0.01, -2.03);
 /** Canonical avatar yaw: the rig faces +Z at 0, so the desk at -Z is Math.PI. */
 export const CHAIR_FACING_DESK_YAW = Math.PI;
-/** Third-person handoff behind the desk — matches exploration orbit framing. */
+/**
+ * Standing KCC root after the authored chair exit. The seated Mixamo root is
+ * embedded in the workstation furniture footprint; the actor walks here
+ * during the final camera handoff before physics ownership is released.
+ */
+export const WORKSTATION_EXPLORATION_POSITION = new Vector3(0.0, 0.01, -0.75);
+
+/** Third-person handoff: full-body framing from the room side, clear of the desk. */
 export const DESK_EXPLORATION_CAM = {
-  position: new Vector3(0.0, PLAYER_METRIC.eyeHeightM - 0.05, 1.15),
-  lookAt: new Vector3(0, PLAYER_METRIC.seatedEyeHeightM + 0.02, -1.7),
-  fov: 54,
+  position: new Vector3(0.0, 2.45, 2.75),
+  lookAt: new Vector3(0, 1.1, WORKSTATION_EXPLORATION_POSITION.z),
+  fov: 56,
 };
 
 export interface WakeCameraWaypoint {

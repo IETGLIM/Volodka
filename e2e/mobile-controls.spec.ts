@@ -143,6 +143,10 @@ test.describe('Mobile portrait controls', () => {
     });
 
     const beforePosition = await e2eBridge.getPlayerPosition(page);
+    expect(
+      Math.abs(beforePosition.z - (-0.75)),
+      'The chair handoff must publish a KCC-safe workstation position before gameplay input',
+    ).toBeLessThan(0.15);
     const beforeCameraHeading = await e2eBridge.getCameraHeading(page);
     // Four cardinal probes can return the actor near the starting point.
     // Track the greatest live displacement instead of measuring only the
@@ -151,7 +155,7 @@ test.describe('Mobile portrait controls', () => {
 
     const cdp = await context.newCDPSession(page);
     try {
-      // First finger owns the floating left-half movement zone.
+      // First finger owns the fixed lower-left joystick pad.
       await cdp.send('Input.dispatchTouchEvent', {
         type: 'touchStart',
         touchPoints: [touchPoint(1, leftX, leftY)],

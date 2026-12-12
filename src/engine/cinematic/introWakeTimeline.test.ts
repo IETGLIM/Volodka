@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CHAIR_FACING_DESK_YAW, CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
+import { SCENE_DEFINITIONS } from '@/config/sceneDefinitions';
+import { PLAYER_RADIUS } from '@/engine/player/playerConstants';
+import {
+  CHAIR_FACING_DESK_YAW,
+  CHAIR_POSITION,
+  WORKSTATION_EXPLORATION_POSITION,
+} from '@/engine/wakeup/wakeUpCinematic';
 import { INTRO_FILM_CAMERA_START, INTRO_WAKE_TIMELINE } from './introWakeTimeline';
 
 describe('introWakeTimeline — cinematic workstation handoff', () => {
@@ -18,19 +24,48 @@ describe('introWakeTimeline — cinematic workstation handoff', () => {
     expect(CHAIR_POSITION.z + 0.33).toBeCloseTo(-1.7, 2);
   });
 
-  it('keeps the actor at the canonical workstation anchor in every keyframe', () => {
-    for (const phase of INTRO_WAKE_TIMELINE.phases) {
+  it('holds the seated workstation pose until the final authored chair exit', () => {
+    for (const phase of INTRO_WAKE_TIMELINE.phases.slice(0, 2)) {
       expect(phase.actor.mode).toBe('in_place');
       if (phase.actor.mode !== 'in_place') continue;
       expect(phase.actor.clip).toBe('sitting');
       expect(phase.actor.keyframes).toHaveLength(2);
       for (const key of phase.actor.keyframes) {
-        expect(key.position[0]).toBeCloseTo(CHAIR_POSITION.x, 5);
-        expect(key.position[1]).toBeCloseTo(CHAIR_POSITION.y, 5);
-        expect(key.position[2]).toBeCloseTo(CHAIR_POSITION.z, 5);
+        expect(key.position).toEqual([CHAIR_POSITION.x, CHAIR_POSITION.y, CHAIR_POSITION.z]);
         expect(key.facingY).toBeCloseTo(CHAIR_FACING_DESK_YAW, 5);
-        expect(key.rotation ?? [0, 0, 0]).toEqual([0, 0, 0]);
       }
+    }
+
+    const handoff = INTRO_WAKE_TIMELINE.phases.find((phase) => phase.id === 'handoff');
+    expect(handoff?.actor.mode).toBe('in_place');
+    if (handoff?.actor.mode !== 'in_place') return;
+    expect(handoff.actor.clip).toBe('walking');
+    expect(handoff.actor.keyframes[0].position).toEqual([
+      CHAIR_POSITION.x,
+      CHAIR_POSITION.y,
+      CHAIR_POSITION.z,
+    ]);
+    expect(handoff.actor.keyframes.at(-1)?.position).toEqual([
+      WORKSTATION_EXPLORATION_POSITION.x,
+      WORKSTATION_EXPLORATION_POSITION.y,
+      WORKSTATION_EXPLORATION_POSITION.z,
+    ]);
+    expect(handoff.actor.keyframes.at(-1)?.facingY).toBeCloseTo(CHAIR_FACING_DESK_YAW, 5);
+  });
+
+  it('places the playable root outside every room furniture collider with capsule clearance', () => {
+    const spawn = WORKSTATION_EXPLORATION_POSITION;
+    const room = SCENE_DEFINITIONS.volodka_room;
+    const clearance = PLAYER_RADIUS + 0.1;
+
+    for (const obstacle of room.obstacles ?? []) {
+      if (obstacle.type !== 'cuboidObstacle') continue;
+      const dx = Math.max(Math.abs(spawn.x - obstacle.position[0]) - obstacle.size[0], 0);
+      const dz = Math.max(Math.abs(spawn.z - obstacle.position[2]) - obstacle.size[2], 0);
+      expect(
+        Math.hypot(dx, dz),
+        `Workstation spawn must clear obstacle at ${obstacle.position.join(',')}`,
+      ).toBeGreaterThan(clearance);
     }
   });
 

@@ -6,7 +6,12 @@
  * delayed player agency with an unrelated domestic animation.
  */
 import { Vector3 } from 'three';
-import { CHAIR_FACING_DESK_YAW, CHAIR_POSITION, DESK_EXPLORATION_CAM } from '@/engine/wakeup/wakeUpCinematic';
+import {
+  CHAIR_FACING_DESK_YAW,
+  CHAIR_POSITION,
+  DESK_EXPLORATION_CAM,
+  WORKSTATION_EXPLORATION_POSITION,
+} from '@/engine/wakeup/wakeUpCinematic';
 import type { CinematicTimelineDef } from './cinematicTimelineTypes';
 
 const HERO_POSITION: [number, number, number] = [
@@ -66,6 +71,72 @@ function seatedWorkPhase(
   };
 }
 
+function workstationExitPhase(): CinematicTimelineDef['phases'][number] {
+  const exitPosition: [number, number, number] = [
+    WORKSTATION_EXPLORATION_POSITION.x,
+    WORKSTATION_EXPLORATION_POSITION.y,
+    WORKSTATION_EXPLORATION_POSITION.z,
+  ];
+
+  return {
+    id: 'handoff',
+    duration: 2.2,
+    actor: {
+      mode: 'in_place',
+      clip: 'walking',
+      // Stand, turn into the room, take one controlled step clear of the chair,
+      // then turn back toward the workstation. The final root anchor is outside
+      // the desk/chair KCC proxies, so live physics begins from a free position.
+      keyframes: [
+        {
+          t: 0,
+          position: [...HERO_POSITION],
+          facingY: CHAIR_FACING_DESK_YAW,
+        },
+        {
+          t: 0.16,
+          position: [...HERO_POSITION],
+          facingY: 0,
+        },
+        {
+          t: 0.88,
+          position: exitPosition,
+          facingY: 0,
+        },
+        {
+          t: 1,
+          position: exitPosition,
+          facingY: CHAIR_FACING_DESK_YAW,
+        },
+      ],
+    },
+    camera: {
+      mode: 'handoff',
+      target: {
+        position: [
+          DESK_EXPLORATION_CAM.position.x,
+          DESK_EXPLORATION_CAM.position.y,
+          DESK_EXPLORATION_CAM.position.z,
+        ],
+        lookAt: [
+          DESK_EXPLORATION_CAM.lookAt.x,
+          DESK_EXPLORATION_CAM.lookAt.y,
+          DESK_EXPLORATION_CAM.lookAt.z,
+        ],
+        fov: DESK_EXPLORATION_CAM.fov,
+        duration: 2.2,
+      },
+    },
+    overlay: {
+      text: 'Теперь решаешь ты.',
+      type: 'story_moment',
+      letterboxStyle: 'thin',
+      fadeInMs: 320,
+    },
+    audioCue: 'footstep',
+  };
+}
+
 export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
   // Keep the stable event ID so existing gameplay orchestration and saves
   // continue to receive the same one-time intro completion signal.
@@ -88,20 +159,6 @@ export const INTRO_WAKE_TIMELINE: CinematicTimelineDef = {
       '«Ты успел». И больше ни слова.',
       'notify',
     ),
-    seatedWorkPhase(
-      'handoff',
-      2.2,
-      [0, -0.08, 0],
-      {
-        mode: 'handoff',
-        target: {
-          position: [DESK_EXPLORATION_CAM.position.x, DESK_EXPLORATION_CAM.position.y, DESK_EXPLORATION_CAM.position.z],
-          lookAt: [DESK_EXPLORATION_CAM.lookAt.x, DESK_EXPLORATION_CAM.lookAt.y, DESK_EXPLORATION_CAM.lookAt.z],
-          fov: DESK_EXPLORATION_CAM.fov,
-          duration: 2.2,
-        },
-      },
-      'Теперь решаешь ты.',
-    ),
+    workstationExitPhase(),
   ],
 };

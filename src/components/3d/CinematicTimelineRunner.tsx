@@ -25,7 +25,11 @@ import {
 } from '@/engine/camera/cameraOwnerState';
 import { getNPCGroup } from '@/engine/interaction/npcRegistry';
 import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
-import { CHAIR_FACING_DESK_YAW, CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
+import {
+  CHAIR_FACING_DESK_YAW,
+  CHAIR_POSITION,
+  WORKSTATION_EXPLORATION_POSITION,
+} from '@/engine/wakeup/wakeUpCinematic';
 import {
   shouldOpenAct1PrologueStory,
   shouldReassertAct1PrologueStory,
@@ -177,8 +181,15 @@ export function CinematicTimelineRunner() {
     clearOverlayTimers();
 
     const store = getGameStore();
-    // Preserve the exact seated pose used by the film and menu spawn.
-    store.setPlayerPosition([CHAIR_POSITION.x, CHAIR_POSITION.y, CHAIR_POSITION.z]);
+    // The cinematic avatar has completed the authored chair exit. Publish
+    // the exact clear KCC anchor used by its final walking keyframe before
+    // releasing gameplay, otherwise the upright capsule starts intersecting
+    // the desk/chair proxies at the seated Mixamo root (-2.03m Z).
+    store.setPlayerPosition([
+      WORKSTATION_EXPLORATION_POSITION.x,
+      WORKSTATION_EXPLORATION_POSITION.y,
+      WORKSTATION_EXPLORATION_POSITION.z,
+    ]);
     store.setPlayerRotation(CHAIR_FACING_DESK_YAW);
 
     // FIX S15-MUSIC: явно резюмим аудио и запускаем ambient после пробуждения
