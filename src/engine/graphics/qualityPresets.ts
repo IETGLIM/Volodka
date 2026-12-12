@@ -1,6 +1,7 @@
 /** Visual quality tiers — drive render budgets, LOD and texture resolution. Core asset identity is shared across tiers. */
 
-import { getSessionAutoResolvedTier } from './autoQualitySession';
+import { getSessionAutoResolvedTier, getSessionForcedPreset } from './autoQualitySession';
+import { getGfxPressureLevel } from './gfxPressureState';
 import {
   computePhysicalPixelCount,
   getCachedWebGlGpuProbe,
@@ -436,6 +437,36 @@ export function resolveQualityPreset(
       ? autoRuntimeTier ?? detectAutoQualityPreset(viewportWidth, devicePixelRatio)
       : selected;
   return applyGfxPressureToPreset(QUALITY_PRESETS[id], gfxPressure);
+}
+
+/**
+ * Synchronous snapshot of the same effective preset used by useGraphicsQuality.
+ * Scene preloading/cache eviction call this outside React, so they must resolve
+ * saved choice + session adaptive tier + temporary GPU pressure themselves.
+ */
+export function getCurrentQualityPreset(): QualityPreset {
+  let selected: QualityPresetId = 'auto';
+  let width = 1920;
+  let dpr = 1;
+
+  if (typeof window !== 'undefined') {
+    width = Math.round(window.visualViewport?.width ?? window.innerWidth);
+    dpr = window.devicePixelRatio ?? 1;
+    try {
+      const raw = window.localStorage.getItem(GRAPHICS_SETTINGS_KEY);
+      if (raw === 'low' || raw === 'medium' || raw === 'high' || raw === 'ultra' || raw === 'auto') {
+        selected = raw;
+      }
+    } catch {
+      // Private browsing/storage restrictions fall back to automatic quality.
+    }
+  }
+
+  const id = selected === 'auto'
+    ? getSessionAutoResolvedTier() ?? detectAutoQualityPreset(width, dpr)
+    : getSessionForcedPreset() ?? selected;
+
+  return applyGfxPressureToPreset(QUALITY_PRESETS[id], getGfxPressureLevel());
 }
 
 /** Whether shipped GLB dressing / props should render for this render-mode tier. */
