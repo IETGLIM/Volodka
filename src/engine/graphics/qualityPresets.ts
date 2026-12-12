@@ -408,7 +408,7 @@ export function applyGfxPressureToPreset(
 /** Texture filtering budget: preserve crisp surfaces without over-spending fill bandwidth. */
 export function getTextureAnisotropy(preset: QualityPreset): number {
   if (isRuntimeQualityPressureActive(preset)) {
-    return preset.effectsScale < 0.5 ? 2 : 4;
+    return preset.effectsScale <= 0.5 ? 2 : 4;
   }
   switch (preset.id) {
     case 'low': return 2;
