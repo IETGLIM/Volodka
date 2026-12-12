@@ -23,8 +23,8 @@ export interface LodSwitcherProps {
 }
 
 /**
- * Distance-based LOD selector — preloads every LOD url and swaps visibility
- * instead of remounting GLB scenes on distance change.
+ * Distance-based LOD selector — preloads only the distinct LOD URLs used by
+ * the active quality tier; only one LOD scene is mounted at a time.
  */
 export function LodSwitcher({ asset, children }: LodSwitcherProps) {
   const anchorRef = useRef<Group>(null);
