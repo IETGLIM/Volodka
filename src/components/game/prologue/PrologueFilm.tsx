@@ -299,7 +299,12 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
     camera.position.copy(position);
     if (!reducedMotion) {
       // Tight camera vibration makes the anomaly feel physical without unstable handheld footage.
-      const shake = sceneIndex === 6 ? 0.006 : sceneIndex === 7 ? 0.009 : sceneIndex === 11 ? 0.014 : sceneIndex === 12 ? 0.007 : 0;
+      const event = SCENES[sceneIndex].event;
+      const shake = event === 'identity_packet' ? 0.006
+        : event === 'future_date' ? 0.009
+          : event === 'camera_motion' ? 0.014
+            : event === 'warning' ? 0.007
+              : 0;
       if (shake > 0) {
         camera.position.x += Math.sin(clock.elapsedTime * 31) * shake;
         camera.position.y += Math.cos(clock.elapsedTime * 23) * shake * 0.55;
@@ -427,17 +432,80 @@ function CityWindowSignal({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
-function CityShot({ highlightWindow, reducedMotion }: { highlightWindow: boolean; reducedMotion: boolean }) {
+const CITY_FACADE_WINDOWS = [
+  [-1.42, -1.82], [-0.08, -1.82], [1.26, -1.82],
+  [-1.42, -0.58], [1.26, -0.58],
+  [-1.42, 0.66], [1.26, 0.66],
+  [-1.42, 1.9], [-0.08, 1.9], [1.26, 1.9],
+] as const;
+
+function CityGridWindows({ event, reducedMotion }: { event: FilmBeat; reducedMotion: boolean }) {
+  const materialsRef = useRef<Array<MeshBasicMaterial | null>>([]);
+  const shotStartedAt = useRef<number | null>(null);
+
+  useEffect(() => {
+    shotStartedAt.current = null;
+  }, [event]);
+
+  useFrameTick('misc', ({ state }) => {
+    if (shotStartedAt.current === null) shotStartedAt.current = state.clock.elapsedTime;
+    const elapsed = state.clock.elapsedTime - shotStartedAt.current;
+    const fadesWithPower = event === 'city_blackout' || event === 'grid_collapse';
+
+    materialsRef.current.forEach((material, index) => {
+      if (!material) return;
+      let opacity = 0.035;
+
+      if (fadesWithPower && !reducedMotion) {
+        // A staggered floor-by-floor extinction makes the outage read as a wave.
+        const order = event === 'city_blackout'
+          ? index
+          : (index % 3) * 2 + Math.floor(index / 3);
+        const fadeStart = 0.55 + order * (event === 'city_blackout' ? 0.34 : 0.21);
+        const t = Math.min(1, Math.max(0, (elapsed - fadeStart) / 0.72));
+        const smooth = t * t * (3 - 2 * t);
+        opacity = 0.48 * (1 - smooth);
+      }
+
+      material.opacity = opacity;
+    });
+  });
+
+  return (
+    <group position={[0.2, 6.4, -24.47]}>
+      {CITY_FACADE_WINDOWS.map(([x, y], index) => (
+        <mesh key={index} position={[x, y, 0]}>
+          <planeGeometry args={[0.62, 0.92]} />
+          <meshBasicMaterial
+            ref={(material) => { materialsRef.current[index] = material; }}
+            color="#e3a86f"
+            transparent
+            opacity={0.035}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function CityShot({ event, reducedMotion }: { event: FilmBeat; reducedMotion: boolean }) {
+  const highlightWindow = event === 'window_signal' || event === 'origin_signal';
+  const isEmptyStreet = event === 'empty_street';
+  const isGridCollapse = event === 'grid_collapse';
+
   return (
     <group>
       <color attach="background" args={['#101923']} />
-      <fog attach="fog" args={['#172633', 8, 29]} />
+      <fog attach="fog" args={['#172633', isEmptyStreet ? 6 : 8, isEmptyStreet ? 24 : 29]} />
       <StreetVisual sceneId="street_night" />
+      <CityGridWindows event={event} reducedMotion={reducedMotion} />
       {highlightWindow && <CityWindowSignal reducedMotion={reducedMotion} />}
       <RainStreaks />
-      {/* The first shot is a real city blackout; the next cut restores one window. */}
-      <ambientLight intensity={highlightWindow ? 0.42 : 0.12} color="#9ab4c8" />
-      <directionalLight position={[-5, 9, 4]} intensity={highlightWindow ? 1.1 : 0.22} color="#c2d5e0" />
+      {/* The outage drains the city; the lone window becomes the only surviving practical. */}
+      <ambientLight intensity={highlightWindow ? 0.28 : isEmptyStreet ? 0.07 : isGridCollapse ? 0.055 : 0.12} color="#9ab4c8" />
+      <directionalLight position={[-5, 9, 4]} intensity={highlightWindow ? 0.62 : isGridCollapse ? 0.035 : 0.12} color="#c2d5e0" />
     </group>
   );
 }
@@ -1059,7 +1127,7 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
       <DreiPerspectiveCamera makeDefault position={[0, 2, 8]} fov={42} near={0.1} far={100} />
       <CameraDirector sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
       {SCENES[sceneIndex].location === 'street' && (
-        <CityShot highlightWindow={SCENES[sceneIndex].event === 'window_signal'} reducedMotion={reducedMotion} />
+        <CityShot event={SCENES[sceneIndex].event} reducedMotion={reducedMotion} />
       )}
       {SCENES[sceneIndex].location === 'corridor' && <CorridorShot event={SCENES[sceneIndex].event} reducedMotion={reducedMotion} />}
       {SCENES[sceneIndex].location === 'room' && <RoomShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} onReady={onReady} />}

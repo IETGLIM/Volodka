@@ -106,14 +106,12 @@ describe('PrologueFilm', () => {
       expect(onComplete).not.toHaveBeenCalled();
     }
 
-    act(() => vi.advanceTimersByTime(700));
     expect(audioEngine.playDoorKnock).toHaveBeenNthCalledWith(1, 0.62);
     expect(audioEngine.playDoorKnock).toHaveBeenNthCalledWith(2, 0.78);
-    expect(audioEngine.playDoorKnock).toHaveBeenCalledTimes(2);
+    expect(audioEngine.playDoorKnock).toHaveBeenNthCalledWith(3, 1);
+    expect(audioEngine.playDoorKnock).toHaveBeenCalledTimes(3);
     act(() => {
-      vi.advanceTimersByTime(PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS - 700);
-      expect(audioEngine.playDoorKnock).toHaveBeenNthCalledWith(3, 1);
-      expect(audioEngine.playDoorKnock).toHaveBeenCalledTimes(3);
+      vi.advanceTimersByTime(PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS);
       // The final shot schedules its completion handoff at zero delay.
       vi.advanceTimersByTime(1);
     });
