@@ -105,6 +105,7 @@ describe('MusicEngine deferred music ownership', () => {
 
   afterEach(() => {
     disposeMusicEngine();
+    vi.restoreAllMocks();
     vi.useRealTimers();
     resetAudioCapabilitiesCache();
   });
