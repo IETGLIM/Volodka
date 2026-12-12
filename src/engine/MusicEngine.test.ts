@@ -150,6 +150,27 @@ describe('MusicEngine deferred music ownership', () => {
     expect(musicEngine.getCurrentScene()).toBe('volodka_room');
   });
 
+  it('does not keep using an orphaned context after the shared owner clears it', () => {
+    const oldContext = buildInstrumentedAudioContext().ctx;
+    let sharedContext: AudioContext | null = oldContext;
+    mockGetSharedAudioContext.mockImplementation(() => sharedContext);
+
+    musicEngine.playSceneMusic('volodka_room');
+    vi.advanceTimersByTime(10);
+    expect(musicEngine.getCurrentScene()).toBe('volodka_room');
+    expect(oldContext.state).toBe('running');
+
+    const queued: Array<() => void> = [];
+    mockWhenAudioReady.mockImplementation((callback: () => void) => queued.push(callback));
+    sharedContext = null;
+
+    musicEngine.playSceneMusic('volodka_room');
+
+    expect(musicEngine.getCurrentScene()).toBeNull();
+    expect(queued).toHaveLength(1);
+    expect(oldContext.state).toBe('running');
+  });
+
   it('gives Volodka room a fixed D-major country-folk instrument profile', () => {
     const internal = musicEngine as unknown as {
       startMusicForScene: (sceneId: string, config: Record<string, unknown>) => void;
