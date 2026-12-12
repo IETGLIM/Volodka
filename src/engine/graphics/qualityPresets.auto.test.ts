@@ -126,12 +126,13 @@ describe('getEffectiveShadowMapResolution', () => {
     expect(getTextureAnisotropy(mediumMemory)).toBe(4);
 
     setGfxPressureLevel('critical');
-    const ultraCritical = applyGfxPressureToPreset(QUALITY_PRESETS.ultra, 'critical');
-    expect(ultraCritical.effectsScale).toBe(0.5);
-    expect(getEffectiveShadowMapResolution(1024, ultraCritical, {
+    const highCritical = applyGfxPressureToPreset(QUALITY_PRESETS.high, 'critical');
+    expect(highCritical.effectsScale).toBeLessThan(0.5);
+    expect(highCritical.shadows).toBe(true);
+    expect(getEffectiveShadowMapResolution(1024, highCritical, {
       normal: 1024, memory: 512, critical: 128,
     })).toBe(128);
-    expect(getTextureAnisotropy(ultraCritical)).toBe(2);
+    expect(getTextureAnisotropy(highCritical)).toBe(2);
   });
 
   it('preserves the authored cap normally and applies memory/critical caps only under pressure', () => {
@@ -143,11 +144,13 @@ describe('getEffectiveShadowMapResolution', () => {
       applyGfxPressureToPreset(QUALITY_PRESETS.ultra, 'memory'),
       { normal: 2048, memory: 512, critical: 128 },
     )).toBe(512);
+    const ultraCritical = applyGfxPressureToPreset(QUALITY_PRESETS.ultra, 'critical');
+    expect(ultraCritical.shadows).toBe(false);
     expect(getEffectiveShadowMapResolution(
       2048,
-      applyGfxPressureToPreset(QUALITY_PRESETS.ultra, 'critical'),
+      ultraCritical,
       { normal: 2048, memory: 512, critical: 128 },
-    )).toBe(128);
+    )).toBe(0);
   });
 
   it('never creates shadow maps when the preset disables shadows', () => {
