@@ -135,6 +135,13 @@ describe('adaptiveQualityBridge', () => {
     expect(upgradeQualityPresetOneTier).toHaveBeenCalledTimes(1);
   });
 
+  it('does not recover while the renderer is idle and no fresh budget samples arrive', () => {
+    emitRuntimeBudgetViolations(fpsFailViolation());
+    vi.advanceTimersByTime(40_000);
+
+    expect(upgradeQualityPresetOneTier).not.toHaveBeenCalled();
+  });
+
   it('calls degrade at min preset but cannot step lower', () => {
     localStorage.setItem(GRAPHICS_SETTINGS_KEY, 'low');
     for (let i = 0; i < 15; i += 1) {
