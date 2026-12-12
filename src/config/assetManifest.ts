@@ -341,7 +341,7 @@ export function resolveAssetUrlsForQuality(
   lodBias: number,
 ): string[] {
   if (asset.lods.length === 0) {
-    const variant = compression === 'none' ? undefined : asset.variants?.[compression];
+    const variant = asset.variants?.[compression] ?? asset.variants?.none;
     return variant ? [variant] : [];
   }
 
