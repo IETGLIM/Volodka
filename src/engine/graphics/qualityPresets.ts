@@ -344,6 +344,12 @@ function capProceduralTextureBudget(
   };
 }
 
+function capRenderDpr(preset: QualityPreset, maximum: number): QualityPreset {
+  const min = Math.min(preset.dpr[0], maximum);
+  const max = Math.max(min, Math.min(preset.dpr[1], maximum));
+  return { ...preset, dpr: [min, max] };
+}
+
 /** Gracefully reduce post-processing under memory/perf pressure instead of failing. */
 export function applyGfxPressureToPreset(
   preset: QualityPreset,
@@ -356,7 +362,7 @@ export function applyGfxPressureToPreset(
       // Medium + coarse pointer (phones/tablets): drop PostFX/shadow maps → contact-blob only.
       if (preset.id === 'medium' && hasCoarsePointer()) {
         return {
-          ...capProceduralTextureBudget(preset, 0.25),
+          ...capRenderDpr(capProceduralTextureBudget(preset, 0.25), 1),
           postProcessing: false,
           shadows: false,
           effectsScale: Math.min(preset.effectsScale, 0.4),
@@ -366,7 +372,7 @@ export function applyGfxPressureToPreset(
       if (preset.id === 'high' || preset.id === 'ultra') {
         const effectsScale = Math.max(0.55, preset.effectsScale * 0.82);
         return {
-          ...capProceduralTextureBudget(preset, 0.5),
+          ...capRenderDpr(capProceduralTextureBudget(preset, 0.5), 1.25),
           postProcessing: true,
           effectsScale,
           // High-tier memory pressure must actually select the lite render path
@@ -375,14 +381,14 @@ export function applyGfxPressureToPreset(
         };
       }
       return {
-        ...capProceduralTextureBudget(preset, 0.25),
+        ...capRenderDpr(capProceduralTextureBudget(preset, 0.25), 1.1),
         effectsScale: preset.postProcessing ? preset.effectsScale * 0.75 : preset.effectsScale,
       };
     case 'critical':
       // Desktop High: keep lite PostFX + contact shadows rather than gutting the look.
       if (preset.id === 'high' && !hasCoarsePointer()) {
         return {
-          ...capProceduralTextureBudget(preset, 0.25),
+          ...capRenderDpr(capProceduralTextureBudget(preset, 0.25), 1),
           postProcessing: true,
           shadows: true,
           effectsScale: Math.max(0.45, preset.effectsScale * 0.55),
@@ -391,7 +397,7 @@ export function applyGfxPressureToPreset(
         };
       }
       return {
-        ...capProceduralTextureBudget(preset, 0.25),
+        ...capRenderDpr(capProceduralTextureBudget(preset, 0.25), 0.9),
         postProcessing: false,
         shadows: false,
         effectsScale: preset.effectsScale * 0.5,
