@@ -39,13 +39,14 @@ export function resolveSceneRenderingPipeline(
   visualLite: boolean,
   selectedPreset: QualityPresetId = preset.id,
   coarsePointer = false,
+  forceLiteUnderPressure = false,
 ): SceneRenderingPipeline {
   const profile = getSceneVisualProfile(sceneId);
   const isHero = isHeroScene(sceneId);
 
   const isLowTier = preset.id === 'low' || selectedPreset === 'low';
   const forceFullPostFx = profile.forceFullPostFx && !isLowTier;
-  const useLitePostFx = visualLite && !forceFullPostFx;
+  const useLitePostFx = visualLite && (!forceFullPostFx || forceLiteUnderPressure);
 
   const highEnoughForAo =
     preset.id === 'ultra'
