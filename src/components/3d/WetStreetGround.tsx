@@ -5,7 +5,7 @@ import { MeshReflectorMaterial } from '@react-three/drei';
 import { useWetSurfaceMaterial } from '@/hooks/useWetSurfaceMaterial';
 import { registerFrameTick, unregisterFrameTick } from '@/engine/frame/FrameBudgetRegistry';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
-import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
+import { getTextureAnisotropy, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { useIsMobileVisual } from '@/hooks/use-mobile';
 import { allowsHeavyGfxFeature } from '@/engine/graphics/qualityFeatureGates';
 import { useReflectorCleanup } from '@/hooks/useReflectorCleanup';
@@ -77,7 +77,11 @@ function WetStreetGroundPbr({
     : 0.05;
   const effectiveRain = isWinter ? 0 : rainIntensity;
   const mixStrength = scaleReflectorMixStrength(reflectorSettings.mixStrength, effectiveRain);
-  const maps = usePolyHavenPbr(isWinter ? 'concrete_floor_painted' : 'asphalt_02', size / 60);
+  const maps = usePolyHavenPbr(
+    isWinter ? 'concrete_floor_painted' : 'asphalt_02',
+    size / 60,
+    getTextureAnisotropy(preset),
+  );
   // Ultra SSR tier uses the rain-gated strong mirror formula; basic reflector
   // keeps the legacy 0.5 + 0.1 ultra mirror boost (ultra never reaches the
   // basic path now — useUltraSsr takes precedence when allowed).
