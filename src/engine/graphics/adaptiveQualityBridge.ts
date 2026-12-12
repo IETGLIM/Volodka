@@ -11,7 +11,7 @@ import {
 import { subscribeRuntimeBudgetViolations } from '@/engine/performance/runtimeBudgetEvents';
 import type { BudgetViolation } from '@/engine/performance/RuntimeBudgetMonitor';
 import { registerHmrDispose } from '@/shared/dev/hmrDispose';
-import { applyVisualSettings } from '@/engine/visualSettings';
+import { setGfxPressureLevel } from '@/engine/graphics/gfxPressureState';
 
 /** Max one strike per second — ignores per-frame violation spam. */
 const STRIKE_INTERVAL_MS = 1000;
@@ -57,16 +57,6 @@ function hasGpuResourceFail(violations: BudgetViolation[]): boolean {
   );
 }
 
-function softenVisualSettingsOnDegrade(): void {
-  try {
-    localStorage.setItem('volodka_postfx', 'false');
-    localStorage.setItem('volodka_particles', 'false');
-    applyVisualSettings();
-  } catch {
-    /* ignore storage errors */
-  }
-}
-
 function tryUpgradeAfterCleanBudget(now: number): void {
   if (!enabled || lastFailMs == null) return;
   if (now - lastFailMs < CLEAN_BUDGET_MS) return;
@@ -75,20 +65,13 @@ function tryUpgradeAfterCleanBudget(now: number): void {
 
   const result = upgradeQualityPresetOneTier();
   if (result != null) {
-    // Successful upgrade — record time so we can pace the next recovery step.
-    // Keep lastFailMs set so we can continue recovering if quality was
-    // degraded multiple tiers and the budget stays clean.
-    // Also restore PostFX and particles that were disabled on degrade.
-    try {
-      localStorage.setItem('volodka_postfx', 'true');
-      localStorage.setItem('volodka_particles', 'true');
-      applyVisualSettings();
-    } catch {
-      /* ignore storage errors */
-    }
+    // Restore the user's authored visual settings; only the temporary pressure
+    // overlay is cleared. Keep lastFailMs so multi-tier recovery stays paced.
+    setGfxPressureLevel('none');
     lastUpgradeMs = now;
   } else {
     // Already at max tier — no more recovery needed.
+    setGfxPressureLevel('none');
     lastFailMs = null;
   }
   strikes = 0;
@@ -128,10 +111,14 @@ function onRuntimeBudgetViolations(violations: BudgetViolation[]): void {
 
   if (strikes < STRIKES_REQUIRED) return;
 
-  const next = degradeQualityPresetOneTier();
-  if (next != null) {
-    softenVisualSettingsOnDegrade();
+  // Reduce the effective render workload without writing to localStorage:
+  // an explicit user opt-out (or opt-in) for PostFX/particles must survive.
+  if (gpuResourceFail || fpsFail) {
+    setGfxPressureLevel('critical');
+  } else if (drawCallsFail) {
+    setGfxPressureLevel('memory');
   }
+  degradeQualityPresetOneTier();
   strikes = 0;
 }
 
@@ -142,6 +129,7 @@ export function setAdaptiveQualityBridgeEnabled(value: boolean): void {
     lastStrikeMs = 0;
     lastFailMs = null;
     lastUpgradeMs = null;
+    setGfxPressureLevel('none');
   }
 }
 
@@ -156,6 +144,7 @@ export function bindAdaptiveQualityBridge(): void {
   lastFailMs = null;
   lastUpgradeMs = null;
   enabled = true;
+  setGfxPressureLevel('none');
   unsubViolations = subscribeRuntimeBudgetViolations(onRuntimeBudgetViolations);
   cleanCheckInterval = setInterval(() => {
     tryUpgradeAfterCleanBudget(performance.now());
@@ -173,6 +162,7 @@ export function unbindAdaptiveQualityBridge(): void {
   lastStrikeMs = 0;
   lastFailMs = null;
   lastUpgradeMs = null;
+  setGfxPressureLevel('none');
 }
 
 /** Test hook — reset hysteresis without unsubscribing. */
