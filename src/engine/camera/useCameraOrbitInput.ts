@@ -400,7 +400,7 @@ export function useCameraOrbitInput(
       if (e.touches.length === 2) {
         const first = e.touches.item(0);
         const second = e.touches.item(1);
-        if (areCameraPinchTouches(first, second, canvasEl)) {
+        if (first && second && areCameraPinchTouches(first, second, canvasEl)) {
           e.preventDefault();
           _isPinching = true;
           _pinchTouchIds = [first.identifier, second.identifier];
@@ -420,7 +420,7 @@ export function useCameraOrbitInput(
       // orbit simultaneously, regardless of which finger touched first.
       for (let i = 0; i < e.changedTouches.length; i += 1) {
         const touch = e.changedTouches.item(i);
-        if (!touch || !isCameraLookTouch(touch) || _isPinching) continue;
+        if (!touch || !isCameraLookTouch(touch, canvasEl) || _isPinching) continue;
         if (_cameraTouchId === null) {
           e.preventDefault();
           _cameraTouchId = touch.identifier;
@@ -494,7 +494,7 @@ export function useCameraOrbitInput(
           _pinchLastDist = 0;
           _pinchTouchIds = null;
           const remaining = e.touches.length === 1 ? e.touches.item(0) : null;
-          if (remaining && isCameraLookTouch(remaining) && !shouldBlockOrbit()) {
+          if (remaining && isCameraLookTouch(remaining, canvasEl) && !shouldBlockOrbit()) {
             _cameraTouchId = remaining.identifier;
             isDraggingRef.current = true;
             lastMouseRef.current = { x: remaining.clientX, y: remaining.clientY };
