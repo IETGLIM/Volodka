@@ -57,6 +57,19 @@ describe('resolveSceneRenderingPipeline', () => {
     expect(pipe.bloomIntensityScale).toBe(1.14);
   });
 
+  it('forces lite post-FX under GPU pressure even on a hero scene', () => {
+    const pipe = resolveSceneRenderingPipeline(
+      'volodka_room',
+      QUALITY_PRESETS.ultra,
+      true,
+      'ultra',
+      false,
+      true,
+    );
+    expect(pipe.useLitePostFx).toBe(true);
+    expect(pipe.useAmbientOcclusion).toBe(false);
+  });
+
   it('uses lite post-FX on standard scenes when visualLite', () => {
     const pipe = resolveSceneRenderingPipeline(
       'battle',
