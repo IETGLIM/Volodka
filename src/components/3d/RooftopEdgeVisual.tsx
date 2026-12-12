@@ -14,6 +14,7 @@ import {
 
 import { EnvironmentDetail } from './lod/PropDistanceGate';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { allowsHeavyGfxFeature } from '@/engine/graphics/qualityFeatureGates';
 import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
 import { useCachedCanvasTexture } from '@/hooks/useCachedCanvasTexture';
@@ -52,10 +53,12 @@ const SKYLINE_BUILDINGS = [
 export function RooftopEdgeVisual({ livePlayerPositionRef: _livePlayerPositionRef }: RooftopEdgeVisualProps) {
   const floorTexture = useCachedCanvasTexture('rooftop_edge:floor', createRooftopFloorTexture);
   const rainIntensity = useGameStore((s) => s.rainIntensity);
-  const { selectedPreset } = useGraphicsQuality();
+  const { preset, selectedPreset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const coarsePointer = useIsMobileVisual();
   const usePhysicalWet =
-    allowsSelectiveMeshPhysicalWet('rooftop_edge', selectedPreset, { coarsePointer })
+    !underRuntimePressure
+    && allowsSelectiveMeshPhysicalWet('rooftop_edge', selectedPreset, { coarsePointer })
     && rainIntensity > 0.08;
   const puddleParams = useMemo(
     () => getWetPuddlePhysicalParams(rainIntensity),
@@ -483,9 +486,11 @@ function RooftopEdgeRailings({ w, d }: { w: number; d: number }) {
 
 /** Large inward-facing dome with galaxy-sunset gradient and sparse horizon stars. */
 function SunsetSkyDome() {
-  const { selectedPreset } = useGraphicsQuality();
+  const { preset, selectedPreset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const animateStars =
-    allowsHeavyGfxFeature(selectedPreset, 'galaxySky')
+    !underRuntimePressure
+    && allowsHeavyGfxFeature(selectedPreset, 'galaxySky')
     && !isEffectiveReducedMotion();
   const skyTexture = useCachedCanvasTexture('rooftop_edge:galaxy-sky', createRooftopSunsetGalaxySkyTexture);
   const starGeometry = useOwnedBufferGeometry(() => createRooftopHorizonStarGeometry(), []);
