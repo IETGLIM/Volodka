@@ -66,6 +66,7 @@ export function RiverPierVisual({ sceneId = 'river_pier' }: RiverPierVisualProps
   });
   const useWetGlass = !underRuntimePressure
     && allowsSelectiveMeshPhysicalWet(sceneId, selectedPreset, { coarsePointer });
+  const renderVisualLite = preset.visualLite || underRuntimePressure;
   const wetLanternGlass = useMemo(() => getWetGlassPhysicalParams('pierLanternGlass'), []);
   const plankTexture = useCachedCanvasTexture('river_pier:planks', createPlankTexture);
   const rainIntensity = useGameStore((s) => s.rainIntensity);
@@ -200,7 +201,7 @@ export function RiverPierVisual({ sceneId = 'river_pier' }: RiverPierVisualProps
       </mesh>
 
       {/* ── Night sky: moon + stars (fog-exempt) ── */}
-      <PierNightSky visualLite={preset.visualLite} />
+      <PierNightSky visualLite={renderVisualLite} />
 
       {/* ── Far bank silhouettes ── */}
       {[
@@ -353,10 +354,10 @@ export function RiverPierVisual({ sceneId = 'river_pier' }: RiverPierVisualProps
       </mesh>
 
       {/* ── String lights between two poles ── */}
-      <StringLights swayRef={stringLightsRef} visualLite={preset.visualLite} />
+      <StringLights swayRef={stringLightsRef} visualLite={renderVisualLite} />
 
       {/* ── Reeds along the bank edges ── */}
-      <Reeds swayRef={reedsRef} visualLite={preset.visualLite} />
+      <Reeds swayRef={reedsRef} visualLite={renderVisualLite} />
     </group>
   );
 }
