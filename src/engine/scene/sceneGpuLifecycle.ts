@@ -8,7 +8,8 @@ import { useGLTF } from '@react-three/drei';
 import type { SceneId } from '@/shared/types/game';
 import { sceneMatchesScheduleEntry, resolveDerivedSceneId } from '@/config/sceneInheritance';
 import { NPC_SCHEDULES_MAP, ACT_SCHEDULE_OVERRIDES } from '@/data/npcSchedules';
-import { getAssetDefinition, isAssetEffectiveShipped } from '@/config/assetManifest';
+import { getAssetDefinition, isAssetEffectiveShipped, resolveAssetUrlsForQuality } from '@/config/assetManifest';
+import { getCurrentQualityPreset } from '@/engine/graphics/qualityPresets';
 import { FPS_ARMS_URL } from '@/config/fpsArmsUrl';
 import { preloadGltfAsset } from '@/components/3d/assets/GltfAsset';
 import { preloadTriggerZoneProps } from '@/components/3d/TriggerZoneProp';
@@ -108,14 +109,8 @@ export function getSceneGltfAssetIds(sceneId: SceneId): readonly string[] {
 function collectAssetUrls(assetId: string): string[] {
   const asset = getAssetDefinition(assetId);
   if (!asset) return [];
-  const urls = new Set<string>();
-  for (const lod of asset.lods) urls.add(lod.url);
-  if (asset.variants) {
-    for (const url of Object.values(asset.variants)) {
-      if (url) urls.add(url);
-    }
-  }
-  return [...urls];
+  const preset = getCurrentQualityPreset();
+  return resolveAssetUrlsForQuality(asset, preset.compression, preset.lodBias);
 }
 
 function evictGltfUrl(url: string): void {
@@ -152,12 +147,13 @@ function preloadSceneStreetDressing(sceneId: SceneId): void {
 
 export function preloadSceneGpuAssets(sceneId: SceneId): void {
   resetGltfPreloadQueue();
+  const preset = getCurrentQualityPreset();
 
   for (const assetId of getSceneGltfAssetIds(sceneId)) {
     const priority = assetId.startsWith('interior_')
       ? GltfPreloadPriority.Deferred
       : GltfPreloadPriority.Critical;
-    preloadGltfAsset(assetId, priority);
+    preloadGltfAsset(assetId, priority, preset.compression, preset.lodBias);
   }
   preloadTriggerZoneProps(sceneId, GltfPreloadPriority.High);
   preloadScenePropModels(sceneId);
