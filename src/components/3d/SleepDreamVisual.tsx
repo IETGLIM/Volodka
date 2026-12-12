@@ -14,6 +14,7 @@ import {
 import FastNoiseLite from 'fastnoise-lite';
 import { EnvironmentDetail } from './lod/PropDistanceGate';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { allowsHeavyGfxFeature } from '@/engine/graphics/qualityFeatureGates';
 import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
 import { useCachedCanvasTexture } from '@/hooks/useCachedCanvasTexture';
@@ -162,9 +163,11 @@ const SPIRAL_PILLAR_POSITIONS: [number, number, number][] = [
 
 /** Inward-facing dome: galaxy gradient + slow-drifting starfield. */
 function GalaxySkyDome() {
-  const { selectedPreset } = useGraphicsQuality();
+  const { preset, selectedPreset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const animateStars =
-    allowsHeavyGfxFeature(selectedPreset, 'galaxySky')
+    !underRuntimePressure
+    && allowsHeavyGfxFeature(selectedPreset, 'galaxySky')
     && !isEffectiveReducedMotion();
   const skyTexture = useCachedCanvasTexture('sleep_dream:galaxy-sky', createDreamGalaxySkyTexture);
   const starGeometry = useOwnedBufferGeometry(() => createDreamGalaxyStarGeometry(), []);
