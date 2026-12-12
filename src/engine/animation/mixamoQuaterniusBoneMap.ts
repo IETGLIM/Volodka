@@ -125,12 +125,16 @@ export const MIXAMO_TO_QUATERNIUS_BONE_ALIASES: Readonly<Record<string, string>>
  * Treat a trailing _L/_R exactly like the authored .L/.R aliases.
  */
 export function normalizeBoneAliasKey(boneName: string): string {
-  return boneName
+  // Three.js PropertyBinding.sanitizeNodeName removes reserved punctuation;
+  // some GLTF tracks therefore arrive as UpperArmL, while other exporters
+  // preserve UpperArm.L or UpperArm_L. Canonicalize all three to upperarm.l.
+  const compact = boneName
     .trim()
     .replace(/^mixamorig:?/i, '')
     .replace(/\s+/g, '')
     .toLowerCase()
-    .replace(/_([lr])$/, '.$1');
+    .replace(/[._]/g, '');
+  return compact.replace(/([lr])$/, '.$1');
 }
 
 /** Additional aliases used by the bundled KayKit sleep clip and AI3DGen armature. */

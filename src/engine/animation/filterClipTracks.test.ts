@@ -43,8 +43,10 @@ describe('mixamoQuaterniusBoneMap', () => {
 
   it('normalizes GLTFLoader-sanitized underscore side names to dotted bone aliases', () => {
     expect(normalizeBoneAliasKey('UpperArm_L')).toBe('upperarm.l');
+    expect(normalizeBoneAliasKey('UpperArmL')).toBe('upperarm.l');
     expect(normalizeBoneAliasKey('LowerArm_R')).toBe('lowerarm.r');
     expect(normalizeBoneAliasKey('mixamorig:Shoulder_L')).toBe('shoulder.l');
+    expect(normalizeBoneAliasKey('ShoulderL')).toBe('shoulder.l');
 
     const dest = new Set([
       'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm',
@@ -53,8 +55,10 @@ describe('mixamoQuaterniusBoneMap', () => {
       'LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase',
     ]);
     expect(resolveDestinationBoneName('Shoulder_L', dest)).toBe('LeftShoulder');
+    expect(resolveDestinationBoneName('ShoulderL', dest)).toBe('LeftShoulder');
     expect(resolveDestinationBoneName('Shoulder_R', dest)).toBe('RightShoulder');
     expect(resolveDestinationBoneName('UpperArm_L', dest)).toBe('LeftArm');
+    expect(resolveDestinationBoneName('UpperArmL', dest)).toBe('LeftArm');
     expect(resolveDestinationBoneName('LowerArm_R', dest)).toBe('RightForeArm');
     expect(resolveDestinationBoneName('Wrist_L', dest)).toBe('LeftHand');
     expect(resolveDestinationBoneName('UpperLeg_R', dest)).toBe('RightUpLeg');
