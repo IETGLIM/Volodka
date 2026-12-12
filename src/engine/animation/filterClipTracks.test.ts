@@ -201,6 +201,26 @@ describe('remapClipTracksToSkeleton', () => {
 });
 
 describe('retargetClipTracksToSkeleton', () => {
+  it('drops exact-name transform tracks when the source bind parent is missing', () => {
+    const source = new THREE.Object3D();
+    source.name = 'Hips'; // root-level source node has no parent bind transform
+
+    const target = new THREE.Object3D();
+    const armature = new THREE.Object3D();
+    armature.name = 'Armature';
+    armature.scale.setScalar(0.01);
+    target.add(armature);
+    armature.add(bone('Hips'));
+
+    const clip = new THREE.AnimationClip('missing-source-bind', 1, [
+      new THREE.VectorKeyframeTrack('Hips.position', [0, 1], [0, 0, 0, 1, 0, 0]),
+    ]);
+    const retargeted = retargetClipTracksToSkeleton(clip, source, target);
+
+    expect(retargeted).not.toBe(clip);
+    expect(retargeted.tracks).toHaveLength(0);
+  });
+
   it('drops unsupported cubic-spline bone transforms instead of renaming raw source-space values', () => {
     const source = new THREE.Object3D();
     const sourceRoot = new THREE.Object3D();

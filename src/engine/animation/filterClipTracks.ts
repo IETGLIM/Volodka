@@ -169,25 +169,37 @@ export function retargetClipTracksToSkeleton(
     const targetNode = targetRoot.getObjectByName(targetName);
     if (!targetNode) return track;
 
-    // A source Root → destination Armature alias is only a name collision:
-    // the destination is a scene container, not a corresponding skin joint.
-    if ((targetNode as Object3D & { isBone?: boolean }).isBone !== true) return track;
+    const property = parts.property.toLowerCase();
+    const isTransformTrack = property === 'position' || property === 'quaternion' || property === 'scale';
 
-    const key = `${targetName}.${parts.property.toLowerCase()}`;
-    if (occupied.has(key)) return track;
-
-    const sourceNode = findSourceAnimationNode(sourceRoot, parts.nodeName);
-    if (!sourceNode?.parent || !targetNode.parent) {
-      // Without both bind parents there is no safe source→target transform.
-      // A direct same-name track may remain authored in the same local space;
-      // an aliased source bone must not be renamed with unconverted values.
-      return track;
+    // The destination must be a real skin joint. A name collision with a
+    // container such as Armature must never become a playable transform.
+    if ((targetNode as Object3D & { isBone?: boolean }).isBone !== true) {
+      if (isTransformTrack) changed = true;
+      return isTransformTrack ? null : track;
     }
 
-    const property = parts.property.toLowerCase();
+    const key = `${targetName}.${property}`;
+    if (occupied.has(key)) {
+      // Keep the first authored channel for a destination bone/property.
+      // Returning an aliased source track here could leave a second binding
+      // alive when the source and target happen to share the same name.
+      if (isTransformTrack) changed = true;
+      return isTransformTrack ? null : track;
+    }
+
+    if (!isTransformTrack) return track;
+
     const valueSize = track.getValueSize();
     const expectedValueSize = property === 'quaternion' ? 4 : 3;
-    const isTransformTrack = property === 'position' || property === 'quaternion' || property === 'scale';
+    const sourceNode = findSourceAnimationNode(sourceRoot, parts.nodeName);
+    if (!sourceNode?.parent || !targetNode.parent) {
+      // There is no mathematically valid source→target bind conversion without
+      // both parent transforms. Drop the channel rather than applying source
+      // metres/axes directly to a differently-scaled target skeleton.
+      changed = true;
+      return null;
+    }
 
     // Never rename raw source-space CUBICSPLINE values onto a destination bone.
     // glTF CUBICSPLINE stores in-tangent/value/out-tangent per key, so its
