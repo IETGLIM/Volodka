@@ -287,6 +287,7 @@ function useRoomAssetClone(
   colorTint?: string,
 ): Object3D | null {
   const [scene, setScene] = useState<Object3D | null>(null);
+  const { preset } = useGraphicsQuality();
 
   useEffect(() => {
     const clone = cloneRoomAsset(source, castShadow);
@@ -319,7 +320,7 @@ function useRoomAssetClone(
       // Dispose only the room-owned material clones and generated detail maps.
       disposeClonedScene(clone, { skip: createSourceSkipSet(source) });
     };
-  }, [source, castShadow, colorTint]);
+  }, [source, castShadow, colorTint, preset.proceduralTextureScale]);
 
   return scene;
 }
