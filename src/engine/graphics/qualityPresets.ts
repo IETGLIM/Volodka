@@ -427,10 +427,14 @@ export function getEffectiveShadowMapResolution(
   caps: ShadowResolutionCaps = {},
 ): number {
   if (!preset.shadows || baseResolution <= 0) return 0;
-  const pressure = isRuntimeQualityPressureActive(preset);
-  const cap = !pressure
+  const sessionPressure = getGfxPressureLevel();
+  const inferredPressure = isRuntimeQualityPressureActive(preset)
+    ? (preset.effectsScale <= 0.5 ? 'critical' : 'memory')
+    : 'none';
+  const pressure = sessionPressure === 'none' ? inferredPressure : sessionPressure;
+  const cap = pressure === 'none'
     ? (caps.normal ?? baseResolution)
-    : preset.effectsScale < 0.5
+    : pressure === 'critical'
       ? (caps.critical ?? 256)
       : (caps.memory ?? 512);
   return Math.max(0, Math.min(baseResolution, cap));
@@ -438,6 +442,9 @@ export function getEffectiveShadowMapResolution(
 
 /** Texture filtering budget: preserve crisp surfaces without over-spending fill bandwidth. */
 export function getTextureAnisotropy(preset: QualityPreset): number {
+  const sessionPressure = getGfxPressureLevel();
+  if (sessionPressure === 'critical') return 2;
+  if (sessionPressure === 'memory') return 4;
   if (isRuntimeQualityPressureActive(preset)) {
     return preset.effectsScale <= 0.5 ? 2 : 4;
   }
