@@ -1,8 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setGfxPressureLevel, resetGfxPressureLevel } from '@/engine/graphics/gfxPressureState';
+import { clearSurfaceDetailCache } from '@/engine/graphics/proceduralSurfaceTextures';
 import * as THREE from 'three';
 import { weatherEnvironmentMaterials } from './weatherEnvironmentMaterials';
 
 describe('weatherEnvironmentMaterials', () => {
+  afterEach(() => {
+    resetGfxPressureLevel();
+    clearSurfaceDetailCache();
+  });
   it('pulls plaza kits away from mirror IBL', () => {
     const root = new THREE.Group();
     const mesh = new THREE.Mesh(
@@ -23,6 +29,24 @@ describe('weatherEnvironmentMaterials', () => {
     expect(mat.map).toBeTruthy();
     expect(mat.normalMap).toBeTruthy();
     expect(mat.roughnessMap).toBeTruthy();
+  });
+
+  it('uses the reduced procedural map tier for GLTF environment materials under critical pressure', () => {
+    clearSurfaceDetailCache();
+    setGfxPressureLevel('critical');
+
+    const root = new THREE.Group();
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(2, 2, 2),
+      new THREE.MeshStandardMaterial({ roughness: 0.7, envMapIntensity: 1 }),
+    );
+    root.add(mesh);
+
+    weatherEnvironmentMaterials(root, 'street', { applyMaps: true });
+
+    const mat = mesh.material as THREE.MeshStandardMaterial;
+    expect((mat.map?.image as { width?: number } | undefined)?.width).toBe(128);
+    expect((mat.normalMap?.image as { width?: number } | undefined)?.width).toBe(128);
   });
 
   it('skips wear maps on small props when applyMaps is false', () => {
