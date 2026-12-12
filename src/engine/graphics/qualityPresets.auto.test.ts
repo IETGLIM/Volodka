@@ -119,6 +119,7 @@ describe('getTextureAnisotropy', () => {
     expect(getTextureAnisotropy(QUALITY_PRESETS.ultra)).toBe(8);
     expect(getTextureAnisotropy(applyGfxPressureToPreset(QUALITY_PRESETS.high, 'memory'))).toBe(4);
     expect(getTextureAnisotropy(applyGfxPressureToPreset(QUALITY_PRESETS.high, 'critical'))).toBe(2);
+    expect(getTextureAnisotropy(applyGfxPressureToPreset(QUALITY_PRESETS.ultra, 'critical'))).toBe(2);
   });
 });
 
