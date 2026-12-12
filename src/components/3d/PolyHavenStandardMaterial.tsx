@@ -8,7 +8,7 @@ import type { PolyHavenMaterialId } from '@/config/polyhavenAssets';
 import { useMemo } from 'react';
 import { Color, Vector2, type Texture } from 'three';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
-import { getTextureAnisotropy } from '@/engine/graphics/qualityPresets';
+import { getTextureAnisotropy, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 
 interface PolyHavenStandardMaterialProps {
   materialId: PolyHavenMaterialId;
@@ -71,11 +71,12 @@ export function PolyHavenStandardMaterial({
   forcePhysical = false,
 }: PolyHavenStandardMaterialProps) {
   const { preset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const maps = usePolyHavenPbr(materialId, repeatScale, getTextureAnisotropy(preset));
   const tuning = useMemo(() => getAaaTuning(materialId), [materialId]);
   const normalScale = useMemo(() => new Vector2(tuning.normalScale, tuning.normalScale), [tuning]);
 
-  const usePhysical = forcePhysical || ((preset.id === 'high' || preset.id === 'ultra') && !preset.visualLite && preset.effectsScale >= 0.7);
+  const usePhysical = !underRuntimePressure && (forcePhysical || ((preset.id === 'high' || preset.id === 'ultra') && !preset.visualLite && preset.effectsScale >= 0.7));
 
   // De-plasticize: never allow roughness <0.55 for walls/floors, clamp metalness 0.02-0.12
   const finalRoughness = Math.min(1, Math.max(0.55, roughness + tuning.roughnessBias));
