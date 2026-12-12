@@ -25,6 +25,7 @@ import { safeWrapEffect } from '@/engine/graphics/safeWrapEffect';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { getMotionBlurStrength } from '@/engine/camera/motionBlurState';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 import { useIsMobileVisual } from '@/hooks/use-mobile';
 import { isSoftWorkAffordable } from '@/engine/graphics/softWorkBudget';
@@ -115,6 +116,7 @@ const BLUR_TRANSITION_DURATION = 0.4; // seconds — easeInOutCubic ramp
  */
 export function MotionBlurEffect() {
   const { preset, selectedPreset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const reducedMotion = useEffectiveReducedMotion();
   const isMobile = useIsMobileVisual();
   const effectRef = useRef<EffectType | null>(null);
@@ -129,7 +131,7 @@ export function MotionBlurEffect() {
   // Quality gate: ultra-only by default; force during cutscenes/dialogue opens
   // the gate on any preset that has postProcessing enabled (high/ultra).
   // Виталы/оверлеи читаются getState() в тике — без store-подписок на рендер.
-  const keepsCinematicPostFx = !preset.visualLite && preset.effectsScale >= 0.7;
+  const keepsCinematicPostFx = !underRuntimePressure && !preset.visualLite && preset.effectsScale >= 0.7;
   const isUltra = keepsCinematicPostFx && preset.id === 'ultra' && selectedPreset === 'ultra';
   const isHighOrUltra = keepsCinematicPostFx
     && (preset.id === 'high' || preset.id === 'ultra')
