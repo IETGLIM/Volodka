@@ -18,34 +18,46 @@ import {
   resolveSoftWorkForQuality,
 } from './params';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { getShadowMapResolution, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 
 export function ProceduralAtmosphereLayer() {
   const { scene, camera } = useThree();
   const groupRef = useRef<Group>(null);
   const avg = useRef({ r: 0.25, g: 0.28, b: 0.38 });
   const { preset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
+  const pressureRayScale = !underRuntimePressure ? 1 : preset.effectsScale < 0.5 ? 0 : 0.35;
+  const shadowBase = getShadowMapResolution(preset.id);
+  const atmosphereShadowSize = !preset.shadows ? 0 : underRuntimePressure
+    ? Math.min(shadowBase, preset.effectsScale < 0.5 ? 128 : 256)
+    : Math.min(shadowBase, 1024);
 
   const rays = useMemo(() => {
     const p = getProceduralAaaParams();
     const soft = resolveSoftWorkForQuality(preset.id, p);
-    if (soft.skipSoftVolumetrics) {
-      return createVolumetricRayPlanes(new Vector3(4, 10, -6), 2, soft.volumetricRays);
+    const effectiveRayStrength = soft.volumetricRays * pressureRayScale;
+    if (effectiveRayStrength <= 0.05) {
+      return createVolumetricRayPlanes(new Vector3(4, 10, -6), 0, 0);
     }
-    const count = Math.max(2, Math.round(4 * soft.volumetricRays));
-    return createVolumetricRayPlanes(new Vector3(4, 10, -6), count, soft.volumetricRays);
-  }, [preset.id]);
+    if (soft.skipSoftVolumetrics || underRuntimePressure) {
+      return createVolumetricRayPlanes(new Vector3(4, 10, -6), 2, effectiveRayStrength);
+    }
+    const count = Math.max(2, Math.round(4 * effectiveRayStrength));
+    return createVolumetricRayPlanes(new Vector3(4, 10, -6), count, effectiveRayStrength);
+  }, [preset.id, preset.effectsScale, pressureRayScale, underRuntimePressure]);
 
   useEffect(() => {
     const unsub = onProceduralAaaParamsChange((p) => {
       applyHeightDistanceFog(scene, p, camera.position.y);
       if (groupRef.current) {
         const soft = resolveSoftWorkForQuality(preset.id, p);
-        groupRef.current.visible = soft.volumetricRays > 0.05 && !soft.skipSoftVolumetrics;
+        groupRef.current.visible = soft.volumetricRays * pressureRayScale > 0.05
+          && (!soft.skipSoftVolumetrics || !underRuntimePressure);
       }
     });
     applyHeightDistanceFog(scene, getProceduralAaaParams(), camera.position.y);
     return unsub;
-  }, [scene, camera, preset.id]);
+  }, [scene, camera, preset.id, pressureRayScale, underRuntimePressure]);
 
   useFrameTick('misc', () => {
     const p = getProceduralAaaParams();
@@ -69,9 +81,9 @@ export function ProceduralAtmosphereLayer() {
         position={[6, 14, 4]}
         intensity={0.35}
         color="#8899cc"
-        castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        castShadow={atmosphereShadowSize > 0}
+        shadow-mapSize-width={atmosphereShadowSize || 256}
+        shadow-mapSize-height={atmosphereShadowSize || 256}
       />
     </group>
   );
