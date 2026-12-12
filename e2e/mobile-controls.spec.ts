@@ -37,6 +37,25 @@ test.describe('Mobile portrait controls', () => {
     await advancePastAct1WakePrologue(page);
     await waitForExplorationInputReady(page);
 
+    // HUD visibility can precede the final camera handoff by a few frames.
+    // The camera correctly ignores touch while a cinematic timeline owns it.
+    // Wait for the live input contract to confirm free exploration before
+    // measuring the independent right-thumb camera gesture.
+    await page.waitForFunction(
+      () => {
+        const diagnostics = window.__volodka_e2e?.getInputDiagnostics?.();
+        return Boolean(
+          diagnostics
+          && diagnostics.gamePhase === 'exploration'
+          && !diagnostics.timelineActive
+          && !diagnostics.cinematicHoldActive
+          && diagnostics.movementLockReasons.length === 0
+        );
+      },
+      null,
+      { timeout: 30_000 },
+    );
+
     const viewport = await page.evaluate(() => ({
       width: window.innerWidth,
       height: window.innerHeight,
@@ -119,14 +138,14 @@ test.describe('Mobile portrait controls', () => {
         Math.sin(afterCameraHeading.yaw - beforeCameraHeading.yaw),
         Math.cos(afterCameraHeading.yaw - beforeCameraHeading.yaw),
       );
-      expect(
-        Math.abs(cameraYawDelta),
-        'The second touch must rotate the live camera while the left joystick remains active',
-      ).toBeGreaterThan(0.02);
-
       const inputDiagnostics = await page.evaluate(
         () => window.__volodka_e2e?.getInputDiagnostics?.(),
       );
+      expect(
+        Math.abs(cameraYawDelta),
+        `The second touch must rotate the live camera while the left joystick remains active. Input state: ${JSON.stringify(inputDiagnostics)}`,
+      ).toBeGreaterThan(0.02);
+
       expect(
         inputDiagnostics?.joystick.active,
         `Touch must activate the joystick. Diagnostics: ${JSON.stringify(inputDiagnostics)}`,
