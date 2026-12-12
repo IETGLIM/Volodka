@@ -373,7 +373,8 @@ function disposePrevSurfaceDetailClone(tex: Texture | null | undefined): void {
 /**
  * Procedural detail maps are shared GPU allocations. When the adaptive quality
  * overlay changes their resolution, release the old tier's source textures;
- * active materials own their own clones and replace those on the next render.
+ * active materials own independent clones; consumers rebind them when their
+ * quality-scaled surface material or scene is rebuilt.
  */
 const unsubscribeGfxPressureCache = subscribeGfxPressureLevel(() => {
   clearSurfaceDetailCache();
