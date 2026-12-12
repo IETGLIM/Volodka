@@ -402,6 +402,19 @@ export function applyGfxPressureToPreset(
   }
 }
 
+/** Texture filtering budget: preserve crisp surfaces without over-spending fill bandwidth. */
+export function getTextureAnisotropy(preset: QualityPreset): number {
+  if (isRuntimeQualityPressureActive(preset)) {
+    return preset.effectsScale < 0.5 ? 2 : 4;
+  }
+  switch (preset.id) {
+    case 'low': return 2;
+    case 'medium': return 4;
+    case 'high':
+    case 'ultra': return 8;
+  }
+}
+
 /**
  * Distinguishes a session pressure overlay from a user's normal tier.
  * Feature gates use this instead of selectedPreset so optional GPU-heavy
