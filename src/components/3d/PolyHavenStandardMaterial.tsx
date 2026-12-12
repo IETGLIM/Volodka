@@ -8,6 +8,7 @@ import type { PolyHavenMaterialId } from '@/config/polyhavenAssets';
 import { useMemo } from 'react';
 import { Color, Vector2, type Texture } from 'three';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { getTextureAnisotropy } from '@/engine/graphics/qualityPresets';
 
 interface PolyHavenStandardMaterialProps {
   materialId: PolyHavenMaterialId;
@@ -69,8 +70,8 @@ export function PolyHavenStandardMaterial({
   depthWrite = true,
   forcePhysical = false,
 }: PolyHavenStandardMaterialProps) {
-  const maps = usePolyHavenPbr(materialId, repeatScale);
   const { preset } = useGraphicsQuality();
+  const maps = usePolyHavenPbr(materialId, repeatScale, getTextureAnisotropy(preset));
   const tuning = useMemo(() => getAaaTuning(materialId), [materialId]);
   const normalScale = useMemo(() => new Vector2(tuning.normalScale, tuning.normalScale), [tuning]);
 
