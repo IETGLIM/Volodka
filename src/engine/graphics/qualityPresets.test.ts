@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest';
 import {
   capQualityTierForGpuMemory,
   detectAutoQualityPreset,
+  QUALITY_PRESETS,
 } from './qualityPresets';
+
+describe('quality preset procedural texture budget', () => {
+  it('maps procedural detail textures to the intended per-tier resolution', () => {
+    expect(QUALITY_PRESETS.low.proceduralTextureScale).toBe(0.25);
+    expect(QUALITY_PRESETS.medium.proceduralTextureScale).toBe(0.5);
+    expect(QUALITY_PRESETS.high.proceduralTextureScale).toBe(1);
+    expect(QUALITY_PRESETS.ultra.proceduralTextureScale).toBe(1);
+  });
+});
 
 describe('detectAutoQualityPreset', () => {
   it('caps ultra to high on high-DPR mobile (iPhone 3x)', () => {

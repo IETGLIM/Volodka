@@ -95,7 +95,7 @@ describe('PrologueFilm', () => {
     }
 
     act(() => vi.advanceTimersByTime(700));
-    expect(audioEngine.playSfx.mock.calls.filter(([name]) => name === 'interaction_door')).toHaveLength(2);
+    expect(vi.mocked(audioEngine.playSfx).mock.calls.filter(([name]) => name === 'interaction_door')).toHaveLength(2);
     act(() => {
       vi.advanceTimersByTime(PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS - 700);
       // The final shot schedules its completion handoff at zero delay.

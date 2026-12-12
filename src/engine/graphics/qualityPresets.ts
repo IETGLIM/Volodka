@@ -45,6 +45,8 @@ export interface QualityPreset {
   lodBias: number;
   /** Texture mip bias for KTX2 / atlas selection */
   textureScale: 0.25 | 0.5 | 1;
+  /** Resolution scale for generated procedural surface-detail DataTextures. */
+  proceduralTextureScale: 0.25 | 0.5 | 1;
   maxDrawDistance: number;
   compression: CompressionPreference;
   /** Named NPCs stay GLB-capable on every tier; performance is managed by LOD and render budgets. */
@@ -65,6 +67,7 @@ export const QUALITY_PRESETS: Record<Exclude<QualityPresetId, 'auto'>, QualityPr
     effectsScale: 0.25,
     lodBias: 0.6,
     textureScale: 0.25,
+    proceduralTextureScale: 0.25,
     maxDrawDistance: 40,
     compression: 'draco',
     npcRenderMode: 'hybrid',
@@ -81,6 +84,7 @@ export const QUALITY_PRESETS: Record<Exclude<QualityPresetId, 'auto'>, QualityPr
     effectsScale: 0.62,
     lodBias: 0.9,
     textureScale: 0.5,
+    proceduralTextureScale: 0.5,
     maxDrawDistance: 65,
     compression: 'draco',
     npcRenderMode: 'hybrid',
@@ -98,6 +102,7 @@ export const QUALITY_PRESETS: Record<Exclude<QualityPresetId, 'auto'>, QualityPr
     effectsScale: 0.78,
     lodBias: 1,
     textureScale: 1,
+    proceduralTextureScale: 1,
     maxDrawDistance: 78,
     compression: 'draco',
     npcRenderMode: 'hybrid',
