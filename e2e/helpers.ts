@@ -542,8 +542,9 @@ export async function assertExplorationMovement(page: Page) {
 
   const canvas = page.locator('[data-game-canvas] canvas[data-engine]');
   await expect(canvas).toBeVisible();
-  await canvas.focus();
-  await expect(canvas).toBeFocused();
+  const gameSurface = page.locator('[data-game-canvas]');
+  await gameSurface.focus();
+  await expect(gameSurface).toBeFocused();
 
   const initial = await e2eBridge.getPlayerPosition(page);
   let movedDistance = 0;
