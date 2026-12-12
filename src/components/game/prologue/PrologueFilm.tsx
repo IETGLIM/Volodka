@@ -14,6 +14,10 @@ import { StreetVisual } from '@/components/3d/StreetVisual';
 import { CesiumPlayerModel } from '@/components/3d/CesiumPlayerModel';
 import { CHAIR_FACING_DESK_YAW, CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
 import { PrologueFilmNarrationDirector } from './PrologueNarrationDirectors';
+import {
+  getPrologueFinalKnockPulse,
+  PROLOGUE_FINAL_KNOCK_OFFSETS_MS,
+} from '@/engine/cinematic/prologueFinalKnockSequence';
 
 type FilmMusicScene = 'street_night' | 'volodka_corridor' | 'volodka_room' | 'sleep_dream';
 
@@ -174,7 +178,11 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
   useFrame(({ camera, clock }, delta) => {
     const shot = DIRECTED_SHOTS[sceneIndex];
     if (shotStartedAt.current === null) shotStartedAt.current = clock.elapsedTime;
-    const raw = Math.min(1, Math.max(0, (clock.elapsedTime - shotStartedAt.current) / (SCENES[sceneIndex].durationMs / 1000)));
+    const shotElapsedMs = Math.max(0, (clock.elapsedTime - shotStartedAt.current) * 1000);
+    const raw = Math.min(1, shotElapsedMs / SCENES[sceneIndex].durationMs);
+    const knockPulse = !reducedMotion && sceneIndex === 12
+      ? getPrologueFinalKnockPulse(shotElapsedMs)
+      : 0;
     const t = reducedMotion ? 0 : raw;
     // Quintic smootherstep leaves both velocity and acceleration at zero at
     // the cut boundaries, so each move settles before the next composition.
@@ -200,6 +208,12 @@ function CameraDirector({ sceneIndex, reducedMotion }: { sceneIndex: number; red
       if (shake > 0) {
         camera.position.x += Math.sin(clock.elapsedTime * 31) * shake;
         camera.position.y += Math.cos(clock.elapsedTime * 23) * shake * 0.55;
+      }
+      // Each physical knock produces a restrained impact in the camera rig.
+      // The final strike is strongest, but never turns the shot into random shake.
+      if (knockPulse > 0) {
+        camera.position.x += knockPulse * 0.026;
+        camera.position.y -= knockPulse * 0.010;
       }
     }
     camera.lookAt(focus);
@@ -408,7 +422,7 @@ function useWorkstationActorPerformance(sceneIndex: number, reducedMotion: boole
     let response = 0;
     if (!reducedMotion && sceneIndex === 5) response = smooth(elapsed, 0.45, 1.15) * (1 - smooth(elapsed, 2.5, 3.4));
     else if (!reducedMotion && sceneIndex === 9) response = smooth(elapsed, 0.25, 0.95) * (1 - smooth(elapsed, 2.3, 3.1));
-    else if (!reducedMotion && sceneIndex === 12) response = smooth(elapsed, 0.18, 0.8) * (1 - smooth(elapsed, 2.4, 3.4));
+    else if (!reducedMotion && sceneIndex === 12) response = getPrologueFinalKnockPulse(elapsed * 1000);
     const head = headRotationRef.current;
     head[0] = baseHeadPitch + breath * 0.004 + response * 0.075;
     head[1] = -response * (sceneIndex === 12 ? 0.085 : 0.052);
@@ -423,17 +437,26 @@ function useWorkstationActorPerformance(sceneIndex: number, reducedMotion: boole
  * warm desk practical and restrained cyan monitor bounce. Only the monitor
  * bounce breathes; the authored room's own practical fixtures remain intact.
  */
-function CinematicBedroomLightRig({ signalActivity = false }: { signalActivity?: boolean }) {
+function CinematicBedroomLightRig({ signalActivity = false, sceneIndex }: { signalActivity?: boolean; sceneIndex: number }) {
   const screenBounceRef = useRef<PointLight>(null);
+  const shotStartedAt = useRef<number | null>(null);
+
+  useEffect(() => {
+    shotStartedAt.current = null;
+  }, [sceneIndex]);
 
   useFrameTick('misc', ({ state }) => {
     const elapsed = state.clock.elapsedTime;
+    if (shotStartedAt.current === null) shotStartedAt.current = elapsed;
+    const knockPulse = sceneIndex === 12
+      ? getPrologueFinalKnockPulse((elapsed - shotStartedAt.current) * 1000)
+      : 0;
     const slowBreath = 0.5 + 0.5 * Math.sin(elapsed * 1.35);
     const signalEnvelope = signalActivity
       ? Math.exp(-Math.pow((elapsed % 5.8 - 1.1) / 0.72, 2))
       : 0;
     if (screenBounceRef.current) {
-      screenBounceRef.current.intensity = 0.34 + slowBreath * 0.1 + signalEnvelope * 0.62;
+      screenBounceRef.current.intensity = 0.34 + slowBreath * 0.1 + signalEnvelope * 0.62 + knockPulse * 0.38;
     }
   });
 
@@ -504,7 +527,7 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
       <color attach="background" args={['#17120f']} />
       <fog attach="fog" args={['#17120f', 9, 25]} />
       <VolodkaRoomVisual livePlayerPositionRef={playerPositionRef} cinematic />
-      <CinematicBedroomLightRig signalActivity={scene.id === 'signal' || sceneIndex >= 10} />
+      <CinematicBedroomLightRig sceneIndex={sceneIndex} signalActivity={scene.id === 'signal' || sceneIndex >= 10} />
       <group position={playerPosition}>
         <CesiumPlayerModel
           modelScale={1}
@@ -942,16 +965,10 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
       } catch { /* Audio unlock may still be pending. */ }
     } else if (sceneIndex === 12) {
       musicEngine.setIntensityLayer('tension');
-      const firstKnock = window.setTimeout(() => {
+      const knockTimers = PROLOGUE_FINAL_KNOCK_OFFSETS_MS.map((delayMs) => window.setTimeout(() => {
         try { audioEngine.playSfx('interaction_door'); } catch { /* Audio may not be unlocked. */ }
-      }, 320);
-      const secondKnock = window.setTimeout(() => {
-        try { audioEngine.playSfx('interaction_door'); } catch { /* Audio may not be unlocked. */ }
-      }, 610);
-      return () => {
-        window.clearTimeout(firstKnock);
-        window.clearTimeout(secondKnock);
-      };
+      }, delayMs));
+      return () => knockTimers.forEach((timer) => window.clearTimeout(timer));
     } else {
       // City, corridor and dream carry a moving suspense pulse; the room
       // returns to its warmer major-key folk arrangement.
