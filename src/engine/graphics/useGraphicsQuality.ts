@@ -14,9 +14,15 @@ import {
 } from '@/engine/graphics/graphicsSettingsStorage';
 import {
   resolveQualityPreset,
+  type GfxPressureLevel,
   type QualityPreset,
   type QualityPresetId,
 } from '@/engine/graphics/qualityPresets';
+import {
+  getGfxPressureLevel,
+  setGfxPressureLevel,
+  subscribeGfxPressureLevel,
+} from '@/engine/graphics/gfxPressureState';
 
 export interface GraphicsQualityState {
   selectedPreset: QualityPresetId;
@@ -35,6 +41,7 @@ export function useGraphicsQuality(): GraphicsQualityState {
   const [sessionForcedTier, setSessionForcedTier] = useState<
     Exclude<QualityPresetId, 'auto'> | null
   >(getSessionForcedPreset);
+  const [gfxPressure, setGfxPressure] = useState<GfxPressureLevel>(getGfxPressureLevel);
   const [viewport, setViewport] = useState({ width: 1920, dpr: 1 });
 
   useEffect(() => {
@@ -67,6 +74,8 @@ export function useGraphicsQuality(): GraphicsQualityState {
     };
   }, []);
 
+  useEffect(() => subscribeGfxPressureLevel(setGfxPressure), []);
+
   useEffect(() => {
     const onChanged = (e: Event) => {
       const detail = (e as CustomEvent<QualityPresetChangedDetail>).detail;
@@ -97,11 +106,14 @@ export function useGraphicsQuality(): GraphicsQualityState {
         viewport.width,
         viewport.dpr,
         selectedPreset === 'auto' ? autoRuntimeTier : null,
+        gfxPressure,
       ),
-    [resolveId, selectedPreset, viewport.width, viewport.dpr, autoRuntimeTier],
+    [resolveId, selectedPreset, viewport.width, viewport.dpr, autoRuntimeTier, gfxPressure],
   );
 
   const setPreset = (id: QualityPresetId) => {
+    // A manual choice starts a fresh quality session and clears transient pressure.
+    setGfxPressureLevel('none');
     clearAllSessionQualityOverrides();
     setAutoRuntimeTier(null);
     setSessionForcedTier(null);
