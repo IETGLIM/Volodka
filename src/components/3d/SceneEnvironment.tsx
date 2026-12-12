@@ -10,6 +10,7 @@ import { Color, Fog, FogExp2 } from 'three';
 import { liftHexColor, SCENE_VISIBILITY } from '@/shared/constants/sceneVisibility';
 import { ENV_MAP_WARMUP_FRAMES } from '@/shared/constants/transitionTimings';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import type { QualityPresetId } from '@/engine/graphics/qualityPresets';
 import { isHeroScene } from '@/config/sceneVisualProfiles';
 import { VolumetricLightShafts } from './VolumetricLightShaft';
@@ -176,6 +177,7 @@ export function SceneEnvironment() {
   const visualSceneId = resolveDerivedSceneId(sceneId);
   const config = getSceneConfig(sceneId);
   const { preset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const [envMapReady, setEnvMapReady] = useState(false);
   const envWarmupFrames = useRef(0);
 
@@ -183,8 +185,10 @@ export function SceneEnvironment() {
   const heroScene = isHeroScene(visualSceneId);
   // Outdoor IBL on medium+; indoor hero IBL on high/ultra for rich indirect bounce
   // without the plastic flat-ambient look of rooms lit only by point lights.
+  const retainHeroEnvMap = underRuntimePressure && preset.id === 'ultra' && preset.effectsScale >= 0.8;
   const enableEnvMap =
     !preset.visualLite
+    && (!underRuntimePressure || retainHeroEnvMap)
     && (
       !isIndoor
       || (heroScene && (preset.id === 'high' || preset.id === 'ultra'))
