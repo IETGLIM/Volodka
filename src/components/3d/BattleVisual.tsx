@@ -17,7 +17,8 @@ import { eventBus } from '@/engine/EventBus';
 import { EnvironmentDetail } from './lod/PropDistanceGate';
 import { useCachedCanvasTexture } from '@/hooks/useCachedCanvasTexture';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
-import { getShadowMapResolution, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
+import { getShadowMapResolution } from '@/engine/graphics/TimeOfDayLighting';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 
 interface BattleVisualProps {
   livePlayerPositionRef?: React.MutableRefObject<Vector3>;
