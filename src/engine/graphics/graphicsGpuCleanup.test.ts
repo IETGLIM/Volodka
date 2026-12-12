@@ -41,6 +41,32 @@ describe('graphicsGpuCleanup', () => {
     expect(dispose).toHaveBeenCalledTimes(1);
   });
 
+  it('removes the registered event listener before re-arming after HMR', () => {
+    const listeners = new Map<string, Set<EventListener>>();
+    vi.stubGlobal('window', {
+      addEventListener(type: string, listener: EventListener) {
+        if (!listeners.has(type)) listeners.set(type, new Set());
+        listeners.get(type)!.add(listener);
+      },
+      removeEventListener(type: string, listener: EventListener) {
+        listeners.get(type)?.delete(listener);
+      },
+      dispatchEvent(event: Event) {
+        for (const listener of listeners.get(event.type) ?? []) listener(event);
+        return true;
+      },
+    });
+
+    registerQualityGpuCleanupListener();
+    expect(listeners.get('volodka:quality-gpu-cleanup')?.size).toBe(1);
+
+    resetQualityGpuCleanupListener();
+
+    expect(listeners.get('volodka:quality-gpu-cleanup')?.size).toBe(0);
+    registerQualityGpuCleanupListener();
+    expect(listeners.get('volodka:quality-gpu-cleanup')?.size).toBe(1);
+  });
+
   it('registerQualityGpuCleanupListener reacts to dispatchQualityGpuCleanup', () => {
     const listeners = new Map<string, Set<EventListener>>();
     vi.stubGlobal('window', {
