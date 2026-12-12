@@ -329,6 +329,33 @@ export function resolveAssetUrl(
   return lodUrl;
 }
 
+/**
+ * Resolve only the distinct URLs that a quality preset can actually display.
+ * Compression variants replace LOD0; farther LODs retain their pre-simplified
+ * meshes. This avoids preloading every unused compression variant and fake
+ * duplicate LOD URL in the same session.
+ */
+export function resolveAssetUrlsForQuality(
+  asset: GltfAssetDefinition,
+  compression: CompressionPreference,
+  lodBias: number,
+): string[] {
+  if (asset.lods.length === 0) {
+    const variant = compression === 'none' ? undefined : asset.variants?.[compression];
+    return variant ? [variant] : [];
+  }
+
+  const distances = [...new Set(
+    asset.lods.map((lod) => Math.max(0, lod.maxDistance) * Math.max(lodBias, 0.1)),
+  )].sort((a, b) => a - b);
+
+  return [...new Set(
+    distances
+      .map((distance) => resolveAssetUrl(asset, compression, distance, lodBias))
+      .filter(Boolean),
+  )];
+}
+
 /** @deprecated Use resolveAssetUrl — kept for call-site compatibility during migration. */
 export function resolveVariantUrl(
   asset: GltfAssetDefinition,
