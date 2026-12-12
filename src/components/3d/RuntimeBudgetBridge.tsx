@@ -12,7 +12,7 @@ import {
   getGpuResourceBudgetSnapshot,
   publishGpuRendererSnapshot,
 } from '@/engine/performance/GpuResourceBudgetTracker';
-import { publishRuntimeBudgetCheck } from '@/engine/performance/RuntimeBudgetMonitor';
+import { publishRuntimeBudgetCheck, resetRuntimeBudgetFpsSamples } from '@/engine/performance/RuntimeBudgetMonitor';
 
 /**
  * Always-on, low-overhead runtime budget sampling.
@@ -26,10 +26,13 @@ export function RuntimeBudgetBridge({ enabled }: { enabled: boolean }) {
   const gl = useThree((state) => state.gl);
   const dpr = useThree((state) => state.viewport.dpr);
   const lastFrameTimeRef = useRef(performance.now());
+  const lastSceneIdRef = useRef<SceneId | null>(null);
   const frameNumberRef = useRef(0);
 
   useEffect(() => {
     lastFrameTimeRef.current = performance.now();
+    lastSceneIdRef.current = null;
+    resetRuntimeBudgetFpsSamples();
   }, [enabled]);
 
   usePostFrameTick(
@@ -64,6 +67,10 @@ export function RuntimeBudgetBridge({ enabled }: { enabled: boolean }) {
       setFrameProfilerSnapshot(frame);
 
       const sceneId = useGameStore.getState().exploration.currentSceneId as SceneId;
+      if (lastSceneIdRef.current !== sceneId) {
+        resetRuntimeBudgetFpsSamples();
+        lastSceneIdRef.current = sceneId;
+      }
       publishRuntimeBudgetCheck(frame, sceneId);
     },
     { label: 'RuntimeBudget', priority: 900, enabled },
