@@ -74,6 +74,7 @@ import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 import { resolvePoemTTLPostFxBoost } from '@/engine/poemWorld/poemPostFxBoost';
 import { useMobileVisualPerf, useIsMobileVisual } from '@/hooks/use-mobile';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
+import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import { isPostProcessingEnabled } from '@/engine/graphics/qualityPresets';
 import { useVisualSettings } from '@/hooks/useVisualSettings';
 import { SCENE_VISIBILITY } from '@/shared/constants/sceneVisibility';
@@ -356,6 +357,8 @@ function PostFXPipeline() {
   const { visualLite } = useMobileVisualPerf();
   const coarsePointer = useIsMobileVisual();
   const { preset, selectedPreset } = useGraphicsQuality();
+  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
+  const renderVisualLite = visualLite || underRuntimePressure;
   const {
     brightness: userBrightness,
     agxToneMapping,
@@ -377,7 +380,7 @@ function PostFXPipeline() {
   const rendering = resolveSceneRenderingPipeline(
     sceneId,
     preset,
-    visualLite,
+    visualLite: renderVisualLite,
     selectedPreset,
     coarsePointer,
   );
@@ -402,7 +405,7 @@ function PostFXPipeline() {
   const noiseOpacity = preset.id === 'ultra' ? 0.018 : 0.035;
   // SMAA: Ultra=MEDIUM, High=LOW, Medium/Low=disabled.
   // SMAA is GPU-heavy; on Medium it's not worth the cost vs. native browser AA.
-  const wantsSmaa = !visualLite && !coarsePointer && (preset.id === 'high' || preset.id === 'ultra');
+  const wantsSmaa = !renderVisualLite && !coarsePointer && (preset.id === 'high' || preset.id === 'ultra');
   const smaaPreset = preset.id === 'ultra' ? SMAAPreset.MEDIUM : SMAAPreset.LOW;
   const dofHeight = preset.id === 'ultra' ? 720 : 480;
 
@@ -415,14 +418,14 @@ function PostFXPipeline() {
   const wantsN8aoMount = shouldMountN8aoWithProbe({
     selectedPreset,
     resolvedPresetId: preset.id,
-    visualLite,
+    visualLite: renderVisualLite,
     coarsePointer,
   });
 
   // ── Part 5: GodRays postprocessing (screen-space volumetric light shafts) ──
   // Ultra-only, reduced-motion-gated. Пасс персистентен: пер-сценное
   // вкл/выкл — через pass.enabled (applier), opacity анимируется тиком.
-  const wantsGodRaysMount = isUltraTier && !reducedMotion && !visualLite && !coarsePointer;
+  const wantsGodRaysMount = isUltraTier && !reducedMotion && !renderVisualLite && !coarsePointer;
   const godRaysSunRef = useRef<Mesh | null>(null);
   // Track whether the GodRaysSunMesh has mounted and its ref is populated.
   // The @react-three/postprocessing GodRays wrapper creates GodRaysEffect in a
@@ -468,7 +471,7 @@ function PostFXPipeline() {
     elapsed: 0,
     duration: 0.4,
   });
-  const wantsCinematicDOF = !reducedMotion && !visualLite && !coarsePointer && isHighOrUltraTier;
+  const wantsCinematicDOF = !reducedMotion && !renderVisualLite && !coarsePointer && isHighOrUltraTier;
 
   const godRaysTransitionRef = useRef({
     current: 0,
@@ -490,7 +493,7 @@ function PostFXPipeline() {
     isLite ? 'lite' : 'full',
     preset.id,
     selectedPreset,
-    visualLite ? 'vl' : 'd',
+    renderVisualLite ? 'vl' : 'd',
     coarsePointer ? 'cp' : 'm',
     reducedMotion ? 'rm' : 'm',
     useAgx ? 'agx' : 'aces',
@@ -680,7 +683,7 @@ function PostFXPipeline() {
     const rend = resolveSceneRenderingPipeline(
       targetSceneId,
       preset,
-      visualLite,
+      visualLite: renderVisualLite,
       selectedPreset,
       coarsePointer,
     );
@@ -694,7 +697,7 @@ function PostFXPipeline() {
     const chromaticEligible =
       softOk
       && !reducedMotion
-      && !visualLite
+      && !renderVisualLite
       && !coarsePointer
       && chromaticAberrationEnabled
       && isHighOrUltraTier;
@@ -727,7 +730,7 @@ function PostFXPipeline() {
   }, [
     buildTargets,
     preset,
-    visualLite,
+    renderVisualLite,
     selectedPreset,
     coarsePointer,
     reducedMotion,
@@ -803,7 +806,7 @@ function PostFXPipeline() {
       const chromaticEligibleBase =
         softOk
         && !reducedMotion
-        && !visualLite
+        && !renderVisualLite
         && !coarsePointer
         && chromaticAberrationEnabled
         && isHighOrUltraTier;
