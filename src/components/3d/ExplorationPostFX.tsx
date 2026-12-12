@@ -380,9 +380,10 @@ function PostFXPipeline() {
   const rendering = resolveSceneRenderingPipeline(
     sceneId,
     preset,
-    visualLite: renderVisualLite,
+    renderVisualLite,
     selectedPreset,
     coarsePointer,
+    underRuntimePressure,
   );
 
   // AgX tone mapping (ultra-only, user-toggleable via SettingsPanel →
@@ -683,9 +684,10 @@ function PostFXPipeline() {
     const rend = resolveSceneRenderingPipeline(
       targetSceneId,
       preset,
-      visualLite: renderVisualLite,
+      renderVisualLite,
       selectedPreset,
       coarsePointer,
+      underRuntimePressure,
     );
     const state = useGameStore.getState();
     const stress = state.playerState.stress;
