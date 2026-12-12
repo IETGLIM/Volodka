@@ -47,6 +47,7 @@ import { forceDisposeOrphanedWebGLResources } from '@/engine/canvas/canvasRender
 import { adoptCanvasWebGlRenderer } from '@/engine/canvas/webGlRendererSingleton';
 import { markCanvasMounted, markFirstFrame } from '@/engine/performance/LoadingTimeline';
 import { isPostfxActive } from '@/engine/graphics/postfxActiveState';
+import { RuntimeBudgetBridge } from './RuntimeBudgetBridge';
 import { SCENE_OVERLAY_MS } from '@/shared/constants/transitionTimings';
 import { useAccessibilitySettings } from '@/hooks/useAccessibilitySettings';
 import { colorBlindModeToFilter } from '@/components/a11y/ColorBlindFilters';
@@ -605,6 +606,7 @@ const RPGGameCanvasShell = memo(function RPGGameCanvasShell({
     >
       <RPGGameCanvasScene
         idle={idle}
+        monitoringEnabled={frameloop === 'always' && !idle}
         livePlayerPositionRef={livePlayerPositionRef}
         livePlayerRotationRef={livePlayerRotationRef}
         virtualControlsRef={virtualControlsRef}
@@ -615,10 +617,13 @@ const RPGGameCanvasShell = memo(function RPGGameCanvasShell({
 
 function RPGGameCanvasScene({
   idle,
+  monitoringEnabled,
   livePlayerPositionRef,
   livePlayerRotationRef,
   virtualControlsRef,
-}: Omit<RPGGameCanvasShellProps, 'frameloop' | 'dpr' | 'shadows' | 'antialias'>) {
+}: Omit<RPGGameCanvasShellProps, 'frameloop' | 'dpr' | 'shadows' | 'antialias'> & {
+  monitoringEnabled: boolean;
+}) {
   const gameMode = getGamePhase({ mainMenuOpen: useUIStore((s) => s.mainMenuOpen), introActive: useUIStore((s) => s.introActive), combatActive: useUIStore((s) => s.combatActive), activeCutsceneId: useCutsceneStore((s) => s.activeCutsceneId) });
   const devToolsArmed = useGameStore((s) => s.devToolsArmed);
   const physicsPaused = gameMode === 'menu' || gameMode === 'intro';
@@ -662,6 +667,7 @@ function RPGGameCanvasScene({
 
       <FrameBudgetRunner />
       <PostFrameBudgetRunner />
+      <RuntimeBudgetBridge enabled={monitoringEnabled} />
 
       <WeatherController />
       <QualityGatedRainEffect />
