@@ -183,10 +183,16 @@ export function AaaCinematicAtmosphere() {
 
   const isLow = preset.id === 'low';
   const isHero = isHeroScene(sceneId);
-  // AAA boost: much denser, luxurious dust for hero scenes (feels like real air + light)
-  const count = isHero
+  const baselineEffectsScale = preset.id === 'ultra' ? 1
+    : preset.id === 'high' ? 0.78
+      : preset.id === 'medium' ? 0.62 : 0.25;
+  const underRuntimePressure = preset.effectsScale < baselineEffectsScale - 0.001;
+  // AAA density stays intact on normal presets; only a transient pressure
+  // overlay proportionally thins the cloud while preserving its silhouette.
+  const baseCount = isHero
     ? (preset.id === 'ultra' ? 92 : preset.id === 'high' ? 68 : 38)
     : (preset.id === 'ultra' ? 52 : 28);
+  const count = Math.max(isHero ? 20 : 12, Math.round(baseCount * Math.min(1, preset.effectsScale / baselineEffectsScale)));
 
   const seed = sceneId.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
   const isIndoor = !sceneId.includes('street') && !sceneId.includes('park') && !sceneId.includes('pier') && !sceneId.includes('rooftop');
@@ -214,7 +220,7 @@ export function AaaCinematicAtmosphere() {
       <DustPoints params={dustParams} />
       <SoftVolumetricGlow sceneId={sceneId} />
       {/* Extra subtle god-ray dust layer on hero interiors for maximum cinematic depth */}
-      {isHero && (preset.id === 'high' || preset.id === 'ultra') && (
+      {isHero && !underRuntimePressure && (preset.id === 'high' || preset.id === 'ultra') && (
         <HeroGodRayDust />
       )}
     </group>
