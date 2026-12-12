@@ -9,6 +9,7 @@ import {
   detectAutoQualityPreset,
   isPostProcessingEnabled,
   getTextureAnisotropy,
+  getEffectiveShadowMapResolution,
   getCurrentQualityPreset,
   isRuntimeQualityPressureActive,
   resetBatteryQualityCapForTests,
@@ -108,6 +109,28 @@ describe('getCurrentQualityPreset', () => {
 
     expect(preset.id).toBe('ultra');
     expect(preset.lodBias).toBe(1.25);
+  });
+});
+
+describe('getEffectiveShadowMapResolution', () => {
+  it('preserves the authored cap normally and applies memory/critical caps only under pressure', () => {
+    expect(getEffectiveShadowMapResolution(2048, QUALITY_PRESETS.ultra, {
+      normal: 2048, memory: 512, critical: 128,
+    })).toBe(2048);
+    expect(getEffectiveShadowMapResolution(
+      2048,
+      applyGfxPressureToPreset(QUALITY_PRESETS.ultra, 'memory'),
+      { normal: 2048, memory: 512, critical: 128 },
+    )).toBe(512);
+    expect(getEffectiveShadowMapResolution(
+      2048,
+      applyGfxPressureToPreset(QUALITY_PRESETS.ultra, 'critical'),
+      { normal: 2048, memory: 512, critical: 128 },
+    )).toBe(128);
+  });
+
+  it('never creates shadow maps when the preset disables shadows', () => {
+    expect(getEffectiveShadowMapResolution(2048, QUALITY_PRESETS.low)).toBe(0);
   });
 });
 
