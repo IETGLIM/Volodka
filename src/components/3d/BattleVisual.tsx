@@ -18,7 +18,7 @@ import { EnvironmentDetail } from './lod/PropDistanceGate';
 import { useCachedCanvasTexture } from '@/hooks/useCachedCanvasTexture';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 import { getShadowMapResolution } from '@/engine/graphics/TimeOfDayLighting';
-import { isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
+import { getEffectiveShadowMapResolution } from '@/engine/graphics/qualityPresets';
 
 interface BattleVisualProps {
   livePlayerPositionRef?: React.MutableRefObject<Vector3>;
@@ -27,11 +27,12 @@ interface BattleVisualProps {
 /** CyberPunk2077/MatrixRain combat arena (12×12m) */
 export function BattleVisual({ livePlayerPositionRef: _livePlayerPositionRef }: BattleVisualProps) {
   const { preset } = useGraphicsQuality();
-  const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const baseShadowSize = getShadowMapResolution(preset.id);
-  const battleShadowSize = !preset.shadows ? 0 : underRuntimePressure
-    ? Math.min(baseShadowSize, preset.effectsScale < 0.5 ? 128 : 256)
-    : Math.min(baseShadowSize, 512);
+  const battleShadowSize = getEffectiveShadowMapResolution(baseShadowSize, preset, {
+    normal: 512,
+    memory: 256,
+    critical: 128,
+  });
   const castShadowEnabled = battleShadowSize > 0;
   const floorTexture = useCachedCanvasTexture('battle:floor', createArenaFloorTexture);
 
