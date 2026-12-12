@@ -140,15 +140,17 @@ export class AmbientSoundPlayer {
   /** Ambients currently fading out (may still be audible) */
   private fadingAmbients = new Set<PlayingAmbient>();
 
-  /** Initialize the audio context (lazy, called on first play) */
+  /** Initialize the audio context (lazy, called on first play). */
   private initContext(): void {
-    if (this.ctx?.state === 'closed') {
-      // Drop all nodes owned by the dead context before rebuilding the bus.
+    // The shared owner can clear or replace a still-running context during
+    // HMR/recovery. Never keep an ambience graph attached to an orphaned ctx.
+    const sharedContext = getSharedAudioContext();
+    if (this.ctx && (this.ctx.state === 'closed' || this.ctx !== sharedContext)) {
       this.dispose();
       this.revive();
     }
     if (this.ctx) return;
-    this.ctx = getSharedAudioContext();
+    this.ctx = sharedContext;
     if (this.ctx) {
       this.destination = this.ctx.createGain();
       // v4.38.0: makeup ×4 — процедурные дроны на 0.012–0.04 были неслышимы
