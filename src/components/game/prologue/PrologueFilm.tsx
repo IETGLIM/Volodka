@@ -840,7 +840,10 @@ function FilmWorld({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number;
 function PrologueFrameReadyMarker({ sceneIndex, ready }: { sceneIndex: number; ready: boolean }) {
   const markedSceneRef = useRef(-1);
   useFrame(({ gl }) => {
-    if (!ready || markedSceneRef.current === sceneIndex) return;
+    // R3F useFrame runs before Three.js renders the current tick. Require the
+    // renderer's counter to prove that at least one completed draw already
+    // contains this mounted scene before exposing the smoke-test marker.
+    if (!ready || gl.info.render.frame < 1 || markedSceneRef.current === sceneIndex) return;
     gl.domElement.dataset.prologueReadyScene = String(sceneIndex);
     markedSceneRef.current = sceneIndex;
   });
