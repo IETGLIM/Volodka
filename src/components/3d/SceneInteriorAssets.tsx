@@ -3,6 +3,7 @@
 import { Suspense, useMemo } from 'react';
 import { useCurrentSceneId } from '@/store/selectors';
 import { getSceneInteriorAssets } from '@/config/sceneInteriorAssets';
+import type { SceneAssetQualityTier } from '@/config/assetOwnership';
 import { allowsGlbAssetRendering } from '@/engine/graphics/qualityPresets';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 import { useSceneLoadedGate } from '@/hooks/useSceneLoadedGate';
@@ -12,8 +13,12 @@ import { GltfAsset } from './assets/GltfAsset';
 export function SceneInteriorAssets() {
   const sceneId = useCurrentSceneId();
   const { preset } = useGraphicsQuality();
+  const qualityTier: SceneAssetQualityTier = preset.visualLite ? 'lite' : 'highUltra';
   const sceneLoaded = useSceneLoadedGate(sceneId);
-  const placements = useMemo(() => getSceneInteriorAssets(sceneId), [sceneId]);
+  const placements = useMemo(
+    () => getSceneInteriorAssets(sceneId, qualityTier),
+    [sceneId, qualityTier],
+  );
 
   if (
     !sceneLoaded ||

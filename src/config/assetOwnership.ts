@@ -29,6 +29,8 @@ export type AssetPlacementSystem =
   | 'NPCSystem'
   | 'prune-deploy-assets';
 
+export type SceneAssetQualityTier = 'highUltra' | 'lite';
+
 export interface QualityOwnershipRules {
   highUltra: 'enabled' | 'deferred' | 'blocked';
   lite: 'enabled' | 'deferred' | 'blocked';
@@ -56,8 +58,8 @@ export const SCENE_ASSET_OWNERSHIP: readonly SceneAssetOwnershipEntry[] = [
     slot: 'interior_shell',
     owner: 'authored_shell',
     systems: ['AuthoredInteriorShell', 'prune-deploy-assets'],
-    // Documentary: runtime `isSceneAssetSystemAllowed` ignores quality today.
-    // ENABLED_ALL matches Medium+ shell mounts (not High-only).
+    // The render and preload paths resolve this through getSceneAssetQualityAvailability.
+    // ENABLED_ALL deliberately keeps the authored bedroom shell on every tier.
     quality: ENABLED_ALL,
     exclusive: true,
     assetIds: ['interior_room_bedroom'],
@@ -313,4 +315,32 @@ export function validateSceneAssetOwnershipConflicts(): string[] {
   }
 
   return conflicts;
+}
+
+
+/**
+ * Resolve a slot's quality policy once for rendering and preloading.
+ * 'deferred' remains eligible but should use a delayed/staggered mount;
+ * only 'blocked' must be omitted from that tier.
+ */
+export function getSceneAssetQualityAvailability(
+  sceneId: SceneId,
+  slot: SceneAssetSlot,
+  tier: SceneAssetQualityTier,
+): QualityOwnershipRules[SceneAssetQualityTier] {
+  const entries = getSceneSlotOwnership(sceneId, slot);
+  if (entries.length === 0) return 'enabled';
+
+  const states = entries.map((entry) => entry.quality[tier]);
+  if (states.includes('enabled')) return 'enabled';
+  if (states.includes('deferred')) return 'deferred';
+  return 'blocked';
+}
+
+export function isSceneAssetQualityAllowed(
+  sceneId: SceneId,
+  slot: SceneAssetSlot,
+  tier: SceneAssetQualityTier,
+): boolean {
+  return getSceneAssetQualityAvailability(sceneId, slot, tier) !== 'blocked';
 }

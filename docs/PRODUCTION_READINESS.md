@@ -30,7 +30,7 @@ The runtime record should identify the build/commit, device/GPU, browser, qualit
 
 ## Quality ownership note
 
-`assetOwnership.quality` is declarative metadata. `isSceneAssetSystemAllowed` currently checks the placement owner/system and does not apply the quality fields; rendering components use separate preset gates. The audit flags this policy/runtime parity for review rather than claiming the ownership helper enforces quality.
+`assetOwnership.quality` is now resolved through `getSceneAssetQualityAvailability`. Scene prop dressing, manifest assets, interior assets, backdrop shells, authored shell preloads and GPU cache retention use the effective tier (`visualLite` → `lite`; otherwise `highUltra`). A `blocked` slot is omitted; a `deferred` backdrop waits for the scene-loaded gate. The audit still marks actual device behaviour unverified until rendered tests are recorded.
 
 The existing geometric checker in `src/engine/scene/placementAudit.ts` is reused. Its static approximation does not replace a real physics and traversal test.
 

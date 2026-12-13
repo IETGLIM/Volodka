@@ -1,7 +1,11 @@
 /* ─── Volodka RPG – CC0 interior GLB shells per scene ─── */
 
 import type { SceneId } from '@/shared/types/game';
-import { isSceneAssetSystemAllowed } from '@/config/assetOwnership';
+import {
+  getSceneAssetQualityAvailability,
+  isSceneAssetSystemAllowed,
+  type SceneAssetQualityTier,
+} from '@/config/assetOwnership';
 
 export interface SceneInteriorPlacement {
   assetId: string;
@@ -30,8 +34,17 @@ export const SCENE_INTERIOR_ASSETS: Partial<Record<SceneId, readonly SceneInteri
   // volodka_room: AuthoredInteriorShell mounts apartment_envelope.glb (metre-scale walkable).
 };
 
-export function getSceneInteriorAssets(sceneId: SceneId): readonly SceneInteriorPlacement[] {
+export function getSceneInteriorAssets(
+  sceneId: SceneId,
+  qualityTier?: SceneAssetQualityTier,
+): readonly SceneInteriorPlacement[] {
   const placements = SCENE_INTERIOR_ASSETS[sceneId] ?? [];
+  if (
+    qualityTier &&
+    getSceneAssetQualityAvailability(sceneId, 'interior_shell', qualityTier) === 'blocked'
+  ) {
+    return [];
+  }
   if (!isSceneAssetSystemAllowed(sceneId, 'interior_shell', 'SceneInteriorAssets')) {
     return [];
   }

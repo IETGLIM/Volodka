@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 import { allowsGlbAssetRendering } from '@/engine/graphics/qualityPresets';
 import { getSceneBackdropShell } from '@/config/sceneBackdropShells';
+import { getSceneAssetQualityAvailability, type SceneAssetQualityTier } from '@/config/assetOwnership';
+import { useSceneLoadedGate } from '@/hooks/useSceneLoadedGate';
 import type { EnvironmentMaterialMood } from '@/engine/graphics/materials/weatherEnvironmentMaterials';
 import { AuthoredInteriorShell } from './AuthoredInteriorShell';
 import type { SceneId } from '@/shared/types/game';
@@ -20,10 +22,17 @@ function backdropMaterialMood(sceneId: SceneId): EnvironmentMaterialMood {
 /** Kenney/CC0 backdrop shell for hero outdoor scenes (factory, pier, CHK forest). */
 export function SceneBackdropShell({ sceneId }: SceneBackdropShellProps) {
   const { preset } = useGraphicsQuality();
-  const placement = useMemo(() => getSceneBackdropShell(sceneId), [sceneId]);
+  const qualityTier: SceneAssetQualityTier = preset.visualLite ? 'lite' : 'highUltra';
+  const sceneLoaded = useSceneLoadedGate(sceneId);
+  const availability = getSceneAssetQualityAvailability(sceneId, 'interior_shell', qualityTier);
+  const placement = useMemo(
+    () => getSceneBackdropShell(sceneId, qualityTier),
+    [sceneId, qualityTier],
+  );
 
   if (
     !placement ||
+    (availability === 'deferred' && !sceneLoaded) ||
     !allowsGlbAssetRendering(preset.environmentRenderMode)
   ) {
     return null;

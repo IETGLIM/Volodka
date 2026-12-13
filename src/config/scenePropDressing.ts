@@ -2,7 +2,11 @@
 
 import type { SceneId } from '@/shared/types/game';
 import { GltfPreloadPriority } from '@/engine/assets/gltfPreloadScheduler';
-import { isSceneAssetSystemAllowed } from '@/config/assetOwnership';
+import {
+  getSceneAssetQualityAvailability,
+  isSceneAssetSystemAllowed,
+  type SceneAssetQualityTier,
+} from '@/config/assetOwnership';
 
 export type PropLoadTier = 'critical' | 'deferred';
 
@@ -230,30 +234,45 @@ export const SCENE_PROP_DRESSING: Partial<Record<SceneId, readonly ScenePropPlac
   ],
 };
 
-export function getScenePropDressing(sceneId: SceneId): readonly ScenePropPlacement[] {
-  const placements = SCENE_PROP_DRESSING[sceneId] ?? [];
+export function getScenePropDressing(
+  sceneId: SceneId,
+  qualityTier?: SceneAssetQualityTier,
+): readonly ScenePropPlacement[] {
+  let placements = SCENE_PROP_DRESSING[sceneId] ?? [];
+  if (
+    qualityTier &&
+    getSceneAssetQualityAvailability(sceneId, 'prop_dressing', qualityTier) === 'blocked'
+  ) {
+    return [];
+  }
   if (!isSceneAssetSystemAllowed(sceneId, 'prop_dressing', 'ScenePropDressing')) {
     return [];
   }
-  if (!isSceneAssetSystemAllowed(sceneId, 'street_setpiece', 'ScenePropDressing')) {
-    return placements.filter((placement) => !placement.propModelId.startsWith('polyhaven_'));
+  if (
+    !isSceneAssetSystemAllowed(sceneId, 'street_setpiece', 'ScenePropDressing') ||
+    (qualityTier && getSceneAssetQualityAvailability(sceneId, 'street_setpiece', qualityTier) === 'blocked')
+  ) {
+    placements = placements.filter((placement) => !placement.propModelId.startsWith('polyhaven_'));
   }
   return placements;
 }
 
-export function getScenePropDressingIds(sceneId: SceneId): string[] {
+export function getScenePropDressingIds(sceneId: SceneId, qualityTier?: SceneAssetQualityTier): string[] {
   const ids = new Set<string>();
-  for (const placement of getScenePropDressing(sceneId)) {
+  for (const placement of getScenePropDressing(sceneId, qualityTier)) {
     ids.add(placement.propModelId);
   }
   return [...ids];
 }
 
-export function splitScenePropDressing(sceneId: SceneId): SplitScenePropDressing {
+export function splitScenePropDressing(
+  sceneId: SceneId,
+  qualityTier?: SceneAssetQualityTier,
+): SplitScenePropDressing {
   const critical: ScenePropPlacement[] = [];
   const deferred: ScenePropPlacement[] = [];
 
-  for (const placement of getScenePropDressing(sceneId)) {
+  for (const placement of getScenePropDressing(sceneId, qualityTier)) {
     if (placement.loadTier === 'deferred') {
       deferred.push(placement);
     } else {

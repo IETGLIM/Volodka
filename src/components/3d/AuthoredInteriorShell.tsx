@@ -2,7 +2,12 @@ import { Suspense, useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { Material, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D } from 'three';
 import { INTERIOR_SHELL_MODELS } from '@/config/interiorShellModels';
-import { isSceneAssetSystemAllowed } from '@/config/assetOwnership';
+import {
+  getSceneAssetQualityAvailability,
+  isSceneAssetQualityAllowed,
+  isSceneAssetSystemAllowed,
+  type SceneAssetQualityTier,
+} from '@/config/assetOwnership';
 import { isAssetEffectiveShipped } from '@/config/assetManifest';
 import {
   isExteriorBuildingShell,
@@ -23,7 +28,7 @@ import {
 } from '@/engine/graphics/materials/weatherEnvironmentMaterials';
 import { usePolyHavenPbr } from '@/hooks/usePolyHavenPbr';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
-import { getTextureAnisotropy, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
+import { getCurrentQualityPreset, getTextureAnisotropy, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
 import type { SceneId } from '@/shared/types/game';
 
 const extendLoader = extendGltfLoader as unknown as NonNullable<Parameters<typeof useGLTF>[3]>;
@@ -296,6 +301,14 @@ function AuthoredInteriorShellModel({
 }
 
 export function AuthoredInteriorShell(props: AuthoredInteriorShellProps) {
+  const { preset } = useGraphicsQuality();
+  const qualityTier: SceneAssetQualityTier = preset.visualLite ? 'lite' : 'highUltra';
+  if (
+    props.sceneId &&
+    getSceneAssetQualityAvailability(props.sceneId, 'interior_shell', qualityTier) === 'blocked'
+  ) {
+    return null;
+  }
   if (
     props.sceneId &&
     !isSceneAssetSystemAllowed(props.sceneId, 'interior_shell', 'AuthoredInteriorShell')
@@ -327,14 +340,19 @@ export function AuthoredInteriorShell(props: AuthoredInteriorShellProps) {
 // Exterior Kenney building impostors (cafe/office/library) are blocked from
 // walkable mounts — do not preload them here. Backdrop shells below remain valid.
 // Session 9 perf: routed through gltfPreloadScheduler to avoid sync parse-storm.
-const SHELL_PRELOAD_URLS = [
-  INTERIOR_SHELL_MODELS.volodkaBedroom, INTERIOR_SHELL_MODELS.factory,
-  INTERIOR_SHELL_MODELS.basement, INTERIOR_SHELL_MODELS.pier,
-  INTERIOR_SHELL_MODELS.forestClearing,
+const SHELL_PRELOADS: readonly { sceneId: SceneId; url: string }[] = [
+  { sceneId: 'volodka_room', url: INTERIOR_SHELL_MODELS.volodkaBedroom },
+  { sceneId: 'abandoned_factory', url: INTERIOR_SHELL_MODELS.factory },
+  { sceneId: 'factory_basement', url: INTERIOR_SHELL_MODELS.basement },
+  { sceneId: 'river_pier', url: INTERIOR_SHELL_MODELS.pier },
+  { sceneId: 'chk_forest_zorge', url: INTERIOR_SHELL_MODELS.forestClearing },
 ];
-for (const url of SHELL_PRELOAD_URLS) {
-  // Only preload shells whose processed GLB is actually on disk — avoids
-  // a storm of 404s on deployments that don't ship the models/ directory.
+const initialShellQuality = getCurrentQualityPreset();
+const initialShellTier: SceneAssetQualityTier = initialShellQuality.visualLite ? 'lite' : 'highUltra';
+for (const { sceneId, url } of SHELL_PRELOADS) {
+  // Don't fetch High/Ultra-only backdrops on Lite (Low/Medium) sessions.
+  if (!isSceneAssetQualityAllowed(sceneId, 'interior_shell', initialShellTier)) continue;
+  // Only preload shells whose processed GLB is actually on disk.
   const entry = Object.entries(INTERIOR_SHELL_MODELS).find(([, path]) => path === url);
   const shellId = entry ? (entry[0] as InteriorShellModelId) : null;
   if (!isShellAssetShipped(shellId)) continue;

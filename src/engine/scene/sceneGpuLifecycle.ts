@@ -69,7 +69,8 @@ const SCENE_GLTF_ASSETS: Partial<Record<SceneId, readonly string[]>> = {
 
 /** Kenney prop ids used per scene — derived from scenePropDressing placements. */
 function getScenePropIds(sceneId: SceneId): readonly string[] {
-  return getScenePropDressingIds(sceneId);
+  const preset = getCurrentQualityPreset();
+  return getScenePropDressingIds(sceneId, preset.visualLite ? 'lite' : 'highUltra');
 }
 
 /** All NPC ids that may appear in a scene (base schedules + act overrides). */
@@ -127,7 +128,11 @@ function evictGltfUrl(url: string): void {
 }
 
 function preloadScenePropModels(sceneId: SceneId): void {
-  preloadScenePropDressing(resolveDerivedSceneId(sceneId));
+  const preset = getCurrentQualityPreset();
+  preloadScenePropDressing(
+    resolveDerivedSceneId(sceneId),
+    preset.visualLite ? 'lite' : 'highUltra',
+  );
 }
 
 function preloadSceneNpcModels(sceneId: SceneId): void {

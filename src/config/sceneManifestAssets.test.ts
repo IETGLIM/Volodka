@@ -17,4 +17,9 @@ describe('sceneManifestAssets', () => {
     expect(pile).toBeTruthy();
     expect(pile!.groundAnchor).toBe(true);
   });
+  it('does not mount High-only cafe environment props on Lite quality', () => {
+    expect(getSceneManifestAssets('cafe_evening', 'lite')).toEqual([]);
+    expect(getSceneManifestAssets('cafe_evening', 'highUltra')).toHaveLength(1);
+    expect(getSceneManifestAssets('cafe_evening')).toHaveLength(1);
+  });
 });

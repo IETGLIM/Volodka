@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   collectAssetOwnershipPublicUrls,
   getSceneSlotOwnership,
+  getSceneAssetQualityAvailability,
   isSceneAssetSystemAllowed,
   validateSceneAssetOwnershipConflicts,
 } from '@/config/assetOwnership';
@@ -73,5 +74,12 @@ describe('assetOwnership', () => {
     expect(getSceneSlotOwnership('cafe_evening', 'prop_dressing')).toHaveLength(1);
     expect(isSceneAssetSystemAllowed('cafe_evening', 'prop_dressing', 'ScenePropDressing')).toBe(true);
     expect(getSceneSlotOwnership('volodka_room', 'prop_dressing')).toHaveLength(1);
+  });
+  it('applies declared quality ownership to lite and high/ultra tiers', () => {
+    expect(getSceneAssetQualityAvailability('street_night', 'street_setpiece', 'lite')).toBe('blocked');
+    expect(getSceneAssetQualityAvailability('street_night', 'street_setpiece', 'highUltra')).toBe('enabled');
+    expect(getSceneAssetQualityAvailability('cafe_evening', 'manifest_environment', 'lite')).toBe('blocked');
+    expect(getSceneAssetQualityAvailability('volodka_room', 'interior_shell', 'lite')).toBe('enabled');
+    expect(getSceneAssetQualityAvailability('abandoned_factory', 'interior_shell', 'highUltra')).toBe('deferred');
   });
 });

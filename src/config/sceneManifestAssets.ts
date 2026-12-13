@@ -1,6 +1,10 @@
 /* ─── Volodka RPG – manifest GLB bundles placed per scene ─── */
 
 import type { SceneId } from '@/shared/types/game';
+import {
+  getSceneAssetQualityAvailability,
+  type SceneAssetQualityTier,
+} from '@/config/assetOwnership';
 
 export interface SceneManifestPlacement {
   assetId: string;
@@ -25,6 +29,15 @@ export const SCENE_MANIFEST_ASSETS: Partial<Record<SceneId, readonly SceneManife
   // Деревья переехали в SCENE_PROP_DRESSING (kenney_forest_tree, 4.3 м).
 };
 
-export function getSceneManifestAssets(sceneId: SceneId): readonly SceneManifestPlacement[] {
+export function getSceneManifestAssets(
+  sceneId: SceneId,
+  qualityTier?: SceneAssetQualityTier,
+): readonly SceneManifestPlacement[] {
+  if (
+    qualityTier &&
+    getSceneAssetQualityAvailability(sceneId, 'manifest_environment', qualityTier) === 'blocked'
+  ) {
+    return [];
+  }
   return SCENE_MANIFEST_ASSETS[sceneId] ?? [];
 }

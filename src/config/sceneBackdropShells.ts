@@ -2,7 +2,11 @@
 
 import type { SceneId } from '@/shared/types/game';
 import { INTERIOR_SHELL_MODELS } from '@/config/interiorShellModels';
-import { isSceneAssetSystemAllowed } from '@/config/assetOwnership';
+import {
+  getSceneAssetQualityAvailability,
+  isSceneAssetSystemAllowed,
+  type SceneAssetQualityTier,
+} from '@/config/assetOwnership';
 
 export interface SceneBackdropShellPlacement {
   url: string;
@@ -51,7 +55,16 @@ export const SCENE_BACKDROP_SHELLS: Partial<Record<SceneId, SceneBackdropShellPl
   },
 };
 
-export function getSceneBackdropShell(sceneId: SceneId): SceneBackdropShellPlacement | undefined {
+export function getSceneBackdropShell(
+  sceneId: SceneId,
+  qualityTier?: SceneAssetQualityTier,
+): SceneBackdropShellPlacement | undefined {
+  if (
+    qualityTier &&
+    getSceneAssetQualityAvailability(sceneId, 'interior_shell', qualityTier) === 'blocked'
+  ) {
+    return undefined;
+  }
   const placement = SCENE_BACKDROP_SHELLS[sceneId];
   if (!placement) return undefined;
   if (!isSceneAssetSystemAllowed(sceneId, 'interior_shell', 'AuthoredInteriorShell')) {

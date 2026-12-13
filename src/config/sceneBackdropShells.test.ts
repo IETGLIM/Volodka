@@ -65,4 +65,9 @@ describe('sceneBackdropShells', () => {
     // Offset far from campfire origin — clearing impostor, not density owner.
     expect(shell!.position[2]).toBeLessThanOrEqual(-6);
   });
+  it('blocks High-only/deferred backdrops on Lite but keeps them on High/Ultra', () => {
+    expect(getSceneBackdropShell('abandoned_factory', 'lite')).toBeUndefined();
+    expect(getSceneBackdropShell('abandoned_factory', 'highUltra')).toBeTruthy();
+    expect(getSceneBackdropShell('abandoned_factory')).toBeTruthy();
+  });
 });

@@ -16,6 +16,7 @@ import {
 import { useGltfPropPlacement } from '@/hooks/useGltfPropPlacement';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 import { allowsGlbAssetRendering } from '@/engine/graphics/qualityPresets';
+import type { SceneAssetQualityTier } from '@/config/assetOwnership';
 import { useStaggeredMountCount } from '@/hooks/useStaggeredMountCount';
 import { disposeClonedScene, createSourceSkipSet } from '@/engine/three/disposeThreeResources';
 import { weatherEnvironmentMaterials } from '@/engine/graphics/materials/weatherEnvironmentMaterials';
@@ -138,7 +139,11 @@ function ScenePropMeshInner({ placement, def }: ScenePropMeshInnerProps) {
 export function ScenePropDressing() {
   const sceneId = useCurrentSceneId();
   const { preset } = useGraphicsQuality();
-  const { critical, deferred } = useMemo(() => splitScenePropDressing(sceneId), [sceneId]);
+  const qualityTier: SceneAssetQualityTier = preset.visualLite ? 'lite' : 'highUltra';
+  const { critical, deferred } = useMemo(
+    () => splitScenePropDressing(sceneId, qualityTier),
+    [sceneId, qualityTier],
+  );
   const deferredVisible = useStaggeredMountCount(deferred.length);
 
   if (
@@ -167,9 +172,10 @@ export function ScenePropDressing() {
 /** Warm dressing GLBs for a scene (call from GPU lifecycle). */
 export function preloadScenePropDressing(
   sceneId: SceneId,
+  qualityTier: SceneAssetQualityTier,
   _priority: GltfPreloadPriority = GltfPreloadPriority.Normal,
 ): void {
-  for (const placement of getScenePropDressing(sceneId)) {
+  for (const placement of getScenePropDressing(sceneId, qualityTier)) {
     const def = getPropModelDefinition(placement.propModelId);
     if (!def) continue;
     scheduleGltfPreload(

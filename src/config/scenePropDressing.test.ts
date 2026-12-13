@@ -112,4 +112,11 @@ describe('scenePropDressing', () => {
     expect(forest.some((p) => p.propModelId === 'polyhaven_wooden_crate' && p.position[0] === 1.8 && p.position[2] === 1.6)).toBe(false);
     expect(forest.some((p) => p.propModelId === 'polyhaven_barrel' && p.position[0] === -1.6 && p.position[2] === -1.2)).toBe(false);
   });
+  it('filters High-only street setpieces from Lite tiers without deleting their registry placements', () => {
+    const lite = getScenePropDressing('street_night', 'lite');
+    const high = getScenePropDressing('street_night', 'highUltra');
+    expect(lite.some((placement) => placement.propModelId.startsWith('polyhaven_'))).toBe(false);
+    expect(high.some((placement) => placement.propModelId === 'polyhaven_street_lamp')).toBe(true);
+    expect(getScenePropDressing('street_night').some((placement) => placement.propModelId === 'polyhaven_street_lamp')).toBe(true);
+  });
 });

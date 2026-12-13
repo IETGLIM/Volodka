@@ -8,7 +8,11 @@ import { fileURLToPath } from 'node:url';
 import { SCENE_IDS, type SceneId } from '@/config/sceneIds';
 import { SCENE_DEFINITIONS } from '@/config/sceneDefinitions';
 import { SCENE_SCHEDULE_PARENT, resolveDerivedSceneId } from '@/config/sceneInheritance';
-import { getSceneAssetOwnership, validateSceneAssetOwnershipConflicts } from '@/config/assetOwnership';
+import {
+  getSceneAssetOwnership,
+  getSceneAssetQualityAvailability,
+  validateSceneAssetOwnershipConflicts,
+} from '@/config/assetOwnership';
 import { getScenePropDressing } from '@/config/scenePropDressing';
 import { getSceneManifestAssets } from '@/config/sceneManifestAssets';
 import { getSceneInteriorAssets } from '@/config/sceneInteriorAssets';
@@ -551,14 +555,14 @@ function inspectQuality(
     ) add('quality', 'blocker', 'invalid-quality-preset', 'пресет ' + preset.id + ' имеет некорректные бюджеты');
   }
   const ownership = getSceneAssetOwnership(sceneId);
-  if (ownership.length > 0) {
-    check('quality', ownership.length);
-    add(
-      'quality',
-      'review',
-      'quality-policy-runtime-parity',
-      'quality в assetOwnership — метаданные: isSceneAssetSystemAllowed проверяет владельца, но не применяет quality; parity с gate загрузчиков требует проверки',
-    );
+  check('quality', ownership.length * 2);
+  for (const entry of ownership) {
+    for (const tier of ['lite', 'highUltra'] as const) {
+      const availability = getSceneAssetQualityAvailability(sceneId, entry.slot, tier);
+      if (availability !== entry.quality[tier]) {
+        add('quality', 'blocker', 'quality-policy-drift', entry.slot + ': ' + tier + ' diverges from ownership metadata');
+      }
+    }
   }
   add('quality', 'unverified', 'device-quality-unverified', 'Low/Medium/High/Ultra и Auto требуют проверки на реальных GPU и мобильных устройствах');
 }
