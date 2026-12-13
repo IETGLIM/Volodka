@@ -118,28 +118,42 @@ if (bedroomEnvelopeUrl && bedroomEnvelopePath && existsSync(bedroomEnvelopePath)
         .filter((node) => typeof node.mesh === 'number')
         .map((node) => node.name ?? ''),
     );
-    const requiredSurfaceMeshes = [
+    const requiredEnvelopeMeshes = [
       'floor',
       'ceiling',
       'wall_back',
+      'wall_back_plaster',
       'wall_front_left',
       'wall_front_right',
+      'wall_front_lintel',
       'wall_left',
+      'wall_left_plaster',
       'wall_right_south',
       'wall_right_north',
       'wall_right_below',
       'wall_right_above',
+      'wall_window_sill',
+      'wall_door_jamb_left',
+      'wall_door_jamb_right',
+      'wall_door_jamb_header',
+      'floor_baseboard_back',
+      'floor_baseboard_front_l',
+      'floor_baseboard_front_r',
+      'floor_baseboard_left',
+      'floor_baseboard_right',
+      'ceiling_crown_back',
+      'ceiling_crown_front',
+      'ceiling_crown_left',
+      'ceiling_crown_right',
+      'wall_corner_sw',
+      'wall_corner_se',
+      'wall_corner_nw',
+      'wall_corner_ne',
     ];
-    const missingSurfaces = requiredSurfaceMeshes.filter((name) => !meshNodeNames.has(name));
-    if (missingSurfaces.length > 0) {
+    const missingMeshes = requiredEnvelopeMeshes.filter((name) => !meshNodeNames.has(name));
+    if (missingMeshes.length > 0) {
       semanticAssetErrors.push(
-        `Authored bedroom envelope lost semantic surface meshes: ${missingSurfaces.join(', ')}.`,
-      );
-    }
-    const meshNodeCount = (envelope.nodes ?? []).filter((node) => typeof node.mesh === 'number').length;
-    if (meshNodeCount < requiredSurfaceMeshes.length) {
-      semanticAssetErrors.push(
-        `Authored bedroom envelope has only ${meshNodeCount} mesh nodes; expected at least ${requiredSurfaceMeshes.length} separately named surfaces.`,
+        `Authored bedroom envelope lost named room meshes: ${missingMeshes.join(', ')}.`,
       );
     }
   }
