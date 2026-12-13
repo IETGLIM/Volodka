@@ -24,7 +24,7 @@ export interface PolyHavenPbrTextures {
   normalMap: Texture;
   roughnessMap: Texture;
   aoMap: Texture;
-  repeat: readonly [number, number];
+  repeat: number;
 }
 
 export function usePolyHavenPbr(
@@ -91,5 +91,7 @@ export function usePolyHavenPbr(
     configured.aoMap.dispose();
   }, [configured]);
 
-  return { ...configured, repeat: [repeatX, repeatY] as const };
+  // Keep the public repeat value scalar for existing shell / wet-ground consumers.
+  // Directional tiling is applied only to the returned per-consumer texture clones.
+  return { ...configured, repeat: repeatX };
 }
