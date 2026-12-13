@@ -4,6 +4,8 @@ import {
   inspectSceneNavigationContract,
   runSceneProductionReadinessAudit,
 } from '@/config/sceneProductionReadiness';
+import { validateRuntimeAcceptanceEvidence } from '@/config/sceneRuntimeAcceptance';
+import type { RuntimeAcceptanceEvidence } from '@/config/sceneRuntimeAcceptance';
 import type { SceneDefinition } from '@/shared/types/sceneDefinition';
 
 describe('scene production readiness audit', () => {
@@ -60,4 +62,42 @@ describe('scene production readiness audit', () => {
     expect(findings.some((finding) => finding.code === 'unlinked-exit' && finding.severity === 'review')).toBe(true);
     expect(findings.some((finding) => finding.severity === 'blocker')).toBe(false);
   });
+  it('requires real device/build details and measured frame-time/memory for performance evidence', () => {
+    const incomplete: RuntimeAcceptanceEvidence = {
+      status: 'pass',
+      commitSha: 'not-a-sha',
+      device: 'Desktop',
+      gpu: '',
+      browser: 'Chrome',
+      route: 'volodka_room → volodka_corridor',
+      testedAt: 'not-a-date',
+      qualityPreset: 'auto',
+    };
+    const issues = validateRuntimeAcceptanceEvidence('mobile_performance', incomplete);
+    expect(issues).toEqual(expect.arrayContaining([
+      'commitSha должен быть SHA коммита (7–40 hex-символов)',
+      'не указан GPU',
+      'testedAt должен содержать дату и время проверки',
+      'не записан averageFps',
+      'не записан p95FrameMs',
+      'не записан peakMemoryMb',
+    ]));
+  });
+
+  it('requires the exact quality tier for visual acceptance evidence', () => {
+    const evidence: RuntimeAcceptanceEvidence = {
+      status: 'pass',
+      commitSha: '56f74ce6b0a105a',
+      device: 'Desktop',
+      gpu: 'GPU model',
+      browser: 'Chrome',
+      route: 'volodka_room',
+      testedAt: '2026-12-13T20:00:00Z',
+      qualityPreset: 'high',
+    };
+    expect(validateRuntimeAcceptanceEvidence('graphics_low', evidence)).toContain(
+      'для graphics_low требуется qualityPreset=low',
+    );
+  });
+
 });

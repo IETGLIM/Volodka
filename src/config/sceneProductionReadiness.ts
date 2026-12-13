@@ -25,6 +25,11 @@ import { getSceneAudioProfile } from '@/config/proceduralAudioCatalog';
 import { QUALITY_PRESETS } from '@/engine/graphics/qualityPresets';
 import { runPlacementAudit } from '@/engine/scene/placementAudit';
 import {
+  RUNTIME_ACCEPTANCE_CHECKS,
+  SCENE_RUNTIME_ACCEPTANCE,
+  validateRuntimeAcceptanceEvidence,
+} from '@/config/sceneRuntimeAcceptance';
+import {
   VISUAL_COMPONENT_TO_SCENE_ROOT,
   VISUAL_SCENE_ROOTS,
   validateAllSceneIdInvariants,
@@ -388,6 +393,30 @@ function inspectSceneAssets(
     inspectManifestAsset(placement.assetId, 'SceneInteriorAssets', add);
   }
 
+  // Authored walkable shells are mounted directly by AuthoredInteriorShell,
+  // not through SceneBackdropShell / SceneInteriorAssets.
+  for (const entry of getSceneAssetOwnership(sceneId)) {
+    if (entry.slot !== 'interior_shell') continue;
+    if (entry.owner === 'authored_shell') {
+      for (const assetId of entry.assetIds ?? []) {
+        check('assets');
+        inspectManifestAsset(assetId, 'AuthoredInteriorShell ownership', add);
+      }
+    } else if (
+      entry.owner === 'kenney_fallback' &&
+      (entry.assetIds?.length ?? 0) > 0 &&
+      getSceneInteriorAssets(sceneId).length === 0 &&
+      !getSceneBackdropShell(sceneId)
+    ) {
+      add(
+        'assets',
+        'review',
+        'inactive-shell-ownership',
+        'assetOwnership объявляет Kenney shell, но активного mount в SceneInteriorAssets/SceneBackdropShell нет; уточнить, это намеренный процедурный fallback или устаревшая запись',
+      );
+    }
+  }
+
   const backdrop = getSceneBackdropShell(sceneId);
   if (backdrop) {
     check('assets');
@@ -603,7 +632,46 @@ export function runSceneProductionReadinessAudit(): SceneProductionReadinessRepo
       else add('collision', 'review', 'placement-low', problem.text);
     }
     add('collision', 'unverified', 'physics-runtime-unverified', 'статический placement audit не заменяет проверку Rapier-коллизий, проходов и застреваний');
-    add('runtime', 'unverified', 'runtime-acceptance-required', 'нет зарегистрированных игровых прогонов для desktop, touch/gamepad, загрузки сцены и графических пресетов');
+    for (const definition of RUNTIME_ACCEPTANCE_CHECKS) {
+      check('runtime');
+      const evidence = SCENE_RUNTIME_ACCEPTANCE[sceneId]?.[definition.id];
+      if (!evidence) {
+        add(
+          'runtime',
+          'unverified',
+          'runtime-missing-' + definition.id,
+          definition.label + ': нет записи реального прогона на текущем билде',
+        );
+        continue;
+      }
+
+      const evidenceIssues = validateRuntimeAcceptanceEvidence(definition.id, evidence);
+      if (evidenceIssues.length > 0) {
+        add(
+          'runtime',
+          'review',
+          'runtime-invalid-evidence-' + definition.id,
+          definition.label + ': неполная запись — ' + evidenceIssues.join('; '),
+        );
+      }
+      if (evidence.status === 'fail') {
+        add(
+          'runtime',
+          'blocker',
+          'runtime-failed-' + definition.id,
+          definition.label + ': проверка провалена — ' + (evidence.observedIssues ?? []).join('; '),
+        );
+      } else if (evidence.status === 'blocked') {
+        add(
+          'runtime',
+          'review',
+          'runtime-blocked-' + definition.id,
+          definition.label + ': проверка заблокирована — ' + (evidence.observedIssues ?? []).join('; '),
+        );
+      } else if (evidence.status === 'not_run') {
+        add('runtime', 'unverified', 'runtime-not-run-' + definition.id, definition.label + ': прогон не выполнен');
+      }
+    }
 
     for (const domain of DOMAINS) domains[domain].status = statusFor(domains[domain]);
 

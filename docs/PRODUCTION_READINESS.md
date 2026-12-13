@@ -33,3 +33,12 @@ The runtime record should identify the build/commit, device/GPU, browser, qualit
 `assetOwnership.quality` is declarative metadata. `isSceneAssetSystemAllowed` currently checks the placement owner/system and does not apply the quality fields; rendering components use separate preset gates. The audit flags this policy/runtime parity for review rather than claiming the ownership helper enforces quality.
 
 The existing geometric checker in `src/engine/scene/placementAudit.ts` is reused. Its static approximation does not replace a real physics and traversal test.
+
+
+## Recorded runtime evidence
+
+The per-scene registry is `src/config/sceneRuntimeAcceptance.ts`. It is intentionally empty at introduction: a missing record stays `unverified`, not green.
+
+Each record binds a result to a commit SHA, device, GPU, browser, tested route and timestamp. Graphics checks additionally require the exact preset. Desktop/mobile performance checks require the preset and measured average FPS, p95 frame time and peak memory. A failed run becomes a blocker; a blocked run remains a review item. Incomplete evidence cannot count as a pass.
+
+The required checks are desktop controls, touch controls, gamepad, scene transitions, traversal/collisions, NPC animation, asset streaming/re-entry, audio mix/transitions, all five graphics modes (Low/Medium/High/Ultra/Auto), and desktop/mobile performance.
