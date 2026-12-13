@@ -14,7 +14,7 @@ interface PolyHavenStandardMaterialProps {
   materialId: PolyHavenMaterialId;
   /** Optional authored albedo map; Poly Haven normal/roughness/AO maps remain active. */
   mapOverride?: Texture;
-  repeatScale?: number;
+  repeatScale?: number | readonly [number, number];
   color?: string;
   metalness?: number;
   roughness?: number;
