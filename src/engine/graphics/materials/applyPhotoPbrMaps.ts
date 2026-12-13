@@ -103,6 +103,9 @@ function isLargeSurface(mesh: Mesh): boolean {
   const bb = mesh.geometry.boundingBox ?? _box;
   bb.getSize(_size);
   const maxDim = Math.max(_size.x, _size.y, _size.z);
+  // A single closed room mesh can be named "floor" while containing walls
+  // and ceiling too. It is not a planar PBR target: keep its authored material.
+  if (Math.min(_size.x, _size.y, _size.z) > 0.6) return false;
   if (maxDim >= 1.2) return true;
   return /floor|wall|ceil|ground|shell|plaster|concrete|road|facade/.test(name);
 }
