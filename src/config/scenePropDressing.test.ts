@@ -112,11 +112,23 @@ describe('scenePropDressing', () => {
     expect(forest.some((p) => p.propModelId === 'polyhaven_wooden_crate' && p.position[0] === 1.8 && p.position[2] === 1.6)).toBe(false);
     expect(forest.some((p) => p.propModelId === 'polyhaven_barrel' && p.position[0] === -1.6 && p.position[2] === -1.2)).toBe(false);
   });
-  it('filters High-only street setpieces from Lite tiers without deleting their registry placements', () => {
-    const lite = getScenePropDressing('street_night', 'lite');
-    const high = getScenePropDressing('street_night', 'highUltra');
-    expect(lite.some((placement) => placement.propModelId.startsWith('polyhaven_'))).toBe(false);
-    expect(high.some((placement) => placement.propModelId === 'polyhaven_street_lamp')).toBe(true);
-    expect(getScenePropDressing('street_night').some((placement) => placement.propModelId === 'polyhaven_street_lamp')).toBe(true);
+  it('filters only the declared High-only street setpieces from Lite tiers', () => {
+    const lite = getScenePropDressing('street_night', 'lite').map((placement) => placement.propModelId);
+    const high = getScenePropDressing('street_night', 'highUltra').map((placement) => placement.propModelId);
+    for (const id of [
+      'polyhaven_street_lamp',
+      'polyhaven_utility_box',
+      'polyhaven_power_box',
+      'polyhaven_exterior_aircon_unit',
+      'polyhaven_security_camera',
+    ]) {
+      expect(lite, id).not.toContain(id);
+      expect(high, id).toContain(id);
+    }
+    expect(lite).toContain('polyhaven_wooden_crate');
+    expect(lite).toContain('polyhaven_old_tyre');
+    expect(lite).toContain('polyhaven_manhole_cover');
+    // The authoring registry remains intact regardless of active quality.
+    expect(getScenePropDressing('street_night').map((placement) => placement.propModelId)).toContain('polyhaven_street_lamp');
   });
 });

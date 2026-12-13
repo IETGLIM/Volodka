@@ -174,7 +174,7 @@ export const SCENE_ASSET_OWNERSHIP: readonly SceneAssetOwnershipEntry[] = [
     sceneId: 'street_night',
     slot: 'street_setpiece',
     owner: 'polyhaven_street',
-    systems: ['ScenePropDressing', 'PhysicsSceneInner', 'prune-deploy-assets'],
+    systems: ['ScenePropDressing', 'SceneVisual', 'PhysicsSceneInner', 'prune-deploy-assets'],
     quality: HIGH_ONLY,
     exclusive: true,
     assetIds: [

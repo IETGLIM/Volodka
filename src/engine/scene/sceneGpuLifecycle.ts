@@ -164,8 +164,8 @@ function preloadSceneNpcModels(sceneId: SceneId): void {
   }
 }
 
-function preloadSceneStreetDressing(sceneId: SceneId): void {
-  for (const url of getSceneStreetDressingUrls(sceneId)) {
+function preloadSceneStreetDressing(sceneId: SceneId, qualityTier: SceneAssetQualityTier): void {
+  for (const url of getSceneStreetDressingUrls(sceneId, qualityTier)) {
     scheduleGltfPreload(
       url,
       () => useGLTF.preload(url, true, true, extendLoader),
@@ -187,7 +187,7 @@ export function preloadSceneGpuAssets(sceneId: SceneId): void {
   }
   preloadTriggerZoneProps(sceneId, GltfPreloadPriority.High);
   preloadScenePropModels(sceneId);
-  preloadSceneStreetDressing(sceneId);
+  preloadSceneStreetDressing(sceneId, qualityTier);
   preloadSceneNpcModels(sceneId);
   if (isAssetEffectiveShipped('fps_arms')) {
     scheduleGltfPreload(

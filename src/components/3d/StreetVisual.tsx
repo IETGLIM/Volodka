@@ -94,7 +94,7 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
 
       {/* ── Bevelled panel buildings + neon fascia (hero silhouette) ── */}
       <EnvironmentDetail minLod="standard" position={[0, 0, -10]}>
-        <HeroStreetFacadesWithAssets />
+        <HeroStreetFacadesWithAssets sceneId={sceneId} />
         {/* Neon storytelling stays — authored facades/props have no café/КАФЕ/bar tubes.
             High previously hid NeonSigns and left dead facade strips. */}
         <NeonSigns isWinter={isWinter} />

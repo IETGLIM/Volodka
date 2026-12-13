@@ -4,6 +4,7 @@ import type { SceneId } from '@/shared/types/game';
 import { GltfPreloadPriority } from '@/engine/assets/gltfPreloadScheduler';
 import {
   getSceneAssetQualityAvailability,
+  getSceneSlotOwnership,
   isSceneAssetSystemAllowed,
   type SceneAssetQualityTier,
 } from '@/config/assetOwnership';
@@ -248,11 +249,17 @@ export function getScenePropDressing(
   if (!isSceneAssetSystemAllowed(sceneId, 'prop_dressing', 'ScenePropDressing')) {
     return [];
   }
+  const streetSetpieceIds = new Set(
+    getSceneSlotOwnership(sceneId, 'street_setpiece').flatMap((entry) => entry.assetIds ?? []),
+  );
   if (
-    !isSceneAssetSystemAllowed(sceneId, 'street_setpiece', 'ScenePropDressing') ||
-    (qualityTier && getSceneAssetQualityAvailability(sceneId, 'street_setpiece', qualityTier) === 'blocked')
+    streetSetpieceIds.size > 0 &&
+    (
+      !isSceneAssetSystemAllowed(sceneId, 'street_setpiece', 'ScenePropDressing') ||
+      (qualityTier && getSceneAssetQualityAvailability(sceneId, 'street_setpiece', qualityTier) === 'blocked')
+    )
   ) {
-    placements = placements.filter((placement) => !placement.propModelId.startsWith('polyhaven_'));
+    placements = placements.filter((placement) => !streetSetpieceIds.has(placement.propModelId));
   }
   return placements;
 }

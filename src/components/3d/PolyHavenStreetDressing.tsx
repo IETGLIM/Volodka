@@ -12,6 +12,8 @@ import {
 } from '@/config/metricScaleCoherence';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 import { allowsGlbAssetRendering } from '@/engine/graphics/qualityPresets';
+import { isSceneAssetQualityAllowed, type SceneAssetQualityTier } from '@/config/assetOwnership';
+import type { SceneId } from '@/shared/types/game';
 import { disposeClonedScene, createSourceSkipSet } from '@/engine/three/disposeThreeResources';
 import { useGltfPropPlacement } from '@/hooks/useGltfPropPlacement';
 import { UniqueStreetFacades } from './UniqueStreetFacades';
@@ -153,8 +155,10 @@ function GltfProp({
   );
 }
 
-function StreetPropDressing() {
+function StreetPropDressing({ sceneId }: { sceneId: SceneId }) {
   const { preset } = useGraphicsQuality();
+  const qualityTier: SceneAssetQualityTier = preset.visualLite ? 'lite' : 'highUltra';
+  const showOwnedStreetSetpieces = isSceneAssetQualityAllowed(sceneId, 'street_setpiece', qualityTier);
   const castShadow = preset.shadows;
 
   // ── Instanced prop transforms (stable refs via useMemo) ──
@@ -247,9 +251,11 @@ function StreetPropDressing() {
         {/* Люк — заподлицо с дорогой (min.y < 0 намеренно) — БЕЗ groundAnchor. */}
         <GltfProp url={POLYHAVEN_MODELS.manholeCover} position={[-0.8, 0.018, -1.8]} rotationY={0.4} scale={1.25} />
       </Suspense>
-      <Suspense fallback={null}>
-        <GltfProp url={POLYHAVEN_MODELS.streetLamp} position={[-6.2, 0, -1.2]} scale={1.0} castShadow={castShadow} groundAnchor />
-      </Suspense>
+      {showOwnedStreetSetpieces ? (
+        <Suspense fallback={null}>
+          <GltfProp url={POLYHAVEN_MODELS.streetLamp} position={[-6.2, 0, -1.2]} scale={1.0} castShadow={castShadow} groundAnchor />
+        </Suspense>
+      ) : null}
       <Suspense fallback={null}>
         {/* FIX v4.36.0: натив street_lamp_02 — 1.68 м (minY −0.395); ×1.0 давал
             1.28 м над землёй — фонарь ниже игрока. ×2.6 + groundAnchor → ≈4.37 м. */}
@@ -262,18 +268,22 @@ function StreetPropDressing() {
       <Suspense fallback={null}>
         <GltfProp url={POLYHAVEN_MODELS.shutterWindow} position={[12.5, 5.2, -19.2]} rotationY={Math.PI} scale={STREET_SHUTTER_WINDOW_SCALE} />
       </Suspense>
-      <Suspense fallback={null}>
-        <GltfProp url={POLYHAVEN_MODELS.exteriorAirconUnit} position={[-12.3, 4.25, -11.6]} rotationY={0.08} scale={1.1} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <GltfProp url={POLYHAVEN_MODELS.securityCamera} position={[12.3, 4.8, -13.2]} rotationY={Math.PI} scale={0.85} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <GltfProp url={POLYHAVEN_MODELS.powerBox} position={[-10.7, 0, 2.4]} rotationY={0.08} scale={1.0} groundAnchor />
-      </Suspense>
-      <Suspense fallback={null}>
-        <GltfProp url={POLYHAVEN_MODELS.utilityBox} position={[9.8, 0, -3.2]} rotationY={Math.PI} scale={1.05} groundAnchor />
-      </Suspense>
+      {showOwnedStreetSetpieces ? (
+        <>
+          <Suspense fallback={null}>
+            <GltfProp url={POLYHAVEN_MODELS.exteriorAirconUnit} position={[-12.3, 4.25, -11.6]} rotationY={0.08} scale={1.1} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <GltfProp url={POLYHAVEN_MODELS.securityCamera} position={[12.3, 4.8, -13.2]} rotationY={Math.PI} scale={0.85} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <GltfProp url={POLYHAVEN_MODELS.powerBox} position={[-10.7, 0, 2.4]} rotationY={0.08} scale={1.0} groundAnchor />
+          </Suspense>
+          <Suspense fallback={null}>
+            <GltfProp url={POLYHAVEN_MODELS.utilityBox} position={[9.8, 0, -3.2]} rotationY={Math.PI} scale={1.05} groundAnchor />
+          </Suspense>
+        </>
+      ) : null}
     </group>
   );
 }
@@ -468,7 +478,7 @@ function LowStreetDressing() {
 }
 
 /** Authored GLTF architecture on every tier; LOD and distance budgets control cost. */
-export function HeroStreetFacadesWithAssets() {
+export function HeroStreetFacadesWithAssets({ sceneId }: { sceneId: SceneId }) {
   const { preset } = useGraphicsQuality();
   const glbProps = allowsGlbAssetRendering(preset.environmentRenderMode);
 
@@ -486,7 +496,7 @@ export function HeroStreetFacadesWithAssets() {
       )}
       {glbProps ? (
         <Suspense fallback={null}>
-          <StreetPropDressing />
+          <StreetPropDressing sceneId={sceneId} />
         </Suspense>
       ) : null}
     </group>

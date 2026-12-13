@@ -5,6 +5,11 @@
 
 import { POLYHAVEN_MODELS } from '@/config/polyhavenAssets';
 import type { SceneId } from '@/shared/types/game';
+import {
+  getSceneAssetOwnership,
+  getSceneAssetQualityAvailability,
+  type SceneAssetQualityTier,
+} from '@/config/assetOwnership';
 
 /** street_night — HeroStreetFacadesWithAssets + StreetPropDressing. */
 export const STREET_NIGHT_DRESSING_URLS: readonly string[] = [
@@ -63,6 +68,20 @@ const SCENE_STREET_DRESSING_URLS: Partial<Record<SceneId, readonly string[]>> = 
   city_square: CITY_SQUARE_DRESSING_URLS,
 };
 
-export function getSceneStreetDressingUrls(sceneId: SceneId): readonly string[] {
-  return SCENE_STREET_DRESSING_URLS[sceneId] ?? [];
+export function getSceneStreetDressingUrls(
+  sceneId: SceneId,
+  qualityTier?: SceneAssetQualityTier,
+): readonly string[] {
+  const urls = SCENE_STREET_DRESSING_URLS[sceneId] ?? [];
+  if (!qualityTier) return urls;
+
+  const blockedUrls = new Set(
+    getSceneAssetOwnership(sceneId)
+      .filter((entry) =>
+        entry.slot === 'street_setpiece' &&
+        getSceneAssetQualityAvailability(sceneId, entry.slot, qualityTier) === 'blocked',
+      )
+      .flatMap((entry) => entry.publicUrls ?? []),
+  );
+  return urls.filter((url) => !blockedUrls.has(url));
 }

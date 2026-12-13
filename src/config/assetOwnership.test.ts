@@ -76,6 +76,7 @@ describe('assetOwnership', () => {
   it('applies declared quality ownership to lite and high/ultra tiers', () => {
     expect(getSceneAssetQualityAvailability('street_night', 'street_setpiece', 'lite')).toBe('blocked');
     expect(getSceneAssetQualityAvailability('street_night', 'street_setpiece', 'highUltra')).toBe('enabled');
+    expect(isSceneAssetSystemAllowed('street_night', 'street_setpiece', 'SceneVisual')).toBe(true);
     expect(getSceneAssetQualityAvailability('cafe_evening', 'manifest_environment', 'lite')).toBe('blocked');
     expect(getSceneAssetQualityAvailability('volodka_room', 'interior_shell', 'lite')).toBe('enabled');
     expect(getSceneAssetQualityAvailability('abandoned_factory', 'interior_shell', 'highUltra')).toBe('deferred');
