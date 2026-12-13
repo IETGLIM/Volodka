@@ -25,6 +25,7 @@ export type AssetPlacementSystem =
   | 'ScenePropDressing'
   | 'SceneManifestAssets'
   | 'PhysicsSceneInner'
+  | 'SceneVisual'
   | 'ProceduralAaaHybridOverlay'
   | 'NPCSystem'
   | 'prune-deploy-assets';
@@ -140,22 +141,22 @@ export const SCENE_ASSET_OWNERSHIP: readonly SceneAssetOwnershipEntry[] = [
       'Procedural archive vault envelope. library.glb is Kenney exterior — never walkable mount.',
   },
   ...([
-    ['volodka_corridor', 'interior_corridor'],
-    ['rooftop_edge', 'interior_rooftop'],
-  ] as const).map(([sceneId, assetId]): SceneAssetOwnershipEntry => ({
+    ['volodka_corridor', 'Процедурная геометрия и VolodkaCorridorVisual владеют коридором; Kenney corridor GLB — тонкая дорожка 0.36×0.01×0.40 м, не интерьер.'],
+    ['rooftop_edge', 'RooftopVisual владеет крышей; Kenney rooftop GLB — низкодетальное здание вне платформы, не маунтится.'],
+    ['river_pier', 'RiverPierVisual владеет пирсом; Kenney pier GLB — дорожка из камней 0.14×0.01×0.40 м, не пирс.'],
+  ] as const).map(([sceneId, notes]): SceneAssetOwnershipEntry => ({
     sceneId,
     slot: 'interior_shell',
-    owner: 'kenney_fallback',
-    systems: ['SceneInteriorAssets', 'prune-deploy-assets'],
-    quality: DEFERRED_HIGH_ONLY,
+    owner: 'procedural',
+    systems: ['SceneVisual'],
+    quality: ENABLED_ALL,
     exclusive: true,
-    assetIds: [assetId],
+    notes,
   })),
   ...([
     ['abandoned_factory', 'interior_factory', INTERIOR_SHELL_MODELS.factory],
     ['factory_basement', 'interior_basement', INTERIOR_SHELL_MODELS.basement],
     ['underground_bunker', 'interior_basement', INTERIOR_SHELL_MODELS.basement],
-    ['river_pier', 'interior_pier', INTERIOR_SHELL_MODELS.pier],
     ['chk_forest_zorge', 'interior_forest_clearing', INTERIOR_SHELL_MODELS.forestClearing],
   ] as const).map(([sceneId, assetId, publicUrl]): SceneAssetOwnershipEntry => ({
     sceneId,

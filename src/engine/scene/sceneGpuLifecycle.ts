@@ -18,6 +18,11 @@ import { preloadSceneJsChunks } from '@/components/3d/sceneChunks/sceneChunkRegi
 import { isUniqueNpcMeshOnDisk, resolveNpcModelUrl } from '@/config/npcModelRegistry';
 import { getPropModelDefinition } from '@/config/propModelRegistry';
 import { getScenePropDressingIds } from '@/config/scenePropDressing';
+import {
+  getSceneAssetOwnership,
+  getSceneAssetQualityAvailability,
+  type SceneAssetQualityTier,
+} from '@/config/assetOwnership';
 import { getSceneStreetDressingUrls } from '@/config/streetDressingGpuUrls';
 import { extendGltfLoader } from '@/engine/assets/gltfPipeline';
 import {
@@ -53,16 +58,15 @@ export function releaseSceneGpuOnUnload(sceneId: SceneId, nextSceneId: SceneId):
 
 /** GLB assets warmed per scene — extend as interior props migrate off procedural meshes. */
 const SCENE_GLTF_ASSETS: Partial<Record<SceneId, readonly string[]>> = {
-  cafe_evening: ['env_cafe_props', 'interior_cafe'],
-  // FIX v4.14.0: veg_tree_pine («авокадо-заглушка») снят с маунтов — деревья
-  // теперь kenney_forest_tree через ScenePropDressing (прогрев списка пропсов ниже).
+  // Cafe's walkable envelope is procedural; only the High/Ultra manifest props are mounted.
+  cafe_evening: ['env_cafe_props'],
+  // Tree GLBs are owned by ScenePropDressing; do not warm the retired manifest pine.
   park_day: [],
   volodka_room: ['player_volodka'], // apartment_envelope.glb + ThinMonitors own the wake room
-  office_day: ['interior_office'],
-  library_day: ['interior_library'],
+  // Office/library authored shells are blocked by ownership; their procedural envelopes are active.
   abandoned_factory: ['interior_factory'],
   factory_basement: ['interior_basement'],
-  river_pier: ['interior_pier'],
+  // RiverPierVisual owns the pier; the old path-stone GLB is not a pier.
   chk_forest_zorge: ['interior_forest_clearing'],
   street_night: [],
 };
@@ -103,8 +107,20 @@ function getSceneNpcIds(sceneId: SceneId): readonly string[] {
   return getScheduleBackedNpcIdsForScene(sceneId);
 }
 
-export function getSceneGltfAssetIds(sceneId: SceneId): readonly string[] {
-  return SCENE_GLTF_ASSETS[resolveDerivedSceneId(sceneId)] ?? [];
+export function getSceneGltfAssetIds(
+  sceneId: SceneId,
+  qualityTier?: SceneAssetQualityTier,
+): readonly string[] {
+  const rootSceneId = resolveDerivedSceneId(sceneId);
+  const assetIds = SCENE_GLTF_ASSETS[rootSceneId] ?? [];
+  if (!qualityTier) return assetIds;
+
+  const ownership = getSceneAssetOwnership(rootSceneId);
+  return assetIds.filter((assetId) =>
+    ownership
+      .filter((entry) => entry.assetIds?.includes(assetId))
+      .every((entry) => getSceneAssetQualityAvailability(rootSceneId, entry.slot, qualityTier) !== 'blocked'),
+  );
 }
 
 function collectAssetUrls(assetId: string): string[] {
@@ -162,7 +178,8 @@ export function preloadSceneGpuAssets(sceneId: SceneId): void {
   resetGltfPreloadQueue();
   const preset = getCurrentQualityPreset();
 
-  for (const assetId of getSceneGltfAssetIds(sceneId)) {
+  const qualityTier: SceneAssetQualityTier = preset.visualLite ? 'lite' : 'highUltra';
+  for (const assetId of getSceneGltfAssetIds(sceneId, qualityTier)) {
     const priority = assetId.startsWith('interior_')
       ? GltfPreloadPriority.Deferred
       : GltfPreloadPriority.Critical;
@@ -202,7 +219,8 @@ export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId):
   const activePreset = getCurrentQualityPreset();
   const keepGltfUrls = new Set<string>();
   if (keepRoot !== undefined) {
-    for (const assetId of getSceneGltfAssetIds(keepSceneId!)) {
+    const qualityTier: SceneAssetQualityTier = activePreset.visualLite ? 'lite' : 'highUltra';
+    for (const assetId of getSceneGltfAssetIds(keepSceneId!, qualityTier)) {
       const asset = getAssetDefinition(assetId);
       if (!asset) continue;
       for (const url of resolveAssetUrlsForQuality(asset, activePreset.compression, activePreset.lodBias)) {

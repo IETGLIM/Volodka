@@ -34,18 +34,16 @@ describe('assetOwnership', () => {
     }
   });
 
-  it('keeps Kenney fallback shells owned by SceneInteriorAssets', () => {
-    const ownership = getSceneSlotOwnership('volodka_corridor', 'interior_shell');
-    expect(ownership).toHaveLength(1);
-    expect(ownership[0].owner).toBe('kenney_fallback');
-    expect(isSceneAssetSystemAllowed('volodka_corridor', 'interior_shell', 'SceneInteriorAssets')).toBe(true);
-    expect(isSceneAssetSystemAllowed('volodka_corridor', 'interior_shell', 'AuthoredInteriorShell')).toBe(false);
-  });
-
-  it('mounts hero outdoor backdrops from scene visuals via AuthoredInteriorShell', () => {
-    expect(isSceneAssetSystemAllowed('river_pier', 'interior_shell', 'AuthoredInteriorShell')).toBe(true);
-    expect(isSceneAssetSystemAllowed('river_pier', 'interior_shell', 'SceneInteriorAssets')).toBe(false);
-    expect(getSceneInteriorAssets('river_pier')).toEqual([]);
+  it('assigns corridor, rooftop and pier shell slots to their procedural scene visuals', () => {
+    for (const sceneId of ['volodka_corridor', 'rooftop_edge', 'river_pier'] as const) {
+      const ownership = getSceneSlotOwnership(sceneId, 'interior_shell');
+      expect(ownership, sceneId).toHaveLength(1);
+      expect(ownership[0].owner, sceneId).toBe('procedural');
+      expect(isSceneAssetSystemAllowed(sceneId, 'interior_shell', 'SceneVisual')).toBe(true);
+      expect(isSceneAssetSystemAllowed(sceneId, 'interior_shell', 'SceneInteriorAssets')).toBe(false);
+      expect(isSceneAssetSystemAllowed(sceneId, 'interior_shell', 'AuthoredInteriorShell')).toBe(false);
+      expect(getSceneInteriorAssets(sceneId), sceneId).toEqual([]);
+    }
   });
 
   it('mounts industrial backdrop shells via SceneBackdropShell (not walkable envelopes)', () => {

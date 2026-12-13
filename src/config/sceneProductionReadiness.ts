@@ -432,7 +432,6 @@ function inspectSceneAssets(
       library: 'interior_library',
       factory: 'interior_factory',
       basement: 'interior_basement',
-      pier: 'interior_pier',
       forestClearing: 'interior_forest_clearing',
     };
     const assetId = shellKey ? shellManifestIds[shellKey] : undefined;

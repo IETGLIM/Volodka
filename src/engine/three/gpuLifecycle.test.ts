@@ -124,9 +124,19 @@ describe('ObjectPool', () => {
 
 
 describe('sceneGpuLifecycle', () => {
-  it('maps known scenes to GLTF asset ids', () => {
+  it('maps only mounted scene GLTF assets and excludes retired procedural-shell impostors', () => {
     expect(getSceneGltfAssetIds('cafe_evening')).toContain('env_cafe_props');
     expect(getSceneGltfAssetIds('volodka_room')).toContain('player_volodka');
+    expect(getSceneGltfAssetIds('cafe_evening')).not.toContain('interior_cafe');
+    expect(getSceneGltfAssetIds('office_day')).not.toContain('interior_office');
+    expect(getSceneGltfAssetIds('library_day')).not.toContain('interior_library');
+    expect(getSceneGltfAssetIds('river_pier')).not.toContain('interior_pier');
+  });
+
+  it('does not preload High-only manifest environment bundles on Low/Medium', () => {
+    expect(getSceneGltfAssetIds('cafe_evening', 'lite')).not.toContain('env_cafe_props');
+    expect(getSceneGltfAssetIds('cafe_evening', 'highUltra')).toContain('env_cafe_props');
+    expect(getSceneGltfAssetIds('volodka_room', 'lite')).toContain('player_volodka');
   });
 
   it('handleSceneGpuTransition does not throw for unknown scenes', () => {

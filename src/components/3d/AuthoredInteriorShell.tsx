@@ -344,7 +344,6 @@ const SHELL_PRELOADS: readonly { sceneId: SceneId; url: string }[] = [
   { sceneId: 'volodka_room', url: INTERIOR_SHELL_MODELS.volodkaBedroom },
   { sceneId: 'abandoned_factory', url: INTERIOR_SHELL_MODELS.factory },
   { sceneId: 'factory_basement', url: INTERIOR_SHELL_MODELS.basement },
-  { sceneId: 'river_pier', url: INTERIOR_SHELL_MODELS.pier },
   { sceneId: 'chk_forest_zorge', url: INTERIOR_SHELL_MODELS.forestClearing },
 ];
 const initialShellQuality = getCurrentQualityPreset();
