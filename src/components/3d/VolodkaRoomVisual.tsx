@@ -490,12 +490,11 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
   // Keep the film's authored room composition fixed, but do not flatten its
   // lighting: room meshes cast into the scene's existing directional shadow map.
   // The same adaptive cap protects mobile and memory-pressure sessions.
-  const roomShadowSize = getEffectiveShadowMapResolution(512, gamePreset, {
+  const roomCastShadows = getEffectiveShadowMapResolution(512, gamePreset, {
     normal: 512,
     memory: 256,
     critical: 128,
-  });
-  const roomCastShadows = roomShadowSize > 0;
+  }) > 0;
   const preset = cinematic
     ? { environmentRenderMode: 'glb' as const, shadows: false }
     : gamePreset;
