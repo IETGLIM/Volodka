@@ -9,8 +9,12 @@
  *  - Skinned rigs (_rigs/male_*, female_*, fps_arms):
  *    optimize --compress meshopt --texture-compress webp
  *    → Meshopt preserves skinned animation; Draco breaks it.
- *  - Small static props/interiors (bookshelf, desk, terminal, apartment_envelope):
+ *  - Small static props (bookshelf, desk, terminal):
  *    optimize --compress meshopt --texture-compress webp
+ *
+ *  - Authored room envelopes are intentionally excluded: their per-mesh names
+ *    (floor/wall/ceiling/trim) drive collision-independent PBR surface assignment.
+ *    A generic optimize/join pass can collapse those semantic surfaces into one mesh.
  *
  * WebP is auto-supported by three.js GLTFLoader (EXT_texture_webp, registered
  * by default — no loader config change needed). Draco + Meshopt decoders are
@@ -65,8 +69,7 @@ const MESHOPT_TARGETS = [
   'npcs/_rigs/female_08.glb',
   'npcs/_rigs/female_09.glb',
   'fps/fps_arms.glb',
-  // small static props + envelope — meshopt is safe and fast
-  'interiors/apartment_envelope.glb',
+  // small static props — authored room envelopes are deliberately not optimized here
   'props/bookshelf.glb',
   'props/desk.glb',
   'props/terminal.glb',
