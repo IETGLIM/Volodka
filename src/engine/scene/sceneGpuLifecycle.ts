@@ -72,9 +72,11 @@ const SCENE_GLTF_ASSETS: Partial<Record<SceneId, readonly string[]>> = {
 };
 
 /** Kenney prop ids used per scene — derived from scenePropDressing placements. */
-function getScenePropIds(sceneId: SceneId): readonly string[] {
-  const preset = getCurrentQualityPreset();
-  return getScenePropDressingIds(sceneId, preset.visualLite ? 'lite' : 'highUltra');
+function getScenePropIds(
+  sceneId: SceneId,
+  qualityTier?: SceneAssetQualityTier,
+): readonly string[] {
+  return getScenePropDressingIds(sceneId, qualityTier);
 }
 
 /** All NPC ids that may appear in a scene (base schedules + act overrides). */
@@ -227,7 +229,7 @@ export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId):
         keepGltfUrls.add(url);
       }
     }
-    for (const propId of getScenePropIds(keepRoot)) {
+    for (const propId of getScenePropIds(keepRoot, qualityTier)) {
       keepPropIds.add(propId);
     }
     for (const npcId of getSceneNpcIds(keepSceneId!)) {
@@ -262,7 +264,9 @@ export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId):
       keepStreetDressingUrls.add(url);
     }
   }
-  for (const url of getSceneStreetDressingUrls(fromSceneId, qualityTier)) {
+  // Source cleanup is deliberately unfiltered: a downgrade must also evict
+  // High/Ultra-only URLs loaded before the active tier changed.
+  for (const url of getSceneStreetDressingUrls(fromSceneId)) {
     if (keepStreetDressingUrls.has(url)) continue;
     evictGltfUrl(url);
   }
