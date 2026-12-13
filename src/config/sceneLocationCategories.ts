@@ -38,6 +38,9 @@ export const SCENE_LOCATION_CATEGORIES = {
 export const DEFAULT_SCENE_LOCATION_CATEGORY: LocationCategory = 'unknown';
 
 export function getSceneLocationCategory(sceneId: SceneId): LocationCategory {
+  const explicit = SCENE_LOCATION_CATEGORIES[sceneId];
+  if (explicit) return explicit;
+
   const root = resolveDerivedSceneId(sceneId);
   return SCENE_LOCATION_CATEGORIES[root] ?? DEFAULT_SCENE_LOCATION_CATEGORY;
 }
