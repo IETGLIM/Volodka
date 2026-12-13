@@ -5,7 +5,6 @@ import { memo, useMemo, useRef, useEffect, useState, Suspense, type MutableRefOb
 import { useGLTF } from '@react-three/drei';
 import { BoxGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DoubleSide, Group, Material, Mesh, MeshStandardMaterial, Object3D, PlaneGeometry, PointLight, RepeatWrapping, SRGBColorSpace, SphereGeometry, TorusGeometry, Vector3 } from 'three';
 import { isAssetEffectiveShipped } from '@/config/assetManifest';
-import { CANONICAL_SHADOW_BIAS, CANONICAL_SHADOW_NORMAL_BIAS } from '@/components/3d/Lighting';
 import { getSharedStandardMaterial, mat } from '@/engine/three/moduleMaterialRegistry';
 import {
   registerModuleGeometries,
@@ -1214,11 +1213,6 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         intensity={useGltfFurniture ? 2.8 : 3.2}
         distance={8}
         decay={2}
-        castShadow={roomShadowSize > 0}
-        shadow-mapSize-width={roomShadowSize || 256}
-        shadow-mapSize-height={roomShadowSize || 256}
-        shadow-bias={CANONICAL_SHADOW_BIAS}
-        shadow-normalBias={CANONICAL_SHADOW_NORMAL_BIAS}
       />
 
       {/* Warm practical light for the compact bedside lamp, shared across presets. */}
