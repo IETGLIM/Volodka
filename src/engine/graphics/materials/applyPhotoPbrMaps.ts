@@ -92,12 +92,18 @@ export function classifyShellSurfaceRole(mesh: Mesh): ShellSurfaceRole {
 }
 
 function isLargeSurface(mesh: Mesh): boolean {
+  const name = `${mesh.name} ${mesh.parent?.name ?? ''}`.toLowerCase();
+  // Long decorative trim can exceed the surface-size threshold while still
+  // being the wrong target for floor/wall/ceiling photo materials.
+  if (/baseboard|crown|jamb|return|sill|corner|molding|moulding|trim/.test(name)) {
+    return false;
+  }
+
   mesh.geometry.computeBoundingBox();
   const bb = mesh.geometry.boundingBox ?? _box;
   bb.getSize(_size);
   const maxDim = Math.max(_size.x, _size.y, _size.z);
   if (maxDim >= 1.2) return true;
-  const name = `${mesh.name} ${mesh.parent?.name ?? ''}`.toLowerCase();
   return /floor|wall|ceil|ground|shell|plaster|concrete|road|facade/.test(name);
 }
 
