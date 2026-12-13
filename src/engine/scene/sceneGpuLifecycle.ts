@@ -21,6 +21,7 @@ import { getScenePropDressingIds } from '@/config/scenePropDressing';
 import {
   getSceneAssetOwnership,
   getSceneAssetQualityAvailability,
+  isSceneAssetSystemAllowed,
   type SceneAssetQualityTier,
 } from '@/config/assetOwnership';
 import { getSceneStreetDressingUrls } from '@/config/streetDressingGpuUrls';
@@ -118,11 +119,21 @@ export function getSceneGltfAssetIds(
   if (!qualityTier) return assetIds;
 
   const ownership = getSceneAssetOwnership(rootSceneId);
-  return assetIds.filter((assetId) =>
-    ownership
-      .filter((entry) => entry.assetIds?.includes(assetId))
-      .every((entry) => getSceneAssetQualityAvailability(rootSceneId, entry.slot, qualityTier) !== 'blocked'),
-  );
+  return assetIds.filter((assetId) => {
+    const owners = ownership.filter((entry) => entry.assetIds?.includes(assetId));
+    // Unowned player/NPC assets remain eligible; owned assets must have at
+    // least one active runtime consumer on the destination tier.
+    if (owners.length === 0) return true;
+    return owners.some((entry) => {
+      const runtimeOwnerAllowed = entry.systems.some(
+        (system) =>
+          system !== 'prune-deploy-assets' &&
+          isSceneAssetSystemAllowed(rootSceneId, entry.slot, system),
+      );
+      return runtimeOwnerAllowed &&
+        getSceneAssetQualityAvailability(rootSceneId, entry.slot, qualityTier) !== 'blocked';
+    });
+  });
 }
 
 function collectAssetUrls(assetId: string): string[] {

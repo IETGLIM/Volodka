@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { POLYHAVEN_MODELS } from '@/config/polyhavenAssets';
 import { getSceneStreetDressingUrls } from './streetDressingGpuUrls';
+import { isSceneAssetSystemAllowed } from '@/config/assetOwnership';
 
 describe('streetDressingGpuUrls', () => {
   it('omits only declared High-only hero setpieces from Low/Medium warmup', () => {
@@ -24,6 +25,11 @@ describe('streetDressingGpuUrls', () => {
     expect(lite).toContain(POLYHAVEN_MODELS.urbanFacade);
     expect(lite).toContain(POLYHAVEN_MODELS.bench);
     expect(lite).toContain(POLYHAVEN_MODELS.streetLampAlt);
+  });
+
+  it('assigns street hero GLBs to the StreetVisual renderer', () => {
+    expect(isSceneAssetSystemAllowed('street_night', 'street_setpiece', 'SceneVisual')).toBe(true);
+    expect(isSceneAssetSystemAllowed('street_night', 'street_setpiece', 'SceneInteriorAssets')).toBe(false);
   });
 
   it('does not apply street_night ownership to city_square', () => {

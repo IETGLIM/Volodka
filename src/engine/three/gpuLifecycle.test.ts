@@ -10,6 +10,8 @@ import { ObjectPool } from '@/engine/three/objectPool';
 import { getScenePropDressingIds } from '@/config/scenePropDressing';
 import { getSceneStreetDressingUrls } from '@/config/streetDressingGpuUrls';
 import { POLYHAVEN_MODELS } from '@/config/polyhavenAssets';
+import { getSceneStreetDressingUrls } from '@/config/streetDressingGpuUrls';
+import { POLYHAVEN_MODELS } from '@/config/polyhavenAssets';
 import {
   handleSceneGpuTransition,
   getSceneGltfAssetIds,
@@ -196,19 +198,19 @@ describe('sceneGpuLifecycle', () => {
   });
 
 
-    it('evicts high-only prop and street resources when destination quality is Lite', () => {
-      // The source set is intentionally unfiltered: it may contain resources
-      // loaded before a High → Low/Medium preset change.
-      const sourcePropIds = getScenePropDressingIds('street_night');
-      const destinationPropIds = new Set(getScenePropDressingIds('street_night', 'lite'));
-      expect(sourcePropIds).toContain('polyhaven_street_lamp');
-      expect([...sourcePropIds].filter((id) => !destinationPropIds.has(id))).toContain('polyhaven_street_lamp');
+  it('evicts high-only prop and street resources when destination quality is Lite', () => {
+    // The source set is intentionally unfiltered: it may contain resources
+    // loaded before a High → Low/Medium preset change.
+    const sourcePropIds = getScenePropDressingIds('street_night');
+    const destinationPropIds = new Set(getScenePropDressingIds('street_night', 'lite'));
+    expect(sourcePropIds).toContain('polyhaven_street_lamp');
+    expect([...sourcePropIds].filter((id) => !destinationPropIds.has(id))).toContain('polyhaven_street_lamp');
 
-      const sourceStreetUrls = getSceneStreetDressingUrls('street_night');
-      const destinationStreetUrls = new Set(getSceneStreetDressingUrls('street_night', 'lite'));
-      expect(sourceStreetUrls).toContain(POLYHAVEN_MODELS.streetLamp);
-      expect([...sourceStreetUrls].filter((url) => !destinationStreetUrls.has(url))).toContain(POLYHAVEN_MODELS.streetLamp);
-    });
+    const sourceStreetUrls = getSceneStreetDressingUrls('street_night');
+    const destinationStreetUrls = new Set(getSceneStreetDressingUrls('street_night', 'lite'));
+    expect(sourceStreetUrls).toContain(POLYHAVEN_MODELS.streetLamp);
+    expect([...sourceStreetUrls].filter((url) => !destinationStreetUrls.has(url))).toContain(POLYHAVEN_MODELS.streetLamp);
+  });
 
   describe('releaseSceneGpuOnUnload', () => {
     beforeEach(() => {

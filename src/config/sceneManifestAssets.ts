@@ -3,6 +3,7 @@
 import type { SceneId } from '@/shared/types/game';
 import {
   getSceneAssetQualityAvailability,
+  isSceneAssetSystemAllowed,
   type SceneAssetQualityTier,
 } from '@/config/assetOwnership';
 
@@ -33,6 +34,9 @@ export function getSceneManifestAssets(
   sceneId: SceneId,
   qualityTier?: SceneAssetQualityTier,
 ): readonly SceneManifestPlacement[] {
+  if (!isSceneAssetSystemAllowed(sceneId, 'manifest_environment', 'SceneManifestAssets')) {
+    return [];
+  }
   if (
     qualityTier &&
     getSceneAssetQualityAvailability(sceneId, 'manifest_environment', qualityTier) === 'blocked'

@@ -8,6 +8,7 @@ import type { SceneId } from '@/shared/types/game';
 import {
   getSceneAssetOwnership,
   getSceneAssetQualityAvailability,
+  isSceneAssetSystemAllowed,
   type SceneAssetQualityTier,
 } from '@/config/assetOwnership';
 
@@ -73,6 +74,7 @@ export function getSceneStreetDressingUrls(
   qualityTier?: SceneAssetQualityTier,
 ): readonly string[] {
   const urls = SCENE_STREET_DRESSING_URLS[sceneId] ?? [];
+  if (!isSceneAssetSystemAllowed(sceneId, 'street_setpiece', 'SceneVisual')) return [];
   if (!qualityTier) return urls;
 
   const blockedUrls = new Set(

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getSceneManifestAssets } from './sceneManifestAssets';
+import { isSceneAssetSystemAllowed } from '@/config/assetOwnership';
 
 /* v4.14.0: veg_tree_pine (Khronos «Avocado» 4×6×3 см) снят с маунтов;
  * деревья переехали в SCENE_PROP_DRESSING как kenney_forest_tree (4.3 м). */
@@ -17,6 +18,11 @@ describe('sceneManifestAssets', () => {
     expect(pile).toBeTruthy();
     expect(pile!.groundAnchor).toBe(true);
   });
+  it('assigns the cafe manifest bundle to its declared runtime renderer', () => {
+    expect(isSceneAssetSystemAllowed('cafe_evening', 'manifest_environment', 'SceneManifestAssets')).toBe(true);
+    expect(isSceneAssetSystemAllowed('cafe_evening', 'manifest_environment', 'SceneInteriorAssets')).toBe(false);
+  });
+
   it('does not mount High-only cafe environment props on Lite quality', () => {
     expect(getSceneManifestAssets('cafe_evening', 'lite')).toEqual([]);
     expect(getSceneManifestAssets('cafe_evening', 'highUltra')).toHaveLength(1);

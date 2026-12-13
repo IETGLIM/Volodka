@@ -12,7 +12,11 @@ import {
 } from '@/config/metricScaleCoherence';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 import { allowsGlbAssetRendering } from '@/engine/graphics/qualityPresets';
-import { isSceneAssetQualityAllowed, type SceneAssetQualityTier } from '@/config/assetOwnership';
+import {
+  isSceneAssetQualityAllowed,
+  isSceneAssetSystemAllowed,
+  type SceneAssetQualityTier,
+} from '@/config/assetOwnership';
 import type { SceneId } from '@/shared/types/game';
 import { disposeClonedScene, createSourceSkipSet } from '@/engine/three/disposeThreeResources';
 import { useGltfPropPlacement } from '@/hooks/useGltfPropPlacement';
@@ -158,7 +162,9 @@ function GltfProp({
 function StreetPropDressing({ sceneId }: { sceneId: SceneId }) {
   const { preset } = useGraphicsQuality();
   const qualityTier: SceneAssetQualityTier = preset.visualLite ? 'lite' : 'highUltra';
-  const showOwnedStreetSetpieces = isSceneAssetQualityAllowed(sceneId, 'street_setpiece', qualityTier);
+  const showOwnedStreetSetpieces =
+    isSceneAssetSystemAllowed(sceneId, 'street_setpiece', 'SceneVisual') &&
+    isSceneAssetQualityAllowed(sceneId, 'street_setpiece', qualityTier);
   const castShadow = preset.shadows;
 
   // ── Instanced prop transforms (stable refs via useMemo) ──
