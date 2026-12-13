@@ -57,6 +57,25 @@ describe('applyPhotoPbrMaps', () => {
     expect(classifyShellSurfaceRole(ceil)).toBe('ceiling');
   });
 
+  it('does not treat a volumetric combined room mesh named floor as a floor surface', () => {
+    const root = new THREE.Group();
+    const combinedRoom = new THREE.Mesh(
+      new THREE.BoxGeometry(5, 3, 7),
+      new THREE.MeshStandardMaterial(),
+    );
+    combinedRoom.name = 'floor';
+    root.add(combinedRoom);
+
+    applyPhotoPbrMapSetToRoot(root, {
+      floor: mkMaps(),
+      wall: mkMaps(),
+      ceiling: mkMaps(),
+    });
+
+    expect((combinedRoom.material as THREE.MeshStandardMaterial).map).toBeNull();
+    expect((combinedRoom.material as THREE.MeshStandardMaterial).normalMap).toBeNull();
+  });
+
   it('does not apply large-surface photo maps to decorative room trim', () => {
     const root = new THREE.Group();
     const baseboard = new THREE.Mesh(
