@@ -125,8 +125,11 @@ function upgradeShellFloorToPhysicalWet(
   phys.opacity = std.opacity;
   phys.depthWrite = std.depthWrite;
   phys.depthTest = std.depthTest;
+  phys.depthFunc = std.depthFunc;
   phys.side = std.side;
   phys.blending = std.blending;
+  phys.blendColor.copy(std.blendColor);
+  phys.blendAlpha = std.blendAlpha;
   phys.blendSrc = std.blendSrc;
   phys.blendDst = std.blendDst;
   phys.blendEquation = std.blendEquation;
@@ -144,6 +147,15 @@ function upgradeShellFloorToPhysicalWet(
   phys.clippingPlanes = std.clippingPlanes;
   phys.shadowSide = std.shadowSide;
   phys.colorWrite = std.colorWrite;
+  phys.stencilWrite = std.stencilWrite;
+  phys.stencilWriteMask = std.stencilWriteMask;
+  phys.stencilFunc = std.stencilFunc;
+  phys.stencilRef = std.stencilRef;
+  phys.stencilFuncMask = std.stencilFuncMask;
+  phys.stencilFail = std.stencilFail;
+  phys.stencilZFail = std.stencilZFail;
+  phys.stencilZPass = std.stencilZPass;
+  phys.forceSinglePass = std.forceSinglePass;
   phys.polygonOffset = std.polygonOffset;
   phys.polygonOffsetFactor = std.polygonOffsetFactor;
   phys.polygonOffsetUnits = std.polygonOffsetUnits;
