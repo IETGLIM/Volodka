@@ -487,14 +487,15 @@ function AuthoredVolodkaRoomDressing({ castShadow, backDressingZ }: { castShadow
 // shallow props comparison is sufficient to prevent wasted renders.
 export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPositionRef: _livePlayerPositionRef, cinematic = false }: VolodkaRoomVisualProps) {
   const { preset: gamePreset } = useGraphicsQuality();
-  const roomShadowSize = cinematic ? 0 : getEffectiveShadowMapResolution(512, gamePreset, {
+  // Keep the film's authored room composition fixed, but do not flatten its
+  // lighting: room meshes cast into the scene's existing directional shadow map.
+  // The same adaptive cap protects mobile and memory-pressure sessions.
+  const roomShadowSize = getEffectiveShadowMapResolution(512, gamePreset, {
     normal: 512,
     memory: 256,
     critical: 128,
   });
   const roomCastShadows = roomShadowSize > 0;
-  // Gameplay settings must not change the art direction or room composition of the film.
-  // The cinematic room uses the authored GLB set on every preset and disables shadow maps.
   const preset = cinematic
     ? { environmentRenderMode: 'glb' as const, shadows: false }
     : gamePreset;
