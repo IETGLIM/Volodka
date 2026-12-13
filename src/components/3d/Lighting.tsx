@@ -59,7 +59,8 @@ const DEFAULT_INDOOR_AMBIENT = { color: '#2a2a3a', intensity: 0.52 };
  *  completely black corners while preserving noir shadows.
  *  Format: { position, intensity, color, distance } or null to disable */
 const INDOOR_FILL: Record<string, { position: [number, number, number]; intensity: number; color: string; distance: number } | null> = {
-  volodka_room:       { position: [0, 2.2, -0.5], intensity: 1.05, color: '#62566f', distance: 9 },
+  // Room-specific practicals already provide local fill; a second center light flattens contrast.
+  volodka_room:       null,
   volodka_corridor:   { position: [0, 2.2, 0], intensity: 1.4, color: '#998877', distance: 12 },
   home_evening:       { position: [0, 2.2, 0], intensity: 2.2, color: '#ddaa77', distance: 12 },
   cafe_evening:       { position: [0, 2.5, -1], intensity: 1.75, color: '#aa99cc', distance: 13 },
