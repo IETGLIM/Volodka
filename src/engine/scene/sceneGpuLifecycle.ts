@@ -217,9 +217,9 @@ export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId):
   const keepPropIds = new Set<string>();
   const keepNpcIds = new Set<string>();
   const activePreset = getCurrentQualityPreset();
+  const qualityTier: SceneAssetQualityTier = activePreset.visualLite ? 'lite' : 'highUltra';
   const keepGltfUrls = new Set<string>();
   if (keepRoot !== undefined) {
-    const qualityTier: SceneAssetQualityTier = activePreset.visualLite ? 'lite' : 'highUltra';
     for (const assetId of getSceneGltfAssetIds(keepSceneId!, qualityTier)) {
       const asset = getAssetDefinition(assetId);
       if (!asset) continue;
@@ -258,11 +258,11 @@ export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId):
 
   const keepStreetDressingUrls = new Set<string>();
   if (keepRoot !== undefined) {
-    for (const url of getSceneStreetDressingUrls(keepSceneId!)) {
+    for (const url of getSceneStreetDressingUrls(keepSceneId!, qualityTier)) {
       keepStreetDressingUrls.add(url);
     }
   }
-  for (const url of getSceneStreetDressingUrls(fromSceneId)) {
+  for (const url of getSceneStreetDressingUrls(fromSceneId, qualityTier)) {
     if (keepStreetDressingUrls.has(url)) continue;
     evictGltfUrl(url);
   }
