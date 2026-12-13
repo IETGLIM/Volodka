@@ -210,7 +210,7 @@ describe('sceneGpuLifecycle', () => {
     expect([...sourceStreetUrls].filter((url) => !destinationStreetUrls.has(url))).toContain(POLYHAVEN_MODELS.streetLamp);
   });
 
-  it('evicts room-only direct furniture but retains GLBs shared with the office scene', () => {
+  it('evicts direct room furniture that has no active consumer in the destination scene', () => {
     evictSceneGpuCache('volodka_room', 'cafe_evening');
 
     expect(useGLTF.clear).toHaveBeenCalledWith(POLYHAVEN_MODELS.gothicBed);

@@ -6,7 +6,7 @@ import {
 } from './sceneAuthoredModelUrls';
 
 describe('sceneAuthoredModelUrls', () => {
-  it('records direct Volodka room furniture URLs, including models outside PropModelRegistry', () => {
+  it('records all eight direct Volodka room furniture URLs, including models outside PropModelRegistry', () => {
     const urls = getSceneAuthoredModelUrls('volodka_room');
     expect(urls).toEqual(expect.arrayContaining([
       POLYHAVEN_MODELS.gothicBed,
@@ -21,14 +21,10 @@ describe('sceneAuthoredModelUrls', () => {
     expect(urls).toHaveLength(8);
   });
 
-  it('retains shared room/office furniture in both scene keep-sets', () => {
-    for (const url of [POLYHAVEN_MODELS.armChair, POLYHAVEN_MODELS.paintedWoodenTable]) {
-      expect(getSceneAuthoredModelUrls('volodka_room')).toContain(url);
-      expect(getSceneAuthoredModelUrls('office_day')).toContain(url);
-    }
-    expect(getSceneAuthoredModelUrls('office_day', 'highUltra')).toHaveLength(2);
-    expect(getSceneAuthoredModelUrls('office_day', 'lite')).toEqual([]);
-    expect(getSceneAuthoredModelUrls('volodka_room', 'lite')).toHaveLength(8);
+  it('does not claim dormant office authored props as active scene consumers', () => {
+    // OfficeDesk's authored branch is gated by useAuthoredShell, which is
+    // false because the Kenney office model is an exterior-building impostor.
+    expect(getSceneAuthoredModelUrls('office_day')).toEqual([]);
   });
 
   it('publishes a deduplicated cleanup list for quality changes', () => {
