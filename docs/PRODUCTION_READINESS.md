@@ -1,0 +1,35 @@
+# Scene Production Readiness
+
+This audit covers every entry in `SCENE_IDS`. It is a diagnostic tool, not a release certificate.
+
+## Run
+
+```bash
+npm run audit:scenes
+npm run audit:scenes -- --json
+```
+
+The command checks scene definitions, collider values, doorway/exit links, visual-root mapping, static placements, prop and manifest registries, local GLB files, scheduled NPC references and model availability, lighting parameters, procedural ambience and music profiles, plus graphics presets.
+
+Local GLB validation checks that the file exists under `public/` and starts with the binary glTF magic `glTF`. A placed manifest asset that is not shipped is a blocker because the current `GltfAsset` renderer returns `null`. An unknown prop model id is a blocker because the current prop renderer skips unresolved models.
+
+## Status semantics
+
+- `fail`: a static, code-verifiable contract is broken (for example a missing GLB, unknown prop id, invalid collider, or broken exit-to-doorway reference).
+- `review`: the data is incomplete or declared policy lacks a verified runtime counterpart (for example an NPC uses a procedural fallback, or an exit has no explicit doorway link).
+- `unverified`: the behavior requires a game run, rendered frame, device measurement or audio listening.
+- `pass`: the checks that can be evaluated statically passed. It does not mean the scene is production-ready.
+
+The report intentionally always returns `productionReady: false`. Runtime evidence is never inferred from code existence, a clean static report or a successful build.
+
+## Runtime acceptance still required
+
+For each location, record entry from connected scenes, spawn and return routes; walkable paths and Rapier collisions; door and interactable behavior; NPC presence and animation; camera and controls on desktop and touch (plus gamepad where supported); visual review on Low/Medium/High/Ultra/Auto; asset decoding and scene revisits; memory and frame-time on representative desktop/mobile GPUs; and music, ambience, SFX, transitions and volume balance.
+
+The runtime record should identify the build/commit, device/GPU, browser, quality preset, route, defects and retest result. The repository does not yet contain that evidence registry, so runtime domains remain unverified.
+
+## Quality ownership note
+
+`assetOwnership.quality` is declarative metadata. `isSceneAssetSystemAllowed` currently checks the placement owner/system and does not apply the quality fields; rendering components use separate preset gates. The audit flags this policy/runtime parity for review rather than claiming the ownership helper enforces quality.
+
+The existing geometric checker in `src/engine/scene/placementAudit.ts` is reused. Its static approximation does not replace a real physics and traversal test.
