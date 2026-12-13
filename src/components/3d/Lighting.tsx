@@ -201,13 +201,14 @@ export function ExplorationLighting() {
     : null;
 
   // Scene-dimension-aware shadow camera frustum sizing.
-  // config.dimensions rarely populated by scene generator (it flattens to
-  // config.size = [width, depth]); fall back to size so the frustum matches the
-  // real scene footprint instead of collapsing to a 30×30m default that either
-  // pixelates shadows in tiny rooms or drops shadows at outdoor scene edges.
+  // Indoor rooms need a tight frustum: a fixed 30×30m minimum wastes most of
+  // the shadow map on empty space and makes furniture/contact detail visibly
+  // soft. Keep the wider safety margin outdoors so distant scene edges remain
+  // inside the directional-light shadow camera.
   const sceneDims = config.dimensions ?? [config.size[0], 3, config.size[1]];
-  const shadowHalfW = Math.max(15, sceneDims[0] * 0.6);
-  const shadowHalfD = Math.max(15, sceneDims[2] * 0.6);
+  const shadowMinHalfExtent = isIndoor ? 4 : 15;
+  const shadowHalfW = Math.max(shadowMinHalfExtent, sceneDims[0] * 0.6);
+  const shadowHalfD = Math.max(shadowMinHalfExtent, sceneDims[2] * 0.6);
 
   return (
     <>
