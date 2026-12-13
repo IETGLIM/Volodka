@@ -396,11 +396,10 @@ export const volodka_corridor_def: SceneDefinition = {
     { type: 'cuboid', size: [3, 0.1, 9], position: [0, 3.1, 0] },
   ],
   visualComponent: 'VolodkaCorridorVisual',
-  lights: [
-    { position: [0, 2.5, 0], intensity: 1.4, color: '#ccaa55', distance: 12 },
-    { position: [0, 2.5, -5], intensity: 0.7, color: '#5570b5', distance: 9 },
-    { position: [0, 2.5, 5], intensity: 0.55, color: '#4a5c95', distance: 8 },
-  ],
+  // No generic ScenePointLights here: three matching static sources duplicated
+  // the animated accent lights in Lighting.tsx. Practical lamp + local fill
+  // lights remain owned by VolodkaCorridorVisual.
+  lights: [],
   // FIX (v4.56): ambientIntensity 0.48 → 0.78 — «коридор-коммуналка» читается как
   // вечерний, а не как чёрная яма; noir держат тёплые лампы и виньетка.
   ambientColor: '#282038',
