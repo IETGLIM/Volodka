@@ -57,6 +57,34 @@ describe('applyPhotoPbrMaps', () => {
     expect(classifyShellSurfaceRole(ceil)).toBe('ceiling');
   });
 
+  it('does not apply large-surface photo maps to decorative room trim', () => {
+    const root = new THREE.Group();
+    const baseboard = new THREE.Mesh(
+      new THREE.BoxGeometry(4.7, 0.09, 0.04),
+      new THREE.MeshStandardMaterial(),
+    );
+    baseboard.name = 'floor_baseboard_back';
+    const crown = new THREE.Mesh(
+      new THREE.BoxGeometry(4.7, 0.045, 0.04),
+      new THREE.MeshStandardMaterial(),
+    );
+    crown.name = 'ceiling_crown_back';
+    const jamb = new THREE.Mesh(
+      new THREE.BoxGeometry(0.055, 2.15, 0.07),
+      new THREE.MeshStandardMaterial(),
+    );
+    jamb.name = 'wall_door_jamb_left';
+    root.add(baseboard, crown, jamb);
+
+    const maps = { floor: mkMaps(), wall: mkMaps(), ceiling: mkMaps() };
+    applyPhotoPbrMapSetToRoot(root, maps);
+
+    for (const mesh of [baseboard, crown, jamb]) {
+      expect((mesh.material as THREE.MeshStandardMaterial).map).toBeNull();
+      expect((mesh.material as THREE.MeshStandardMaterial).normalMap).toBeNull();
+    }
+  });
+
   it('applies distinct photo maps by surface role', () => {
     const root = new THREE.Group();
     const wall = new THREE.Mesh(
