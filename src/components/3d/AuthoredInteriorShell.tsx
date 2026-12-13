@@ -134,30 +134,39 @@ function cloneInteriorShell(
   underRuntimePressure: boolean,
 ): Object3D {
   const clone = source.clone(true);
+  const sourceMaterials = createSourceSkipSet(source).materials ?? new Set<Material>();
   clone.traverse((node) => {
     if ((node as Mesh).isMesh) {
       const mesh = node as Mesh;
       mesh.castShadow = castShadow;
       mesh.receiveShadow = true;
       mesh.frustumCulled = false;
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const material of materials) {
-        if (material && 'polygonOffset' in material) {
-          const standard = material as MeshStandardMaterial;
-          // Pull shell geometry slightly back so props/contact shadows win z-order.
-          standard.polygonOffset = true;
-          standard.polygonOffsetFactor = -1;
-          standard.polygonOffsetUnits = -1;
-          standard.needsUpdate = true;
-        }
-      }
     }
   });
   // Clamp plastic IBL first; multi-role photo PBR replaces procedural noise on large surfaces.
+  // weatherEnvironmentMaterials owns cloned PBR materials; explicitly clone any
+  // unsupported source material before applying per-instance polygon offset.
   weatherEnvironmentMaterials(clone, materialMood, { applyMaps: photoMapSet ? false : true });
   if (photoMapSet) {
     applyPhotoPbrMapSetToRoot(clone, photoMapSet, 1);
   }
+  clone.traverse((node) => {
+    if (!(node as Mesh).isMesh) return;
+    const mesh = node as Mesh;
+    const sourceMats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const nextMats = sourceMats.map((material) => {
+      if (!material || !('polygonOffset' in material)) return material;
+      const owned = sourceMaterials.has(material) ? material.clone() : material;
+      const standard = owned as MeshStandardMaterial;
+      // Pull shell geometry slightly back so props/contact shadows win z-order.
+      standard.polygonOffset = true;
+      standard.polygonOffsetFactor = -1;
+      standard.polygonOffsetUnits = -1;
+      standard.needsUpdate = true;
+      return owned;
+    });
+    mesh.material = nextMats.length === 1 ? nextMats[0]! : nextMats;
+  });
   // WS18-C: upgrade floor-role shell materials to MeshPhysicalMaterial with
   // clearcoat for wet/rainy surface effect on normal-quality tiers. Under
   // adaptive GPU pressure the same floor remains on its source PBR material.
