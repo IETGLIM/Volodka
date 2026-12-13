@@ -195,7 +195,9 @@ export function ExplorationLighting() {
   const indoorAmb = isIndoor ? (INDOOR_AMBIENT[sceneId] ?? DEFAULT_INDOOR_AMBIENT) : null;
 
   // Indoor fill — per-scene tuned or disabled
-  const indoorFill = isIndoor ? (INDOOR_FILL[sceneId] ?? DEFAULT_INDOOR_FILL) : null;
+  const indoorFill = isIndoor
+    ? (sceneId in INDOOR_FILL ? INDOOR_FILL[sceneId] : DEFAULT_INDOOR_FILL)
+    : null;
   const outdoorReadability = !isIndoor
     ? (OUTDOOR_READABILITY_AMBIENT[sceneId]
       ?? OUTDOOR_READABILITY_AMBIENT[resolveDerivedSceneId(sceneId)])
