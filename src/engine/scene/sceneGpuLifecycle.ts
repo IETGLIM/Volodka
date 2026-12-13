@@ -252,7 +252,7 @@ export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId):
     for (const url of getSceneStreetDressingUrls(keepSceneId!, qualityTier)) {
       keepGltfUrls.add(url);
     }
-    for (const url of getSceneAuthoredModelUrls(keepRoot)) {
+    for (const url of getSceneAuthoredModelUrls(keepRoot, qualityTier)) {
       keepGltfUrls.add(url);
     }
   }

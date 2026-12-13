@@ -26,7 +26,9 @@ describe('sceneAuthoredModelUrls', () => {
       expect(getSceneAuthoredModelUrls('volodka_room')).toContain(url);
       expect(getSceneAuthoredModelUrls('office_day')).toContain(url);
     }
-    expect(getSceneAuthoredModelUrls('office_day')).toHaveLength(2);
+    expect(getSceneAuthoredModelUrls('office_day', 'highUltra')).toHaveLength(2);
+    expect(getSceneAuthoredModelUrls('office_day', 'lite')).toEqual([]);
+    expect(getSceneAuthoredModelUrls('volodka_room', 'lite')).toHaveLength(8);
   });
 
   it('publishes a deduplicated cleanup list for quality changes', () => {

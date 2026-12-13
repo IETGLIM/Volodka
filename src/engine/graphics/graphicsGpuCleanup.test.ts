@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
+import { POLYHAVEN_MODELS } from '@/config/polyhavenAssets';
 import {
   dispatchQualityGpuCleanup,
 } from '@/engine/graphics/graphicsSettingsStorage';
@@ -40,6 +41,13 @@ describe('graphicsGpuCleanup', () => {
 
     expect(useGLTF.clear).toHaveBeenCalled();
     expect(dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it('evicts directly mounted room GLBs missing from the generic prop registry', () => {
+    evictQualityDependentGpuCache();
+
+    expect(useGLTF.clear).toHaveBeenCalledWith(POLYHAVEN_MODELS.gothicBed);
+    expect(useGLTF.clear).toHaveBeenCalledWith(POLYHAVEN_MODELS.hangingPictureFrame);
   });
 
   it('removes the registered event listener before re-arming after HMR', () => {
