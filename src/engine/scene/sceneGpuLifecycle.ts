@@ -25,6 +25,7 @@ import {
   type SceneAssetQualityTier,
 } from '@/config/assetOwnership';
 import { getSceneStreetDressingUrls } from '@/config/streetDressingGpuUrls';
+import { getSceneAuthoredModelUrls } from '@/config/sceneAuthoredModelUrls';
 import { extendGltfLoader } from '@/engine/assets/gltfPipeline';
 import {
   GltfPreloadPriority,
@@ -251,6 +252,9 @@ export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId):
     for (const url of getSceneStreetDressingUrls(keepSceneId!, qualityTier)) {
       keepGltfUrls.add(url);
     }
+    for (const url of getSceneAuthoredModelUrls(keepRoot)) {
+      keepGltfUrls.add(url);
+    }
   }
 
   for (const assetId of SCENE_GLTF_ASSETS[fromRoot] ?? []) {
@@ -275,6 +279,9 @@ export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId):
   // Source cleanup is deliberately unfiltered: a downgrade must also evict
   // High/Ultra-only URLs loaded before the active tier changed.
   for (const url of getSceneStreetDressingUrls(fromSceneId)) {
+    if (!keepGltfUrls.has(url)) evictGltfUrl(url);
+  }
+  for (const url of getSceneAuthoredModelUrls(fromRoot)) {
     if (!keepGltfUrls.has(url)) evictGltfUrl(url);
   }
 }

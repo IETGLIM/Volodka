@@ -10,6 +10,7 @@ import { ASSET_MANIFEST } from '@/config/assetManifest';
 import { FPS_ARMS_URL } from '@/config/fpsArmsUrl';
 import { getNpcModelUrls } from '@/config/npcModelRegistry';
 import { getPropModelUrls } from '@/config/propModelRegistry';
+import { getAllSceneAuthoredModelUrls } from '@/config/sceneAuthoredModelUrls';
 import { QUALITY_GPU_CLEANUP } from '@/engine/graphics/graphicsSettingsStorage';
 import { clearAmbientCrowdImpostorTexture } from '@/engine/graphics/ambientCrowdImpostorTexture';
 import { clearHeroEnvMapCache } from '@/engine/graphics/proceduralEnvMaps';
@@ -32,6 +33,7 @@ function collectQualityDependentGltfUrls(): string[] {
   }
 
   for (const url of getPropModelUrls()) urls.add(url);
+  for (const url of getAllSceneAuthoredModelUrls()) urls.add(url);
   for (const url of getNpcModelUrls()) urls.add(url);
 
   return [...urls];

@@ -214,6 +214,15 @@ describe('sceneGpuLifecycle', () => {
 
 
 
+  it('evicts room-only direct furniture but retains GLBs shared with the office scene', () => {
+    evictSceneGpuCache('volodka_room', 'office_day');
+
+    expect(useGLTF.clear).toHaveBeenCalledWith(POLYHAVEN_MODELS.gothicBed);
+    expect(useGLTF.clear).toHaveBeenCalledWith(POLYHAVEN_MODELS.hangingPictureFrame);
+    expect(useGLTF.clear).not.toHaveBeenCalledWith(POLYHAVEN_MODELS.armChair);
+    expect(useGLTF.clear).not.toHaveBeenCalledWith(POLYHAVEN_MODELS.paintedWoodenTable);
+  });
+
   it('keeps GLBs shared across scene-prop and street-visual owners', () => {
     evictSceneGpuCache('street_night', 'city_square');
 
