@@ -227,10 +227,10 @@ export function preloadNpcModel(npcId: string): void {
 export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId): void {
   const fromRoot = resolveDerivedSceneId(fromSceneId);
   const keepRoot = keepSceneId !== undefined ? resolveDerivedSceneId(keepSceneId) : undefined;
-  const keepPropIds = new Set<string>();
-  const keepNpcIds = new Set<string>();
   const activePreset = getCurrentQualityPreset();
   const qualityTier: SceneAssetQualityTier = activePreset.visualLite ? 'lite' : 'highUltra';
+  // One URL-level keep-set spans every loader path. The same GLB can be owned
+  // by a scene prop, a direct street visual, or a manifest bundle.
   const keepGltfUrls = new Set<string>();
   if (keepRoot !== undefined) {
     for (const assetId of getSceneGltfAssetIds(keepSceneId!, qualityTier)) {
@@ -241,10 +241,15 @@ export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId):
       }
     }
     for (const propId of getScenePropIds(keepRoot, qualityTier)) {
-      keepPropIds.add(propId);
+      const def = getPropModelDefinition(propId);
+      if (def) keepGltfUrls.add(def.url);
     }
     for (const npcId of getSceneNpcIds(keepSceneId!)) {
-      keepNpcIds.add(npcId);
+      const url = resolveNpcModelUrl(npcId);
+      if (url) keepGltfUrls.add(url);
+    }
+    for (const url of getSceneStreetDressingUrls(keepSceneId!, qualityTier)) {
+      keepGltfUrls.add(url);
     }
   }
 
@@ -258,28 +263,19 @@ export function evictSceneGpuCache(fromSceneId: SceneId, keepSceneId?: SceneId):
   }
 
   for (const propId of getScenePropIds(fromRoot)) {
-    if (keepPropIds.has(propId)) continue;
     const def = getPropModelDefinition(propId);
-    if (def) evictGltfUrl(def.url);
+    if (def && !keepGltfUrls.has(def.url)) evictGltfUrl(def.url);
   }
 
   for (const npcId of getSceneNpcIds(fromSceneId)) {
-    if (keepNpcIds.has(npcId)) continue;
     const url = resolveNpcModelUrl(npcId);
-    if (url) evictGltfUrl(url);
+    if (url && !keepGltfUrls.has(url)) evictGltfUrl(url);
   }
 
-  const keepStreetDressingUrls = new Set<string>();
-  if (keepRoot !== undefined) {
-    for (const url of getSceneStreetDressingUrls(keepSceneId!, qualityTier)) {
-      keepStreetDressingUrls.add(url);
-    }
-  }
   // Source cleanup is deliberately unfiltered: a downgrade must also evict
   // High/Ultra-only URLs loaded before the active tier changed.
   for (const url of getSceneStreetDressingUrls(fromSceneId)) {
-    if (keepStreetDressingUrls.has(url)) continue;
-    evictGltfUrl(url);
+    if (!keepGltfUrls.has(url)) evictGltfUrl(url);
   }
 }
 

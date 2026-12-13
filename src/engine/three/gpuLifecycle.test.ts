@@ -212,6 +212,19 @@ describe('sceneGpuLifecycle', () => {
     expect([...sourceStreetUrls].filter((url) => !destinationStreetUrls.has(url))).toContain(POLYHAVEN_MODELS.streetLamp);
   });
 
+
+
+  it('keeps GLBs shared across scene-prop and street-visual owners', () => {
+    evictSceneGpuCache('street_night', 'city_square');
+
+    // street_night owns these through ScenePropDressing, while city_square
+    // consumes the same model URLs through AuthoredPlazaProp/preload URLs.
+    expect(useGLTF.clear).not.toHaveBeenCalledWith(POLYHAVEN_MODELS.streetLamp);
+    expect(THREE.Cache.remove).not.toHaveBeenCalledWith(POLYHAVEN_MODELS.streetLamp);
+    expect(useGLTF.clear).not.toHaveBeenCalledWith(POLYHAVEN_MODELS.utilityBox);
+    expect(useGLTF.clear).not.toHaveBeenCalledWith(POLYHAVEN_MODELS.powerBox);
+  });
+
   describe('releaseSceneGpuOnUnload', () => {
     beforeEach(() => {
       vi.spyOn(useGLTF, 'clear').mockImplementation(() => {});
