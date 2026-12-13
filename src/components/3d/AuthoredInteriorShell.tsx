@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
-import { Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D } from 'three';
+import { Material, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D } from 'three';
 import { INTERIOR_SHELL_MODELS } from '@/config/interiorShellModels';
 import { isSceneAssetSystemAllowed } from '@/config/assetOwnership';
 import { isAssetEffectiveShipped } from '@/config/assetManifest';
