@@ -17,7 +17,9 @@ export function useCachedCanvasTexture(
 
   useEffect(() => {
     const onQualityCleanup = () => {
-      releaseCachedCanvasTexture(key);
+      // The central GPU-cleanup listener owns cache eviction. Do not release
+      // here: the old effect cleanup runs after the rerender and could
+      // otherwise decrement/dispose the newly-created entry with the same key.
       setGeneration((value) => value + 1);
     };
     window.addEventListener(QUALITY_GPU_CLEANUP, onQualityCleanup);
@@ -30,7 +32,7 @@ export function useCachedCanvasTexture(
     [key, generation],
   );
 
-  useEffect(() => () => releaseCachedCanvasTexture(key), [key, generation]);
+  useEffect(() => () => releaseCachedCanvasTexture(key, texture), [key, generation, texture]);
 
   return texture;
 }
