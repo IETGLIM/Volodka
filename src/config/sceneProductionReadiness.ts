@@ -266,6 +266,11 @@ export function inspectSceneNavigationContract(
     }
     if (!finiteTuple(exit.position) || !finiteTuple(exit.spawnPosition) || !Number.isFinite(exit.spawnRotation)) {
       add('blocker', 'invalid-exit-transform', 'выход ' + exit.id + ' содержит некорректные координаты или поворот');
+    } else if (
+      Math.abs(exit.position[0]) > definition.dimensions[0] / 2 + 0.05 ||
+      Math.abs(exit.position[2]) > definition.dimensions[2] / 2 + 0.05
+    ) {
+      add('blocker', 'exit-trigger-out-of-bounds', 'триггер выхода ' + exit.id + ' расположен за пределами размеров сцены');
     }
     if (!exit.doorwayId) {
       add('review', 'unlinked-exit', 'выход ' + exit.id + ' не связан с DoorwayDef');

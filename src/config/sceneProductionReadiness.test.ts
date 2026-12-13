@@ -53,6 +53,21 @@ describe('scene production readiness audit', () => {
     expect(findings.some((finding) => finding.code === 'exit-doorway-position-drift')).toBe(true);
   });
 
+  it('blocks exit triggers placed outside the source scene bounds', () => {
+    const definition = {
+      dimensions: [6, 3, 8],
+      doorways: [],
+      exits: [{
+        id: 'leave', targetScene: 'volodka_corridor', position: [3.1, 1, 0],
+        spawnPosition: [0, 0, 1], spawnRotation: 0, label: 'Exit',
+      }],
+    } as unknown as Pick<SceneDefinition, 'dimensions' | 'doorways' | 'exits'>;
+    const findings = inspectSceneNavigationContract(
+      'volodka_room', definition, new Set(['volodka_room', 'volodka_corridor']),
+    );
+    expect(findings.some((finding) => finding.code === 'exit-trigger-out-of-bounds' && finding.severity === 'blocker')).toBe(true);
+  });
+
   it('marks old exits without explicit doorway links for review instead of a false blocker', () => {
     const definition = {
       dimensions: [6, 3, 8], doorways: [],
