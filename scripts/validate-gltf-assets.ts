@@ -53,7 +53,8 @@ function hasGltfMagic(file: string): boolean {
 
 interface GlbValidationJson {
   animations?: Array<{ name?: string }>;
-  nodes?: Array<{ name?: string }>;
+  nodes?: Array<{ name?: string; mesh?: number }>;
+  meshes?: Array<{ name?: string; primitives?: unknown[] }>;
   skins?: Array<{ joints?: unknown[] }>;
 }
 
@@ -73,6 +74,7 @@ function readGlbJson(file: string): GlbValidationJson | null {
 
 const missing: Array<{ label: string; url: string; file: string }> = [];
 const corrupt: Array<{ label: string; url: string; file: string }> = [];
+const semanticAssetErrors: string[] = [];
 const skippedManifest: string[] = [];
 
 function checkFile(label: string, url: string, requireMagic: boolean): void {
@@ -101,6 +103,46 @@ for (const [id, asset] of Object.entries(ASSET_MANIFEST)) {
   }
   if (asset.impostor?.url) checkFile(`${id} impostor`, asset.impostor.url, false);
   if (asset.bakedLightmap) checkFile(`${id} lightmap`, asset.bakedLightmap, false);
+}
+
+/* ── 1b. Semantic structure of the authored bedroom envelope ── */
+const bedroomEnvelopeUrl = ASSET_MANIFEST.interior_room_bedroom?.lods[0]?.url;
+const bedroomEnvelopePath = bedroomEnvelopeUrl ? publicPath(bedroomEnvelopeUrl) : null;
+if (bedroomEnvelopeUrl && bedroomEnvelopePath && existsSync(bedroomEnvelopePath)) {
+  const envelope = readGlbJson(bedroomEnvelopePath);
+  if (!envelope) {
+    semanticAssetErrors.push('Authored bedroom envelope has no readable GLB v2 JSON chunk.');
+  } else {
+    const meshNodeNames = new Set(
+      (envelope.nodes ?? [])
+        .filter((node) => typeof node.mesh === 'number')
+        .map((node) => node.name ?? ''),
+    );
+    const requiredSurfaceMeshes = [
+      'floor',
+      'ceiling',
+      'wall_back',
+      'wall_front_left',
+      'wall_front_right',
+      'wall_left',
+      'wall_right_south',
+      'wall_right_north',
+      'wall_right_below',
+      'wall_right_above',
+    ];
+    const missingSurfaces = requiredSurfaceMeshes.filter((name) => !meshNodeNames.has(name));
+    if (missingSurfaces.length > 0) {
+      semanticAssetErrors.push(
+        `Authored bedroom envelope lost semantic surface meshes: ${missingSurfaces.join(', ')}.`,
+      );
+    }
+    const meshNodeCount = (envelope.nodes ?? []).filter((node) => typeof node.mesh === 'number').length;
+    if (meshNodeCount < requiredSurfaceMeshes.length) {
+      semanticAssetErrors.push(
+        `Authored bedroom envelope has only ${meshNodeCount} mesh nodes; expected at least ${requiredSurfaceMeshes.length} separately named surfaces.`,
+      );
+    }
+  }
 }
 
 /* ── 2. Runtime-loaded GLBs ── */
@@ -234,12 +276,17 @@ if (lodWarnings.length > 0) {
   console.warn('  Run npm run assets:validate-lod for detailed vertex-level analysis');
 }
 
+if (semanticAssetErrors.length > 0) {
+  console.error(`✗ Invalid authored environment structure (${semanticAssetErrors.length} issue(s)):`);
+  for (const error of semanticAssetErrors) console.error(`  - ${error}`);
+}
+
 if (fpsArmsErrors.length > 0) {
   console.error(`✗ Invalid first-person arms rig (${fpsArmsErrors.length} issue(s)):`);
   for (const error of fpsArmsErrors) console.error(`  - ${error}`);
 }
 
-if (missing.length === 0 && corrupt.length === 0 && fpsArmsErrors.length === 0) {
+if (missing.length === 0 && corrupt.length === 0 && fpsArmsErrors.length === 0 && semanticAssetErrors.length === 0) {
   console.log('✓ All shipped manifest assets and runtime GLB registries resolved on disk.');
   process.exit(0);
 }
