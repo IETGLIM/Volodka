@@ -106,7 +106,8 @@ function tileMap(src: Texture, repeat: number): Texture {
   t.wrapS = RepeatWrapping;
   t.wrapT = RepeatWrapping;
   t.repeat.set(repeat, repeat);
-  t.anisotropy = Math.max(t.anisotropy, 8);
+  // Preserve the GPU/preset cap configured by usePolyHavenPbr; this clone
+  // inherits src.anisotropy and must not silently force 8x on mobile tiers.
   t.needsUpdate = true;
   return t;
 }
