@@ -597,7 +597,8 @@ const RPGGameCanvasShell = memo(function RPGGameCanvasShell({
 }: RPGGameCanvasShellProps) {
   return (
     <Canvas
-      flat
+      // Keep R3F's default ACES tone mapping; CanvasGuard switches to NoToneMapping
+      // only while EffectComposer owns the final color transform.
       frameloop={frameloop}
       dpr={dpr}
       camera={EXPLORATION_CAMERA}
