@@ -31,9 +31,14 @@ export function getCachedCanvasTexture(
   return texture;
 }
 
-export function releaseCachedCanvasTexture(key: string): void {
+/**
+ * Release one consumer's reference. The optional identity guard prevents a
+ * stale React effect cleanup from decrementing a newer cache generation after
+ * quality-change eviction has already disposed the previous texture.
+ */
+export function releaseCachedCanvasTexture(key: string, expectedTexture?: CanvasTexture): void {
   const entry = canvasTextureCache.get(key);
-  if (!entry) return;
+  if (!entry || (expectedTexture && entry.texture !== expectedTexture)) return;
   entry.refs -= 1;
   if (entry.refs <= 0) {
     entry.texture.dispose();
