@@ -24,12 +24,12 @@ export interface PolyHavenPbrTextures {
   normalMap: Texture;
   roughnessMap: Texture;
   aoMap: Texture;
-  repeat: number;
+  repeat: readonly [number, number];
 }
 
 export function usePolyHavenPbr(
   materialId: PolyHavenMaterialId,
-  repeatScale = 1,
+  repeatScale: number | readonly [number, number] = 1,
   maxAnisotropy = 8,
 ): PolyHavenPbrTextures {
   const gl = useThree((state) => state.gl);
@@ -51,7 +51,8 @@ export function usePolyHavenPbr(
   );
   const maps = use(setPromise);
 
-  const repeat = urls.repeat * repeatScale;
+  const repeatX = urls.repeat * (typeof repeatScale === 'number' ? repeatScale : repeatScale[0]);
+  const repeatY = urls.repeat * (typeof repeatScale === 'number' ? repeatScale : repeatScale[1]);
   const effectiveAnisotropy = Math.max(
     1,
     Math.min(maxAnisotropy, Math.floor(gl.capabilities.getMaxAnisotropy())),
@@ -69,7 +70,7 @@ export function usePolyHavenPbr(
       t.colorSpace = colorSpace;
       t.wrapS = t.wrapT = RepeatWrapping;
       t.anisotropy = effectiveAnisotropy;
-      t.repeat.set(repeat, repeat);
+      t.repeat.set(repeatX, repeatY);
       return t;
     };
 
@@ -79,7 +80,7 @@ export function usePolyHavenPbr(
       roughnessMap: configure(maps.roughnessMap, NoColorSpace),
       aoMap: configure(maps.aoMap, NoColorSpace),
     };
-  }, [maps, repeat, effectiveAnisotropy]);
+  }, [maps, repeatX, repeatY, effectiveAnisotropy]);
 
   // Each consumer owns these configured Texture clones. The loader cache
   // retains the source textures; release only the per-consumer clones.
@@ -90,5 +91,5 @@ export function usePolyHavenPbr(
     configured.aoMap.dispose();
   }, [configured]);
 
-  return { ...configured, repeat };
+  return { ...configured, repeat: [repeatX, repeatY] as const };
 }
