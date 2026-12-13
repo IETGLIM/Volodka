@@ -460,22 +460,22 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
       >
         {/* ── Left Wall ── */}
         <mesh position={[-W / 2 + 0.01, H / 2, 0]} rotation-y={Math.PI / 2} receiveShadow geometry={geo_pln_3}>
-          <PolyHavenStandardMaterial materialId="plastered_wall" mapOverride={wallTexture} repeatScale={[0.8, 2.4]} color="#3a3540" roughness={0.9} polygonOffset />
+          <PolyHavenStandardMaterial materialId="plastered_wall" mapOverride={wallTexture} repeatScale={[0.8, 0.4]} color="#3a3540" roughness={0.9} polygonOffset />
         </mesh>
 
         {/* ── Right Wall ── */}
         <mesh position={[W / 2 - 0.01, H / 2, 0]} rotation-y={-Math.PI / 2} receiveShadow geometry={geo_pln_3}>
-          <PolyHavenStandardMaterial materialId="plastered_wall" mapOverride={wallTexture} repeatScale={[0.8, 2.4]} color="#3a3540" roughness={0.9} polygonOffset />
+          <PolyHavenStandardMaterial materialId="plastered_wall" mapOverride={wallTexture} repeatScale={[0.8, 0.4]} color="#3a3540" roughness={0.9} polygonOffset />
         </mesh>
 
         {/* ── Back Wall ── */}
         <mesh position={[0, H / 2, -D / 2 + 0.01]} receiveShadow geometry={geo_pln_4}>
-          <PolyHavenStandardMaterial materialId="plastered_wall" mapOverride={wallTexture} repeatScale={[0.8, 2.4]} color="#3a3540" roughness={0.9} polygonOffset />
+          <PolyHavenStandardMaterial materialId="plastered_wall" mapOverride={wallTexture} repeatScale={[0.8, 0.4]} color="#3a3540" roughness={0.9} polygonOffset />
         </mesh>
 
         {/* ── Front Wall ── */}
         <mesh position={[0, H / 2, D / 2 - 0.01]} rotation-y={Math.PI} receiveShadow geometry={geo_pln_4}>
-          <PolyHavenStandardMaterial materialId="plastered_wall" mapOverride={wallTexture} repeatScale={[0.8, 2.4]} color="#3a3540" roughness={0.9} polygonOffset />
+          <PolyHavenStandardMaterial materialId="plastered_wall" mapOverride={wallTexture} repeatScale={[0.8, 0.4]} color="#3a3540" roughness={0.9} polygonOffset />
         </mesh>
       </Suspense>
 
@@ -1082,6 +1082,6 @@ function createCorridorWallTexture(): CanvasTexture {
   tex.wrapS = RepeatWrapping;
   tex.wrapT = RepeatWrapping;
   tex.anisotropy = 8;
-  tex.repeat.set(2, 6);
+  tex.repeat.set(2, 1);
   return tex;
 }
