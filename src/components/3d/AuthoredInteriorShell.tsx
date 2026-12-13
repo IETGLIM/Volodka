@@ -88,38 +88,67 @@ function upgradeShellFloorToPhysicalWet(
   clearcoatRoughness: number,
 ): MeshPhysicalMaterial {
   const phys = new MeshPhysicalMaterial();
-  // Preserve common Material props
+  // Preserve the complete standard-material surface definition. The physical
+  // upgrade must not silently drop authored detail maps (metalness, bump,
+  // displacement, alpha) or material render flags.
   phys.name = std.name;
+  phys.color.copy(std.color);
+  phys.roughness = std.roughness;
+  phys.metalness = std.metalness;
+  phys.map = std.map;
+  phys.lightMap = std.lightMap;
+  phys.lightMapIntensity = std.lightMapIntensity;
+  phys.aoMap = std.aoMap;
+  phys.aoMapIntensity = std.aoMapIntensity;
+  phys.emissive.copy(std.emissive);
+  phys.emissiveMap = std.emissiveMap;
+  phys.emissiveIntensity = std.emissiveIntensity;
+  phys.bumpMap = std.bumpMap;
+  phys.bumpScale = std.bumpScale;
+  phys.normalMap = std.normalMap;
+  phys.normalMapType = std.normalMapType;
+  phys.normalScale.copy(std.normalScale);
+  phys.displacementMap = std.displacementMap;
+  phys.displacementScale = std.displacementScale;
+  phys.displacementBias = std.displacementBias;
+  phys.roughnessMap = std.roughnessMap;
+  phys.metalnessMap = std.metalnessMap;
+  phys.alphaMap = std.alphaMap;
+  phys.envMap = std.envMap;
+  phys.envMapIntensity = std.envMapIntensity;
+  phys.wireframe = std.wireframe;
+  phys.wireframeLinewidth = std.wireframeLinewidth;
+  phys.flatShading = std.flatShading;
+  phys.vertexColors = std.vertexColors;
+  phys.fog = std.fog;
   phys.transparent = std.transparent;
   phys.opacity = std.opacity;
   phys.depthWrite = std.depthWrite;
   phys.depthTest = std.depthTest;
   phys.side = std.side;
   phys.blending = std.blending;
+  phys.blendSrc = std.blendSrc;
+  phys.blendDst = std.blendDst;
+  phys.blendEquation = std.blendEquation;
+  phys.blendSrcAlpha = std.blendSrcAlpha;
+  phys.blendDstAlpha = std.blendDstAlpha;
+  phys.blendEquationAlpha = std.blendEquationAlpha;
+  phys.premultipliedAlpha = std.premultipliedAlpha;
+  phys.dithering = std.dithering;
   phys.toneMapped = std.toneMapped;
   phys.visible = std.visible;
   phys.alphaTest = std.alphaTest;
-  // Preserve MeshStandardMaterial props
-  phys.color.copy(std.color);
-  phys.map = std.map;
-  phys.normalMap = std.normalMap;
-  if (std.normalScale) phys.normalScale.copy(std.normalScale);
-  phys.roughnessMap = std.roughnessMap;
-  phys.aoMap = std.aoMap;
-  phys.aoMapIntensity = std.aoMapIntensity;
-  phys.roughness = std.roughness;
-  phys.metalness = std.metalness;
-  phys.emissive.copy(std.emissive);
-  phys.emissiveMap = std.emissiveMap;
-  phys.emissiveIntensity = std.emissiveIntensity;
-  phys.envMapIntensity = std.envMapIntensity;
-  phys.lightMap = std.lightMap;
-  phys.lightMapIntensity = std.lightMapIntensity;
-  // Preserve polygonOffset (set earlier in cloneInteriorShell)
+  phys.alphaToCoverage = std.alphaToCoverage;
+  phys.clipShadows = std.clipShadows;
+  phys.clipIntersection = std.clipIntersection;
+  phys.clippingPlanes = std.clippingPlanes;
+  phys.shadowSide = std.shadowSide;
+  phys.colorWrite = std.colorWrite;
   phys.polygonOffset = std.polygonOffset;
   phys.polygonOffsetFactor = std.polygonOffsetFactor;
   phys.polygonOffsetUnits = std.polygonOffsetUnits;
-  // WS18-C: add clearcoat for wet/rainy surface effect
+  phys.userData = { ...std.userData };
+  // Clearcoat adds the damp-floor response without replacing base PBR data.
   phys.clearcoat = clearcoat;
   phys.clearcoatRoughness = clearcoatRoughness;
   phys.needsUpdate = true;
