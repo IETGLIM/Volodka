@@ -7,7 +7,10 @@ This audit covers every entry in `SCENE_IDS`. It is a diagnostic tool, not a rel
 ```bash
 npm run audit:scenes
 npm run audit:scenes -- --json
+npm run test:e2e -- e2e/all-scenes-production-readiness.spec.ts
 ```
+
+The Playwright smoke command builds the game and requests every registered scene in one browser session. It checks that scene mounting preserves the gameplay canvas and a finite player position, and fails on uncaught browser errors. It is a mount smoke only; it does not replace physical door traversal, visual inspection, audio listening, or device performance measurements.
 
 The command checks scene definitions, collider values, doorway/exit links, visual-root mapping, static placements, prop and manifest registries, directly mounted authored scene-model URLs, local GLB files, scheduled NPC references and model availability, lighting parameters, procedural ambience and music profiles, plus graphics presets.
 
