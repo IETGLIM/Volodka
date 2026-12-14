@@ -78,14 +78,10 @@ export const WALK_CLIP_TIME_SCALE = 1.05;
 export const RUN_CLIP_TIME_SCALE = 1.45;
 
 /**
- * Measured natural ground speed of the hero Walk clip (v4.33.0).
- * Quaternius rig, cycle 1.333 s, horizontal foot travel 0.88 m per cycle →
- * the clip "covers" 0.66 m/s when played at 1×. Anything faster and the
- * feet slide across the ground (moonwalk). Measured from the shipped
- * volodka_lod0.glb Foot.L/R translation tracks.
+ * Existing locomotion calibration retained for the replacement 24-joint rig.
+ * Re-measure foot travel against in-game movement before further gait tuning.
  */
 export const WALK_CLIP_NATURAL_MPS = 0.66;
-/** Measured natural ground speed of the hero Run clip (1.039 m per 0.8 s cycle → 1.30 m/s at 1×). */
 export const RUN_CLIP_NATURAL_MPS = 1.3;
 
 const WALK_GAIT_MIN_SCALE = 0;

@@ -1914,22 +1914,20 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - This is a source-level correction. Build, TypeScript, unit tests, browser playback, and audio/visual review have not been run; CI was not run.
 
 
-## Volodka replacement rig — import pipeline prepared (2026-12-08)
+## Volodka replacement rig — runtime pipeline integration (2026-12-15)
 
-- Inspected the user-supplied `man-base-character-rigged.glb`: GLB 2.0, one skinned mesh, 24 joints, 262,348 triangles, three embedded texture images, and embedded `walk` / `run` clips. Required gameplay bone names (`Hips`, `Spine`, `Head`, arms, hands and upper legs) are present.
-- Added `scripts/import-volodka-model.mjs` and `npm run assets:import-volodka -- --source <path>`. The importer validates the skeleton and locomotion clips before staging the source, then creates optimized LOD0 and Meshopt-compressed skinned variants with 512px / 256px texture levels.
-- Important pipeline correction: the repository's `optimize-models.mjs` explicitly reserves Meshopt for skinned rigs and warns against Draco for those assets. Although the generic catalog processor currently creates Draco variants for hero LODs, the dedicated replacement importer intentionally follows the rig-specific Meshopt guidance. KTX2 is not forced onto this source; it remains optional and should be evaluated against the actual textures and target devices.
-- The old player manifest and asset were deliberately left active. The binary source has not yet been added to the repository, and switching the manifest or deleting the old model before the generated replacement files are committed would break deployed builds.
-- Source/GLB structure inspected; import script and package command committed. The gltf-transform processing command itself has not been run in a project checkout, and no build, animation retarget test, browser review, mobile performance test, or CI run has been performed.
-
+- The exact source GLB is present at repository root as `man-base-character-rigged.glb`; the copy under `assets-source/ai3dgen/npcs/` is byte-identical. The source is GLB 2.0 with one skinned mesh, 24 joints, 143,901 position vertices, 262,348 triangles, three JPEG textures, and embedded `walk` / `run` clips that cover all 24 skin joints.
+- `src/config/assetManifest.ts` now points the canonical player model at `volodka_runtime.meshopt.glb`. The dedicated importer builds this file from the root source with 50% geometry simplification, a 512px texture cap and Meshopt compression. It validates exact joint order, preserved animation-channel coverage, meaningful triangle reduction and a 6 MB output budget before promotion.
+- The importer runs automatically before `npm run dev`, `npm run build`, Vercel and itch builds. Vercel excludes `assets-source/` but keeps the root source available to the build; the Vite deploy pruner keeps only manifest-referenced runtime assets, not the root source file.
+- The runtime URL is shared by all graphics presets. The original source is not served directly and the generated runtime file is git-ignored; it is regenerated at build time.
+- The GLTF-Transform command, build, retarget tests, browser playback and mobile review have not been run in this environment. Runtime appearance and output size remain to be verified on the first actual build.
 
 ## Uploaded Volodka rig located in repository (2026-12-08)
 
-- Found the exact original filename at both repository root (`man-base-character-rigged.glb`) and `assets-source/ai3dgen/npcs/man-base-character-rigged.glb`.
-- GitHub reports the same blob SHA for both paths (`84edfbd8923f1194ca312ba301f5ddec50fa501c`), so these are byte-identical copies, not two different model versions.
-- Updated the dedicated importer default to consume the existing `assets-source/ai3dgen/npcs/man-base-character-rigged.glb` directly; no rename or extra source copy is required.
-- The model is now present in the repository. The generated optimized LOD files have not yet been produced; manifest migration and removal of the previous model remain gated on successful local processing and animation validation.
-
+- The exact source filename exists both at repository root (`man-base-character-rigged.glb`) and `assets-source/ai3dgen/npcs/man-base-character-rigged.glb`.
+- GitHub reports the same blob SHA for both paths (`84edfbd8923f1194ca312ba301f5ddec50fa501c`); the copies are byte-identical.
+- The active importer reads the root source, because Vercel excludes `assets-source/` during its build upload. The generated Meshopt runtime file is selected by the player asset manifest.
+- Runtime generation is executed as part of normal dev and build commands; it has not yet been run in an actual project checkout.
 
 ## Trailer cut — 65-second cinematic prologue (2026-12-10)
 

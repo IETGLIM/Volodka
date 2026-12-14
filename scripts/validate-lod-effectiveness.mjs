@@ -43,7 +43,7 @@ function parseGlbGeometry(filePath) {
       else if (posAcc) totalTris += Math.floor(posAcc.count / 3);
     }
   }
-  return { verts: totalVerts, tris: totalTris, meshes: meshes.length };
+  return { verts: totalVerts, tris: totalTris, meshes: meshes.length, bytes: statSync(filePath).size, meshopt: (json.extensionsUsed || []).includes('EXT_meshopt_compression') };
 }
 
 const issues = [];
@@ -97,11 +97,27 @@ function checkAsset(name, lodPaths, opts = {}) {
   }
 }
 
-// The approved hero source is currently shipped as one canonical skinned rig.
-// Do not point distant LODs at the retired, incompatible player mesh.
-checkAsset('player_volodka', {
-  lod0: path.join(PUBLIC, 'characters/volodka/volodka_lod0.glb'),
-});
+// The authoring source stays at repository root; only the generated Meshopt
+// runtime asset is copied into Vite's production output.
+const heroSource = parseGlbGeometry(path.join(ROOT, 'man-base-character-rigged.glb'));
+const heroRuntime = parseGlbGeometry(path.join(PUBLIC, 'characters/volodka/volodka_runtime.meshopt.glb'));
+if (!heroSource) {
+  issues.push('player_volodka: project source GLB not found or corrupt');
+} else if (!heroRuntime) {
+  issues.push('player_volodka: generated Meshopt runtime GLB missing; run npm run assets:import-volodka');
+} else {
+  const vertexReduction = 100 * (heroSource.verts - heroRuntime.verts) / heroSource.verts;
+  const triangleReduction = 100 * (heroSource.tris - heroRuntime.tris) / heroSource.tris;
+  if (!heroRuntime.meshopt) {
+    issues.push('player_volodka: runtime hero is not Meshopt-compressed');
+  } else if (vertexReduction < 20 || triangleReduction < 20) {
+    issues.push(`player_volodka: insufficient runtime geometry reduction (vertices ${vertexReduction.toFixed(1)}%, triangles ${triangleReduction.toFixed(1)}%)`);
+  } else if (heroRuntime.bytes > 6 * 1024 * 1024) {
+    issues.push(`player_volodka: runtime hero exceeds the 6 MB budget (${(heroRuntime.bytes / 1024 / 1024).toFixed(2)} MB)`);
+  } else {
+    successes.push(`player_volodka: Meshopt runtime ${heroRuntime.verts.toLocaleString()}v / ${heroRuntime.tris.toLocaleString()}t; reduction ${vertexReduction.toFixed(1)}% vertices / ${triangleReduction.toFixed(1)}% triangles; ${(heroRuntime.bytes / 1024 / 1024).toFixed(2)} MB`);
+  }
+}
 
 // NPCs — unique on-disk file bases only (shared-mesh aliases → npcMeshShare.ts)
 const npcNames = [
@@ -134,10 +150,10 @@ if (issues.length > 0) {
 }
 
 if (issues.length === 0) {
-  console.log('\n✓ All configured hero and NPC assets exist and parse; no fake player LOD tiers are claimed.');
+  console.log('\n✓ The hero source/runtime contract and all configured NPC GLBs are valid.');
   process.exit(0);
 } else {
-  console.log('\n✗ LOD pipeline needs re-processing: npm run assets:process-catalog');
+  console.log('\n✗ Asset pipeline needs re-processing: npm run assets:import-volodka && npm run assets:process-catalog');
   if (warnOnly) { console.warn('Continuing with --warn-only'); process.exit(0); }
   process.exit(1);
 }
