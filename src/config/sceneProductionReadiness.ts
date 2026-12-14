@@ -232,6 +232,7 @@ export function inspectSceneNavigationContract(
   sceneId: SceneId,
   definition: NavigationDefinition,
   validSceneIds: ReadonlySet<string>,
+  sceneDefinitions: Readonly<Record<SceneId, Pick<SceneDefinition, 'dimensions'>>>,
 ): ReadinessFinding[] {
   const findings: ReadinessFinding[] = [];
   const add = (severity: ReadinessSeverity, code: string, message: string) => {
@@ -272,6 +273,27 @@ export function inspectSceneNavigationContract(
     ) {
       add('blocker', 'exit-trigger-out-of-bounds', 'триггер выхода ' + exit.id + ' расположен за пределами размеров сцены');
     }
+
+    // An exit is only usable when its arrival point is inside the destination
+    // scene's horizontal world bounds. Checking the source trigger alone can
+    // leave the player stranded outside the target scene after a transition.
+    if (finiteTuple(exit.spawnPosition)) {
+      const targetDefinition = sceneDefinitions[exit.targetScene];
+      if (
+        targetDefinition &&
+        (
+          Math.abs(exit.spawnPosition[0]) > targetDefinition.dimensions[0] / 2 + 0.05 ||
+          Math.abs(exit.spawnPosition[2]) > targetDefinition.dimensions[2] / 2 + 0.05
+        )
+      ) {
+        add(
+          'blocker',
+          'exit-spawn-out-of-target-bounds',
+          'точка появления выхода ' + exit.id + ' находится за пределами целевой сцены ' + exit.targetScene,
+        );
+      }
+    }
+
     if (!exit.doorwayId) {
       add('review', 'unlinked-exit', 'выход ' + exit.id + ' не связан с DoorwayDef');
       continue;
@@ -619,7 +641,7 @@ export function runSceneProductionReadinessAudit(): SceneProductionReadinessRepo
     const { domains, add, check } = makeCollector(sceneId);
     inspectGeometry(def, add, check);
 
-    const navigationFindings = inspectSceneNavigationContract(sceneId, def, validSceneIds);
+    const navigationFindings = inspectSceneNavigationContract(sceneId, def, validSceneIds, SCENE_DEFINITIONS);
     domains.navigation.checks += def.doorways.length + def.exits.length;
     domains.navigation.findings.push(...navigationFindings);
     add('navigation', 'unverified', 'navigation-runtime-unverified', 'двери, переходы и точки появления требуют проверки в живой игре');

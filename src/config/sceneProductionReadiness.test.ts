@@ -33,7 +33,7 @@ describe('scene production readiness audit', () => {
       }],
     } as unknown as Pick<SceneDefinition, 'dimensions' | 'doorways' | 'exits'>;
     const findings = inspectSceneNavigationContract(
-      'volodka_room', definition, new Set(['volodka_room', 'volodka_corridor']),
+      'volodka_room', definition, new Set(['volodka_room', 'volodka_corridor']), SCENE_DEFINITIONS,
     );
     expect(findings.some((finding) => finding.code === 'broken-doorway-link' && finding.severity === 'blocker')).toBe(true);
   });
@@ -48,7 +48,7 @@ describe('scene production readiness audit', () => {
       }],
     } as unknown as Pick<SceneDefinition, 'dimensions' | 'doorways' | 'exits'>;
     const findings = inspectSceneNavigationContract(
-      'volodka_room', definition, new Set(['volodka_room', 'volodka_corridor']),
+      'volodka_room', definition, new Set(['volodka_room', 'volodka_corridor']), SCENE_DEFINITIONS,
     );
     expect(findings.some((finding) => finding.code === 'exit-doorway-position-drift')).toBe(true);
   });
@@ -63,9 +63,48 @@ describe('scene production readiness audit', () => {
       }],
     } as unknown as Pick<SceneDefinition, 'dimensions' | 'doorways' | 'exits'>;
     const findings = inspectSceneNavigationContract(
-      'volodka_room', definition, new Set(['volodka_room', 'volodka_corridor']),
+      'volodka_room', definition, new Set(['volodka_room', 'volodka_corridor']), SCENE_DEFINITIONS,
     );
     expect(findings.some((finding) => finding.code === 'exit-trigger-out-of-bounds' && finding.severity === 'blocker')).toBe(true);
+  });
+
+
+  it('blocks an exit whose arrival point is outside the target scene bounds', () => {
+    const definition = {
+      dimensions: [6, 3, 8.4],
+      doorways: [{ id: 'front-door', position: [0, 1, 4], width: 1, height: 2 }],
+      exits: [{
+        id: 'leave', targetScene: 'volodka_corridor', position: [0, 1, 4],
+        spawnPosition: [3.1, 0, 0], spawnRotation: 0, label: 'Exit', doorwayId: 'front-door',
+      }],
+    } as unknown as Pick<SceneDefinition, 'dimensions' | 'doorways' | 'exits'>;
+    const findings = inspectSceneNavigationContract(
+      'volodka_room',
+      definition,
+      new Set(['volodka_room', 'volodka_corridor']),
+      SCENE_DEFINITIONS,
+    );
+    expect(findings.some((finding) =>
+      finding.code === 'exit-spawn-out-of-target-bounds' && finding.severity === 'blocker',
+    )).toBe(true);
+  });
+
+  it('allows an exit arrival point inside the target scene bounds', () => {
+    const definition = {
+      dimensions: [6, 3, 8.4],
+      doorways: [{ id: 'front-door', position: [0, 1, 4], width: 1, height: 2 }],
+      exits: [{
+        id: 'leave', targetScene: 'volodka_corridor', position: [0, 1, 4],
+        spawnPosition: [0, 0, 4], spawnRotation: 0, label: 'Exit', doorwayId: 'front-door',
+      }],
+    } as unknown as Pick<SceneDefinition, 'dimensions' | 'doorways' | 'exits'>;
+    const findings = inspectSceneNavigationContract(
+      'volodka_room',
+      definition,
+      new Set(['volodka_room', 'volodka_corridor']),
+      SCENE_DEFINITIONS,
+    );
+    expect(findings.some((finding) => finding.code === 'exit-spawn-out-of-target-bounds')).toBe(false);
   });
 
   it('marks old exits without explicit doorway links for review instead of a false blocker', () => {
@@ -77,7 +116,7 @@ describe('scene production readiness audit', () => {
       }],
     } as unknown as Pick<SceneDefinition, 'dimensions' | 'doorways' | 'exits'>;
     const findings = inspectSceneNavigationContract(
-      'volodka_room', definition, new Set(['volodka_room', 'volodka_corridor']),
+      'volodka_room', definition, new Set(['volodka_room', 'volodka_corridor']), SCENE_DEFINITIONS,
     );
     expect(findings.some((finding) => finding.code === 'unlinked-exit' && finding.severity === 'review')).toBe(true);
     expect(findings.some((finding) => finding.severity === 'blocker')).toBe(false);
