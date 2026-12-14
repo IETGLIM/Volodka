@@ -5,6 +5,7 @@ import type { ActiveTTLFlagMap } from '@/shared/activeTTLFlags';
 import { isActiveTTLFlagLive } from '@/shared/activeTTLFlags';
 import type { QTEDifficulty, QTEEventType } from '@/engine/qte/qteTypes';
 import { GUILD_MAINFRAME_CABLE_TRAY } from '@/config/guildMainframeLayout';
+import { CHK_CAMPFIRE_HEARTH } from '@/config/chkCampfireLayout';
 import { CHK_TRIGGER_ZONES } from './chkTolpa/triggerZones';
 import { NARRATIVE_EXPANSION_TRIGGER_ZONES } from './narrativeExpansionTriggerZones';
 
@@ -5121,8 +5122,9 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'campfire_ash_circle',
     sceneId: 'chk_campfire_night',
-    position: [12, 0.3, 11],
-    size: [1.5, 0.5, 1.5],
+    // The ash circle is the central fire ring, not the far edge of the clearing.
+    position: CHK_CAMPFIRE_HEARTH.ashInteractionPosition,
+    size: CHK_CAMPFIRE_HEARTH.ashInteractionSize,
     interactionType: 'examine',
     examineData: {
       title: 'Круг из пепла',

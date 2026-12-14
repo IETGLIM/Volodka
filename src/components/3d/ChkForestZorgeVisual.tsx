@@ -25,6 +25,7 @@ import { allowsGlbAssetRendering } from '@/engine/graphics/qualityPresets';
 import { SceneBackdropShell } from './SceneBackdropShell';
 import { useIsMobileVisual } from '@/hooks/use-mobile';
 import type { SceneId } from '@/shared/types/game';
+import { CHK_CAMPFIRE_HEARTH } from '@/config/chkCampfireLayout';
 
 interface ChkForestZorgeVisualProps {
   livePlayerPositionRef?: MutableRefObject<Vector3>;
@@ -238,9 +239,9 @@ export function ChkForestZorgeVisual({
       />
 
       {/* Campfire ring — ash / damp ring on both forest + night campfire */}
-      <group position={[0, 0, 0]}>
+      <group position={CHK_CAMPFIRE_HEARTH.position}>
         {damp && (
-          <mesh rotation-x={-Math.PI / 2} position={[0, 0.006, 0]} geometry={getSharedCircleGeometry(1.8, 24)}>
+          <mesh rotation-x={-Math.PI / 2} position={[0, 0.006, 0]} geometry={getSharedCircleGeometry(CHK_CAMPFIRE_HEARTH.ashRingRadius, 24)}>
             <meshStandardMaterial
               color="#1a1814"
               metalness={damp.metalness}
