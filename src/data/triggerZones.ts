@@ -4,6 +4,7 @@ import type { SceneId, StoryEffect, InteractionType, ExamineData, TrainablePlaye
 import type { ActiveTTLFlagMap } from '@/shared/activeTTLFlags';
 import { isActiveTTLFlagLive } from '@/shared/activeTTLFlags';
 import type { QTEDifficulty, QTEEventType } from '@/engine/qte/qteTypes';
+import { GUILD_MAINFRAME_CABLE_TRAY } from '@/config/guildMainframeLayout';
 import { CHK_TRIGGER_ZONES } from './chkTolpa/triggerZones';
 import { NARRATIVE_EXPANSION_TRIGGER_ZONES } from './narrativeExpansionTriggerZones';
 
@@ -8217,13 +8218,14 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'ws23b_gm_cable_conduit',
     sceneId: 'guild_mainframe',
-    position: [0.0, 0.0, -5.5],
-    size: [0.5, 0.5, 6.0],
+    // Shares its anchor with the visible overhead cable tray in GuildMainframeVisual.
+    position: GUILD_MAINFRAME_CABLE_TRAY.interactionPosition,
+    size: GUILD_MAINFRAME_CABLE_TRAY.interactionSize,
     interactionType: 'examine',
-    interactionLabel: 'Осмотреть кабельный жёлоб',
+    interactionLabel: 'Осмотреть кабельный лоток',
     examineData: {
-      title: 'Кабельный жёлоб под стойками',
-      description: 'Толстый металлический короб. Сотни проводов — как нервные окончания.',
+      title: 'Кабельный лоток над стойками',
+      description: 'Металлический лоток проходит над серверными стойками. Сотни проводов — как нервные окончания.',
       detailText: 'Каждый кабель — чья-то линия связи. Телефон, интернет, камеры, датчики. Все — сходятся здесь. Мейнфрейм — паук. Город — паутина. Я — муха, которая знает, где нити. Знание — не свобода. Знание — выбор. Выбор — между тем, чтобы лететь — или — сидеть. Я — сижу. Пока — сижу. Но — вижу — нити. Вижу — узлы. Вижу — где — можно — разорвать. Если — будет — нужно. Если — будет — когда.',
       icon: '🔌',
     },

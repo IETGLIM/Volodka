@@ -24,6 +24,7 @@ import { allowsGlbAssetRendering } from '@/engine/graphics/qualityPresets';
 import { useIsMobileVisual } from '@/hooks/use-mobile';
 import { INTERIOR_SHELL_MODELS } from '@/config/interiorShellModels';
 import { getInteriorShellScale, isWalkableInteriorShellAllowed } from '@/config/interiorShellScale';
+import { GUILD_MAINFRAME_CABLE_TRAY } from '@/config/guildMainframeLayout';
 import { AuthoredInteriorShell } from './AuthoredInteriorShell';
 
 interface GuildMainframeVisualProps {
@@ -209,7 +210,6 @@ export function GuildMainframeVisual(_props: GuildMainframeVisualProps) {
           ))}
 
           <mesh position={[0, 2.85, 0]} geometry={getSharedBoxGeometry(12, 0.08, 0.35)} material={matCable} />
-          <mesh position={[0, 2.85, -2.5]} geometry={getSharedBoxGeometry(10, 0.08, 0.28)} material={matCable} />
           <mesh position={[-5.2, 2.85, 0]} geometry={getSharedBoxGeometry(0.2, 0.08, 8)} material={matCable} />
           <mesh position={[5.2, 2.85, 0]} geometry={getSharedBoxGeometry(0.2, 0.08, 8)} material={matCable} />
 
@@ -236,6 +236,13 @@ export function GuildMainframeVisual(_props: GuildMainframeVisualProps) {
           <mesh position={[1.6, 0.45, 3.0]} castShadow geometry={getSharedBoxGeometry(0.9, 0.9, 0.6)} material={matRack} />
         </>
       ) : null}
+
+      {/* Always visible: this authored tray is also the anchor for its examine zone. */}
+      <mesh
+        position={GUILD_MAINFRAME_CABLE_TRAY.visualPosition}
+        geometry={getSharedBoxGeometry(...GUILD_MAINFRAME_CABLE_TRAY.visualSize)}
+        material={matCable}
+      />
 
       <mesh ref={coreRef} position={[0, 1.4, -5.2]} castShadow geometry={getSharedCylinderGeometry(0.55, 0.55, 2.6, 16)} material={matCore} />
       <mesh position={[0, 2.85, -5.2]} geometry={getSharedCylinderGeometry(0.75, 0.75, 0.12, 16)} material={matAccent} />
