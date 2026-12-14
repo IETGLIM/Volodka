@@ -128,12 +128,19 @@ export function LibraryBasementVisual(_props: LibraryBasementVisualProps) {
         <>
           {[
             { pos: [0, H / 2, -D / 2] as [number, number, number], size: [W, H, 0.18] as [number, number, number] },
-            { pos: [0, H / 2, D / 2] as [number, number, number], size: [W, H, 0.18] as [number, number, number] },
+            { pos: [-3.825, H / 2, D / 2] as [number, number, number], size: [6.35, H, 0.18] as [number, number, number] },
+            { pos: [3.825, H / 2, D / 2] as [number, number, number], size: [6.35, H, 0.18] as [number, number, number] },
+            { pos: [0, 2.55, D / 2] as [number, number, number], size: [1.3, 0.7, 0.18] as [number, number, number] },
             { pos: [-W / 2, H / 2, 0] as [number, number, number], size: [0.18, H, D] as [number, number, number] },
             { pos: [W / 2, H / 2, 0] as [number, number, number], size: [0.18, H, D] as [number, number, number] },
           ].map((w, i) => (
             <mesh key={i} position={w.pos} geometry={getSharedBoxGeometry(w.size[0], w.size[1], w.size[2])} material={matWall} castShadow receiveShadow />
           ))}
+          {/* Stone lintel and jambs around the exit into the library. */}
+          {[-0.5, 0.5].map((x) => (
+            <mesh key={`library-door-jamb-${x}`} position={[x, 1.1, D / 2 + 0.03]} geometry={getSharedBoxGeometry(0.1, 2.2, 0.16)} material={matShelf} />
+          ))}
+          <mesh position={[0, 2.27, D / 2 + 0.03]} geometry={getSharedBoxGeometry(1.1, 0.14, 0.16)} material={matShelf} />
           <mesh position={[0, H, 0]} rotation-x={Math.PI / 2} geometry={getSharedPlaneGeometry(W, D)} material={matCeil} />
         </>
       )}

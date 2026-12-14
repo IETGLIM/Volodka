@@ -905,14 +905,14 @@ export const abandoned_factory_def: SceneDefinition = {
   characterModelScale: 1.0,
   locomotionScale: 1.1,
   doorways: [
-    { id: 'factory_to_street', position: [0, 1, 8.0], width: 1.5, height: 2.5 },
-    { id: 'factory_to_basement', position: [-9, 1, -6], width: 1.4, height: 2.2 },
+    { id: 'factory_to_street', position: [0, 1, 8.5], width: 1.5, height: 2.5 },
+    { id: 'factory_to_basement', position: [-9.5, 1, -6], width: 1.4, height: 2.2 },
   ],
   exits: [
     {
       id: 'factory_to_street',
       targetScene: 'street_night',
-      position: [0, 1, 8.0],
+      position: [0, 1, 8.5],
       spawnPosition: [-8.0, 0, 0],
       spawnRotation: 0,
       label: '→ Улица',
@@ -921,7 +921,7 @@ export const abandoned_factory_def: SceneDefinition = {
     {
       id: 'factory_to_basement',
       targetScene: 'factory_basement',
-      position: [-9, 1, -6],
+      position: [-9.5, 1, -6],
       spawnPosition: [0, 0, 5],
       spawnRotation: Math.PI,
       label: '→ Подвал',
@@ -1202,13 +1202,13 @@ export const river_pier_def: SceneDefinition = {
   characterModelScale: 1.0,
   locomotionScale: 1.2,
   doorways: [
-    { id: 'pier_to_park', position: [0, 1, 9], width: 2.0, height: 2.5 },
+    { id: 'pier_to_park', position: [0, 1, 9.5], width: 2.0, height: 2.5 },
   ],
   exits: [
     {
       id: 'pier_to_park',
       targetScene: 'park_day',
-      position: [0, 1, 9],
+      position: [0, 1, 9.5],
       // FIX (placement-audit): был [11,0,7] — внутри дерева obstacle[10,6]
       // (ствол 2.4×2.4); спавн южнее ствола.
       spawnPosition: [9, 0, 8],

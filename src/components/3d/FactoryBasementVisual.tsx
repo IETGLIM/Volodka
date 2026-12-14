@@ -112,7 +112,9 @@ export function FactoryBasementVisual(_props: FactoryBasementVisualProps) {
       {/* ── Walls + low ceiling (procedural walkable envelope) ── */}
       {[
         { pos: [0, CEIL_H / 2, -D / 2] as const, size: [W, CEIL_H, 0.2] as const },
-        { pos: [0, CEIL_H / 2, D / 2] as const, size: [W, CEIL_H, 0.2] as const },
+        { pos: [-4.425, CEIL_H / 2, D / 2] as const, size: [7.15, CEIL_H, 0.2] as const },
+        { pos: [4.425, CEIL_H / 2, D / 2] as const, size: [7.15, CEIL_H, 0.2] as const },
+        { pos: [0, 2.9, D / 2] as const, size: [1.7, 1.0, 0.2] as const },
         { pos: [-W / 2, CEIL_H / 2, 0] as const, size: [0.2, CEIL_H, D] as const },
         { pos: [W / 2, CEIL_H / 2, 0] as const, size: [0.2, CEIL_H, D] as const },
       ].map((wall, i) => (
@@ -120,6 +122,15 @@ export function FactoryBasementVisual(_props: FactoryBasementVisualProps) {
           <meshStandardMaterial color="#2c3134" roughness={0.95} />
         </mesh>
       ))}
+      {/* Door frame to the abandoned factory floor. */}
+      {[-0.7, 0.7].map((x) => (
+        <mesh key={`factory-door-jamb-${x}`} position={[x, 1.2, D / 2 + 0.03]} geometry={getSharedBoxGeometry(0.12, 2.4, 0.16)}>
+          <meshStandardMaterial color="#48504c" metalness={0.68} roughness={0.55} />
+        </mesh>
+      ))}
+      <mesh position={[0, 2.48, D / 2 + 0.03]} geometry={getSharedBoxGeometry(1.52, 0.16, 0.16)}>
+        <meshStandardMaterial color="#48504c" metalness={0.68} roughness={0.55} />
+      </mesh>
       <mesh rotation-x={Math.PI / 2} position-y={CEIL_H} geometry={getSharedPlaneGeometry(W, D)}>
         <meshStandardMaterial
           map={ceilingWashTexture}

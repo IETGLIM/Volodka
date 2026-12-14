@@ -55,12 +55,12 @@ export const EXTENSION_SCENE_DEFINITIONS = {
     defaultSpawnRotation: Math.PI,
     characterModelScale: 1.0,
     locomotionScale: 1.2,
-    doorways: [{ id: 'pier_evening_to_park', position: [0, 1, 9], width: 2.0, height: 2.5 }],
+    doorways: [{ id: 'pier_evening_to_park', position: [0, 1, 9.5], width: 2.0, height: 2.5 }],
     exits: [
       {
         id: 'pier_evening_to_park',
         targetScene: 'park_day',
-        position: [0, 1, 9],
+        position: [0, 1, 9.5],
         // FIX (placement-audit): был [11,0.01,7] — внутри дерева obstacle[10,6].
         spawnPosition: [9, 0.01, 8],
         spawnRotation: Math.PI,

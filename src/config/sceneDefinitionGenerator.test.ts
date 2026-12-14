@@ -66,6 +66,12 @@ describe('generateBoundaryWallSegments', () => {
     ['chk_campfire_night', 'front'],
     ['forest_clearing', 'front'],
     ['factory_roof', 'back'],
+    ['river_pier', 'front'],
+    ['pier_evening', 'front'],
+    ['abandoned_factory', 'front'],
+    ['abandoned_factory', 'left'],
+    ['factory_basement', 'front'],
+    ['library_basement', 'front'],
   ] as const)(
     'cuts the authored perimeter opening for %s',
     (sceneId, side) => {
@@ -73,9 +79,18 @@ describe('generateBoundaryWallSegments', () => {
       const segments = generateBoundaryWallSegments(def);
       expect(segmentsOnSide(segments, side)).toHaveLength(2);
       expect(backstopsOnSide(segments, side)).toHaveLength(1);
-      const doorway = def.doorways[0];
-      const exit = def.exits.find((candidate) => candidate.doorwayId === doorway.id);
-      expect(exit?.position).toEqual(doorway.position);
+      const matchingDoorway = def.doorways.find((candidate) => {
+        const [x, , z] = candidate.position;
+        const halfW = def.dimensions[0] / 2;
+        const halfD = def.dimensions[2] / 2;
+        const boundaryDistance = side === 'left' || side === 'right'
+          ? Math.abs(Math.abs(x) - halfW)
+          : Math.abs(Math.abs(z) - halfD);
+        return boundaryDistance < 0.75;
+      });
+      expect(matchingDoorway).toBeDefined();
+      const exit = def.exits.find((candidate) => candidate.doorwayId === matchingDoorway?.id);
+      expect(exit?.position).toEqual(matchingDoorway?.position);
     },
   );
 

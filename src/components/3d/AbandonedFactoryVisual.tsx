@@ -111,18 +111,67 @@ export function AbandonedFactoryVisual({ livePlayerPositionRef }: AbandonedFacto
         />
       </mesh>
 
-      {/* ── Walls ── */}
+      {/* ── Walls with real apertures for the yard exit and basement access ── */}
       <mesh position={[0, H / 2, -D / 2]} geometry={getSharedPlaneGeometry(W, H)}>
         <meshStandardMaterial map={wallTexture} color="#3a3530" roughness={0.9} />
       </mesh>
-      <mesh position={[0, H / 2, D / 2]} rotation-y={Math.PI} geometry={getSharedPlaneGeometry(W, H)}>
+
+      {/* Street exit: 1.5m wide × 2.5m high, centred on the front boundary. */}
+      {[-1, 1].map((side) => (
+        <mesh
+          key={`street-wall-${side}`}
+          position={[side * (0.9 + (W - 1.8) / 4), H / 2, D / 2]}
+          rotation-y={Math.PI}
+          geometry={getSharedPlaneGeometry((W - 1.8) / 2, H)}
+        >
+          <meshStandardMaterial map={wallTexture} color="#3a3530" roughness={0.9} />
+        </mesh>
+      ))}
+      <mesh position={[0, (H + 2.5) / 2, D / 2]} rotation-y={Math.PI} geometry={getSharedPlaneGeometry(1.8, H - 2.5)}>
         <meshStandardMaterial map={wallTexture} color="#3a3530" roughness={0.9} />
       </mesh>
-      <mesh position={[-W / 2, H / 2, 0]} rotation-y={Math.PI / 2} geometry={getSharedPlaneGeometry(D, H)}>
+
+      {/* Basement access: 1.4m opening in the west wall at z=-6. */}
+      {[
+        { center: -7.925, length: 2.15 },
+        { center: 1.925, length: 14.15 },
+      ].map((segment, index) => (
+        <mesh
+          key={`basement-side-wall-${index}`}
+          position={[-W / 2, H / 2, segment.center]}
+          rotation-y={Math.PI / 2}
+          geometry={getSharedPlaneGeometry(segment.length, H)}
+        >
+          <meshStandardMaterial map={wallTexture} color="#3a3530" roughness={0.9} />
+        </mesh>
+      ))}
+      <mesh
+        position={[-W / 2, (H + 2.2) / 2, -6]}
+        rotation-y={Math.PI / 2}
+        geometry={getSharedPlaneGeometry(1.7, H - 2.2)}
+      >
         <meshStandardMaterial map={wallTexture} color="#3a3530" roughness={0.9} />
       </mesh>
-      <mesh position={[W / 2, H / 2, 0]} rotation-y={-Math.PI / 2} geometry={getSharedPlaneGeometry(D, H)}>
+      <mesh position={[0, H / 2, 0]} rotation-y={-Math.PI / 2} geometry={getSharedPlaneGeometry(D, H)}>
         <meshStandardMaterial map={wallTexture} color="#3a3530" roughness={0.9} />
+      </mesh>
+
+      {/* Rusted steel jambs and lintels make both apertures legible. */}
+      {[-0.75, 0.75].map((x) => (
+        <mesh key={`street-jamb-${x}`} position={[x, 1.25, D / 2 + 0.015]} geometry={getSharedBoxGeometry(0.12, 2.5, 0.12)}>
+          <meshStandardMaterial color="#51483c" metalness={0.62} roughness={0.62} />
+        </mesh>
+      ))}
+      <mesh position={[0, 2.57, D / 2 + 0.015]} geometry={getSharedBoxGeometry(1.62, 0.14, 0.12)}>
+        <meshStandardMaterial color="#51483c" metalness={0.62} roughness={0.62} />
+      </mesh>
+      {[-6.7, -5.3].map((z) => (
+        <mesh key={`basement-jamb-${z}`} position={[-W / 2 - 0.015, 1.1, z]} geometry={getSharedBoxGeometry(0.12, 2.2, 0.12)}>
+          <meshStandardMaterial color="#51483c" metalness={0.62} roughness={0.62} />
+        </mesh>
+      ))}
+      <mesh position={[-W / 2 - 0.015, 2.27, -6]} geometry={getSharedBoxGeometry(0.12, 0.14, 1.52)}>
+        <meshStandardMaterial color="#51483c" metalness={0.62} roughness={0.62} />
       </mesh>
 
       {/* ═══════════════════════════════════════════════ */}
