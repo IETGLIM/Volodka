@@ -156,8 +156,8 @@ describe('sceneGpuLifecycle', () => {
       evictSceneGpuCache('volodka_room');
 
       // player_volodka GLTF asset (multiple LOD/variant URLs)
-      expect(useGLTF.clear).toHaveBeenCalledWith('/models/characters/volodka/volodka_lod0.glb');
-      expect(THREE.Cache.remove).toHaveBeenCalledWith('/models/characters/volodka/volodka_lod0.glb');
+      expect(useGLTF.clear).toHaveBeenCalledWith('/models/characters/volodka/volodka_runtime.meshopt.glb');
+      expect(THREE.Cache.remove).toHaveBeenCalledWith('/models/characters/volodka/volodka_runtime.meshopt.glb');
       // FIX S13-10: ai3dgen deferred props (poetic_compiler/neural_filter/
       // digital_amulet) were removed from volodka_room prop dressing — they
       // overlapped the bed. No longer expected in eviction. Room furniture GLBs

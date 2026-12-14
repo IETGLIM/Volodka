@@ -16,7 +16,7 @@ function boxMesh(width: number, height: number, depth: number): THREE.Mesh {
 
 const VOLODKA_GLB = path.resolve(
   import.meta.dirname,
-  '../../../public/models/characters/volodka/volodka_lod0.glb',
+  '../../../man-base-character-rigged.glb',
 );
 
 function loadGltfScene(file: string): Promise<{ scene: import('three').Group }> {

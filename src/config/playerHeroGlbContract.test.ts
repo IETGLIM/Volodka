@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const HERO_GLB_PATH = resolve(
   process.cwd(),
-  'public/models/characters/volodka/volodka_lod0.glb',
+  'man-base-character-rigged.glb',
 );
 
 const EXPECTED_HERO_JOINTS = [
@@ -72,8 +72,8 @@ function readGlbDocument() {
 describe('canonical Volodka hero GLB', () => {
   const { bytes, document } = readGlbDocument();
 
-  it('keeps one GLB 2.0 character asset at the canonical path', () => {
-    expect(bytes.length).toBe(2_570_868);
+  it('keeps the original project-supplied GLB 2.0 source intact', () => {
+    expect(bytes.length).toBe(11_354_468);
     expect(document.skins).toHaveLength(1);
     expect(document.meshes).toHaveLength(1);
   });
@@ -83,7 +83,7 @@ describe('canonical Volodka hero GLB', () => {
     expect(skin.joints.map((index) => document.nodes[index]?.name)).toEqual(EXPECTED_HERO_JOINTS);
   });
 
-  it('ships the quantized low-polygon skinned mesh and three embedded textures', () => {
+  it('keeps the source skinned mesh and its three embedded textures', () => {
     const primitives = document.meshes.flatMap((mesh) => mesh.primitives);
     const vertexCount = primitives.reduce(
       (sum, primitive) => sum + document.accessors[primitive.attributes.POSITION].count,
@@ -94,8 +94,8 @@ describe('canonical Volodka hero GLB', () => {
       return sum + document.accessors[primitive.indices].count / 3;
     }, 0);
 
-    expect(vertexCount).toBe(41_609);
-    expect(triangleCount).toBe(61_776);
+    expect(vertexCount).toBe(143_901);
+    expect(triangleCount).toBe(262_348);
     expect(document.images).toHaveLength(3);
     for (const primitive of primitives) {
       expect(primitive.attributes).toHaveProperty('JOINTS_0');

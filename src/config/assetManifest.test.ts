@@ -27,9 +27,9 @@ describe('assetManifest effective shipped', () => {
     expect(isAssetEffectiveShipped(flaggedId)).toBe(ASSET_DISK_SHIPPED[flaggedId] === true);
   });
 
-  it('ships the adult CC0 hero rig as the canonical player model', () => {
+  it('uses the generated Meshopt hero as the canonical player asset', () => {
     expect(ASSET_MANIFEST.player_volodka.lods[0]?.url).toContain(
-      'characters/volodka/volodka_lod0.glb',
+      'characters/volodka/volodka_runtime.meshopt.glb',
     );
     expect(ASSET_MANIFEST.player_volodka.variants?.none).toBe(
       ASSET_MANIFEST.player_volodka.lods[0]?.url,
