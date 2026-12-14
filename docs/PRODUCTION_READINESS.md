@@ -9,7 +9,7 @@ npm run audit:scenes
 npm run audit:scenes -- --json
 ```
 
-The command checks scene definitions, collider values, doorway/exit links, visual-root mapping, static placements, prop and manifest registries, local GLB files, scheduled NPC references and model availability, lighting parameters, procedural ambience and music profiles, plus graphics presets.
+The command checks scene definitions, collider values, doorway/exit links, visual-root mapping, static placements, prop and manifest registries, directly mounted authored scene-model URLs, local GLB files, scheduled NPC references and model availability, lighting parameters, procedural ambience and music profiles, plus graphics presets.
 
 Local GLB validation checks that the file exists under `public/` and starts with the binary glTF magic `glTF`. A placed manifest asset that is not shipped is a blocker because the current `GltfAsset` renderer returns `null`. An unknown prop model id is a blocker because the current prop renderer skips unresolved models.
 

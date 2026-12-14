@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SCENE_IDS } from '@/config/sceneIds';
 import { SCENE_DEFINITIONS } from '@/config/sceneDefinitions';
+import { getSceneAuthoredModelUrls } from '@/config/sceneAuthoredModelUrls';
 import {
   inspectSceneNavigationContract,
   runSceneProductionReadinessAudit,
@@ -17,6 +18,15 @@ describe('scene production readiness audit', () => {
     expect(report.productionReady).toBe(false);
     expect(report.scenes.every((scene) => scene.productionReady === false)).toBe(true);
     expect(report.scenes.every((scene) => scene.domains.runtime.status === 'unverified')).toBe(true);
+  });
+
+  it('audits directly mounted authored model URLs that bypass prop and manifest registries', () => {
+    const report = runSceneProductionReadinessAudit();
+    const room = report.scenes.find((scene) => scene.sceneId === 'volodka_room');
+    const authoredUrls = getSceneAuthoredModelUrls('volodka_room');
+
+    expect(authoredUrls.length).toBeGreaterThan(0);
+    expect(room?.metrics.authoredModelUrls).toBe(authoredUrls.length);
   });
 
   it('keeps corridor point-light ownership in the visual: no duplicate scene-config lamps', () => {

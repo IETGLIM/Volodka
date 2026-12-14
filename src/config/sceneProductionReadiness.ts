@@ -17,6 +17,7 @@ import { getScenePropDressing } from '@/config/scenePropDressing';
 import { getSceneManifestAssets } from '@/config/sceneManifestAssets';
 import { getSceneInteriorAssets } from '@/config/sceneInteriorAssets';
 import { getSceneBackdropShell } from '@/config/sceneBackdropShells';
+import { getSceneAuthoredModelUrls } from '@/config/sceneAuthoredModelUrls';
 import { INTERIOR_SHELL_MODELS } from '@/config/interiorShellModels';
 import { getPropModelDefinition } from '@/config/propModelRegistry';
 import { getAssetDefinition, isAssetEffectiveShipped } from '@/config/assetManifest';
@@ -72,6 +73,7 @@ export interface SceneReadinessMetrics {
   staticProps: number;
   manifestAssets: number;
   interiorAssets: number;
+  authoredModelUrls: number;
   scheduledNpcIds: string[];
   ownershipEntries: number;
 }
@@ -424,6 +426,15 @@ function inspectSceneAssets(
     inspectManifestAsset(placement.assetId, 'SceneInteriorAssets', add);
   }
 
+  // These GLBs are mounted directly by scene visuals and intentionally bypass
+  // prop/manifest registries; validate them here so a missing room model cannot
+  // hide behind otherwise-green manifest and ownership checks.
+  const authoredModelUrls = getSceneAuthoredModelUrls(sceneId);
+  authoredModelUrls.forEach((url, index) => {
+    check('assets');
+    addAssetUrlFinding('SceneAuthoredModelUrls[' + index + ']', url, add);
+  });
+
   // Authored walkable shells are mounted directly by AuthoredInteriorShell,
   // not through SceneBackdropShell / SceneInteriorAssets.
   for (const entry of getSceneAssetOwnership(sceneId)) {
@@ -471,6 +482,7 @@ function inspectSceneAssets(
     triggerProps: triggerProps.length,
     manifestAssets: manifest.length,
     interiorAssets: interiors.length,
+    authoredModelUrls: authoredModelUrls.length,
   };
 }
 
@@ -726,6 +738,7 @@ export function runSceneProductionReadinessAudit(): SceneProductionReadinessRepo
         staticProps: assetMetrics.staticProps,
         manifestAssets: assetMetrics.manifestAssets,
         interiorAssets: assetMetrics.interiorAssets,
+        authoredModelUrls: assetMetrics.authoredModelUrls,
         scheduledNpcIds,
         ownershipEntries: getSceneAssetOwnership(sceneId).length,
       },
