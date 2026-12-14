@@ -20,6 +20,7 @@ import { getStoryNodeSceneId as getStoryNodeSceneIdFromShared } from '@/shared/s
 
 export function toGuidedStorySnapshot(store: GameStoreSnapshot): GuidedStorySnapshot {
   return {
+    currentNodeId: store.currentNodeId,
     visitedNodes: store.playerState.visitedNodes,
     currentAct: store.playerState.progression.currentAct,
     flags: store.playerState.flags,

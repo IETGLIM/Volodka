@@ -525,7 +525,18 @@ const SPINE_QUEST_RECONCILE_RULES: SpineQuestReconcileRule[] = [
   },
 ];
 
-function tryActivateSpineQuest(rule: SpineQuestReconcileRule, deps: GuidedStoryDeps): boolean {
+export interface SpineQuestActivationSignal {
+  /** The narrative node entered in the current store transition, if any. */
+  visitedNodeId?: string | null;
+  /** Persistent flags that changed from false/absent to true in this transition. */
+  newlySetFlags?: readonly string[];
+}
+
+function tryActivateSpineQuest(
+  rule: SpineQuestReconcileRule,
+  deps: GuidedStoryDeps,
+  signal: SpineQuestActivationSignal,
+): boolean {
   const snapshot = deps.getSnapshot();
 
   const existing = snapshot.quests.find((q) => q.questId === rule.questId);
@@ -535,9 +546,13 @@ function tryActivateSpineQuest(rule: SpineQuestReconcileRule, deps: GuidedStoryD
 
   if (!canStartQuest(rule.questId, deps)) return false;
 
-  const visitedSet = getVisitedNodeSet(snapshot.visitedNodes);
-  const reachedActivationNode = [...rule.activationNodes].some((nodeId) => visitedSet.has(nodeId));
-  const hasProgressFlag = rule.progressFlags.some((flag) => snapshot.flags[flag]);
+  // Never replay old visited nodes or durable flags as fresh quest offers.
+  // Only the node/flags that changed in this exact reconciliation can unlock.
+  const reachedActivationNode = Boolean(
+    signal.visitedNodeId && rule.activationNodes.has(signal.visitedNodeId),
+  );
+  const newlySetFlags = new Set(signal.newlySetFlags ?? []);
+  const hasProgressFlag = rule.progressFlags.some((flag) => newlySetFlags.has(flag));
 
   if (!reachedActivationNode && !hasProgressFlag) return false;
 
@@ -557,15 +572,25 @@ function tryActivateSpineQuest(rule: SpineQuestReconcileRule, deps: GuidedStoryD
 }
 
 /**
- * Activate spine quests when story progress outpaced explicit triggerQuest effects
- * (e.g. cafe/barista shortcuts into act2_network_initiation).
+ * Recover a missed explicit triggerQuest only from a fresh story-node/flag
+ * transition. At most one quest is activated per transition; main-path quests
+ * win over optional quests when both are eligible from the same signal.
  */
-export function reconcileSpineQuestActivation(deps: GuidedStoryDeps): boolean {
-  let activated = false;
-  for (const rule of SPINE_QUEST_RECONCILE_RULES) {
-    if (tryActivateSpineQuest(rule, deps)) {
-      activated = true;
-    }
+export function reconcileSpineQuestActivation(
+  deps: GuidedStoryDeps,
+  signal: SpineQuestActivationSignal,
+): boolean {
+  const orderedRules = [...SPINE_QUEST_RECONCILE_RULES].sort((a, b) => {
+    const aIndex = deps.path.questSpine.indexOf(a.questId);
+    const bIndex = deps.path.questSpine.indexOf(b.questId);
+    if (aIndex >= 0 && bIndex >= 0) return aIndex - bIndex;
+    if (aIndex >= 0) return -1;
+    if (bIndex >= 0) return 1;
+    return 0;
+  });
+
+  for (const rule of orderedRules) {
+    if (tryActivateSpineQuest(rule, deps, signal)) return true;
   }
-  return activated;
+  return false;
 }

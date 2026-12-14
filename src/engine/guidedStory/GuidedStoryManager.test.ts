@@ -111,12 +111,80 @@ describe('guidedStoryLogic', () => {
         : undefined,
     );
 
-    const activated = reconcileSpineQuestActivation(deps);
+    const activated = reconcileSpineQuestActivation(deps, { newlySetFlags: ['recited_poem_initiation'] });
     expect(activated).toBe(true);
     expect(deps.actions.activateQuest).toHaveBeenCalledWith('network_initiation');
     expect(deps.events.emitQuestAvailable).toHaveBeenCalledWith(
       expect.objectContaining({ questId: 'network_initiation' }),
     );
+  });
+
+  it('does not replay historical visited nodes or already-set progress flags', () => {
+    const deps = createTestDeps({
+      currentAct: 2,
+      flags: { recited_poem_initiation: true },
+      visitedNodes: ['start', 'act2_maria_meeting_place'],
+    });
+    deps.graph.getQuestDefinitionById = vi.fn((id: string) =>
+      id === 'network_initiation'
+        ? {
+            id: 'network_initiation',
+            title: 'Посвящение в Сеть',
+            description: 'test',
+            questType: 'main' as const,
+            objectives: [],
+          }
+        : undefined,
+    );
+
+    expect(reconcileSpineQuestActivation(deps, { newlySetFlags: [] })).toBe(false);
+    expect(deps.actions.activateQuest).not.toHaveBeenCalled();
+  });
+
+  it('recovers a missed quest trigger from the node entered in the current transition', () => {
+    const deps = createTestDeps({ currentAct: 2 });
+    deps.graph.getQuestDefinitionById = vi.fn((id: string) =>
+      id === 'network_initiation'
+        ? {
+            id: 'network_initiation',
+            title: 'Посвящение в Сеть',
+            description: 'test',
+            questType: 'main' as const,
+            objectives: [],
+          }
+        : undefined,
+    );
+
+    expect(reconcileSpineQuestActivation(deps, {
+      visitedNodeId: 'act2_maria_meeting_place',
+      newlySetFlags: [],
+    })).toBe(true);
+    expect(deps.actions.activateQuest).toHaveBeenCalledWith('network_initiation');
+  });
+
+  it('activates at most one eligible quest per signal and prefers golden-path order', () => {
+    const deps = createTestDeps({
+      currentAct: 2,
+      flags: { vault_protect_vowed: true },
+    });
+    deps.path = { ...TEST_PATH, questSpine: ['vault_key_fragments', 'cafe_safehouse'] };
+    deps.graph.getQuestDefinitionById = vi.fn((id: string) =>
+      id === 'vault_key_fragments' || id === 'cafe_safehouse'
+        ? {
+            id,
+            title: id,
+            description: 'test',
+            questType: 'main' as const,
+            objectives: [],
+          }
+        : undefined,
+    );
+
+    expect(reconcileSpineQuestActivation(deps, {
+      newlySetFlags: ['vault_protect_vowed'],
+    })).toBe(true);
+    expect(deps.actions.activateQuest).toHaveBeenCalledTimes(1);
+    expect(deps.actions.activateQuest).toHaveBeenCalledWith('vault_key_fragments');
   });
 
   it('reconcileSpineQuestActivation skips when quest already active', () => {
@@ -126,7 +194,7 @@ describe('guidedStoryLogic', () => {
       quests: [{ questId: 'network_initiation', status: 'active', objectives: {} }],
     });
 
-    expect(reconcileSpineQuestActivation(deps)).toBe(false);
+    expect(reconcileSpineQuestActivation(deps, { newlySetFlags: ['recited_poem_initiation'] })).toBe(false);
     expect(deps.actions.activateQuest).not.toHaveBeenCalled();
   });
 
@@ -151,7 +219,7 @@ describe('guidedStoryLogic', () => {
         : undefined,
     );
 
-    const activated = reconcileSpineQuestActivation(deps);
+    const activated = reconcileSpineQuestActivation(deps, { newlySetFlags: ['dmitry_meeting_agreed'] });
     expect(activated).toBe(true);
     expect(deps.actions.activateQuest).toHaveBeenCalledWith('dmitry_defection');
   });
@@ -177,7 +245,7 @@ describe('guidedStoryLogic', () => {
         : undefined,
     );
 
-    const activated = reconcileSpineQuestActivation(deps);
+    const activated = reconcileSpineQuestActivation(deps, { newlySetFlags: ['vault_protect_vowed'] });
     expect(activated).toBe(true);
     expect(deps.actions.activateQuest).toHaveBeenCalledWith('cafe_safehouse');
   });
@@ -204,7 +272,7 @@ describe('guidedStoryLogic', () => {
         : undefined,
     );
 
-    const activated = reconcileSpineQuestActivation(deps);
+    const activated = reconcileSpineQuestActivation(deps, { newlySetFlags: ['vault_access_granted'] });
     expect(activated).toBe(true);
     expect(deps.actions.activateQuest).toHaveBeenCalledWith('vault_key_fragments');
   });
@@ -230,7 +298,7 @@ describe('guidedStoryLogic', () => {
         : undefined,
     );
 
-    const activated = reconcileSpineQuestActivation(deps);
+    const activated = reconcileSpineQuestActivation(deps, { newlySetFlags: ['cafe_safehouse_established'] });
     expect(activated).toBe(true);
     expect(deps.actions.activateQuest).toHaveBeenCalledWith('poetry_smuggling');
   });

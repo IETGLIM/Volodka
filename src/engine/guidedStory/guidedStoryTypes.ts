@@ -9,6 +9,8 @@ export interface GuidedStoryQuestState {
 
 /** Minimal store slice — inject in tests without gameStore. */
 export interface GuidedStorySnapshot {
+  /** Current narrative node; used to detect a new story action without replaying history. */
+  currentNodeId?: string | null;
   visitedNodes: readonly string[];
   currentAct: number;
   flags: Readonly<Record<string, boolean>>;

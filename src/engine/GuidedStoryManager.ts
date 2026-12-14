@@ -152,6 +152,8 @@ export class GuidedStoryManager {
   private pendingSpineNodeId: string | null = null;
   private lastGuidanceSignature: string | null = null;
   private lastGuidanceTimestamp: number = 0;
+  private lastObservedCurrentNodeId: string | null = null;
+  private observedProgressFlags = new Set<string>();
   private playerLostTimer: ReturnType<typeof setInterval> | null = null;
   private playerLostHintShown: boolean = false;
 
@@ -455,6 +457,15 @@ export class GuidedStoryManager {
     this.lastAdvancedToAct = synced.lastAdvancedToAct;
   }
 
+  /** Establish a baseline so a loaded save never replays old quest unlock signals. */
+  private syncQuestActivationSignalBaseline(): void {
+    const snapshot = this.deps.getSnapshot();
+    this.lastObservedCurrentNodeId = snapshot.currentNodeId ?? null;
+    this.observedProgressFlags = new Set(
+      Object.keys(snapshot.flags).filter((flag) => snapshot.flags[flag]),
+    );
+  }
+
   resetState() {
     this.currentStepIndex = 0;
     this.currentQuestSpineIndex = 0;
@@ -464,17 +475,36 @@ export class GuidedStoryManager {
 
     if (!this.initialized) return;
 
+    this.syncQuestActivationSignalBaseline();
     this.syncFromStore();
     this.autoStartFirstQuest();
     this.emitGuidanceUpdate();
   }
 
-  /** Reconcile spine/guidance after store mutations (quests, flags, visited nodes). */
+  /** Reconcile guidance and only newly-entered story/flag activation signals. */
   reconcile() {
     if (!this.initialized) return;
+
+    const snapshot = this.deps.getSnapshot();
+    const currentNodeId = snapshot.currentNodeId ?? null;
+    const visitedNodeId = currentNodeId !== this.lastObservedCurrentNodeId
+      ? currentNodeId
+      : null;
+    this.lastObservedCurrentNodeId = currentNodeId;
+
+    const currentProgressFlags = new Set(
+      Object.keys(snapshot.flags).filter((flag) => snapshot.flags[flag]),
+    );
+    const newlySetFlags = [...currentProgressFlags].filter(
+      (flag) => !this.observedProgressFlags.has(flag),
+    );
+    this.observedProgressFlags = currentProgressFlags;
+
     this.syncFromStore();
-    reconcileSpineQuestActivation(this.deps);
-    this.syncFromStore();
+    if (visitedNodeId || newlySetFlags.length > 0) {
+      reconcileSpineQuestActivation(this.deps, { visitedNodeId, newlySetFlags });
+      this.syncFromStore();
+    }
     this.emitGuidanceUpdate();
   }
 
@@ -483,6 +513,7 @@ export class GuidedStoryManager {
     this.initialized = true;
 
     getStoryGraphIndex();
+    this.syncQuestActivationSignalBaseline();
     this.syncFromStore();
     this.autoStartFirstQuest();
 
@@ -574,6 +605,8 @@ export class GuidedStoryManager {
     this.lastAdvancedToAct = 0;
     this.lastGuidanceSignature = null;
     this.lastGuidanceTimestamp = 0;
+    this.lastObservedCurrentNodeId = null;
+    this.observedProgressFlags.clear();
     this.playerLostHintShown = false;
     this.stopPlayerLostDetection();
     this.clearSpineAdvanceDebounce();

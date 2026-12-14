@@ -201,6 +201,7 @@ export function useGameLifecycleManager(mode: string) {
       (state) => ({
         visitedNodes: state.playerState.visitedNodes,
         quests: state.quests,
+        flags: state.playerState.flags,
         ttlKeys: Object.keys(state.activeTTLFlags),
         currentNodeId: state.currentNodeId,
       }),
