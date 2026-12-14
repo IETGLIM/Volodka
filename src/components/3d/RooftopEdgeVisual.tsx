@@ -32,9 +32,11 @@ import {
   getWetPuddlePhysicalParams,
 } from '@/engine/graphics/wetStreetScenes';
 import { useIsMobileVisual } from '@/hooks/use-mobile';
+import type { SceneId } from '@/shared/types/game';
 
 interface RooftopEdgeVisualProps {
   livePlayerPositionRef?: React.MutableRefObject<Vector3>;
+  sceneId?: SceneId;
 }
 
 /** Distant skyline buildings (static layout) */
@@ -49,9 +51,16 @@ const SKYLINE_BUILDINGS = [
   { pos: [28, 0, -26] as [number, number, number], w: 8, h: 28, d: 7 },
 ];
 
-/** Noir/CyberPunk2077 rooftop (10×8m) */
-export function RooftopEdgeVisual({ livePlayerPositionRef: _livePlayerPositionRef }: RooftopEdgeVisualProps) {
-  const floorTexture = useCachedCanvasTexture('rooftop_edge:floor', createRooftopFloorTexture);
+/** Noir/cyberpunk roof plus the larger industrial factory-roof variant. */
+export function RooftopEdgeVisual({
+  livePlayerPositionRef: _livePlayerPositionRef,
+  sceneId = 'rooftop_edge',
+}: RooftopEdgeVisualProps) {
+  const isFactoryRoof = sceneId === 'factory_roof';
+  const floorTexture = useCachedCanvasTexture(
+    isFactoryRoof ? 'factory_roof:floor' : 'rooftop_edge:floor',
+    createRooftopFloorTexture,
+  );
   const graffitiTexture = useCachedCanvasTexture('rooftop_edge:graffiti', createRooftopGraffitiTexture);
   const rainIntensity = useGameStore((s) => s.rainIntensity);
   const { preset, selectedPreset } = useGraphicsQuality();
@@ -59,7 +68,7 @@ export function RooftopEdgeVisual({ livePlayerPositionRef: _livePlayerPositionRe
   const coarsePointer = useIsMobileVisual();
   const usePhysicalWet =
     !underRuntimePressure
-    && allowsSelectiveMeshPhysicalWet('rooftop_edge', selectedPreset, { coarsePointer })
+    && allowsSelectiveMeshPhysicalWet(sceneId, selectedPreset, { coarsePointer })
     && rainIntensity > 0.08;
   const puddleParams = useMemo(
     () => getWetPuddlePhysicalParams(rainIntensity),
@@ -67,8 +76,8 @@ export function RooftopEdgeVisual({ livePlayerPositionRef: _livePlayerPositionRe
   );
   const wetSkylight = useMemo(() => getWetGlassPhysicalParams('rooftopSkylightGlass'), []);
 
-  const W = 10;
-  const D = 8;
+  const W = isFactoryRoof ? 22 : 10;
+  const D = isFactoryRoof ? 18 : 8;
 
   const shirtRef = useRef<Mesh>(null);
 
@@ -101,7 +110,7 @@ export function RooftopEdgeVisual({ livePlayerPositionRef: _livePlayerPositionRe
 
       {/* Wet apron under tar deck — planar reflector when raining */}
       <WetStreetGround
-        sceneId="rooftop_edge"
+        sceneId={sceneId}
         rainIntensity={rainIntensity}
         size={Math.max(W, D) + 6}
         groundColor="#2a2830"
@@ -191,21 +200,23 @@ export function RooftopEdgeVisual({ livePlayerPositionRef: _livePlayerPositionRe
         <meshStandardMaterial color="#3a3a3a" roughness={0.85} />
       </mesh>
       {/* "КОД — НЕ — МОЛЧИТ": paint on the player-facing side of the front parapet. */}
-      <mesh
-        position={[-2.5, 0.56, D / 2 - 0.102]}
-        rotation-y={Math.PI}
-        geometry={getSharedPlaneGeometry(2.0, 0.72)}
-      >
-        <meshBasicMaterial
-          map={graffitiTexture}
-          transparent
-          side={DoubleSide}
-          depthWrite={false}
-          polygonOffset
-          polygonOffsetFactor={-1}
-          polygonOffsetUnits={-1}
-        />
-      </mesh>
+      {!isFactoryRoof && (
+        <mesh
+          position={[-2.5, 0.56, D / 2 - 0.102]}
+          rotation-y={Math.PI}
+          geometry={getSharedPlaneGeometry(2.0, 0.72)}
+        >
+          <meshBasicMaterial
+            map={graffitiTexture}
+            transparent
+            side={DoubleSide}
+            depthWrite={false}
+            polygonOffset
+            polygonOffsetFactor={-1}
+            polygonOffsetUnits={-1}
+          />
+        </mesh>
+      )}
 
       {/* Left parapet */}
       <mesh position={[-W / 2, 0.5, 0]} castShadow geometry={getSharedBoxGeometry(0.2, 1.0, D)}>
@@ -218,12 +229,42 @@ export function RooftopEdgeVisual({ livePlayerPositionRef: _livePlayerPositionRe
       </mesh>
 
       {/* Pipe railings on open drop edges (visual-only; physics boundary unchanged) */}
-      <RooftopEdgeRailings w={W} d={D} />
+      <RooftopEdgeRailings
+        w={W}
+        d={D}
+        exitSide={isFactoryRoof ? 'back' : 'front'}
+        doorwayWidth={isFactoryRoof ? 1.2 : 0.8}
+      />
 
-      {/* Back wall (building wall) */}
-      <mesh position={[0, 2.5, -D / 2]} castShadow geometry={getSharedBoxGeometry(W, 5, 0.3)}>
-        <meshStandardMaterial color="#2a2a2a" roughness={0.9} />
-      </mesh>
+      {/* Back wall: the factory roof has a real 1.2×2.2m opening into the plant. */}
+      {isFactoryRoof ? (
+        <>
+          <mesh
+            position={[-(0.6 + (W / 2 - 0.6) / 2), 2.5, -D / 2]}
+            castShadow
+            geometry={getSharedBoxGeometry(W / 2 - 0.6, 5, 0.3)}
+          >
+            <meshStandardMaterial color="#34343a" roughness={0.9} metalness={0.18} />
+          </mesh>
+          <mesh
+            position={[0.6 + (W / 2 - 0.6) / 2, 2.5, -D / 2]}
+            castShadow
+            geometry={getSharedBoxGeometry(W / 2 - 0.6, 5, 0.3)}
+          >
+            <meshStandardMaterial color="#34343a" roughness={0.9} metalness={0.18} />
+          </mesh>
+          <mesh position={[0, 3.6, -D / 2]} castShadow geometry={getSharedBoxGeometry(1.2, 2.8, 0.3)}>
+            <meshStandardMaterial color="#34343a" roughness={0.9} metalness={0.18} />
+          </mesh>
+          <mesh position={[0, 1.1, -D / 2 + 0.18]} geometry={getSharedBoxGeometry(1.0, 2.2, 0.05)}>
+            <meshStandardMaterial color="#17191b" roughness={0.95} />
+          </mesh>
+        </>
+      ) : (
+        <mesh position={[0, 2.5, -D / 2]} castShadow geometry={getSharedBoxGeometry(W, 5, 0.3)}>
+          <meshStandardMaterial color="#2a2a2a" roughness={0.9} />
+        </mesh>
+      )}
 
       {/* ═══════════════════════════════════════════════ */}
       {/* ── HVAC UNITS ── */}
@@ -427,8 +468,18 @@ export function RooftopEdgeVisual({ livePlayerPositionRef: _livePlayerPositionRe
   );
 }
 
-/** Low-poly metal railings along open roof edges — matches parapet height, gap at street exit. */
-function RooftopEdgeRailings({ w, d }: { w: number; d: number }) {
+/** Low-poly metal railings follow the active roof exit and keep the opposite parapet protected. */
+function RooftopEdgeRailings({
+  w,
+  d,
+  exitSide = 'front',
+  doorwayWidth = 0.8,
+}: {
+  w: number;
+  d: number;
+  exitSide?: 'front' | 'back';
+  doorwayWidth?: number;
+}) {
   const railColor = '#555555';
   const railMat = { color: railColor, metalness: 0.65, roughness: 0.45 };
   const postSpacing = 1.75;
@@ -439,12 +490,17 @@ function RooftopEdgeRailings({ w, d }: { w: number; d: number }) {
 
   const postPositions: Array<{ key: string; pos: [number, number, number] }> = [];
 
-  // Front edge (+Z) — gap for rooftop_to_street doorway (~0.9 m at centre)
-  const frontZ = d / 2 - 0.06;
-  const doorwayHalf = 0.55;
+  // Match the rail gap to the active scene's actual doorway.
+  const exitZ = exitSide === 'front' ? d / 2 - 0.06 : -d / 2 + 0.06;
+  const oppositeZ = -exitZ;
+  const doorwayHalf = doorwayWidth / 2 + 0.15;
   for (let x = -w / 2 + 0.35; x <= w / 2 - 0.35; x += postSpacing) {
-    if (Math.abs(x) < doorwayHalf) continue;
-    postPositions.push({ key: `front-${x.toFixed(2)}`, pos: [x, postBaseY, frontZ] });
+    if (Math.abs(x) >= doorwayHalf) {
+      postPositions.push({ key: `exit-${x.toFixed(2)}`, pos: [x, postBaseY, exitZ] });
+    }
+    if (exitSide === 'back') {
+      postPositions.push({ key: `front-${x.toFixed(2)}`, pos: [x, postBaseY, oppositeZ] });
+    }
   }
 
   // Side edges (±X)
@@ -453,7 +509,7 @@ function RooftopEdgeRailings({ w, d }: { w: number; d: number }) {
     postPositions.push({ key: `right-${z.toFixed(2)}`, pos: [w / 2 - 0.06, postBaseY, z] });
   }
 
-  const frontSegments: Array<[number, number]> = [
+  const exitSegments: Array<[number, number]> = [
     [-w / 2 + 0.2, -doorwayHalf],
     [doorwayHalf, w / 2 - 0.2],
   ];
@@ -468,21 +524,32 @@ function RooftopEdgeRailings({ w, d }: { w: number; d: number }) {
         </mesh>
       ))}
 
-      {frontSegments.map(([fromX, toX], i) => {
+      {exitSegments.map(([fromX, toX], i) => {
         const length = toX - fromX;
         const centerX = (fromX + toX) / 2;
         return (
-          <group key={`front-rail-${i}`}>
+          <group key={`exit-rail-${i}`}>
             {/* LIGHT-4: Thin railings (2.5cm) don't cast visible shadows. */}
-            <mesh position={[centerX, railYLow, frontZ]} geometry={getSharedBoxGeometry(length, 0.025, 0.025)}>
+            <mesh position={[centerX, railYLow, exitZ]} geometry={getSharedBoxGeometry(length, 0.025, 0.025)}>
               <meshStandardMaterial {...railMat} />
             </mesh>
-            <mesh position={[centerX, railYHigh, frontZ]} geometry={getSharedBoxGeometry(length, 0.025, 0.025)}>
+            <mesh position={[centerX, railYHigh, exitZ]} geometry={getSharedBoxGeometry(length, 0.025, 0.025)}>
               <meshStandardMaterial {...railMat} />
             </mesh>
           </group>
         );
       })}
+
+      {exitSide === 'back' && (
+        <group>
+          <mesh position={[0, railYLow, oppositeZ]} geometry={getSharedBoxGeometry(w - 0.4, 0.025, 0.025)}>
+            <meshStandardMaterial {...railMat} />
+          </mesh>
+          <mesh position={[0, railYHigh, oppositeZ]} geometry={getSharedBoxGeometry(w - 0.4, 0.025, 0.025)}>
+            <meshStandardMaterial {...railMat} />
+          </mesh>
+        </group>
+      )}
 
       {(['left', 'right'] as const).map((side) => {
         const x = side === 'left' ? -w / 2 + 0.06 : w / 2 - 0.06;

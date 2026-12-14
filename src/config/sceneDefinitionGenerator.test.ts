@@ -61,6 +61,24 @@ describe('generateBoundaryWallSegments', () => {
     }
   });
 
+  it.each([
+    ['chk_forest_zorge', 'back'],
+    ['chk_campfire_night', 'front'],
+    ['forest_clearing', 'front'],
+    ['factory_roof', 'back'],
+  ] as const)(
+    'cuts the authored perimeter opening for %s',
+    (sceneId, side) => {
+      const def = SCENE_DEFINITIONS[sceneId];
+      const segments = generateBoundaryWallSegments(def);
+      expect(segmentsOnSide(segments, side)).toHaveLength(2);
+      expect(backstopsOnSide(segments, side)).toHaveLength(1);
+      const doorway = def.doorways[0];
+      const exit = def.exits.find((candidate) => candidate.doorwayId === doorway.id);
+      expect(exit?.position).toEqual(doorway.position);
+    },
+  );
+
   it('cuts side openings for corridor kitchen/street/bathroom doors (volodka_corridor)', () => {
     const segments = generateBoundaryWallSegments(SCENE_DEFINITIONS.volodka_corridor);
     // Doors at x=±2.7 with halfW=3 sit on the left/right planes

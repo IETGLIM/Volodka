@@ -316,7 +316,7 @@ function VisualScene({ sceneId, livePlayerPositionRef }: VisualSceneProps) {
     case 'sleep_dream':
       return <SleepDreamVisual />;
     case 'rooftop_edge':
-      return <RooftopEdgeVisual livePlayerPositionRef={livePlayerPositionRef} />;
+      return <RooftopEdgeVisual sceneId={sceneId} livePlayerPositionRef={livePlayerPositionRef} />;
     case 'abandoned_factory':
       return <AbandonedFactoryVisual livePlayerPositionRef={livePlayerPositionRef} />;
     case 'zarema_albert_room':
@@ -357,7 +357,7 @@ function VisualScene({ sceneId, livePlayerPositionRef }: VisualSceneProps) {
 
 function SceneSkybox({ sceneId }: { sceneId: SceneId }) {
   const isOutdoor = !getSceneConfig(sceneId).hasCeiling;
-  if (!isOutdoor || sceneId === 'chk_forest_zorge') return null;
+  if (!isOutdoor || resolveDerivedSceneId(sceneId) === 'chk_forest_zorge') return null;
   return <DistantBuildingSilhouettes sceneId={sceneId} />;
 }
 

@@ -13,12 +13,12 @@ export const EXTENSION_SCENE_DEFINITIONS = {
     defaultSpawnRotation: 0,
     characterModelScale: 1.0,
     locomotionScale: 1.1,
-    doorways: [{ id: 'campfire_to_forest', position: [0, 1, 10], width: 2.0, height: 2.5 }],
+    doorways: [{ id: 'campfire_to_forest', position: [0, 1, 10.5], width: 2.0, height: 2.5 }],
     exits: [
       {
         id: 'campfire_to_forest',
         targetScene: 'chk_forest_zorge',
-        position: [0, 1, 10],
+        position: [0, 1, 10.5],
         spawnPosition: [0, 0.01, 6],
         spawnRotation: 0,
         label: '→ Лес Зорге',
@@ -98,12 +98,12 @@ export const EXTENSION_SCENE_DEFINITIONS = {
     defaultSpawnRotation: 0,
     characterModelScale: 1.0,
     locomotionScale: 1.0,
-    doorways: [{ id: 'roof_to_factory', position: [0, 1, -8], width: 1.2, height: 2.2 }],
+    doorways: [{ id: 'roof_to_factory', position: [0, 1, -8.5], width: 1.2, height: 2.2 }],
     exits: [
       {
         id: 'roof_to_factory',
         targetScene: 'abandoned_factory',
-        position: [0, 1, -8],
+        position: [0, 1, -8.5],
         spawnPosition: [0, 0.01, 6],
         spawnRotation: Math.PI,
         label: '→ Цех',
@@ -442,12 +442,12 @@ export const EXTENSION_SCENE_DEFINITIONS = {
     defaultSpawnRotation: 0,
     characterModelScale: 1.0,
     locomotionScale: 1.0,
-    doorways: [{ id: 'clearing_to_forest', position: [0, 1, 9], width: 2.0, height: 2.5 }],
+    doorways: [{ id: 'clearing_to_forest', position: [0, 1, 9.5], width: 2.0, height: 2.5 }],
     exits: [
       {
         id: 'clearing_to_forest',
         targetScene: 'chk_forest_zorge',
-        position: [0, 1, 9],
+        position: [0, 1, 9.5],
         spawnPosition: [0, 0.01, -4],
         spawnRotation: Math.PI,
         label: '→ Лес Зорге',

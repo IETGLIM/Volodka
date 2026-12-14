@@ -47,10 +47,12 @@ export function ChkForestZorgeVisual({
   sceneId = 'chk_forest_zorge',
 }: ChkForestZorgeVisualProps) {
   const isCampfireNight = sceneId === 'chk_campfire_night';
-  const W = isCampfireNight ? 24 : 36;
-  const D = isCampfireNight ? 22 : 36;
-  const pathZ = isCampfireNight ? 8.5 : -14;
-  const signPosition: [number, number, number] = isCampfireNight
+  const isForestClearing = sceneId === 'forest_clearing';
+  const isCompactClearing = isCampfireNight || isForestClearing;
+  const W = isCampfireNight ? 24 : isForestClearing ? 20 : 36;
+  const D = isCampfireNight ? 22 : isForestClearing ? 20 : 36;
+  const pathZ = isCampfireNight ? 8.5 : isForestClearing ? 7.5 : -14;
+  const signPosition: [number, number, number] = isCompactClearing
     ? [3.8, 0, 8.8]
     : [0, 0, -16];
   const { preset, selectedPreset } = useGraphicsQuality();
@@ -60,7 +62,7 @@ export function ChkForestZorgeVisual({
   // Forest clearing GLB is backdrop_dressing only (far perimeter impostor). Prop dressing is
   // sparse overlay; authored identity is shared across tiers while distance and density
   // budgets retain the procedural tree belt and campfire staging.
-  const backdropSceneId: SceneId = sceneId === 'chk_campfire_night' ? 'chk_forest_zorge' : sceneId;
+  const backdropSceneId: SceneId = isCompactClearing ? 'chk_forest_zorge' : sceneId;
   const groundTexture = useCachedCanvasTexture('chk_forest_zorge:ground', createForestGroundTexture);
   const envProfile = useMemo(
     () => getEnvironmentLodProfile(sceneId === 'chk_campfire_night' ? 'chk_campfire_night' : 'chk_forest_zorge'),
@@ -104,6 +106,15 @@ export function ChkForestZorgeVisual({
     { pos: [-8, 0, 12], seed: 909, preset: 'Birch Small', scale: 0.85, rot: 0.9 },
     { pos: [12, 0, -4], seed: 111, preset: 'Pine Medium', scale: 1.05, rot: -0.8 },
   ];
+  // Tight variants get a small, intentional tree ring; the full-size forest keeps its authored layout.
+  const activeTreePlacements = isCompactClearing
+    ? [
+        { pos: [-8, 0, -7] as [number, number, number], seed: 1201, preset: 'Oak Medium', scale: 0.9, rot: 0.2 },
+        { pos: [8, 0, -7] as [number, number, number], seed: 1202, preset: 'Pine Small', scale: 0.9, rot: -0.4 },
+        { pos: [-8, 0, 6] as [number, number, number], seed: 1203, preset: 'Birch Medium', scale: 0.88, rot: 0.8 },
+        { pos: [8, 0, 6] as [number, number, number], seed: 1204, preset: 'Oak Small', scale: 0.86, rot: -0.6 },
+      ]
+    : treePlacements;
 
   return (
     <group>
@@ -126,7 +137,7 @@ export function ChkForestZorgeVisual({
         />
       </mesh>
 
-      {/* Dirt path from north edge — frost/dew polish */}
+      {/* Dirt path to the active exit — frost/dew polish */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.015, pathZ]} receiveShadow geometry={getSharedPlaneGeometry(2.2, 8)}>
         <meshStandardMaterial
           color="#4a3a28"
@@ -184,7 +195,7 @@ export function ChkForestZorgeVisual({
       )}
 
       {/* Forest perimeter — lightweight procedural trees (backdrop GLB does not own the ring) */}
-      {treePlacements.map((t) => (
+      {activeTreePlacements.map((t) => (
         <EnvironmentDetail key={`tree-lod-${t.seed}`} minLod="standard" position={t.pos}>
           <SceneClutterGate
             key={t.seed}
@@ -204,9 +215,11 @@ export function ChkForestZorgeVisual({
 
       {/* Instanced belt — full ring; backdrop is far impostor, not a density replace */}
       <InstancedTreeBelt
-        density={isCampfireNight ? 'sparse' : 'full'}
-        compact={isCampfireNight}
-        entranceSide={isCampfireNight ? 'south' : 'north'}
+        density={isCompactClearing ? 'sparse' : 'full'}
+        radiusMin={isForestClearing ? 7.3 : isCampfireNight ? 8.4 : undefined}
+        radiusSpan={isForestClearing ? 0.8 : isCampfireNight ? 0.7 : undefined}
+        entranceThreshold={isForestClearing ? 6.5 : isCampfireNight ? 7.5 : undefined}
+        entranceSide={isCompactClearing ? 'south' : 'north'}
       />
 
       {/* Night sky: moon disc + starfield (fog-exempt, skybox is disabled here) */}
@@ -216,7 +229,13 @@ export function ChkForestZorgeVisual({
       <Fireflies />
 
       {/* Fallen logs, stumps and boulders along the clearing edge */}
-      <ForestFloorClutter />
+      <ForestFloorClutter
+        radiusMin={isForestClearing ? 6.8 : isCampfireNight ? 8.2 : 10}
+        radiusSpan={isForestClearing ? 1.6 : isCampfireNight ? 1.2 : 5}
+        entranceThreshold={isForestClearing ? 6.5 : isCampfireNight ? 7.5 : 12}
+        entranceSide={isCompactClearing ? 'south' : 'north'}
+        compact={isCompactClearing}
+      />
 
       {/* Campfire ring — ash / damp ring on both forest + night campfire */}
       <group position={[0, 0, 0]}>
@@ -420,11 +439,15 @@ function ForestTree({
  * A gap follows the active scene's exit side. */
 function InstancedTreeBelt({
   density = 'full',
-  compact = false,
+  radiusMin: authoredRadiusMin,
+  radiusSpan: authoredRadiusSpan,
+  entranceThreshold: authoredEntranceThreshold,
   entranceSide = 'north',
 }: {
   density?: 'full' | 'sparse';
-  compact?: boolean;
+  radiusMin?: number;
+  radiusSpan?: number;
+  entranceThreshold?: number;
   entranceSide?: 'north' | 'south';
 }) {
   const trunkRef = useRef<InstancedMesh>(null);
@@ -435,9 +458,9 @@ function InstancedTreeBelt({
     const rng = seededRandom(density === 'sparse' ? 888002 : 777001);
     const out: Array<{ x: number; z: number; s: number; rot: number; tint: number }> = [];
     const COUNT = density === 'sparse' ? 24 : 46;
-    const radiusMin = compact ? 10.25 : density === 'sparse' ? 13.5 : 15.5;
-    const radiusSpan = compact ? 1.5 : density === 'sparse' ? 3.0 : 3.5;
-    const entranceThreshold = compact ? 10.5 : 12;
+    const radiusMin = authoredRadiusMin ?? (density === 'sparse' ? 13.5 : 15.5);
+    const radiusSpan = authoredRadiusSpan ?? (density === 'sparse' ? 3.0 : 3.5);
+    const entranceThreshold = authoredEntranceThreshold ?? 12;
     for (let i = 0; i < COUNT; i++) {
       const angle = (i / COUNT) * Math.PI * 2 + rng() * 0.12;
       const radius = radiusMin + rng() * radiusSpan;
@@ -449,7 +472,7 @@ function InstancedTreeBelt({
       out.push({ x, z, s: 0.85 + rng() * 0.5, rot: rng() * Math.PI * 2, tint: rng() });
     }
     return out;
-  }, [density, compact, entranceSide]);
+  }, [density, authoredRadiusMin, authoredRadiusSpan, authoredEntranceThreshold, entranceSide]);
 
   useLayoutEffect(() => {
     const dummy = new Object3D();
@@ -618,7 +641,19 @@ function Fireflies() {
 }
 
 /* ─── Fallen logs, stumps, boulders, instanced underbrush ─── */
-function ForestFloorClutter() {
+function ForestFloorClutter({
+  radiusMin = 10,
+  radiusSpan = 5,
+  entranceThreshold = 12,
+  entranceSide = 'north',
+  compact = false,
+}: {
+  radiusMin?: number;
+  radiusSpan?: number;
+  entranceThreshold?: number;
+  entranceSide?: 'north' | 'south';
+  compact?: boolean;
+}) {
   const bushRef = useRef<InstancedMesh>(null);
 
   const bushes = useMemo(() => {
@@ -626,14 +661,15 @@ function ForestFloorClutter() {
     const out: Array<{ x: number; z: number; s: number }> = [];
     for (let i = 0; i < 16; i++) {
       const angle = rng() * Math.PI * 2;
-      const radius = 10 + rng() * 5;
+      const radius = radiusMin + rng() * radiusSpan;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
-      if (Math.abs(x) < 2.5 && z < -10) continue; // keep path clear
+      const atEntrance = entranceSide === 'north' ? z < -entranceThreshold : z > entranceThreshold;
+      if (Math.abs(x) < 2.5 && atEntrance) continue;
       out.push({ x, z, s: 0.5 + rng() * 0.6 });
     }
     return out;
-  }, []);
+  }, [radiusMin, radiusSpan, entranceThreshold, entranceSide]);
 
   useLayoutEffect(() => {
     const mesh = bushRef.current;
@@ -656,11 +692,17 @@ function ForestFloorClutter() {
       </instancedMesh>
 
       {/* Fallen logs */}
-      {[
-        { pos: [-6.5, 0.22, 7.5] as const, rot: 0.8, len: 3.2 },
-        { pos: [7.8, 0.2, -3.5] as const, rot: -0.5, len: 2.6 },
-        { pos: [-4.0, 0.18, -9.0] as const, rot: 1.9, len: 2.2 },
-      ].map((log, i) => (
+      {(compact
+        ? [
+            { pos: [-6.0, 0.22, 5.5] as const, rot: 0.8, len: 2.4 },
+            { pos: [6.5, 0.2, -4.5] as const, rot: -0.5, len: 2.2 },
+            { pos: [-4.8, 0.18, -6.0] as const, rot: 1.9, len: 1.8 },
+          ]
+        : [
+            { pos: [-6.5, 0.22, 7.5] as const, rot: 0.8, len: 3.2 },
+            { pos: [7.8, 0.2, -3.5] as const, rot: -0.5, len: 2.6 },
+            { pos: [-4.0, 0.18, -9.0] as const, rot: 1.9, len: 2.2 },
+          ]).map((log, i) => (
         <mesh
           key={`fallen-${i}`}
           position={[log.pos[0], log.pos[1], log.pos[2]]}
@@ -672,21 +714,32 @@ function ForestFloorClutter() {
       ))}
 
       {/* Stumps */}
-      {[
-        [-9.5, 0.25, 1.5],
-        [5.5, 0.22, 9.5],
-      ].map(([x, y, z], i) => (
+      {(compact
+        ? [
+            [-8.0, 0.25, 1.5],
+            [5.5, 0.22, -7.0],
+          ]
+        : [
+            [-9.5, 0.25, 1.5],
+            [5.5, 0.22, 9.5],
+          ]).map(([x, y, z], i) => (
         <mesh key={`stump-${i}`} position={[x, y, z]} castShadow geometry={getSharedCylinderGeometry(0.3, 0.38, 0.5, 8)}>
           <meshStandardMaterial color="#3a2c1c" roughness={0.95} />
         </mesh>
       ))}
 
       {/* Boulders */}
-      {[
-        { pos: [-11, 0.3, -4] as const, s: 0.7 },
-        { pos: [10.5, 0.35, 4.5] as const, s: 0.85 },
-        { pos: [3.5, 0.22, 11.5] as const, s: 0.5 },
-      ].map((b, i) => (
+      {(compact
+        ? [
+            { pos: [-8.0, 0.3, -4] as const, s: 0.7 },
+            { pos: [8.0, 0.35, 3.5] as const, s: 0.75 },
+            { pos: [-3.8, 0.22, 7.0] as const, s: 0.45 },
+          ]
+        : [
+            { pos: [-11, 0.3, -4] as const, s: 0.7 },
+            { pos: [10.5, 0.35, 4.5] as const, s: 0.85 },
+            { pos: [3.5, 0.22, 11.5] as const, s: 0.5 },
+          ]).map((b, i) => (
         <mesh key={`boulder-${i}`} position={[b.pos[0], b.pos[1], b.pos[2]]} scale={b.s} castShadow>
           <dodecahedronGeometry args={[0.7, 0]} />
           <meshStandardMaterial color="#4e5350" roughness={0.9} />

@@ -1089,13 +1089,13 @@ export const chk_forest_zorge_def: SceneDefinition = {
   characterModelScale: 1.0,
   locomotionScale: 1.2,
   doorways: [
-    { id: 'chk_to_park', position: [0, 1, -16], width: 2.5, height: 2.5 },
+    { id: 'chk_to_park', position: [0, 1, -17.5], width: 2.5, height: 2.5 },
   ],
   exits: [
     {
       id: 'chk_to_park',
       targetScene: 'park_day',
-      position: [0, 1, -16],
+      position: [0, 1, -17.5],
       spawnPosition: [0, 0, -12],
       spawnRotation: Math.PI,
       label: '→ Тропа к парку',
