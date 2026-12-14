@@ -24,7 +24,7 @@ import { getAssetDefinition, isAssetEffectiveShipped } from '@/config/assetManif
 import { resolveNpcModelUrl, isNpcMeshOnDisk } from '@/config/npcModelRegistry';
 import { ALL_NPC_DEFINITIONS } from '@/data/allNpcDefinitions';
 import { NPC_SCHEDULES, ACT_SCHEDULE_OVERRIDES } from '@/data/npcSchedules';
-import { TRIGGER_ZONES } from '@/data/triggerZones';
+import { TRIGGER_ZONES, type TriggerZone } from '@/data/triggerZones';
 import { AMBIENT_SOUNDS, resolveAmbienceForScene } from '@/data/ambientSounds';
 import { getSceneAudioProfile } from '@/config/proceduralAudioCatalog';
 import { QUALITY_PRESETS } from '@/engine/graphics/qualityPresets';
@@ -312,6 +312,28 @@ export function inspectSceneNavigationContract(
   return findings;
 }
 
+/** Static contract for TriggerZone links that route interactions to an NPC. */
+export function inspectSceneLinkedNpcReferences(
+  sceneId: SceneId,
+  zones: readonly Pick<TriggerZone, 'id' | 'sceneId' | 'linkedNpcId'>[],
+  knownNpcIds: ReadonlySet<string>,
+): ReadinessFinding[] {
+  const findings: ReadinessFinding[] = [];
+  for (const zone of zones) {
+    if (zone.sceneId !== sceneId || !zone.linkedNpcId || knownNpcIds.has(zone.linkedNpcId)) {
+      continue;
+    }
+    findings.push({
+      sceneId,
+      domain: 'npc',
+      severity: 'blocker',
+      code: 'unknown-linked-npc',
+      message: 'TriggerZone ' + zone.id + ' ссылается на неизвестного NPC ' + zone.linkedNpcId,
+    });
+  }
+  return findings;
+}
+
 function scheduleAncestors(sceneId: SceneId): Set<string> {
   const ancestors = new Set<string>([sceneId]);
   let current = sceneId;
@@ -548,6 +570,13 @@ function inspectNpcSchedules(
   const schedules = schedulesForScene(sceneId);
   const knownNpcIds = new Set(ALL_NPC_DEFINITIONS.map((npc) => npc.id));
   const scheduledIds = [...new Set(schedules.map((schedule) => schedule.npcId))];
+  const linkedNpcZones = TRIGGER_ZONES.filter(
+    (zone) => zone.sceneId === sceneId && Boolean(zone.linkedNpcId),
+  );
+  check('npc', linkedNpcZones.length);
+  for (const finding of inspectSceneLinkedNpcReferences(sceneId, linkedNpcZones, knownNpcIds)) {
+    add('npc', finding.severity, finding.code, finding.message);
+  }
 
   for (const schedule of schedules) {
     check('npc', schedule.entries.length);

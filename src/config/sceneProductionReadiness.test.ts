@@ -3,6 +3,7 @@ import { SCENE_IDS } from '@/config/sceneIds';
 import { SCENE_DEFINITIONS } from '@/config/sceneDefinitions';
 import { getSceneAuthoredModelUrls } from '@/config/sceneAuthoredModelUrls';
 import {
+  inspectSceneLinkedNpcReferences,
   inspectSceneNavigationContract,
   runSceneProductionReadinessAudit,
 } from '@/config/sceneProductionReadiness';
@@ -27,6 +28,29 @@ describe('scene production readiness audit', () => {
 
     expect(authoredUrls.length).toBeGreaterThan(0);
     expect(room?.metrics.authoredModelUrls).toBe(authoredUrls.length);
+  });
+
+  it('blocks linked interactions that reference an unknown NPC', () => {
+    const zones = [
+      { id: 'talk_missing_npc', sceneId: 'volodka_room', linkedNpcId: 'missing_npc' },
+      { id: 'talk_albert', sceneId: 'volodka_room', linkedNpcId: 'albert' },
+      { id: 'other_scene_missing_npc', sceneId: 'volodka_corridor', linkedNpcId: 'missing_npc' },
+    ] as const;
+
+    const findings = inspectSceneLinkedNpcReferences(
+      'volodka_room',
+      zones,
+      new Set(['albert']),
+    );
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({
+      sceneId: 'volodka_room',
+      domain: 'npc',
+      severity: 'blocker',
+      code: 'unknown-linked-npc',
+    });
+    expect(findings[0].message).toContain('talk_missing_npc');
   });
 
   it('keeps corridor point-light ownership in the visual: no duplicate scene-config lamps', () => {
