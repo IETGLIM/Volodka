@@ -3,7 +3,7 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
-import { BackSide, CanvasTexture, Mesh, Points, RepeatWrapping, Vector3 } from 'three';
+import { BackSide, CanvasTexture, DoubleSide, Mesh, Points, RepeatWrapping, Vector3 } from 'three';
 import {
   getSharedBoxGeometry,
   getSharedCircleGeometry,
@@ -52,6 +52,7 @@ const SKYLINE_BUILDINGS = [
 /** Noir/CyberPunk2077 rooftop (10×8m) */
 export function RooftopEdgeVisual({ livePlayerPositionRef: _livePlayerPositionRef }: RooftopEdgeVisualProps) {
   const floorTexture = useCachedCanvasTexture('rooftop_edge:floor', createRooftopFloorTexture);
+  const graffitiTexture = useCachedCanvasTexture('rooftop_edge:graffiti', createRooftopGraffitiTexture);
   const rainIntensity = useGameStore((s) => s.rainIntensity);
   const { preset, selectedPreset } = useGraphicsQuality();
   const underRuntimePressure = isRuntimeQualityPressureActive(preset);
@@ -188,6 +189,22 @@ export function RooftopEdgeVisual({ livePlayerPositionRef: _livePlayerPositionRe
       {/* Front parapet (the edge) */}
       <mesh position={[0, 0.5, D / 2]} castShadow geometry={getSharedBoxGeometry(W, 1.0, 0.2)}>
         <meshStandardMaterial color="#3a3a3a" roughness={0.85} />
+      </mesh>
+      {/* "КОД — НЕ — МОЛЧИТ": paint on the player-facing side of the front parapet. */}
+      <mesh
+        position={[-2.5, 0.56, D / 2 - 0.102]}
+        rotation-y={Math.PI}
+        geometry={getSharedPlaneGeometry(2.0, 0.72)}
+      >
+        <meshBasicMaterial
+          map={graffitiTexture}
+          transparent
+          side={DoubleSide}
+          depthWrite={false}
+          polygonOffset
+          polygonOffsetFactor={-1}
+          polygonOffsetUnits={-1}
+        />
       </mesh>
 
       {/* Left parapet */}
@@ -520,6 +537,32 @@ function SunsetSkyDome() {
       </points>
     </group>
   );
+}
+
+function createRooftopGraffitiTexture(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 192;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const message = 'КОД — НЕ — МОЛЧИТ';
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(-0.018);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 46px Arial, sans-serif';
+    const scale = Math.min(1, 470 / ctx.measureText(message).width);
+    // The plane faces the player after a half-turn; mirror the canvas text to keep it readable.
+    ctx.scale(-scale, 1);
+    ctx.fillStyle = 'rgba(18, 16, 15, 0.94)';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+    ctx.shadowBlur = 2;
+    ctx.fillText(message, 0, 0);
+    ctx.restore();
+  }
+  return new CanvasTexture(canvas);
 }
 
 function createRooftopFloorTexture(): CanvasTexture {

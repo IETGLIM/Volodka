@@ -32,9 +32,6 @@ interface ChkForestZorgeVisualProps {
   sceneId?: SceneId;
 }
 
-const W = 36;
-const D = 36;
-
 // ─── Seeded random for deterministic placement ───
 function seededRandom(seed: number): () => number {
   let s = seed;
@@ -49,6 +46,13 @@ export function ChkForestZorgeVisual({
   livePlayerPositionRef,
   sceneId = 'chk_forest_zorge',
 }: ChkForestZorgeVisualProps) {
+  const isCampfireNight = sceneId === 'chk_campfire_night';
+  const W = isCampfireNight ? 24 : 36;
+  const D = isCampfireNight ? 22 : 36;
+  const pathZ = isCampfireNight ? 8.5 : -14;
+  const signPosition: [number, number, number] = isCampfireNight
+    ? [3.8, 0, 8.8]
+    : [0, 0, -16];
   const { preset, selectedPreset } = useGraphicsQuality();
   const coarsePointer = useIsMobileVisual();
   const useGltfDressing = allowsGlbAssetRendering(preset.environmentRenderMode);
@@ -123,7 +127,7 @@ export function ChkForestZorgeVisual({
       </mesh>
 
       {/* Dirt path from north edge — frost/dew polish */}
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.015, -14]} receiveShadow geometry={getSharedPlaneGeometry(2.2, 8)}>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.015, pathZ]} receiveShadow geometry={getSharedPlaneGeometry(2.2, 8)}>
         <meshStandardMaterial
           color="#4a3a28"
           roughness={damp ? Math.max(0.55, damp.roughness - 0.08) : 1}
@@ -199,7 +203,11 @@ export function ChkForestZorgeVisual({
       ))}
 
       {/* Instanced belt — full ring; backdrop is far impostor, not a density replace */}
-      <InstancedTreeBelt density="full" />
+      <InstancedTreeBelt
+        density={isCampfireNight ? 'sparse' : 'full'}
+        compact={isCampfireNight}
+        entranceSide={isCampfireNight ? 'south' : 'north'}
+      />
 
       {/* Night sky: moon disc + starfield (fog-exempt, skybox is disabled here) */}
       <NightSky />
@@ -255,6 +263,42 @@ export function ChkForestZorgeVisual({
         </mesh>
       ))}
 
+      {isCampfireNight && (
+        <group>
+          {/* Carved bench: the interaction anchor sits on this log, inside the 24×22 clearing. */}
+          <group position={[2.5, 0, -1.5]}>
+            <mesh position={[0, 0.34, 0]} rotation={[0, 0, Math.PI / 2]} castShadow geometry={getSharedCylinderGeometry(0.16, 0.18, 1.35, 8)}>
+              <meshStandardMaterial color="#4b3320" roughness={0.92} />
+            </mesh>
+            {[-0.5, 0.5].map((x, i) => (
+              <mesh key={`bench-support-${i}`} position={[x, 0.16, 0]} castShadow geometry={getSharedCylinderGeometry(0.08, 0.1, 0.32, 6)}>
+                <meshStandardMaterial color="#382718" roughness={0.95} />
+              </mesh>
+            ))}
+          </group>
+
+          {/* Hand-carved spoon rests on the existing log seat at [0.5, 0, -2]. */}
+          <group position={[-1.8, 0.27, -1.5]}>
+            <mesh position={[0, 0.012, 0.075]} rotation-x={-0.12} geometry={getSharedBoxGeometry(0.03, 0.025, 0.2)}>
+              <meshStandardMaterial color="#9a7042" roughness={0.88} />
+            </mesh>
+            <mesh position={[0, 0.012, -0.065]} scale={[1, 0.28, 1.2]} geometry={getSharedSphereGeometry(0.065, 8, 6)}>
+              <meshStandardMaterial color="#a77b4a" roughness={0.9} />
+            </mesh>
+          </group>
+
+          {/* Extinguished sentry torch at the camp's east perimeter. */}
+          <group position={[8.2, 0, 4.8]}>
+            <mesh position={[0, 0.78, 0]} castShadow geometry={getSharedCylinderGeometry(0.035, 0.05, 1.55, 6)}>
+              <meshStandardMaterial color="#59412b" roughness={0.95} />
+            </mesh>
+            <mesh position={[0, 1.58, 0]} castShadow geometry={getSharedConeGeometry(0.13, 0.25, 6)}>
+              <meshStandardMaterial color="#29221d" roughness={1} />
+            </mesh>
+          </group>
+        </group>
+      )}
+
       {/* Port wine crate + bottles — procedural storytelling; prop dressing is overlay */}
       <group position={[1.8, 0, 1.6]}>
         <mesh position={[0, 0.2, 0]} castShadow geometry={getSharedBoxGeometry(0.7, 0.4, 0.5)}>
@@ -309,7 +353,7 @@ export function ChkForestZorgeVisual({
       </mesh>
 
       {/* Zorge street sign — rusted marker at path entrance */}
-      <group position={[0, 0, -16]}>
+      <group position={signPosition}>
         <mesh position={[0, 0.9, 0]} castShadow geometry={getSharedBoxGeometry(1.4, 0.35, 0.06)}>
           <meshStandardMaterial color="#555548" roughness={0.85} metalness={0.2} />
         </mesh>
@@ -373,8 +417,16 @@ function ForestTree({
 
 /* ─── Dense instanced tree belt around the clearing ───
  * 3 draw calls total (trunks + two canopy layers) for ~46 trees (full) or ~24 (sparse).
- * A gap is left at the north path entrance (exit to park). */
-function InstancedTreeBelt({ density = 'full' }: { density?: 'full' | 'sparse' }) {
+ * A gap follows the active scene's exit side. */
+function InstancedTreeBelt({
+  density = 'full',
+  compact = false,
+  entranceSide = 'north',
+}: {
+  density?: 'full' | 'sparse';
+  compact?: boolean;
+  entranceSide?: 'north' | 'south';
+}) {
   const trunkRef = useRef<InstancedMesh>(null);
   const canopyLowRef = useRef<InstancedMesh>(null);
   const canopyTopRef = useRef<InstancedMesh>(null);
@@ -383,19 +435,21 @@ function InstancedTreeBelt({ density = 'full' }: { density?: 'full' | 'sparse' }
     const rng = seededRandom(density === 'sparse' ? 888002 : 777001);
     const out: Array<{ x: number; z: number; s: number; rot: number; tint: number }> = [];
     const COUNT = density === 'sparse' ? 24 : 46;
-    const radiusMin = density === 'sparse' ? 13.5 : 15.5;
-    const radiusSpan = density === 'sparse' ? 3.0 : 3.5;
+    const radiusMin = compact ? 10.25 : density === 'sparse' ? 13.5 : 15.5;
+    const radiusSpan = compact ? 1.5 : density === 'sparse' ? 3.0 : 3.5;
+    const entranceThreshold = compact ? 10.5 : 12;
     for (let i = 0; i < COUNT; i++) {
       const angle = (i / COUNT) * Math.PI * 2 + rng() * 0.12;
       const radius = radiusMin + rng() * radiusSpan;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
-      // Path gap at north entrance (exit corridor to park)
-      if (Math.abs(x) < 3.2 && z < -12) continue;
+      // Keep the gap aligned with the actual exit side for each inherited scene.
+      const atEntrance = entranceSide === 'north' ? z < -entranceThreshold : z > entranceThreshold;
+      if (Math.abs(x) < 3.2 && atEntrance) continue;
       out.push({ x, z, s: 0.85 + rng() * 0.5, rot: rng() * Math.PI * 2, tint: rng() });
     }
     return out;
-  }, [density]);
+  }, [density, compact, entranceSide]);
 
   useLayoutEffect(() => {
     const dummy = new Object3D();

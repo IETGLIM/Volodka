@@ -5,7 +5,8 @@
  * CLI-эквивалент: npx tsx scripts/analyze-model-placement.ts */
 
 import { describe, it, expect } from 'vitest';
-import { runPlacementAudit } from './placementAudit';
+import { collectPlacements, runPlacementAudit } from './placementAudit';
+import { TRIGGER_ZONES } from '@/data/triggerZones';
 import {
   resolveNpcPlacementForScene,
   NPC_VARIANT_PLACEMENT_OVERRIDES,
@@ -19,12 +20,21 @@ describe('placementAudit — модели стоят на местах', () => {
   it('нет HIGH-нарушений (вне пола/габаритов/встроены в геометрию)', () => {
     const { checked, problems } = runPlacementAudit();
     const high = problems.filter((p) => p.severity === 'HIGH');
-    expect(checked).toBeGreaterThan(700); // v4.14.0: 635 NPC/spawn/trigger + dressing/manifest
+    expect(checked).toBeGreaterThan(1200); // NPC/spawn + all trigger anchors + dressing/manifest
     expect(high).toEqual([]);
   });
 
-  it('dressing/manifest-слой входит в аудит (v4.14.0 — слой был слепой зоной)', async () => {
-    const { collectPlacements } = await import('./placementAudit');
+  it('каждый интерактивный якорь проходит проверку границ своей сцены', () => {
+    const anchors = collectPlacements().filter((placement) => placement.kind === 'trigger');
+    expect(anchors).toHaveLength(TRIGGER_ZONES.length);
+
+    const { problems } = runPlacementAudit();
+    expect(
+      problems.filter((problem) => problem.severity === 'HIGH' && problem.text.startsWith('trigger zone ')),
+    ).toEqual([]);
+  });
+
+  it('dressing/manifest-слой входит в аудит (v4.14.0 — слой был слепой зоной)', () => {
     const placements = collectPlacements();
     expect(placements.some((p) => p.kind === 'dressing' && p.label.startsWith('dressing '))).toBe(true);
     expect(placements.some((p) => p.kind === 'dressing' && p.label.startsWith('manifest '))).toBe(true);

@@ -320,7 +320,7 @@ function VisualScene({ sceneId, livePlayerPositionRef }: VisualSceneProps) {
     case 'abandoned_factory':
       return <AbandonedFactoryVisual livePlayerPositionRef={livePlayerPositionRef} />;
     case 'zarema_albert_room':
-      return <ZaremaAlbertRoomVisual livePlayerPositionRef={livePlayerPositionRef} />;
+      return <ZaremaAlbertRoomVisual sceneId={sceneId} livePlayerPositionRef={livePlayerPositionRef} />;
     case 'solnysh_room':
       return <SolnyshRoomVisual livePlayerPositionRef={livePlayerPositionRef} />;
     case 'chk_forest_zorge':

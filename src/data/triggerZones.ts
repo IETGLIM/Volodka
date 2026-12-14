@@ -5143,7 +5143,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'campfire_carved_bench',
     sceneId: 'chk_campfire_night',
-    position: [8, 0.5, 14],
+    position: [2.5, 0.5, -1.5],
     size: [1.2, 0.8, 0.6],
     interactionType: 'examine',
     examineData: {
@@ -5650,7 +5650,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
     effects: [{ type: 'setFlag', flag: 'examined_city_square_street_piano', flagValue: true }, { type: 'addKarma', value: 4 }, { type: 'addSkill', skill: 'rhythm', value: 1 }, { type: 'showThought', thought: '«Сыграй, если помнишь». Пианино — не в сети. Значит — помнит. Всё — настоящее — не в сети. Пыль — на струнах. Мелодия — в голове. У того, кто — помнит. Я — помню. Почти. Может — сыграю.', thoughtDuration: 6500 }],
   },
   {
-    id: 'zarema_room_sewing_machine', sceneId: 'zarema_room', position: [-4.2, 0.7, 2.0], size: [1.0, 0.9, 0.6],
+    id: 'zarema_room_sewing_machine', sceneId: 'zarema_room', position: [-1.5, 1.0, 2.2], size: [1.0, 0.9, 0.6],
     enterToast: 'Швейная машинка. В катушке — нить, которой не хватило бы на знамя.', isOneTime: true, interactionType: 'examine',
     examineData: { title: 'Швейная машинка', description: 'Старая ножная машинка. На столике — напёрсток и обрезки ткани с узорами.', detailText: 'Зарема штопает. Не из нужды — из упрямства. На ткани — узоры, которых нет в каталогах гильдии. «То, что я шью руками, — не сможет занять кто-то чужой». Машинка — ножная, без электроники. Гильдии не за что зацепиться. Руки помнят стежки. Узоры — живут.', icon: '🧵' },
     effects: [{ type: 'setFlag', flag: 'examined_zarema_room_sewing_machine', flagValue: true }, { type: 'addKarma', value: 3 }, { type: 'addSkill', skill: 'rhythm', value: 1 }, { type: 'showThought', thought: 'Стежок — за стежком. Как — рифма — за — рифмой. Узор — руками. Не — машинно. Не — в — каталоге. Не — занять. Руки — помнят — стежки. Я — должен — помнить — строки. Строки — тоже — стежки. Штопают — порванное — время.', thoughtDuration: 6000 }],
@@ -5797,7 +5797,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'rooftop_edge_graffiti_wall',
     sceneId: 'rooftop_edge',
-    position: [-2.5, 1.4, -5.5],
+    position: [-2.5, 0.6, 2.7],
     size: [2.0, 0.8, 0.1],
     enterToast: 'Граффити на парапете. Краска — дешёвая, но буквы — уверенные.',
     isOneTime: true,
@@ -5824,7 +5824,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'chk_campfire_carved_spoon',
     sceneId: 'chk_campfire_night',
-    position: [9.0, 0.7, 13.0],
+    position: [-1.8, 0.28, -1.5],
     size: [0.2, 0.1, 0.4],
     enterToast: 'Резная деревянная ложка на бревне. Не для еды — для памяти.',
     isOneTime: true,
@@ -5849,7 +5849,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'chk_campfire_sentry_torch',
     sceneId: 'chk_campfire_night',
-    position: [14.0, 1.6, 8.0],
+    position: [8.2, 1.6, 4.8],
     size: [0.2, 1.5, 0.2],
     enterToast: 'Факел дозорного — воткнут в землю. Уже погас, но — палёный запах остался.',
     isOneTime: true,
@@ -6899,7 +6899,7 @@ export const TRIGGER_ZONES: TriggerZone[] = [
   {
     id: 'zarema_room_sewing_machine_drawer',
     sceneId: 'zarema_room',
-    position: [-4.2, 0.4, 2.6],
+    position: [-1.5, 0.55, 2.45],
     size: [0.6, 0.3, 0.4],
     enterToast: 'Ящик швейной машинки — приоткрыт. Внутри — не нитки.',
     isOneTime: true,

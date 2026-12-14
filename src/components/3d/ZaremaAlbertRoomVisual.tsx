@@ -15,9 +15,11 @@ import {
 } from '@/engine/graphics/wetStreetScenes';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 import { useIsMobileVisual } from '@/hooks/use-mobile';
+import type { SceneId } from '@/shared/types/game';
 
 interface ZaremaAlbertRoomVisualProps {
   livePlayerPositionRef?: MutableRefObject<Vector3>;
+  sceneId?: SceneId;
 }
 
 /** Cozy apartment with DutySupport aesthetic (8×8m) */
@@ -67,10 +69,19 @@ const geo_cyl_41 = new CylinderGeometry(0.12, 0.08, 0.3, 8);
 const geo_cyl_42 = new CylinderGeometry(0.015, 0.015, 0.5, 6);
 const geo_cyl_43 = new CylinderGeometry(0.04, 0.03, 0.08, 6);
 const geo_cyl_44 = new CylinderGeometry(0.008, 0.008, 0.4, 4);
+// Extension room variant: keep rendered floor and side walls aligned to its 8×7m physics footprint.
+const geo_pln_45 = new PlaneGeometry(8, 7);
+const geo_pln_46 = new PlaneGeometry(7, 3);
+// Door opening on the extension room's south wall (1m wide × 2.2m high).
+const geo_pln_47 = new PlaneGeometry(3.5, 3);
+const geo_pln_48 = new PlaneGeometry(1, 0.8);
 
-registerModuleGeometries([geo_pln_1, geo_pln_2, geo_box_3, geo_box_4, geo_box_5, geo_box_6, geo_box_7, geo_box_8, geo_box_9, geo_box_10, geo_box_11, geo_box_12, geo_box_13, geo_box_14, geo_box_15, geo_box_16, geo_pln_17, geo_box_18, geo_pln_19, geo_box_20, geo_pln_21, geo_box_22, geo_pln_23, geo_pln_24, geo_cyl_25, geo_box_26, geo_box_27, geo_box_28, geo_cyl_29, geo_cyl_30, geo_cyl_31, geo_cyl_32, geo_pln_33, geo_box_34, geo_box_35, geo_box_36, geo_box_37, geo_box_38, geo_pln_39, geo_pln_40, geo_cyl_41, geo_cyl_42, geo_cyl_43, geo_cyl_44]);
+registerModuleGeometries([geo_pln_1, geo_pln_2, geo_box_3, geo_box_4, geo_box_5, geo_box_6, geo_box_7, geo_box_8, geo_box_9, geo_box_10, geo_box_11, geo_box_12, geo_box_13, geo_box_14, geo_box_15, geo_box_16, geo_pln_17, geo_box_18, geo_pln_19, geo_box_20, geo_pln_21, geo_box_22, geo_pln_23, geo_pln_24, geo_cyl_25, geo_box_26, geo_box_27, geo_box_28, geo_cyl_29, geo_cyl_30, geo_cyl_31, geo_cyl_32, geo_pln_33, geo_box_34, geo_box_35, geo_box_36, geo_box_37, geo_box_38, geo_pln_39, geo_pln_40, geo_cyl_41, geo_cyl_42, geo_cyl_43, geo_cyl_44, geo_pln_45, geo_pln_46, geo_pln_47, geo_pln_48]);
 
-export function ZaremaAlbertRoomVisual({ livePlayerPositionRef: _livePlayerPositionRef }: ZaremaAlbertRoomVisualProps) {
+export function ZaremaAlbertRoomVisual({
+  livePlayerPositionRef: _livePlayerPositionRef,
+  sceneId = 'zarema_albert_room',
+}: ZaremaAlbertRoomVisualProps) {
   const floorTexture = useCachedCanvasTexture('zarema_albert_room:floor', createRoomFloorTexture);
   const wallTexture = useCachedCanvasTexture('zarema_albert_room:wall', createRoomWallTexture);
   const ceilingWashTexture = useCachedCanvasTexture(
@@ -85,14 +96,17 @@ export function ZaremaAlbertRoomVisual({ livePlayerPositionRef: _livePlayerPosit
   const crtGlass = useMemo(() => getWetGlassPhysicalParams('crtTerminalGlass'), []);
   const windowGlass = useMemo(() => getWetGlassPhysicalParams('roomNightWindow'), []);
 
+  const isZaremaRoom = sceneId === 'zarema_room';
   const W = 8;
-  const D = 8;
+  const D = isZaremaRoom ? 7 : 8;
   const H = 3;
+  const floorGeometry = isZaremaRoom ? geo_pln_45 : geo_pln_1;
+  const sideWallGeometry = isZaremaRoom ? geo_pln_46 : geo_pln_2;
 
   return (
     <group>
       {/* ── Floor ── */}
-      <mesh rotation-x={-Math.PI / 2} receiveShadow position-y={0.001} geometry={geo_pln_1}>
+      <mesh rotation-x={-Math.PI / 2} receiveShadow position-y={0.001} geometry={floorGeometry}>
         {/* WS22-C: PBR upgrade */}
         <meshPhysicalMaterial
           map={floorTexture}
@@ -107,7 +121,7 @@ export function ZaremaAlbertRoomVisual({ livePlayerPositionRef: _livePlayerPosit
       </mesh>
 
       {/* ── Ceiling — warm domestic HDR wash ── */}
-      <mesh position={[0, H, 0]} rotation-x={Math.PI / 2} geometry={geo_pln_1}>
+      <mesh position={[0, H, 0]} rotation-x={Math.PI / 2} geometry={floorGeometry}>
         <meshStandardMaterial
           map={ceilingWashTexture}
           color="#403020"
@@ -122,15 +136,29 @@ export function ZaremaAlbertRoomVisual({ livePlayerPositionRef: _livePlayerPosit
 
         <meshStandardMaterial map={wallTexture} color="#c8b8a0" roughness={0.9} />
       </mesh>
-      <mesh position={[0, H / 2, D / 2]} rotation-y={Math.PI} geometry={geo_pln_2}>
+      {isZaremaRoom ? (
+        <>
+          {/* Side panels and lintel leave the authored 1×2.2m exit opening clear. */}
+          <mesh position={[-2.25, H / 2, D / 2]} rotation-y={Math.PI} geometry={geo_pln_47}>
+            <meshStandardMaterial map={wallTexture} color="#c8b8a0" roughness={0.9} />
+          </mesh>
+          <mesh position={[2.25, H / 2, D / 2]} rotation-y={Math.PI} geometry={geo_pln_47}>
+            <meshStandardMaterial map={wallTexture} color="#c8b8a0" roughness={0.9} />
+          </mesh>
+          <mesh position={[0, H - 0.4, D / 2]} rotation-y={Math.PI} geometry={geo_pln_48}>
+            <meshStandardMaterial map={wallTexture} color="#c8b8a0" roughness={0.9} />
+          </mesh>
+        </>
+      ) : (
+        <mesh position={[0, H / 2, D / 2]} rotation-y={Math.PI} geometry={geo_pln_2}>
+          <meshStandardMaterial map={wallTexture} color="#c8b8a0" roughness={0.9} />
+        </mesh>
+      )}
+      <mesh position={[-W / 2, H / 2, 0]} rotation-y={Math.PI / 2} geometry={sideWallGeometry}>
 
         <meshStandardMaterial map={wallTexture} color="#c8b8a0" roughness={0.9} />
       </mesh>
-      <mesh position={[-W / 2, H / 2, 0]} rotation-y={Math.PI / 2} geometry={geo_pln_2}>
-
-        <meshStandardMaterial map={wallTexture} color="#c8b8a0" roughness={0.9} />
-      </mesh>
-      <mesh position={[W / 2, H / 2, 0]} rotation-y={-Math.PI / 2} geometry={geo_pln_2}>
+      <mesh position={[W / 2, H / 2, 0]} rotation-y={-Math.PI / 2} geometry={sideWallGeometry}>
 
         <meshStandardMaterial map={wallTexture} color="#c8b8a0" roughness={0.9} />
       </mesh>
@@ -431,6 +459,48 @@ export function ZaremaAlbertRoomVisual({ livePlayerPositionRef: _livePlayerPosit
       {/* ═══════════════════════════════════════════════ */}
       {/* ── ENVIRONMENTAL CLUTTER / STORYTELLING ── */}
       {/* ═══════════════════════════════════════════════ */}
+
+      {/* ── Treadle sewing machine — present in the playable Zarema room, not just its dialogue. ── */}
+      {isZaremaRoom && (
+        <group position={[-1.5, 0, 2.2]}>
+          {/* Wooden work table */}
+          <mesh position={[0, 0.72, 0]} castShadow receiveShadow geometry={geo_box_11}>
+            <meshStandardMaterial color="#62452f" roughness={0.82} />
+          </mesh>
+          {[[-0.54, -0.29], [0.54, -0.29], [-0.54, 0.29], [0.54, 0.29]].map(([x, z], i) => (
+            <mesh key={`sewing-table-leg-${i}`} position={[x, 0.36, z]} geometry={geo_box_12}>
+              <meshStandardMaterial color="#493422" roughness={0.9} />
+            </mesh>
+          ))}
+          {/* Cast-iron base and enamel machine body */}
+          <mesh position={[0, 0.79, -0.03]} castShadow geometry={geo_box_37} scale={[1.25, 0.32, 0.78]}>
+            <meshStandardMaterial color="#292b2a" metalness={0.45} roughness={0.48} />
+          </mesh>
+          <mesh position={[0.02, 0.96, -0.06]} castShadow geometry={geo_box_37} scale={[1.1, 0.68, 0.72]}>
+            <meshStandardMaterial color="#33423b" metalness={0.28} roughness={0.42} />
+          </mesh>
+          <mesh position={[0.02, 1.16, -0.06]} castShadow geometry={geo_box_37} scale={[1.45, 0.28, 0.72]}>
+            <meshStandardMaterial color="#3f5147" metalness={0.3} roughness={0.4} />
+          </mesh>
+          {/* Hand wheel, thread spool and needle */}
+          <mesh position={[-0.27, 0.98, -0.06]} rotation-z={Math.PI / 2} castShadow geometry={geo_cyl_41}>
+            <meshStandardMaterial color="#8a7b58" metalness={0.72} roughness={0.32} />
+          </mesh>
+          <mesh position={[0.08, 1.27, -0.13]} castShadow geometry={geo_cyl_43}>
+            <meshStandardMaterial color="#d9c5a0" roughness={0.78} />
+          </mesh>
+          <mesh position={[0.26, 1.05, 0.02]} castShadow geometry={geo_cyl_42} scale={[0.22, 0.38, 0.22]}>
+            <meshStandardMaterial color="#b8b8ae" metalness={0.76} roughness={0.28} />
+          </mesh>
+          {/* Drawer and its pull; the second trigger is anchored directly to it. */}
+          <mesh position={[0, 0.54, 0.31]} castShadow geometry={geo_box_37} scale={[1.08, 0.34, 0.12]}>
+            <meshStandardMaterial color="#765338" roughness={0.84} />
+          </mesh>
+          <mesh position={[0, 0.55, 0.36]} rotation-x={Math.PI / 2} geometry={geo_cyl_43} scale={[0.24, 0.24, 0.24]}>
+            <meshStandardMaterial color="#b28a50" metalness={0.5} roughness={0.42} />
+          </mesh>
+        </group>
+      )}
 
       {/* ── Open book on nightstand ── */}
       <group position={[-3.5, 0, -2.0]}>

@@ -109,10 +109,10 @@ export interface Placement {
   label: string;
   sceneId: SceneId;
   position: readonly [number, number, number];
-  kind: 'npc' | 'spawn' | 'prop' | 'dressing';
+  kind: 'npc' | 'spawn' | 'prop' | 'dressing' | 'trigger';
   /** Schedule activity — sleep/rest разрешены на низкой мебели (кровать/диван). */
   activity?: string;
-  /** Trigger-zone footprint (W,H,D full extents) when the placement is a prop. */
+  /** Trigger-zone footprint (W,H,D full extents) for trigger anchors and rendered props. */
   propSize?: readonly [number, number, number];
 }
 
@@ -189,9 +189,20 @@ export function collectPlacements(): Placement[] {
     }
   }
 
-  /* 3. Trigger zones with rendered GLB props (position + propOffset). */
+  /* 3. Every interaction anchor + rendered GLB props.
+   *    Anchor bounds are checked independently of the optional prop model:
+   *    otherwise text-only examine/talk/use zones could silently sit outside
+   *    the playable floor while all visible models pass the placement audit. */
   for (const zone of TRIGGER_ZONES) {
     if (!SCENE_DEFINITIONS[zone.sceneId]) continue;
+    placements.push({
+      label: `trigger zone ${zone.id}`,
+      sceneId: zone.sceneId,
+      position: zone.position,
+      kind: 'trigger',
+      propSize: zone.size,
+    });
+
     if (!zone.propModelId) continue;
     const pos: [number, number, number] = [
       zone.position[0] + (zone.propOffset?.[0] ?? 0),
@@ -271,10 +282,11 @@ export function runPlacementAudit(): { checked: number; problems: PlacementProbl
      * - dressing в outdoor/underground/dream сценах: def.floors — только ядро
      *   (лес ±9 из ±18), но структурный пол (SceneConfig.size) накрывает все
      *   габариты — отсутствие деф-пола вне ядра не нарушение. */
+    const isTriggerAnchor = p.kind === 'trigger';
     const isPropAboveFloor = (p.kind === 'prop' || p.kind === 'dressing') && y > Y_TOL;
     const outdoorDressingOffCore =
       p.kind === 'dressing' && def.type !== 'indoor' && floorTopAt(geo.floors, x, z) === null;
-    if (!isPropAboveFloor && !outdoorDressingOffCore) {
+    if (!isTriggerAnchor && !isPropAboveFloor && !outdoorDressingOffCore) {
       const top = floorTopAt(geo.floors, x, z);
       if (top === null) {
         pushProblem('HIGH', p.sceneId, `${where}: под точкой нет пола — модель висит в пустоте / провалится`);
