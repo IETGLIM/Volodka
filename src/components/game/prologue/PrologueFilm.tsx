@@ -20,7 +20,7 @@ import {
   PROLOGUE_FINAL_KNOCK_INTENSITIES,
 } from '@/engine/cinematic/prologueFinalKnockSequence';
 
-type FilmMusicScene = 'street_night' | 'volodka_corridor' | 'volodka_room' | 'sleep_dream';
+type FilmMusicScene = 'street_night' | 'volodka_corridor' | 'volodka_room';
 
 type FilmBeat =
   | 'city_blackout' | 'window_signal' | 'grid_collapse' | 'empty_street' | 'origin_signal'
@@ -32,9 +32,9 @@ type FilmBeat =
   | 'warning' | 'final_knock' | 'final_aftershock';
 
 type FilmScene = {
-  id: 'city' | 'corridor' | 'room' | 'signal' | 'dream' | 'reaction';
+  id: 'city' | 'corridor' | 'room' | 'signal' | 'reaction';
   event: FilmBeat;
-  location: 'street' | 'corridor' | 'room' | 'dream';
+  location: 'street' | 'corridor' | 'room';
   musicScene: FilmMusicScene;
   place: string;
   time: string;
@@ -63,9 +63,9 @@ const SCENES: FilmScene[] = [
   { id: 'signal', event: 'identity_packet', location: 'room', musicScene: 'volodka_room', place: 'ВХОДЯЩИЙ ПАКЕТ', time: '06:47:27 · АВТОРСТВО', line: 'Отправитель: Володька. Подпись совпала.', accent: '#72d9c2', durationMs: 8000 },
   { id: 'room', event: 'identity_proof', location: 'room', musicScene: 'volodka_room', place: 'ЦИФРОВОЙ ОТПЕЧАТОК', time: '06:47:28 · ПРОВЕРКА', line: 'Цифровой отпечаток был подлинным.', accent: '#80d5c5', durationMs: 6000 },
   { id: 'signal', event: 'future_date', location: 'room', musicScene: 'volodka_room', place: 'НЕВОЗМОЖНАЯ ДАТА', time: '06:47:30 · ЗАВТРА', line: 'Время отправки — завтрашнее утро.', accent: '#91f0dc', durationMs: 8000 },
-  { id: 'dream', event: 'dream_entry', location: 'dream', musicScene: 'sleep_dream', place: 'КАМЕРА 04', time: '06:47:34 · ЗАДЕРЖКА 00:03', line: 'Камера показала следующие три секунды.', accent: '#b9a2ff', durationMs: 8000 },
-  { id: 'dream', event: 'dream_glitch', location: 'dream', musicScene: 'sleep_dream', place: 'СБОЙ ЗАПИСИ', time: '06:47:35 · КАДР НЕ СОВПАЛ', line: 'Плёнка перескочила. Часы — нет.', accent: '#9b8bda', durationMs: 7000 },
-  { id: 'dream', event: 'dream_figure', location: 'dream', musicScene: 'sleep_dream', place: 'КАМЕРА 04', time: '06:47:37 · ЛИШНЯЯ ФИГУРА', line: 'В кадре стоял человек, которого не было в комнате.', accent: '#c5a9ff', durationMs: 6000 },
+  { id: 'reaction', event: 'dream_entry', location: 'room', musicScene: 'volodka_room', place: 'ТРИ СЕКУНДЫ ВПЕРЁД', time: '06:47:34 · ЗАПИСЬ ОПЕРЕЖАЕТ РЕАЛЬНОСТЬ', line: 'Монитор показывал комнату на три секунды вперёд.', accent: '#72d9c2', durationMs: 8000 },
+  { id: 'reaction', event: 'dream_glitch', location: 'room', musicScene: 'volodka_room', place: 'РАЗНИЦА КАДРОВ', time: '06:47:35 · ЧАСЫ НЕ СДВИНУЛИСЬ', line: 'Кадр изменился. Время — нет.', accent: '#9bb8c8', durationMs: 7000 },
+  { id: 'reaction', event: 'dream_figure', location: 'room', musicScene: 'volodka_room', place: 'ЗА СПИНОЙ', time: '06:47:37 · ДВИЖЕНИЕ В КОМНАТЕ', line: 'В пустой комнате появился второй силуэт.', accent: '#d0a6be', durationMs: 6000 },
   { id: 'reaction', event: 'double_reveal', location: 'room', musicScene: 'volodka_room', place: 'ЗА ЕГО СПИНОЙ', time: '06:47:38 · ВТОРАЯ ФИГУРА', line: 'За его спиной стоял второй Володька.', accent: '#d8ad72', durationMs: 7000 },
   { id: 'reaction', event: 'double_hold', location: 'room', musicScene: 'volodka_room', place: 'ДВЕ ФИГУРЫ', time: '06:47:40 · ОДИН КАДР', line: 'Один сидел. Второй стоял.', accent: '#e3c18f', durationMs: 8000 },
   { id: 'reaction', event: 'hero_still', location: 'room', musicScene: 'volodka_room', place: 'ВОЛОДЬКА', time: '06:47:42 · БЕЗ ДВИЖЕНИЯ', line: 'Настоящий Володька не пошевелился.', accent: '#e3c18f', durationMs: 6000 },
@@ -178,21 +178,21 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     fov: 23,
   },
   {
-    // 16 — match cut through the surveillance feed into signal space.
-    camera: [[-4.2,4.7,9.5],[-2,3.8,3.1],[1.4,3.25,-0.4]],
-    focus: [[0,2.7,-7.9],[0,2.65,-8],[0,2.65,-8]],
-    fov: 43,
+    // 16 — stay in the same room as the recording begins to run ahead.
+    camera: [[2.9,2.55,2.0],[2.0,2.12,0.55],[1.35,1.82,-0.25]],
+    focus: [[0.3,1.28,-1.75],[0.26,1.28,-1.75],[0.22,1.28,-1.75]],
+    fov: 39,
   },
   {
-    // 17 — unstable orbit while the camera loses frames.
-    camera: [[4.4,4.1,8.2],[2.1,3.5,3.2],[0.3,2.95,-0.8]],
-    focus: [[0,2.65,-8],[0,2.65,-8],[0,2.65,-8]],
-    fov: 38,
+    // 17 — cross the room and let the lens settle on the space behind the chair.
+    camera: [[-2.2,2.2,1.3],[-1.3,1.85,0.5],[-0.25,1.58,-0.2]],
+    focus: [[0.82,1.1,-0.34],[0.82,1.1,-0.34],[0.82,1.1,-0.34]],
+    fov: 34,
   },
   {
-    // 18 — compressed surveillance close-up: a second silhouette appears.
-    camera: [[-1.2,3.15,0.8],[0.1,3,-2.2],[1.1,2.9,-4.5]],
-    focus: [[0,2.65,-8],[0,2.65,-8],[0,2.65,-8]],
+    // 18 — reveal the second Volodka as a physical presence in the room.
+    camera: [[4.0,2.6,1.8],[3.65,2.4,1.55],[3.3,2.25,1.25]],
+    focus: [[0.82,1.25,-0.34],[0.82,1.25,-0.34],[0.82,1.25,-0.34]],
     fov: 31,
   },
   {
@@ -871,6 +871,7 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
         />
       </group>
       <ImpossibleDouble visible={[
+        'dream_figure',
         'double_reveal',
         'double_hold',
         'hero_still',
@@ -984,168 +985,6 @@ function TerminalAnomaly({ event, reducedMotion }: { event: 'identity_packet' | 
   );
 }
 
-/** A readable dream set-piece: the incoming signal becomes a doorway with a
- * stair of light and suspended monitor fragments. */
-function DreamSignalGateway({ reducedMotion, event }: { reducedMotion: boolean; event: FilmBeat }) {
-  const screenRef = useRef<MeshBasicMaterial>(null);
-  const recordLightRef = useRef<PointLight>(null);
-  const surveillanceTexture = useMemo(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = 576;
-    const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = '#081116';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = 'rgba(125, 185, 190, 0.10)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x <= 1024; x += 32) {
-      ctx.beginPath(); ctx.moveTo(x, 58); ctx.lineTo(x, 576); ctx.stroke();
-    }
-    for (let y = 64; y <= 576; y += 24) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke();
-    }
-    ctx.fillStyle = '#0c1a20';
-    ctx.fillRect(0, 0, 1024, 58);
-    ctx.strokeStyle = 'rgba(124, 220, 207, 0.7)';
-    ctx.strokeRect(16, 16, 992, 544);
-    ctx.fillStyle = '#a9d8d1';
-    ctx.font = 'bold 22px monospace';
-    ctx.fillText('CAM 04  /  КОМНАТА ВОЛОДЬКИ', 36, 39);
-    ctx.textAlign = 'right';
-    ctx.fillText('06:47:34  ·  DELAY 00:03', 988, 39);
-    ctx.textAlign = 'left';
-
-    // Perspective room, window and door.
-    ctx.strokeStyle = 'rgba(162, 193, 190, 0.72)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(96, 142); ctx.lineTo(928, 142); ctx.lineTo(970, 470);
-    ctx.lineTo(54, 470); ctx.closePath(); ctx.stroke();
-    ctx.strokeStyle = 'rgba(120, 194, 198, 0.6)';
-    ctx.lineWidth = 5;
-    ctx.strokeRect(730, 170, 142, 128);
-    ctx.beginPath(); ctx.moveTo(801, 170); ctx.lineTo(801, 298); ctx.moveTo(730, 234); ctx.lineTo(872, 234); ctx.stroke();
-    ctx.strokeStyle = 'rgba(173, 180, 170, 0.72)';
-    ctx.strokeRect(128, 170, 132, 260);
-
-    // Desk, monitor and chair.
-    ctx.strokeStyle = 'rgba(166, 192, 188, 0.82)';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(310, 388); ctx.lineTo(730, 388);
-    ctx.moveTo(350, 388); ctx.lineTo(350, 486);
-    ctx.moveTo(690, 388); ctx.lineTo(690, 486);
-    ctx.stroke();
-    ctx.strokeStyle = '#78cfc3';
-    ctx.lineWidth = 5;
-    ctx.strokeRect(450, 286, 150, 88);
-    ctx.fillStyle = 'rgba(102, 213, 196, 0.22)';
-    ctx.fillRect(456, 292, 138, 76);
-    ctx.fillStyle = '#a7c7c1';
-    ctx.font = '16px monospace';
-    ctx.fillText('06:47:37', 470, 326);
-    ctx.strokeStyle = 'rgba(160, 190, 188, 0.72)';
-    ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.arc(520, 425, 54, Math.PI, 0); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(466, 425); ctx.lineTo(466, 520); ctx.moveTo(574, 425); ctx.lineTo(574, 520); ctx.stroke();
-
-    // Seated workstation figure; the film no longer depicts a bed wake-up.
-    ctx.fillStyle = '#9eb6b4';
-    ctx.beginPath(); ctx.ellipse(510, 350, 24, 31, -0.42, 0, Math.PI * 2); ctx.fill();
-    ctx.fillRect(500, 372, 64, 82);
-    ctx.strokeStyle = '#9eb6b4';
-    ctx.lineWidth = 18;
-    ctx.beginPath(); ctx.moveTo(512, 398); ctx.lineTo(474, 370); ctx.lineTo(456, 380); ctx.stroke();
-
-    // The anomaly unfolds across three camera shots: clean feed, broken frame,
-    // then the complete second silhouette. Never reveal the answer in the first insert.
-    if (event === 'dream_glitch') {
-      ctx.fillStyle = 'rgba(215, 227, 223, 0.78)';
-      ctx.fillRect(746, 346, 20, 38);
-      ctx.fillRect(724, 389, 74, 9);
-      ctx.fillRect(751, 438, 13, 46);
-      ctx.fillStyle = 'rgba(255, 100, 119, 0.74)';
-      ctx.fillRect(708, 316, 106, 3);
-      ctx.fillRect(708, 486, 106, 3);
-      ctx.fillStyle = '#ff7584';
-      ctx.font = 'bold 17px monospace';
-      ctx.fillText('FRAME 02?', 708, 516);
-    } else if (event === 'dream_figure') {
-      ctx.fillStyle = '#d7e3df';
-      ctx.beginPath(); ctx.arc(760, 326, 28, 0, Math.PI * 2); ctx.fill();
-      ctx.fillRect(736, 358, 48, 114);
-      ctx.fillRect(724, 382, 14, 82);
-      ctx.fillRect(782, 382, 14, 82);
-      ctx.strokeStyle = '#ff6477';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(694, 282, 116, 210);
-      ctx.fillStyle = '#ff7584';
-      ctx.font = 'bold 18px monospace';
-      ctx.fillText('MOTION 02', 708, 516);
-    }
-
-    // Analogue scan lines and a restrained recording indicator.
-    ctx.fillStyle = 'rgba(1, 5, 8, 0.24)';
-    for (let y = 60; y < 576; y += 4) ctx.fillRect(0, y, 1024, 1);
-    ctx.fillStyle = '#ff5369';
-    ctx.beginPath(); ctx.arc(970, 84, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#c9d8d5';
-    ctx.font = 'bold 16px monospace';
-    ctx.fillText('REC', 928, 90);
-    ctx.fillStyle = 'rgba(201, 216, 213, 0.65)';
-    ctx.font = '14px monospace';
-    ctx.fillText('SIGNAL DELAY: 00:03  /  SOURCE: LOCAL', 36, 540);
-
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    return texture;
-  }, [event]);
-  useEffect(() => () => surveillanceTexture.dispose(), [surveillanceTexture]);
-
-  useFrameTick('misc', ({ state }) => {
-    const pulse = reducedMotion ? 0 : 0.5 + 0.5 * Math.sin(state.clock.elapsedTime * (event === 'dream_glitch' ? 31 : 18));
-    const dropout = !reducedMotion && event === 'dream_glitch'
-      ? Math.pow(Math.max(0, Math.sin(state.clock.elapsedTime * 11.7)), 20) * 0.3
-      : 0;
-    if (screenRef.current) screenRef.current.opacity = Math.max(0.58, 0.94 + pulse * 0.04 - dropout);
-    if (recordLightRef.current) recordLightRef.current.intensity = reducedMotion ? 0.2 : 0.16 + pulse * 0.2 + dropout * 0.6;
-  });
-
-  return (
-    <group position={[0, 0, -8]}>
-      <mesh position={[0, 2.58, -0.2]}>
-        <boxGeometry args={[5.45, 3.48, 0.28]} />
-        <meshStandardMaterial color="#10191e" metalness={0.72} roughness={0.38} />
-      </mesh>
-      <mesh position={[0, 2.58, -0.045]}>
-        <planeGeometry args={[5.12, 3.12]} />
-        <meshBasicMaterial ref={screenRef} map={surveillanceTexture} toneMapped={false} />
-      </mesh>
-      <mesh position={[0, 0.77, -0.18]}>
-        <boxGeometry args={[0.42, 0.12, 0.36]} />
-        <meshStandardMaterial color="#11191e" metalness={0.65} roughness={0.42} />
-      </mesh>
-      <mesh position={[0, 0.62, -0.18]}>
-        <boxGeometry args={[1.8, 0.08, 0.72]} />
-        <meshStandardMaterial color="#11191e" metalness={0.58} roughness={0.48} />
-      </mesh>
-      <pointLight ref={recordLightRef} position={[2.42, 4.1, 0.28]} color="#ff5268" intensity={0.16} distance={2.2} />
-      <pointLight position={[-2.2, 1.2, 0.25]} color="#5e9ca4" intensity={0.32} distance={6} />
-    </group>
-  );
-}
-function DreamShot({ reducedMotion, event }: { reducedMotion: boolean; event: FilmBeat }) {
-  return (
-    <group>
-      <color attach="background" args={['#03070c']} />
-      <fog attach="fog" args={['#03070c', 10, 28]} />
-      <DreamSignalGateway reducedMotion={reducedMotion} event={event} />
-      <ambientLight intensity={0.12} color="#7895a5" />
-      <pointLight position={[0, 4.2, -7]} intensity={0.48} distance={13} color="#6a9da9" />
-    </group>
-  );
-}
-
 function AssetLoadingScene() {
   const ringRef = useRef<Mesh>(null);
 
@@ -1239,7 +1078,6 @@ function FilmWorld({ sceneIndex, reducedMotion, sceneReady, onReady }: { sceneIn
       )}
       {SCENES[sceneIndex].location === 'corridor' && <CorridorShot event={SCENES[sceneIndex].event} reducedMotion={reducedMotion} />}
       {SCENES[sceneIndex].location === 'room' && <RoomShot sceneIndex={sceneIndex} reducedMotion={reducedMotion} onReady={onReady} />}
-      {SCENES[sceneIndex].location === 'dream' && <DreamShot reducedMotion={reducedMotion} event={SCENES[sceneIndex].event} />}
     </>
   );
 }
@@ -1355,7 +1193,7 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
 
   useEffect(() => {
     const ambience = scene.location === 'street' ? 'rain' : scene.location === 'corridor' ? 'corridor' : 'home';
-    const reverb = scene.location === 'street' || scene.location === 'dream' ? 'nature' : scene.location === 'corridor' ? 'corridor' : 'small_room';
+    const reverb = scene.location === 'street' ? 'nature' : scene.location === 'corridor' ? 'corridor' : 'small_room';
     ambientEngine.setReverbPreset(reverb);
     ambientEngine.play(ambience, 900);
   }, [scene.location]);
@@ -1378,7 +1216,7 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
       // City, corridor and dream carry a moving suspense pulse; the room
       // returns to its warmer major-key folk arrangement.
       const holdTension = scene.event === 'identity_proof' || scene.id === 'reaction'
-        || scene.location === 'dream' || scene.location === 'corridor' || scene.location === 'street';
+        || scene.location === 'corridor' || scene.location === 'street';
       musicEngine.setIntensityLayer(holdTension ? 'tension' : previousMusicIntensityRef.current);
     }
   }, [scene.event, scene.id, scene.location]);
