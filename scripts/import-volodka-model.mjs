@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 /**
- * Rebuild the canonical adult Volodka hero and prepare animation-safe variants.
+ * Build the canonical Volodka runtime hero from the project-supplied source GLB.
  *
- * Default input is the currently shipped, grounded CC0 production GLB.
- * An alternate source may be supplied with --source <file>, but must retain
- * the canonical 24-joint rig and usable walk + run/sprint clips.
+ * The source is not served directly: the build creates one runtime GLB with
+ * simplified skinned geometry, 512px textures and EXT_meshopt_compression.
+ * The generated output is staged and fully validated before replacing the
+ * previous runtime asset. The 24-joint rig and all embedded clips must survive.
  *
- * Skinned hero geometry uses Meshopt, never Draco. All generated files are
- * staged and validated before replacing the current outputs. Meshopt LOD1/LOD2
- * remain unreferenced until visual and device-performance results are reviewed.
+ * Skinned hero geometry uses Meshopt, never Draco.
  */
 import {
   copyFileSync,
@@ -23,10 +22,10 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_SOURCE = path.join(ROOT, 'public/models/characters/volodka/volodka_lod0.glb');
-const SOURCE_DIR = path.join(ROOT, 'assets-source/grab3d');
+const DEFAULT_SOURCE = path.join(ROOT, 'man-base-character-rigged.glb');
+const WORK_DIR = path.join(ROOT, '.tmp-volodka-model');
 const OUT_DIR = path.join(ROOT, 'public/models/characters/volodka');
-const OUT = path.join(OUT_DIR, 'volodka');
+const RUNTIME_OUTPUT = path.join(OUT_DIR, 'volodka_runtime.meshopt.glb');
 
 function argValue(flag) {
   const index = process.argv.indexOf(flag);
@@ -196,74 +195,73 @@ const sourceArg = argValue('--source');
 const source = path.resolve(sourceArg ?? DEFAULT_SOURCE);
 if (!existsSync(source)) {
   console.error('Missing input GLB:', source);
-  console.error('Expected the canonical public/models/characters/volodka/volodka_lod0.glb or pass --source <file>.');
+  console.error('Expected the project-supplied root man-base-character-rigged.glb or pass --source <file>.');
   process.exit(1);
 }
 
-mkdirSync(SOURCE_DIR, { recursive: true });
+mkdirSync(WORK_DIR, { recursive: true });
 mkdirSync(OUT_DIR, { recursive: true });
 
-const stagedSource = path.join(SOURCE_DIR, 'man-in-t-shirt-production.glb');
-if (path.resolve(source) !== path.resolve(stagedSource)) copyFileSync(source, stagedSource);
-
-const outputs = [
-  { final: `${OUT}_lod0.glb`, stage: `${OUT}_lod0.staging.glb`, label: 'LOD0 source-quality' },
-  { final: `${OUT}_lod0.meshopt.glb`, stage: `${OUT}_lod0.meshopt.staging.glb`, label: 'LOD0 Meshopt' },
-  { final: `${OUT}_lod1.meshopt.glb`, stage: `${OUT}_lod1.meshopt.staging.glb`, label: 'LOD1 512px textures + Meshopt' },
-  { final: `${OUT}_lod2.meshopt.glb`, stage: `${OUT}_lod2.meshopt.staging.glb`, label: 'LOD2 256px textures + Meshopt' },
-];
-const temporary = [
-  `${OUT}_lod1.simplified.tmp.glb`,
-  `${OUT}_lod2.simplified.tmp.glb`,
-  `${OUT}_lod1.resize.tmp.glb`,
-  `${OUT}_lod2.resize.tmp.glb`,
-  ...outputs.map((entry) => entry.stage),
-];
+const stagedSource = path.join(WORK_DIR, 'man-base-character-rigged.source.glb');
+const simplified = path.join(WORK_DIR, 'volodka.runtime.simplified.glb');
+const resized = path.join(WORK_DIR, 'volodka.runtime.resized.glb');
+const stagedRuntime = path.join(WORK_DIR, 'volodka_runtime.meshopt.staging.glb');
+const temporary = [stagedSource, simplified, resized, stagedRuntime];
 
 try {
+  copyFileSync(source, stagedSource);
+
+  const sourceGltf = readGlbJson(stagedSource);
   const sourceInfo = validateRig(stagedSource);
-  console.log(`✓ Source rig: ${sourceInfo.joints} joints; ${sourceInfo.vertexCount.toLocaleString()} vertices; ${sourceInfo.triangleCount.toLocaleString()} triangles; ${sourceInfo.skinnedMeshCount} skinned mesh node(s); clips: ${sourceInfo.animationCoverage.map((clip) => `${clip.name} (${clip.joints}/${sourceInfo.joints} joints, ${clip.channels} channels)`).join(', ')}`);
+  if (sourceInfo.joints !== 24) {
+    throw new Error(`The canonical player rig must contain exactly 24 joints; found ${sourceInfo.joints}.`);
+  }
+  console.log(`✓ Source rig: ${sourceInfo.joints} joints; ${sourceInfo.vertexCount.toLocaleString()} vertices; ${sourceInfo.triangleCount.toLocaleString()} triangles; clips: ${sourceInfo.animationCoverage.map((clip) => `${clip.name} (${clip.joints}/${sourceInfo.joints} joints)`).join(', ')}`);
 
-  const [lod0, meshopt, lod1, lod2] = outputs.map((entry) => entry.stage);
-  const lod1Simplified = `${OUT}_lod1.simplified.tmp.glb`;
-  const lod2Simplified = `${OUT}_lod2.simplified.tmp.glb`;
-  const lod1Resize = `${OUT}_lod1.resize.tmp.glb`;
-  const lod2Resize = `${OUT}_lod2.resize.tmp.glb`;
+  run(
+    ['simplify', stagedSource, simplified, '--ratio', '0.5', '--error', '0.005'],
+    'simplify hero geometry to ~50% while preserving skinning',
+  );
+  run(
+    ['resize', simplified, resized, '--width', '512', '--height', '512'],
+    'resize embedded hero textures to a 512px maximum',
+  );
+  run(
+    ['meshopt', resized, stagedRuntime],
+    'Meshopt-compress the runtime skinned hero',
+  );
 
-  // Keep LOD0 byte-for-byte source-quality apart from the lossless Meshopt
-  // encoding. Simplification is isolated to LOD1/LOD2.
-  run(['copy', stagedSource, lod0], 'stage source → LOD0');
-  run(['meshopt', lod0, meshopt], 'Meshopt-compress skinned hero LOD0');
-
-  run(['simplify', lod0, lod1Simplified, '--ratio', '0.5', '--error', '0.005'], 'simplify LOD1 geometry to ~50%');
-  run(['resize', lod1Simplified, lod1Resize, '--width', '512', '--height', '512'], 'resize LOD1 textures to 512px');
-  run(['meshopt', lod1Resize, lod1], 'Meshopt-compress LOD1');
-
-  run(['simplify', lod0, lod2Simplified, '--ratio', '0.2', '--error', '0.015'], 'simplify LOD2 geometry to ~20%');
-  run(['resize', lod2Simplified, lod2Resize, '--width', '256', '--height', '256'], 'resize LOD2 textures to 256px');
-  run(['meshopt', lod2Resize, lod2], 'Meshopt-compress LOD2');
-
-  for (const entry of outputs) {
-    const info = validateRig(entry.stage, { requireMeshopt: entry.label !== 'LOD0 source-quality' });
-    console.log(`✓ ${entry.label}: ${info.joints} joints; ${info.vertexCount.toLocaleString()} vertices / ${info.triangleCount.toLocaleString()} triangles; clips preserved; ${info.extensions.join(', ') || 'no extensions'}`);
+  const runtimeGltf = readGlbJson(stagedRuntime);
+  const runtimeInfo = validateRig(stagedRuntime, { requireMeshopt: true });
+  const sourceJoints = sourceGltf.skins[0].joints
+    .map((index) => sourceGltf.nodes[index]?.name ?? `#${index}`);
+  const runtimeJoints = runtimeGltf.skins[0].joints
+    .map((index) => runtimeGltf.nodes[index]?.name ?? `#${index}`);
+  if (JSON.stringify(runtimeJoints) !== JSON.stringify(sourceJoints)) {
+    throw new Error('Runtime optimization changed the canonical skin joint order or names.');
+  }
+  const sourceCoverage = [...sourceInfo.animationCoverage]
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const runtimeCoverage = [...runtimeInfo.animationCoverage]
+    .sort((a, b) => a.name.localeCompare(b.name));
+  if (JSON.stringify(runtimeCoverage) !== JSON.stringify(sourceCoverage)) {
+    throw new Error('Runtime optimization did not preserve all embedded animation channels and joint coverage.');
+  }
+  if (runtimeInfo.triangleCount >= sourceInfo.triangleCount * 0.8) {
+    throw new Error(`Runtime simplification was insufficient: source ${sourceInfo.triangleCount} triangles, runtime ${runtimeInfo.triangleCount}.`);
   }
 
-  const lod0Info = validateRig(lod0);
-  const lod1Info = validateRig(lod1, { requireMeshopt: true });
-  const lod2Info = validateRig(lod2, { requireMeshopt: true });
-  if (!(lod0Info.triangleCount > lod1Info.triangleCount && lod1Info.triangleCount > lod2Info.triangleCount)) {
-    throw new Error(`Geometry LOD validation failed: LOD0=${lod0Info.triangleCount}, LOD1=${lod1Info.triangleCount}, LOD2=${lod2Info.triangleCount} triangles.`);
+  const outputBytes = statSync(stagedRuntime).size;
+  const maxRuntimeBytes = 6 * 1024 * 1024;
+  if (outputBytes > maxRuntimeBytes) {
+    throw new Error(`Runtime hero exceeds the 6 MB budget (${(outputBytes / 1024 / 1024).toFixed(2)} MB). Reduce geometry or texture size before shipping.`);
   }
 
-  // Promote only after every variant passes structural, animation and
-  // monotonically decreasing geometry checks.
-  for (const entry of outputs) {
-    copyFileSync(entry.stage, entry.final);
-    unlinkSync(entry.stage);
-    console.log(`✓ ${path.relative(ROOT, entry.final)} — ${(statSync(entry.final).size / 1024 / 1024).toFixed(2)} MB`);
-  }
-  console.log('\nImport complete. LOD1/LOD2 reduce skinned geometry and texture resolution.');
-  console.log('Canonical LOD0 is the adult CC0 Man in T-Shirt and Jeans hero. Meshopt LOD1/LOD2 stay unreferenced until runtime review.');
+  // Promote only after the skin, animation, compression, reduction and size
+  // contracts all pass. The previous tracked model remains available for rollback.
+  copyFileSync(stagedRuntime, RUNTIME_OUTPUT);
+  console.log(`✓ Runtime hero: ${runtimeInfo.joints} joints; ${runtimeInfo.vertexCount.toLocaleString()} vertices; ${runtimeInfo.triangleCount.toLocaleString()} triangles; ${runtimeInfo.extensions.join(', ')}`);
+  console.log(`✓ ${path.relative(ROOT, RUNTIME_OUTPUT)} — ${(statSync(RUNTIME_OUTPUT).size / 1024 / 1024).toFixed(2)} MB`);
 } finally {
   for (const file of temporary) {
     try { unlinkSync(file); } catch {}

@@ -4,7 +4,7 @@ import { publicAsset } from './publicAssetPath';
 
 export const PLAYER_VOLODKA_MANIFEST_ID = 'player_volodka' as const;
 
-const FALLBACK_LOD0 = publicAsset('/models/characters/volodka/volodka_lod0.glb');
+const FALLBACK_LOD0 = publicAsset('/models/characters/volodka/volodka_runtime.meshopt.glb');
 
 /** Runtime player mesh URL (LOD0 / best available). */
 export function getPlayerVolodkaModelUrl(): string {
@@ -28,5 +28,5 @@ export function getPlayerVolodkaManifestUrls(): readonly string[] {
 export function getDefaultPlayerGlbFilename(): string {
   const url = getPlayerVolodkaModelUrl();
   const slash = url.lastIndexOf('/');
-  return slash >= 0 ? url.slice(slash + 1) : 'volodka_lod0.glb';
+  return slash >= 0 ? url.slice(slash + 1) : 'volodka_runtime.meshopt.glb';
 }

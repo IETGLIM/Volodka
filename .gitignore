@@ -104,3 +104,7 @@ qa/
 # Local-only generated TTS auditions and staging files
 /artifacts/prologue-voice-audition/
 /artifacts/prologue-narration/
+
+# Generated canonical hero runtime GLB (rebuilt from the repository source at dev/build time)
+/.tmp-volodka-model/
+/public/models/characters/volodka/volodka_runtime.meshopt.glb

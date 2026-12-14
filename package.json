@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:inspect": "vite --mode inspect",
+    "dev:inspect": "npm run assets:import-volodka && vite --mode inspect",
     "guardian": "node scripts/hourly-guardian.mjs",
-    "build": "vite build && node scripts/inject-sw-precache.mjs",
-    "build:vercel": "vite build && npx tsx --tsconfig tsconfig.json scripts/prune-deploy-assets.ts && node scripts/inject-sw-precache.mjs",
+    "build": "npm run assets:import-volodka && vite build && node scripts/inject-sw-precache.mjs",
+    "build:vercel": "npm run assets:import-volodka && vite build && npx tsx --tsconfig tsconfig.json scripts/prune-deploy-assets.ts && node scripts/inject-sw-precache.mjs",
     "build:full": "npm run assets:prepare && npm run validate && npm run assets:validate && tsc --noEmit && vite build && npx tsx --tsconfig tsconfig.json scripts/prune-deploy-assets.ts && node scripts/inject-sw-precache.mjs && npm run budgets && npm run verify:deploy",
     "assets:optimize-models": "node scripts/optimize-models.mjs",
     "assets:optimize-polyhaven": "node scripts/optimize-polyhaven.mjs",
@@ -20,7 +20,7 @@
     "validate:act1-extended": "npx tsx --tsconfig tsconfig.json scripts/verify-act1-extended.ts",
     "assets:bootstrap": "node scripts/bootstrap-production-assets.mjs",
     "assets:sync-shipped": "npx tsx --tsconfig tsconfig.json scripts/sync-asset-shipped-flags.ts",
-    "assets:prepare": "npm run assets:bootstrap && npm run assets:polyhaven-models && npm run assets:process-catalog && npm run assets:sync-shipped",
+    "assets:prepare": "npm run assets:bootstrap && npm run assets:polyhaven-models && npm run assets:process-catalog && npm run assets:import-volodka && npm run assets:sync-shipped",
     "assets:process-catalog": "node scripts/process-catalog-assets.mjs",
     "assets:import-volodka": "node scripts/import-volodka-model.mjs",
     "assets:status": "npx tsx --tsconfig tsconfig.json scripts/assets-status.mjs",
@@ -55,7 +55,7 @@
     "budgets": "node scripts/check-bundle-budgets.mjs --report",
     "budgets:check": "node scripts/check-bundle-budgets.mjs",
     "deploy:archive": "node scripts/create-deploy-archive.mjs",
-    "build:itch": "vite build --base=./",
+    "build:itch": "npm run assets:import-volodka && vite build --base=./",
     "archive:itch": "node scripts/create-itch-archive.mjs",
     "verify:deploy": "npx tsx --tsconfig tsconfig.json scripts/verify-deploy-assets.ts",
     "validate:protected": "npx tsx --tsconfig tsconfig.json scripts/validate-protected-content.ts",
@@ -65,7 +65,8 @@
     "test:e2e:vertical-slice": "playwright test e2e/act1-smoke.spec.ts --grep \"movement\"",
     "audio:prologue:audition": "npx tsx --tsconfig tsconfig.json scripts/prologue-tts.ts --audition",
     "audio:prologue:generate": "npx tsx --tsconfig tsconfig.json scripts/prologue-tts.ts --generate",
-    "audio:prologue:publish": "npx tsx --tsconfig tsconfig.json scripts/prologue-tts.ts --publish"
+    "audio:prologue:publish": "npx tsx --tsconfig tsconfig.json scripts/prologue-tts.ts --publish",
+    "predev": "npm run assets:import-volodka"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.19.3",
