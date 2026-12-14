@@ -247,8 +247,10 @@ try {
   if (JSON.stringify(runtimeCoverage) !== JSON.stringify(sourceCoverage)) {
     throw new Error('Runtime optimization did not preserve all embedded animation channels and joint coverage.');
   }
-  if (runtimeInfo.triangleCount >= sourceInfo.triangleCount * 0.8) {
-    throw new Error(`Runtime simplification was insufficient: source ${sourceInfo.triangleCount} triangles, runtime ${runtimeInfo.triangleCount}.`);
+  const vertexReduction = 100 * (sourceInfo.vertexCount - runtimeInfo.vertexCount) / sourceInfo.vertexCount;
+  const triangleReduction = 100 * (sourceInfo.triangleCount - runtimeInfo.triangleCount) / sourceInfo.triangleCount;
+  if (vertexReduction < 20 || triangleReduction < 20) {
+    throw new Error(`Runtime simplification was insufficient: vertices ${vertexReduction.toFixed(1)}%, triangles ${triangleReduction.toFixed(1)}% (minimum 20% each).`);
   }
 
   const outputBytes = statSync(stagedRuntime).size;

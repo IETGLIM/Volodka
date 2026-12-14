@@ -59,11 +59,8 @@ const WOMEN_GLTF = [
  * `npcId` wires npcModelRegistry + definition modelPath checks.
  */
 export const NPC_QUATERNIUS_MAP = [
-  {
-    source: 'male_01.glb',
-    npcId: 'volodka',
-    publicPaths: ['models/characters/volodka/volodka_lod0.glb'],
-  },
+  // Volodka is imported by scripts/import-volodka-model.mjs from the
+  // project-supplied root GLB; the NPC pack must not overwrite the player.
   { source: 'male_02.glb', npcId: 'albert', publicPaths: ['models/npcs/albert.glb'] },
   { source: 'male_03.glb', npcId: 'office_dmitry', publicPaths: ['models/npcs/office_dmitry.glb'] },
   { source: 'male_04.glb', npcId: 'cafe_barista', publicPaths: ['models/npcs/cafe_barista.glb'] },

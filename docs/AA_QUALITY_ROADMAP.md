@@ -1929,7 +1929,7 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - The active importer reads the root source, because Vercel excludes `assets-source/` during its build upload. The generated Meshopt runtime file is selected by the player asset manifest.
 - Runtime generation is executed as part of normal dev and build commands; it has not yet been run in an actual project checkout.
 
-## Trailer cut — 65-second cinematic prologue (2026-12-10)
+## Historical trailer draft — 65-second cinematic cut (2026-12-10; superseded by the 25-shot edit)
 
 - Replaced the 180-second descriptive edit with a 65-second, thirteen-shot thriller: city blackout → one lit window → self-starting workstation → message signed by Volodka → delivery date from tomorrow → three-second-delayed CCTV feed showing a second figure → warning → two physical knocks.
 - Rebuilt camera paths around motivated wide / profile / terminal / face close-ups. The dream gateway now carries an authored CCTV image, the room reveal includes the impossible duplicate silhouette, and the last shot has a paired low door-impact cue.
@@ -1942,14 +1942,14 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 **Acceptance boundary:** source-level changes and asset identity are committed; the revised film has not yet been visually reviewed in a running browser. No build, typecheck, unit tests, GPU profiling, device playback, or CI run was performed. Camera framing, model fit/retargeting, visual readability and actual frame pacing still require a real runtime pass.
 
 
-## Canonical hero replacement — 2026-12-12
+## Retired interim hero model — 2026-12-12 (superseded 2026-12-15)
 
-- Replaced the active `player_volodka` GLB bytes in place. All graphics presets, cinematics and gameplay still resolve the same asset-manifest key and URL; no preset-specific model fork was introduced.
+- At that time, the active `player_volodka` asset was replaced with an interim Grab3D GLB. The file remains in the repository as a rollback artifact; it is no longer selected by the runtime manifest.
 - New source is Grab3D's adult **Man in T-Shirt and Jeans** rigged model (CC0 1.0), using the 1.78 m adult male mesh, clothing and PBR textures. The exact prepared GLB is sourced from `signlinkjp/shootout4-game/assets/models/player.glb`; provenance and CC0 notice are stored beside the runtime GLB in `public/models/characters/volodka/ASSET-NOTICE.txt`.
-- The prepared GLB retains the exact same 24 skin joint names and order as the previous Volodka rig. It contains 41,609 vertices and 61,776 triangles, with three embedded texture images; the file is 2.57 MB rather than 11.35 MB.
+- The interim GLB retained the 24-joint animation contract and contained 41,609 vertices and 61,776 triangles. It was 2.57 MB; these metrics describe the retired rollback asset, not the current runtime model.
 - Two baked locomotion clips are present: `walk` and `run`. The existing Volodka Mixamo clips (`idle`, `walking`, `sitting`, `sleeping`, `talking`, `working`) continue to target the unchanged 24-joint hierarchy.
 - The asset was simplified, normal-smoothed and glTF-quantized upstream while preserving skin weights. The game still applies its standard measured character fit and foot pivot; actual seat contact, face close-ups, animation deformation and floor contact remain runtime review gates.
-- Added a binary GLB contract test for the header, exact skeleton, mesh budget, embedded textures and locomotion clips. Added run/sprint resolution tests and changed the hero importer to default to the currently shipped canonical asset so a future import cannot silently restore the retired man-base source.
+- Added a binary GLB contract test for the interim asset at that time. The importer default was subsequently replaced on 2026-12-15 with a source-derived Meshopt build from the root `man-base-character-rigged.glb`.
 - No test suite, typecheck, build, browser capture or device profiling was run as part of this update.
 
 ## Cinematic actor retarget correction — 2026-12-12
@@ -1957,8 +1957,8 @@ This is a substantial screenplay/edit/camera-structure upgrade in source, not a 
 - Traced the trailer's floor penetration and distorted seated pose to the imported Mixamo clip pipeline, not to the floor mesh or player collider.
 - The source animation GLBs contain a rotated `Root` conversion node (−90° around X); the target Volodka rig has a non-joint `Armature` container scaled by `0.01`. Name-only aliasing mapped `Root.quaternion` onto `Armature.quaternion`, rotating the entire hero rig. Bone-local animation translations were also copied without converting from the source bind frame and target's centimetre-local skeleton.
 - Added bind-pose retargeting: source animation deltas are transformed through source and target parent world matrices; rotations are transferred relative to source/target bind orientations; non-bone containers are excluded. Root translation is then made in-place as before.
-- Recomputed the actor's floor anchor from the retargeted seated Hips offset: feet/root at z=−2.03, pelvis over the chair at z=−1.70. Updated the cinematic portrait cameras and gameplay handoff target to the corrected chair position; this replaces the stale pre-retarget spawn at z=−1.15.
-- Added a focused regression test reproducing the actual Mixamo Root rotation and 0.01 target Armature scale. It asserts that Root rotation is discarded, the seated Hips offset lands at the expected chair-space position, and the target bind rotation is preserved.
+- At the time, the seated retarget placed feet/root at z=−2.03 and pelvis at z=−1.70. Those coordinates were measured against the interim Grab3D mesh; they must be re-checked against the refreshed source rig before claiming final chair contact.
+- Added a focused regression test reproducing the Mixamo Root rotation and 0.01 target Armature scale. The test now targets the supplied source rig and checks a stable in-place seated Hips track; exact chair contact still requires a runtime review.
 - The trailer continues to use the static seated `sitting` clip; the separate `working` clip is not substituted because its authored Hips track is a sit/stand transition, not a stable typing idle.
 - Source-level regression coverage has been added; the test suite, browser capture, face-close-up review and device verification have not yet been run.
 

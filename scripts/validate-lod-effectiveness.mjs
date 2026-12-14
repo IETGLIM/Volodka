@@ -43,7 +43,7 @@ function parseGlbGeometry(filePath) {
       else if (posAcc) totalTris += Math.floor(posAcc.count / 3);
     }
   }
-  return { verts: totalVerts, tris: totalTris, meshes: meshes.length, bytes: statSync(filePath).size, meshopt: (json.extensionsUsed || []).includes('EXT_meshopt_compression') };
+  return { verts: totalVerts, tris: totalTris, meshes: meshes.length, bytes: statSync(filePath).size, meshopt: [...(json.extensionsUsed || []), ...(json.extensionsRequired || [])].includes('EXT_meshopt_compression') };
 }
 
 const issues = [];

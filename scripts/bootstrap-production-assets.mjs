@@ -247,10 +247,9 @@ function stageProductionLayout() {
     console.log('⊘ skip Khronos staging (CI/Vercel — using committed catalog GLBs)');
     return;
   }
-  // Hero Volodka — single interim lod0; process-catalog builds real LOD/compression chain
-  if (!existsSync(path.join(QUATERNIUS_SOURCE, 'male_01.glb'))) {
-    stageCopy('models/khronos/RiggedFigure.glb', ['models/characters/volodka/volodka_lod0.glb']);
-  }
+  // The hero is generated from the project-supplied root GLB by
+  // scripts/import-volodka-model.mjs before dev/build; do not stage a Khronos
+  // placeholder into the retired player-model path.
 
   // P0/P1 NPCs — one CC0 silhouette per Quaternius preset (aliases share paths)
   stageCopy('models/khronos/RiggedFigure.glb', ['models/npcs/albert.glb', 'models/npcs/chk_ritka.glb']);
