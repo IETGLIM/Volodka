@@ -35,6 +35,7 @@ if (process.argv.includes('--json')) {
       ', obstacles ' + scene.metrics.obstacles +
       ', exits ' + scene.metrics.exits +
       ', props ' + (scene.metrics.staticProps + scene.metrics.triggerZoneProps) +
+      ', authored models ' + scene.metrics.authoredModelUrls,
       ', NPC ' + scene.metrics.scheduledNpcIds.length,
     );
     if (summary) console.log('  ' + summary);
