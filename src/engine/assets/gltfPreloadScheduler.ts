@@ -104,16 +104,29 @@ function scheduleDrain(): void {
   if (preloadPaused || drainHandle !== null || queue.size === 0) return;
 
   const gen = generation;
-  const drain = () => {
+  const drain = (deadline?: IdleDeadline) => {
     drainHandle = null;
     if (gen !== generation) return;
+
+    // A timeout-based idle callback can run in the middle of sustained frame
+    // work. Starting a GLTF preload there adds parsing/decoder work to an
+    // already busy main thread — exactly when gameplay needs input/render time.
+    // Only kick a preload when the browser reports a usable idle slice.
+    if (deadline && deadline.timeRemaining() < 4) {
+      scheduleDrain();
+      return;
+    }
+
     drainBatch(gen);
   };
 
   if (typeof requestIdleCallback !== 'undefined') {
-    drainHandle = requestIdleCallback(drain, { timeout: 48 });
+    // No timeout: preloads are opportunistic and must never be forced into a
+    // busy frame. They can wait; the active scene already renders on demand.
+    drainHandle = requestIdleCallback(drain);
   } else {
-    drainHandle = setTimeout(drain, 0);
+    // Safari/older browsers: yield between kicks instead of chaining 0ms tasks.
+    drainHandle = setTimeout(drain, 96);
   }
 }
 

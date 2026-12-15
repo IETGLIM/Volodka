@@ -37,6 +37,25 @@ describe('gltfPreloadScheduler', () => {
     expect(order).toEqual(['a', 'b', 'c']);
   });
 
+  it('yields between fallback preload kicks instead of chaining 0ms tasks', () => {
+    const order: string[] = [];
+
+    scheduleGltfPreload('a.glb', () => order.push('a'), GltfPreloadPriority.Critical);
+    scheduleGltfPreload('b.glb', () => order.push('b'), GltfPreloadPriority.Normal);
+
+    vi.advanceTimersByTime(95);
+    expect(order).toEqual([]);
+
+    vi.advanceTimersByTime(1);
+    expect(order).toEqual(['a']);
+
+    vi.advanceTimersByTime(95);
+    expect(order).toEqual(['a']);
+
+    vi.advanceTimersByTime(1);
+    expect(order).toEqual(['a', 'b']);
+  });
+
   it('coalesces duplicate URLs to the highest priority runner', () => {
     const runs: string[] = [];
 
