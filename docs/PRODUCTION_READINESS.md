@@ -14,7 +14,7 @@ The Playwright smoke command builds the game and requests every registered scene
 
 The command checks scene definitions, collider values, doorway/exit links, visual-root mapping, static placements, prop and manifest registries, directly mounted authored room/procedural-AAA URLs, the canonical quality-aware street/plaza GLB collections, and local GLB files and scheduled NPC model availability. It also incorporates the full content-pipeline cross-reference validator for story nodes, dialogue, quests, NPCs, trigger zones, scenes, rewards, items, cutscenes and ambience, so unresolved interaction links become global blockers instead of living only in a separate validation command.
 
-Local GLB validation checks that the file exists under `public/` and starts with the binary glTF magic `glTF`. A placed manifest asset that is not shipped is a blocker because the current `GltfAsset` renderer returns `null`. An unknown prop model id is a blocker because the current prop renderer skips unresolved models.
+Local GLB validation checks the binary glTF 2.0 header, exact container length, ordered and bounded chunks, JSON metadata, embedded BIN-buffer size and `bufferViews` bounds. It reads the JSON chunk and chunk headers while skipping large BIN payloads by file offset, avoiding whole-model reads during the audit. This proves container consistency, not successful decompression, texture decoding, GPU upload or visual quality; those remain runtime checks. A placed manifest asset that is not shipped is a blocker because the current `GltfAsset` renderer returns `null`. An unknown prop model id is a blocker because the current prop renderer skips unresolved models.
 
 ## Status semantics
 
