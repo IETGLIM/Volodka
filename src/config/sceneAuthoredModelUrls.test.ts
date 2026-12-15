@@ -30,7 +30,7 @@ describe('sceneAuthoredModelUrls', () => {
 
   it('publishes a deduplicated cleanup list for quality changes', () => {
     const all = getAllSceneAuthoredModelUrls();
-    expect(all).toContain(POLYHAVEN_MODELS.gothicBed);
+    expect(all).toContain(POLYHAVEN_MODELS.oldBedFrame);
     expect(all).toContain(POLYHAVEN_MODELS.hangingPictureFrame);
     expect(new Set(all).size).toBe(all.length);
   });
