@@ -762,6 +762,7 @@ export function runSceneProductionReadinessAudit(): SceneProductionReadinessRepo
         manifestAssets: assetMetrics.manifestAssets,
         interiorAssets: assetMetrics.interiorAssets,
         authoredModelUrls: assetMetrics.authoredModelUrls,
+        streetDressingUrls: assetMetrics.streetDressingUrls,
         scheduledNpcIds,
         ownershipEntries: getSceneAssetOwnership(sceneId).length,
       },

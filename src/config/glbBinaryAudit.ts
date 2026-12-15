@@ -92,7 +92,7 @@ export function validateGlbContainer(readAt: GlbReadAt, fileSize: number): strin
   }
   const minVersion = (asset as Record<string, unknown>).minVersion;
   if (minVersion !== undefined) {
-    if (typeof minVersion !== 'string' || !/^\\d+\\.\\d+$/.test(minVersion)) {
+    if (typeof minVersion !== 'string' || !/^\d+\.\d+$/.test(minVersion)) {
       return 'asset.minVersion имеет некорректный формат';
     }
     const [minimumMajor, minimumMinor] = minVersion.split('.').map(Number);
