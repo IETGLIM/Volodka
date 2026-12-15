@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { SCENE_IDS } from '@/config/sceneIds';
 import { SCENE_DEFINITIONS } from '@/config/sceneDefinitions';
 import { getSceneAuthoredModelUrls } from '@/config/sceneAuthoredModelUrls';
+import { validateContentPipeline } from '@/shared/validation/contentPipelineValidator';
 import {
-  inspectSceneLinkedNpcReferences,
   inspectSceneNavigationContract,
   runSceneProductionReadinessAudit,
 } from '@/config/sceneProductionReadiness';
@@ -30,27 +30,20 @@ describe('scene production readiness audit', () => {
     expect(room?.metrics.authoredModelUrls).toBe(authoredUrls.length);
   });
 
-  it('blocks linked interactions that reference an unknown NPC', () => {
-    const zones = [
-      { id: 'talk_missing_npc', sceneId: 'volodka_room', linkedNpcId: 'missing_npc' },
-      { id: 'talk_albert', sceneId: 'volodka_room', linkedNpcId: 'albert' },
-      { id: 'other_scene_missing_npc', sceneId: 'volodka_corridor', linkedNpcId: 'missing_npc' },
-    ] as const;
-
-    const findings = inspectSceneLinkedNpcReferences(
-      'volodka_room',
-      zones,
-      new Set(['albert']),
+  it('includes the complete content-pipeline cross-reference report as global findings', () => {
+    const content = validateContentPipeline();
+    const report = runSceneProductionReadinessAudit();
+    const findings = report.globalFindings.filter((finding) =>
+      finding.code.startsWith('content-pipeline-'),
     );
 
-    expect(findings).toHaveLength(1);
-    expect(findings[0]).toMatchObject({
-      sceneId: 'volodka_room',
-      domain: 'npc',
-      severity: 'blocker',
-      code: 'unknown-linked-npc',
-    });
-    expect(findings[0].message).toContain('talk_missing_npc');
+    expect(findings).toHaveLength(content.issues.length);
+    expect(findings).toEqual(content.issues.map((contentIssue) => ({
+      domain: 'global',
+      severity: contentIssue.severity === 'error' ? 'blocker' : 'review',
+      code: 'content-pipeline-' + contentIssue.category,
+      message: contentIssue.path + ': ' + contentIssue.message,
+    })));
   });
 
   it('keeps corridor point-light ownership in the visual: no duplicate scene-config lamps', () => {
