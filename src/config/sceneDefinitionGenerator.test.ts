@@ -61,7 +61,9 @@ describe('generateBoundaryWallSegments', () => {
     }
   });
 
-  it.each([
+  const perimeterOpeningCases: ReadonlyArray<
+    readonly [keyof typeof SCENE_DEFINITIONS, 'front' | 'back' | 'left' | 'right']
+  > = [
     ['chk_forest_zorge', 'back'],
     ['chk_campfire_night', 'front'],
     ['forest_clearing', 'front'],
@@ -72,7 +74,9 @@ describe('generateBoundaryWallSegments', () => {
     ['abandoned_factory', 'left'],
     ['factory_basement', 'front'],
     ['library_basement', 'front'],
-  ] as const)(
+  ];
+
+  it.each(perimeterOpeningCases)(
     'cuts the authored perimeter opening for %s',
     (sceneId, side) => {
       const def = SCENE_DEFINITIONS[sceneId];

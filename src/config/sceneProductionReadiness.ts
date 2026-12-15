@@ -112,9 +112,11 @@ const DOMAINS: ReadinessDomain[] = [
 ];
 
 function makeDomains(): Record<ReadinessDomain, ReadinessDomainResult> {
-  return Object.fromEntries(
-    DOMAINS.map((domain) => [domain, { status: 'pass', checks: 0, findings: [] }]),
-  ) as Record<ReadinessDomain, ReadinessDomainResult>;
+  const result = {} as Record<ReadinessDomain, ReadinessDomainResult>;
+  for (const domain of DOMAINS) {
+    result[domain] = { status: 'pass', checks: 0, findings: [] };
+  }
+  return result;
 }
 function finiteTuple(values: readonly number[]): boolean {
   return values.every(Number.isFinite);
