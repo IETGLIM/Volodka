@@ -91,6 +91,8 @@ export interface PlayerMovementDebugSnapshot {
   blockedByWall: boolean;
 }
 
+const captureMovementDebug = typeof window !== 'undefined'
+  && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
 let lastMovementDebugSnapshot: PlayerMovementDebugSnapshot | null = null;
 
 export function getPlayerMovementDebugSnapshot(): PlayerMovementDebugSnapshot | null {
@@ -577,20 +579,22 @@ export function runMainPlayerMovement(deps: PlayerMovementDeps): boolean {
   const blockedByCollider = desiredHLen > 0.001 && actualHLen < desiredHLen * BLOCKED_RATIO;
   const blockedByWall = blockedByCollider && collisionCount > 0;
 
-  lastMovementDebugSnapshot = {
-    dt,
-    speed,
-    locomotionScale: deps.locomotionScale,
-    accessibilityScale: a11yScale,
-    analogSpeedScale,
-    perkSpeedMultiplier: perkSpeedMult,
-    weatherSpeedMultiplier: weatherSpeedMult,
-    velocity: { x: vel.x, y: vel.y, z: vel.z },
-    desiredDisplacement: { ...desiredDisplacement },
-    actualDisplacement: { ...actualDisplacement },
-    collisionCount,
-    blockedByWall,
-  };
+  if (captureMovementDebug) {
+    lastMovementDebugSnapshot = {
+      dt,
+      speed,
+      locomotionScale: deps.locomotionScale,
+      accessibilityScale: a11yScale,
+      analogSpeedScale,
+      perkSpeedMultiplier: perkSpeedMult,
+      weatherSpeedMultiplier: weatherSpeedMult,
+      velocity: { x: vel.x, y: vel.y, z: vel.z },
+      desiredDisplacement: { ...desiredDisplacement },
+      actualDisplacement: { ...actualDisplacement },
+      collisionCount,
+      blockedByWall,
+    };
+  }
   scratch.blockedByWall = blockedByWall;
 
   if (blockedByWall) {
