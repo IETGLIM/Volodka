@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SCENE_IDS } from '@/config/sceneIds';
 import { SCENE_DEFINITIONS } from '@/config/sceneDefinitions';
 import { getSceneAuthoredModelUrls } from '@/config/sceneAuthoredModelUrls';
+import { getSceneStreetDressingUrls } from '@/config/streetDressingGpuUrls';
 import { validateContentPipeline } from '@/shared/validation/contentPipelineValidator';
 import {
   inspectSceneNavigationContract,
@@ -30,17 +31,24 @@ describe('scene production readiness audit', () => {
     expect(room?.metrics.authoredModelUrls).toBe(authoredUrls.length);
   });
 
-  it('covers directly mounted GLBs in office, plaza, procedural AAA and hybrid street visuals', () => {
+  it('audits direct procedural AAA GLBs and the canonical street/plaza GLB collections', () => {
     const report = runSceneProductionReadinessAudit();
-    const scenes = ['office_day', 'city_square', 'procedural_aaa', 'street_night'] as const;
 
-    for (const sceneId of scenes) {
-      const authoredUrls = getSceneAuthoredModelUrls(sceneId);
+    const proceduralUrls = getSceneAuthoredModelUrls('procedural_aaa');
+    const procedural = report.scenes.find((scene) => scene.sceneId === 'procedural_aaa');
+    expect(proceduralUrls.length).toBeGreaterThan(0);
+    expect(procedural?.metrics.authoredModelUrls).toBe(proceduralUrls.length);
+
+    for (const sceneId of ['street_night', 'city_square'] as const) {
+      const streetUrls = getSceneStreetDressingUrls(sceneId);
       const record = report.scenes.find((scene) => scene.sceneId === sceneId);
 
-      expect(authoredUrls.length, sceneId + ' direct GLB registry').toBeGreaterThan(0);
-      expect(record?.metrics.authoredModelUrls, sceneId + ' audited direct GLB count').toBe(authoredUrls.length);
+      expect(streetUrls.length, sceneId + ' street/plaza GLB registry').toBeGreaterThan(0);
+      expect(record?.metrics.streetDressingUrls, sceneId + ' audited street GLB count').toBe(streetUrls.length);
     }
+
+    // office_day's authored desk branch is deliberately disabled by shell ownership.
+    expect(getSceneAuthoredModelUrls('office_day')).toEqual([]);
   });
 
   it('includes the complete content-pipeline cross-reference report as global findings', () => {

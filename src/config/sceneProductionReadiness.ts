@@ -18,6 +18,7 @@ import { getSceneManifestAssets } from '@/config/sceneManifestAssets';
 import { getSceneInteriorAssets } from '@/config/sceneInteriorAssets';
 import { getSceneBackdropShell } from '@/config/sceneBackdropShells';
 import { getSceneAuthoredModelUrls } from '@/config/sceneAuthoredModelUrls';
+import { getSceneStreetDressingUrls } from '@/config/streetDressingGpuUrls';
 import { INTERIOR_SHELL_MODELS } from '@/config/interiorShellModels';
 import { getPropModelDefinition } from '@/config/propModelRegistry';
 import { getAssetDefinition, isAssetEffectiveShipped } from '@/config/assetManifest';
@@ -75,6 +76,7 @@ export interface SceneReadinessMetrics {
   manifestAssets: number;
   interiorAssets: number;
   authoredModelUrls: number;
+  streetDressingUrls: number;
   scheduledNpcIds: string[];
   ownershipEntries: number;
 }
@@ -436,6 +438,14 @@ function inspectSceneAssets(
     addAssetUrlFinding('SceneAuthoredModelUrls[' + index + ']', url, add);
   });
 
+  // Street and plaza GLBs share one quality/ownership-aware runtime registry.
+  // Audit that exact source instead of maintaining duplicate URL lists here.
+  const streetDressingUrls = getSceneStreetDressingUrls(sceneId);
+  streetDressingUrls.forEach((url, index) => {
+    check('assets');
+    addAssetUrlFinding('SceneStreetDressingUrls[' + index + ']', url, add);
+  });
+
   // Authored walkable shells are mounted directly by AuthoredInteriorShell,
   // not through SceneBackdropShell / SceneInteriorAssets.
   for (const entry of getSceneAssetOwnership(sceneId)) {
@@ -484,6 +494,7 @@ function inspectSceneAssets(
     manifestAssets: manifest.length,
     interiorAssets: interiors.length,
     authoredModelUrls: authoredModelUrls.length,
+    streetDressingUrls: streetDressingUrls.length,
   };
 }
 
