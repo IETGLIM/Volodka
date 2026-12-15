@@ -2,7 +2,7 @@
  * Static production-readiness audit for every registered location.
  * Static success is never treated as runtime acceptance.
  */
-import { closeSync, existsSync, openSync, readSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCENE_IDS, type SceneId } from '@/config/sceneIds';
@@ -42,6 +42,7 @@ import {
 } from '@/config/sceneIdInvariants';
 import type { SceneDefinition } from '@/shared/types/sceneDefinition';
 import { validateContentPipeline } from '@/shared/validation/contentPipelineValidator';
+import { validateGlbContainer } from '@/config/glbBinaryAudit';
 
 export type ReadinessDomain =
   | 'geometry' | 'navigation' | 'visual' | 'assets' | 'npc'
@@ -170,15 +171,20 @@ function inspectPublicFile(url: string): FileState {
   if (/\.glb$/i.test(resolvedPath)) {
     let fd: number | undefined;
     try {
-      fd = openSync(resolvedPath, 'r');
-      const header = Buffer.alloc(4);
-      if (readSync(fd, header, 0, 4, 0) !== 4 || header.toString('ascii') !== 'glTF') {
-        const result: FileState = { status: 'invalid', message: 'нет бинарной сигнатуры glTF' };
+      const fileDescriptor = openSync(resolvedPath, 'r');
+      fd = fileDescriptor;
+      const validationError = validateGlbContainer((offset, length) => {
+        const chunk = Buffer.alloc(length);
+        const bytesRead = readSync(fileDescriptor, chunk, 0, length, offset);
+        return chunk.subarray(0, bytesRead);
+      }, statSync(resolvedPath).size);
+      if (validationError) {
+        const result: FileState = { status: 'invalid', message: validationError };
         fileCache.set(url, result);
         return result;
       }
     } catch {
-      const result: FileState = { status: 'invalid', message: 'не удалось прочитать заголовок GLB' };
+      const result: FileState = { status: 'invalid', message: 'не удалось структурно прочитать GLB' };
       fileCache.set(url, result);
       return result;
     } finally {
