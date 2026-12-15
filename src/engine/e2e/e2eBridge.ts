@@ -29,6 +29,7 @@ import type { SceneId } from '@/shared/types/game';
 import { getCombatState, getRngState } from '@/engine/CombatSystem';
 import { getPlayerMovementMode } from '@/engine/player/playerMovementMode';
 import { sampleKeyboardMovement } from '@/engine/keyboardInputState';
+import { getPlayerMovementDebugSnapshot } from '@/engine/player/playerMainMovement';
 import { getGameSnapshot } from '@/engine/StateDispatcher';
 import { getFrameProfilerSnapshot as getFrameProfilerSnapshotE2E } from '@/engine/frame';
 import { sharedVirtualControlsRef, areSharedVirtualControlsWritable } from '@/engine/VirtualControlsState';
@@ -107,6 +108,7 @@ export interface VolodkaE2EBridge {
     interactionLocked: boolean;
     interactionTargetNpcId: ReturnType<typeof getInteractionSession>['targetNpcId'];
     movementLockReasons: string[];
+    movement: ReturnType<typeof getPlayerMovementDebugSnapshot>;
   };
   /** Arm devtools so FrameProfilerBridge mounts and publishes live metrics. */
   armDevTools: () => void;
@@ -616,6 +618,7 @@ export function registerVolodkaE2EBridge(): void {
           ...movementLock.reasons,
           ...(isInteractionLocked() ? ['interaction_lock'] : []),
         ],
+        movement: getPlayerMovementDebugSnapshot(),
       };
     },
     armDevTools() {

@@ -76,6 +76,32 @@ import { setCameraRelativeMovementBasis } from '@/engine/player/playerCameraBasi
 let weatherSpeedCacheKey = '';
 let weatherSpeedCacheValue = 1;
 
+export interface PlayerMovementDebugSnapshot {
+  dt: number;
+  speed: number;
+  locomotionScale: number;
+  accessibilityScale: number;
+  analogSpeedScale: number;
+  perkSpeedMultiplier: number;
+  weatherSpeedMultiplier: number;
+  velocity: { x: number; y: number; z: number };
+  desiredDisplacement: { x: number; y: number; z: number };
+  actualDisplacement: { x: number; y: number; z: number };
+  collisionCount: number;
+  blockedByWall: boolean;
+}
+
+let lastMovementDebugSnapshot: PlayerMovementDebugSnapshot | null = null;
+
+export function getPlayerMovementDebugSnapshot(): PlayerMovementDebugSnapshot | null {
+  return lastMovementDebugSnapshot ? {
+    ...lastMovementDebugSnapshot,
+    velocity: { ...lastMovementDebugSnapshot.velocity },
+    desiredDisplacement: { ...lastMovementDebugSnapshot.desiredDisplacement },
+    actualDisplacement: { ...lastMovementDebugSnapshot.actualDisplacement },
+  } : null;
+}
+
 function resolveWeatherSpeedMultiplier(
   weatherEnabled: boolean,
   rainIntensity: number,
@@ -500,6 +526,21 @@ export function runMainPlayerMovement(deps: PlayerMovementDeps): boolean {
     collisionCount,
   } = computeKccMovementSubstepped(controller!, collider!, rb, desiredDisplacement, dt);
   if (shouldTrackFrameTiming()) setPhysicsStepMs(performance.now() - physicsT0!);
+
+  lastMovementDebugSnapshot = {
+    dt,
+    speed,
+    locomotionScale: deps.locomotionScale,
+    accessibilityScale: a11yScale,
+    analogSpeedScale,
+    perkSpeedMultiplier: perkSpeedMult,
+    weatherSpeedMultiplier: weatherSpeedMult,
+    velocity: { x: vel.x, y: vel.y, z: vel.z },
+    desiredDisplacement: { ...desiredDisplacement },
+    actualDisplacement: { ...actualDisplacement },
+    collisionCount,
+    blockedByWall: false,
+  };
 
   scratch.isGroundedNow = isGroundedNow;
 
