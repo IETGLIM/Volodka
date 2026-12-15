@@ -5,6 +5,7 @@ import {
   measureGltfBounds,
   type PropFitAxis,
 } from '@/engine/assets/gltfScale';
+import { scheduleSceneIdleTask } from '@/engine/performance/sceneWorkScheduler';
 
 export interface GltfPropPlacementOptions {
   manualScale?: number;
@@ -37,20 +38,36 @@ export function useGltfPropPlacement(
     try {
       const bounds = measureGltfBounds(scene);
       if (bounds.size.x > 0 || bounds.size.y > 0 || bounds.size.z > 0) {
-        return fitPropGltf(bounds, { manualScale, targetSizeM, fitAxis, anchorY });
+        return {
+          placement: fitPropGltf(bounds, { manualScale, targetSizeM, fitAxis, anchorY }),
+          measured: true,
+        };
       }
     } catch {
       // scene may be a placeholder Object3D before GLB loads
     }
-    return { scale: manualScale, footY: 0 };
+    return {
+      placement: { scale: manualScale, footY: 0 },
+      measured: false,
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, manualScale, fitAxis, anchorY, targetSizeM?.[0], targetSizeM?.[1], targetSizeM?.[2]]);
 
-  const [placement, setPlacement] = useState<GltfPropPlacement>(initial);
+  const [placement, setPlacement] = useState<GltfPropPlacement>(initial.placement);
 
   useEffect(() => {
-    // If the synchronous measurement already gave a non-zero footY, skip
-    // the deferred re-measure (saves an idle callback per prop on mount).
+    // A valid synchronous measurement is already authoritative. Repeating
+    // the full world-bounds traversal here doubled scene setup cost for every
+    // mounted GLB prop and created one unnecessary idle callback per prop.
+    if (initial.measured) {
+      setPlacement((previous) =>
+        previous.scale === initial.placement.scale && previous.footY === initial.placement.footY
+          ? previous
+          : initial.placement,
+      );
+      return;
+    }
+
     let cancelled = false;
     const measure = () => {
       if (cancelled) return;
@@ -59,14 +76,13 @@ export function useGltfPropPlacement(
       setPlacement(fit);
     };
 
-    if (typeof requestIdleCallback !== 'undefined') {
-      const handle = requestIdleCallback(measure, { timeout: 96 });
-      return () => { cancelled = true; cancelIdleCallback(handle); };
-    }
-    const handle = setTimeout(measure, 0);
-    return () => { cancelled = true; clearTimeout(handle); };
+    const cancelScheduledMeasure = scheduleSceneIdleTask(measure);
+    return () => {
+      cancelled = true;
+      cancelScheduledMeasure();
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, manualScale, fitAxis, anchorY, targetSizeM?.[0], targetSizeM?.[1], targetSizeM?.[2]]);
+  }, [scene, manualScale, fitAxis, anchorY, targetSizeM?.[0], targetSizeM?.[1], targetSizeM?.[2], initial]);
 
   return placement;
 }

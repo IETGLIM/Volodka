@@ -7,6 +7,7 @@ import { eventBus } from '@/engine/EventBus';
 import { disposeRendererShadowMaps } from '@/engine/three/disposeThreeResources';
 import { preloadSceneGpuAssets } from '@/engine/scene/sceneGpuLifecycle';
 import { preloadSceneJsChunks } from '@/components/3d/sceneChunks/sceneChunkRegistry';
+import { warmSceneShadersInIdleSlices } from '@/engine/performance/sceneShaderWarmup';
 
 /**
  * Canvas-scoped enter warm-up. Scene:unload teardown is
@@ -21,43 +22,59 @@ export function SceneGpuLifecycleBridge() {
   useEffect(() => {
     let warmupCleanup: (() => void) | null = null;
 
+    const cancelWarmup = () => {
+      warmupCleanup?.();
+      warmupCleanup = null;
+    };
+
     const unsubEnter = eventBus.on('scene:enter', ({ sceneId }) => {
+      // A previous location must not keep compiling against the shared Canvas
+      // while the next location is loading its own models and textures.
+      cancelWarmup();
       disposeRendererShadowMaps(gl, scene);
       preloadSceneGpuAssets(sceneId);
       preloadSceneJsChunks(sceneId);
     });
 
-    /* PERF FIX (v4.48): прогрев шейдеров при загрузке сцены. gl.compile()
-     * прекомпилирует все GPU-программы сцены, пока переходная вуаль ещё
-     * закрыта — убирает классический хитч первого кадра (появление новой
-     * сцены = новые материалы + тени = компиляция шейдеров в игре). */
     const unsubLoaded = eventBus.on('scene:loaded', () => {
-      const warmup = () => {
-        try {
-          gl.compile(scene, camera);
-        } catch {
-          /* context lost during warmup — ignore */
-        }
+      // scene:loaded may be emitted again after a fast transition/retry.
+      cancelWarmup();
+
+      let active = true;
+      let firstFrame: number | null = null;
+      let secondFrame: number | null = null;
+      let cancelMeshWarmup: (() => void) | null = null;
+
+      const start = () => {
+        if (!active) return;
+        cancelMeshWarmup = warmSceneShadersInIdleSlices(gl, scene, camera);
       };
-      // Двойной rAF: даём смонтироваться компонентам сцены, чтобы
-      // compile() увидел все материалы.
-      const raf1 = requestAnimationFrame(() => {
-        const raf2 = requestAnimationFrame(warmup);
-        rafCleanup = () => cancelAnimationFrame(raf2);
+
+      // Let the final scene components mount before collecting renderables.
+      // Shader compilation then advances one visible mesh per shared idle
+      // work slice instead of compiling the entire scene in one long task.
+      firstFrame = requestAnimationFrame(() => {
+        firstFrame = null;
+        if (!active) return;
+        secondFrame = requestAnimationFrame(() => {
+          secondFrame = null;
+          start();
+        });
       });
-      let rafCleanup: (() => void) | null = null;
+
       warmupCleanup = () => {
-        cancelAnimationFrame(raf1);
-        rafCleanup?.();
-        rafCleanup = null;
+        active = false;
+        if (firstFrame !== null) cancelAnimationFrame(firstFrame);
+        if (secondFrame !== null) cancelAnimationFrame(secondFrame);
+        cancelMeshWarmup?.();
+        cancelMeshWarmup = null;
       };
     });
 
     return () => {
       unsubEnter();
       unsubLoaded();
-      warmupCleanup?.();
-      warmupCleanup = null;
+      cancelWarmup();
     };
   }, [gl, scene, camera]);
 

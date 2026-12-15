@@ -8,6 +8,7 @@ import {
   type DisposeThreeOptions,
   type DisposeThreeSkipSets,
 } from '@/engine/three/disposeThreeResources';
+import { scheduleSceneIdleTask } from '@/engine/performance/sceneWorkScheduler';
 
 export interface UseSkinnedGltfCloneOptions extends DisposeThreeOptions {
   castShadow?: boolean;
@@ -80,8 +81,7 @@ export function useSkinnedGltfClone(
 
   useEffect(() => {
     let cancelled = false;
-    let idleId: number | undefined;
-    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let cancelScheduledClone: (() => void) | null = null;
 
     // FIX (критический, v4.17.1): SkeletonUtils.clone() шарит geometry /
     // material / текстуры с кэшированной сценой useGLTF. Без skip-сета
@@ -108,20 +108,12 @@ export function useSkinnedGltfClone(
 
     setClone(createPlaceholderClone());
 
-    if (typeof requestIdleCallback === 'function') {
-      idleId = requestIdleCallback(commitClone, { timeout: 32 });
-    } else {
-      timeoutId = setTimeout(commitClone, 0);
-    }
+    cancelScheduledClone = scheduleSceneIdleTask(commitClone);
 
     return () => {
       cancelled = true;
-      if (idleId !== undefined && typeof cancelIdleCallback === 'function') {
-        cancelIdleCallback(idleId);
-      }
-      if (timeoutId !== undefined) {
-        clearTimeout(timeoutId);
-      }
+      cancelScheduledClone?.();
+      cancelScheduledClone = null;
       const current = cloneRef.current;
       if (current.ready) {
         disposeSkinnedClone(current.scene, current.mixer, resolveDisposeOptions());

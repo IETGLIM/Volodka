@@ -2,6 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadingPipeline } from '@/engine/loading/LoadingPipeline';
 import { usePhysicsPreload } from '@/hooks/usePhysicsPreload';
+import type { GamePhase } from '@/shared/gamePhase';
 
 vi.mock('@/engine/physics/preloadPhysicsChunk', () => ({
   preloadPhysicsChunk: vi.fn(() => Promise.resolve()),
@@ -25,10 +26,26 @@ describe('usePhysicsPreload', () => {
     expect(preloadPhysicsChunk).not.toHaveBeenCalled();
   });
 
+  it('does not start Rapier during the intro film', () => {
+    renderHook(() => usePhysicsPreload('intro'));
+    expect(preloadPhysicsChunk).not.toHaveBeenCalled();
+  });
+
   it('preloads physics when entering exploration', async () => {
     renderHook(() => usePhysicsPreload('exploration'));
     await waitFor(() => expect(preloadPhysicsChunk).toHaveBeenCalledOnce());
     expect(loadingPipeline.getSnapshot().stage).toBe('physics_wasm');
+  });
+
+  it('starts the preload when the intro transitions into exploration', async () => {
+    const { rerender } = renderHook(
+      ({ mode }: { mode: GamePhase }) => usePhysicsPreload(mode),
+      { initialProps: { mode: 'intro' } },
+    );
+
+    expect(preloadPhysicsChunk).not.toHaveBeenCalled();
+    rerender({ mode: 'exploration' });
+    await waitFor(() => expect(preloadPhysicsChunk).toHaveBeenCalledOnce());
   });
 
   it('retries preload after a transient failure', async () => {

@@ -3,7 +3,9 @@ import { preloadPhysicsChunk } from '@/engine/physics/preloadPhysicsChunk';
 import { loadingPipeline } from '@/engine/loading/LoadingPipeline';
 import type { GamePhase } from '@/shared/gamePhase';
 
-const PHYSICS_PHASES = new Set<GamePhase>(['intro', 'exploration', 'combat', 'cutscene']);
+// Intro is intentionally excluded: useProloguePerfection owns the delayed
+// warm-up after the film's first shot has had time to paint.
+const PHYSICS_PHASES = new Set<GamePhase>(['exploration', 'combat', 'cutscene']);
 const RETRY_MS = 1_500;
 
 /**

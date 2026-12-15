@@ -20,6 +20,7 @@ import type { SceneAssetQualityTier } from '@/config/assetOwnership';
 import { useStaggeredMountCount } from '@/hooks/useStaggeredMountCount';
 import { disposeClonedScene, createSourceSkipSet } from '@/engine/three/disposeThreeResources';
 import { weatherEnvironmentMaterials } from '@/engine/graphics/materials/weatherEnvironmentMaterials';
+import { scheduleSceneIdleTask } from '@/engine/performance/sceneWorkScheduler';
 
 const extendLoader = extendGltfLoader as unknown as NonNullable<Parameters<typeof useGLTF>[3]>;
 
@@ -59,8 +60,7 @@ function ScenePropMeshInner({ placement, def }: ScenePropMeshInnerProps) {
 
   useEffect(() => {
     let cancelled = false;
-    let idleId: number | undefined;
-    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let cancelScheduledClone: (() => void) | null = null;
 
     const commitClone = () => {
       if (cancelled) return;
@@ -80,20 +80,12 @@ function ScenePropMeshInner({ placement, def }: ScenePropMeshInnerProps) {
     };
 
     setClone(null);
-    if (typeof requestIdleCallback === 'function') {
-      idleId = requestIdleCallback(commitClone, { timeout: 32 });
-    } else {
-      timeoutId = setTimeout(commitClone, 0);
-    }
+    cancelScheduledClone = scheduleSceneIdleTask(commitClone);
 
     return () => {
       cancelled = true;
-      if (idleId !== undefined && typeof cancelIdleCallback === 'function') {
-        cancelIdleCallback(idleId);
-      }
-      if (timeoutId !== undefined) {
-        clearTimeout(timeoutId);
-      }
+      cancelScheduledClone?.();
+      cancelScheduledClone = null;
       // Dispose the clone on unmount or gltf.scene change.
       // Skip shared resources with the cached source scene to avoid
       // corrupting the useGLTF cache (would cause shader recompiles +
