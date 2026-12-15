@@ -22,6 +22,22 @@ describe('scene production readiness audit', () => {
     expect(report.scenes.every((scene) => scene.domains.runtime.status === 'unverified')).toBe(true);
   });
 
+  it('validates every referenced local GLB container instead of checking only its magic bytes', () => {
+    const report = runSceneProductionReadinessAudit();
+    const allFindings = [
+      ...report.globalFindings,
+      ...report.scenes.flatMap((scene) =>
+        Object.values(scene.domains).flatMap((domain) => domain.findings),
+      ),
+    ];
+    const invalidGlbs = allFindings.filter((finding) =>
+      (finding.code === 'invalid-asset-file' || finding.code === 'missing-asset-file') &&
+      /\\.glb(?:[?#\\s]|$)/i.test(finding.message),
+    );
+
+    expect(invalidGlbs).toEqual([]);
+  });
+
   it('audits directly mounted authored model URLs that bypass prop and manifest registries', () => {
     const report = runSceneProductionReadinessAudit();
     const room = report.scenes.find((scene) => scene.sceneId === 'volodka_room');
