@@ -8,6 +8,7 @@ import {
 } from '@/engine/three/textureReuseMap';
 import { ObjectPool } from '@/engine/three/objectPool';
 import { getScenePropDressingIds } from '@/config/scenePropDressing';
+import { getPropModelDefinition } from '@/config/propModelRegistry';
 import { getSceneStreetDressingUrls } from '@/config/streetDressingGpuUrls';
 import { POLYHAVEN_MODELS } from '@/config/polyhavenAssets';
 import {
@@ -126,6 +127,13 @@ describe('ObjectPool', () => {
 });
 
 
+function getScenePropModelUrls(sceneId: Parameters<typeof getScenePropDressingIds>[0]): string[] {
+  return getScenePropDressingIds(sceneId).flatMap((propId) => {
+    const definition = getPropModelDefinition(propId);
+    return definition ? [definition.url] : [];
+  });
+}
+
 describe('sceneGpuLifecycle', () => {
   it('maps only mounted scene GLTF assets and excludes retired procedural-shell impostors', () => {
     expect(getSceneGltfAssetIds('cafe_evening')).toContain('env_cafe_props');
@@ -184,14 +192,24 @@ describe('sceneGpuLifecycle', () => {
     });
 
     it('keeps prop GLBs shared between from and keep scenes', () => {
-      // office_day and library_day share several kenney/citykit props
+      const sourceUrls = new Set(getScenePropModelUrls('office_day'));
+      const keepUrls = new Set(getScenePropModelUrls('library_day'));
+      const sharedUrls = [...sourceUrls].filter((url) => keepUrls.has(url));
+      const sourceOnlyUrls = [...sourceUrls].filter((url) => !keepUrls.has(url));
+
+      expect(sharedUrls.length).toBeGreaterThan(0);
+      expect(sourceOnlyUrls.length).toBeGreaterThan(0);
+
       evictSceneGpuCache('office_day', 'library_day');
 
-      // shared props are NOT evicted
-      expect(useGLTF.clear).not.toHaveBeenCalledWith('/models/props/desk.glb');
-      expect(useGLTF.clear).not.toHaveBeenCalledWith('/models/props/bookshelf.glb');
-      // office-only interior GLB IS evicted
-      expect(useGLTF.clear).toHaveBeenCalledWith('/models/interiors/office.glb');
+      for (const url of sharedUrls) {
+        expect(useGLTF.clear).not.toHaveBeenCalledWith(url);
+        expect(THREE.Cache.remove).not.toHaveBeenCalledWith(url);
+      }
+      for (const url of sourceOnlyUrls) {
+        expect(useGLTF.clear).toHaveBeenCalledWith(url);
+        expect(THREE.Cache.remove).toHaveBeenCalledWith(url);
+      }
     });
   });
 
@@ -240,10 +258,28 @@ describe('sceneGpuLifecycle', () => {
       expect(useGLTF.clear).not.toHaveBeenCalled();
     });
 
-    it('evicts when leaving a scene family', () => {
+    it('evicts cafe-only prop GLBs while retaining models shared with the street', () => {
+      const sourceUrls = new Set(getScenePropModelUrls('cafe_evening'));
+      const keepUrls = new Set([
+        ...getScenePropModelUrls('street_night'),
+        ...getSceneStreetDressingUrls('street_night'),
+      ]);
+      const sharedUrls = [...sourceUrls].filter((url) => keepUrls.has(url));
+      const sourceOnlyUrls = [...sourceUrls].filter((url) => !keepUrls.has(url));
+
+      expect(sharedUrls.length).toBeGreaterThan(0);
+      expect(sourceOnlyUrls.length).toBeGreaterThan(0);
+
       releaseSceneGpuOnUnload('cafe_evening', 'street_night');
-      expect(useGLTF.clear).toHaveBeenCalled();
-      expect(useGLTF.clear).toHaveBeenCalledWith('/models/interiors/cafe_interior.glb');
+
+      for (const url of sharedUrls) {
+        expect(useGLTF.clear).not.toHaveBeenCalledWith(url);
+        expect(THREE.Cache.remove).not.toHaveBeenCalledWith(url);
+      }
+      for (const url of sourceOnlyUrls) {
+        expect(useGLTF.clear).toHaveBeenCalledWith(url);
+        expect(THREE.Cache.remove).toHaveBeenCalledWith(url);
+      }
     });
   });
 });
