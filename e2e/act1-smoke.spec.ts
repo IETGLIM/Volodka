@@ -152,12 +152,12 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
     const now = Date.now();
     if (now - lastDoorSampleAt >= 900) {
       lastDoorSampleAt = now;
-      console.info('[act1-smoke] room-door movement sample', {
+      console.info('[act1-smoke] room-door movement sample', JSON.stringify({
         position: pos,
         distance,
         heading: await page.evaluate(() => window.__volodka_e2e?.getCameraHeading?.()),
         input: await page.evaluate(() => window.__volodka_e2e?.getInputDiagnostics?.()),
-      });
+      }));
     }
     return distance;
   };
