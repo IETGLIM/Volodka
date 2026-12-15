@@ -65,6 +65,32 @@ describe('glbBinaryAudit', () => {
     expect(validateGlbBuffer(missingBin)).toContain('отсутствует BIN chunk');
   });
 
+  it('rejects a BIN chunk placed after an unknown chunk', () => {
+    const valid = makeGlb({
+      asset: { version: '2.0' },
+      buffers: [{ byteLength: 4 }],
+    }, Buffer.from([1, 2, 3, 4]));
+    const jsonLength = valid.readUInt32LE(12);
+    const binOffset = 20 + jsonLength;
+    const unknownHeader = Buffer.alloc(8);
+    unknownHeader.writeUInt32LE(4, 0);
+    unknownHeader.writeUInt32LE(0x12345678, 4);
+    const unknownChunk = Buffer.concat([unknownHeader, Buffer.from([0, 0, 0, 0])]);
+    const invalidOrder = Buffer.concat([
+      valid.subarray(0, binOffset),
+      unknownChunk,
+      valid.subarray(binOffset),
+    ]);
+    invalidOrder.writeUInt32LE(invalidOrder.length, 8);
+
+    expect(validateGlbBuffer(invalidOrder)).toContain('сразу после JSON');
+  });
+
+  it('rejects a glTF minVersion newer than the supported 2.0 schema', () => {
+    const glb = makeGlb({ asset: { version: '2.0', minVersion: '2.1' } });
+    expect(validateGlbBuffer(glb)).toContain('новее поддерживаемой');
+  });
+
   it('rejects bufferViews that escape the declared buffer', () => {
     const glb = makeGlb({
       asset: { version: '2.0' },

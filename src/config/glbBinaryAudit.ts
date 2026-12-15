@@ -73,6 +73,7 @@ export function validateGlbContainer(readAt: GlbReadAt, fileSize: number): strin
         return 'JSON chunk GLB содержит некорректный JSON';
       }
     } else if (chunkType === BIN_CHUNK) {
+      if (chunkIndex !== 1) return 'BIN chunk GLB должен находиться сразу после JSON chunk';
       if (binaryChunkLength !== undefined) return 'GLB содержит более одного BIN chunk';
       binaryChunkLength = chunkLength;
     }
@@ -88,6 +89,16 @@ export function validateGlbContainer(readAt: GlbReadAt, fileSize: number): strin
   if (!asset || typeof asset !== 'object' || Array.isArray(asset) ||
       (asset as Record<string, unknown>).version !== '2.0') {
     return 'JSON chunk не объявляет asset.version=2.0';
+  }
+  const minVersion = (asset as Record<string, unknown>).minVersion;
+  if (minVersion !== undefined) {
+    if (typeof minVersion !== 'string' || !/^\\d+\\.\\d+$/.test(minVersion)) {
+      return 'asset.minVersion имеет некорректный формат';
+    }
+    const [minimumMajor, minimumMinor] = minVersion.split('.').map(Number);
+    if (minimumMajor > 2 || (minimumMajor === 2 && minimumMinor > 0)) {
+      return 'asset.minVersion требует glTF новее поддерживаемой версии 2.0';
+    }
   }
 
   const buffers = jsonDocument.buffers;
