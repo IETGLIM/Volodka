@@ -30,6 +30,19 @@ describe('scene production readiness audit', () => {
     expect(room?.metrics.authoredModelUrls).toBe(authoredUrls.length);
   });
 
+  it('covers directly mounted GLBs in office, plaza, procedural AAA and hybrid street visuals', () => {
+    const report = runSceneProductionReadinessAudit();
+    const scenes = ['office_day', 'city_square', 'procedural_aaa', 'street_night'] as const;
+
+    for (const sceneId of scenes) {
+      const authoredUrls = getSceneAuthoredModelUrls(sceneId);
+      const record = report.scenes.find((scene) => scene.sceneId === sceneId);
+
+      expect(authoredUrls.length, sceneId + ' direct GLB registry').toBeGreaterThan(0);
+      expect(record?.metrics.authoredModelUrls, sceneId + ' audited direct GLB count').toBe(authoredUrls.length);
+    }
+  });
+
   it('includes the complete content-pipeline cross-reference report as global findings', () => {
     const content = validateContentPipeline();
     const report = runSceneProductionReadinessAudit();
