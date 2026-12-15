@@ -145,9 +145,21 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
   await gameSurface.focus();
   await expect(gameSurface).toBeFocused();
 
+  let lastDoorSampleAt = 0;
   const doorDistance = async () => {
     const pos = await e2eBridge.getPlayerPosition(page);
-    return Math.hypot(pos.x, pos.z - 4.128);
+    const distance = Math.hypot(pos.x, pos.z - 4.128);
+    const now = Date.now();
+    if (now - lastDoorSampleAt >= 900) {
+      lastDoorSampleAt = now;
+      console.info('[act1-smoke] room-door movement sample', {
+        position: pos,
+        distance,
+        heading: await page.evaluate(() => window.__volodka_e2e?.getCameraHeading?.()),
+        input: await page.evaluate(() => window.__volodka_e2e?.getInputDiagnostics?.()),
+      });
+    }
+    return distance;
   };
   const initialDistance = await doorDistance();
   expect(initialDistance).toBeGreaterThan(1.9);

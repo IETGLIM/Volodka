@@ -28,6 +28,7 @@ import {
 import type { SceneId } from '@/shared/types/game';
 import { getCombatState, getRngState } from '@/engine/CombatSystem';
 import { getPlayerMovementMode } from '@/engine/player/playerMovementMode';
+import { sampleKeyboardMovement } from '@/engine/keyboardInputState';
 import { getGameSnapshot } from '@/engine/StateDispatcher';
 import { getFrameProfilerSnapshot as getFrameProfilerSnapshotE2E } from '@/engine/frame';
 import { sharedVirtualControlsRef, areSharedVirtualControlsWritable } from '@/engine/VirtualControlsState';
@@ -96,6 +97,14 @@ export interface VolodkaE2EBridge {
     cinematicHoldActive: boolean;
     virtualControls: import('@/hooks/useGamePhysics').VirtualControls;
     joystick: ReturnType<typeof joystickStore.getState>;
+    keyboard: ReturnType<typeof sampleKeyboardMovement>;
+    gamePhase: string;
+    showStoryOverlay: boolean;
+    currentNodeId: string | null;
+    activeCutsceneId: string | null;
+    interactionState: string;
+    interactionLocked: boolean;
+    movementLockReasons: string[];
   };
   /** Arm devtools so FrameProfilerBridge mounts and publishes live metrics. */
   armDevTools: () => void;
@@ -592,6 +601,7 @@ export function registerVolodkaE2EBridge(): void {
         cinematicHoldActive: isCinematicHoldActive(),
         virtualControls: { ...sharedVirtualControlsRef.current },
         joystick: { ...joystickStore.getState() },
+        keyboard: sampleKeyboardMovement(),
         gamePhase: game.mode,
         showStoryOverlay: game.showStoryOverlay,
         currentNodeId: game.currentNodeId,

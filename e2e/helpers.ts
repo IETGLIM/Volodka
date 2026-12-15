@@ -557,6 +557,13 @@ export async function assertExplorationMovement(page: Page) {
   // Try each cardinal input because the authored spawn may face furniture or
   // a wall in one direction. Every attempt is genuine keyboard input; no
   // teleport/setPlayerPosition fallback is allowed in this assertion.
+  const movementAttempts: Array<{
+    key: string;
+    position: Awaited<ReturnType<typeof e2eBridge.getPlayerPosition>>;
+    distance: number;
+    input: unknown;
+  }> = [];
+
   for (const key of ['w', 'a', 's', 'd'] as const) {
     await page.keyboard.down(key);
     try {
@@ -568,7 +575,19 @@ export async function assertExplorationMovement(page: Page) {
 
     const current = await e2eBridge.getPlayerPosition(page);
     movedDistance = Math.hypot(current.x - initial.x, current.z - initial.z);
+    const input = await page.evaluate(() => window.__volodka_e2e?.getInputDiagnostics?.());
+    movementAttempts.push({ key, position: current, distance: movedDistance, input });
+    console.info('[act1-smoke] cardinal movement sample', movementAttempts.at(-1));
     if (movedDistance > 0.15) break;
+  }
+
+  if (movedDistance <= 0.15) {
+    console.info('[act1-smoke] movement failure snapshot', {
+      initial,
+      attempts: movementAttempts,
+      heading: await page.evaluate(() => window.__volodka_e2e?.getCameraHeading?.()),
+      finalInput: await page.evaluate(() => window.__volodka_e2e?.getInputDiagnostics?.()),
+    });
   }
 
   expect(
