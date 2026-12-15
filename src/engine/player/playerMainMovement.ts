@@ -527,21 +527,6 @@ export function runMainPlayerMovement(deps: PlayerMovementDeps): boolean {
   } = computeKccMovementSubstepped(controller!, collider!, rb, desiredDisplacement, dt);
   if (shouldTrackFrameTiming()) setPhysicsStepMs(performance.now() - physicsT0!);
 
-  lastMovementDebugSnapshot = {
-    dt,
-    speed,
-    locomotionScale: deps.locomotionScale,
-    accessibilityScale: a11yScale,
-    analogSpeedScale,
-    perkSpeedMultiplier: perkSpeedMult,
-    weatherSpeedMultiplier: weatherSpeedMult,
-    velocity: { x: vel.x, y: vel.y, z: vel.z },
-    desiredDisplacement: { ...desiredDisplacement },
-    actualDisplacement: { ...actualDisplacement },
-    collisionCount,
-    blockedByWall: false,
-  };
-
   scratch.isGroundedNow = isGroundedNow;
 
   // Save vertical velocity BEFORE zeroing so landing impact can be measured.
@@ -591,6 +576,21 @@ export function runMainPlayerMovement(deps: PlayerMovementDeps): boolean {
   const actualHLen = Math.sqrt(actualDisplacement.x ** 2 + actualDisplacement.z ** 2);
   const blockedByCollider = desiredHLen > 0.001 && actualHLen < desiredHLen * BLOCKED_RATIO;
   const blockedByWall = blockedByCollider && collisionCount > 0;
+
+  lastMovementDebugSnapshot = {
+    dt,
+    speed,
+    locomotionScale: deps.locomotionScale,
+    accessibilityScale: a11yScale,
+    analogSpeedScale,
+    perkSpeedMultiplier: perkSpeedMult,
+    weatherSpeedMultiplier: weatherSpeedMult,
+    velocity: { x: vel.x, y: vel.y, z: vel.z },
+    desiredDisplacement: { ...desiredDisplacement },
+    actualDisplacement: { ...actualDisplacement },
+    collisionCount,
+    blockedByWall,
+  };
   scratch.blockedByWall = blockedByWall;
 
   if (blockedByWall) {
