@@ -98,12 +98,14 @@ export interface VolodkaE2EBridge {
     virtualControls: import('@/hooks/useGamePhysics').VirtualControls;
     joystick: ReturnType<typeof joystickStore.getState>;
     keyboard: ReturnType<typeof sampleKeyboardMovement>;
-    gamePhase: string;
-    showStoryOverlay: boolean;
-    currentNodeId: string | null;
-    activeCutsceneId: string | null;
-    interactionState: string;
+    gamePhase: ReturnType<typeof getGameSnapshot>['mode'];
+    showStoryOverlay: ReturnType<typeof getGameSnapshot>['showStoryOverlay'];
+    currentNodeId: ReturnType<typeof getGameSnapshot>['currentNodeId'];
+    diegeticNarrative: ReturnType<typeof getGameSnapshot>['diegeticNarrative'];
+    activeCutsceneId: ReturnType<typeof getGameSnapshot>['activeCutsceneId'];
+    interactionState: ReturnType<typeof getInteractionSession>['state'];
     interactionLocked: boolean;
+    interactionTargetNpcId: ReturnType<typeof getInteractionSession>['targetNpcId'];
     movementLockReasons: string[];
   };
   /** Arm devtools so FrameProfilerBridge mounts and publishes live metrics. */
