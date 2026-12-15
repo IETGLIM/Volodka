@@ -32,6 +32,11 @@ import { getGameSnapshot } from '@/engine/StateDispatcher';
 import { getFrameProfilerSnapshot as getFrameProfilerSnapshotE2E } from '@/engine/frame';
 import { sharedVirtualControlsRef, areSharedVirtualControlsWritable } from '@/engine/VirtualControlsState';
 import { joystickStore } from '@/hooks/useVirtualJoystick';
+import {
+  clearRuntimeDiagnostics as clearRuntimeDiagnosticsSnapshot,
+  getRuntimeDiagnosticsSnapshot as getRuntimeDiagnosticsSnapshotE2E,
+} from '@/engine/diagnostics/runtimeDiagnostics';
+import type { RuntimeDiagnosticsSnapshot } from '@/engine/diagnostics/runtimeDiagnostics';
 
 export interface VolodkaE2EPosition {
   x: number;
@@ -42,6 +47,9 @@ export interface VolodkaE2EPosition {
 export interface VolodkaE2EBridge {
   setPlayerPosition: (x: number, y: number, z: number) => void;
   getPlayerPosition: () => VolodkaE2EPosition;
+  getCurrentSceneId: () => SceneId;
+  getRuntimeDiagnosticsSnapshot: () => RuntimeDiagnosticsSnapshot;
+  clearRuntimeDiagnostics: () => void;
   getCameraHeading: () => { yaw: number; firstPerson: boolean; playerRotation: number };
   interactTriggerZone: (zoneId: string) => void;
   visitStoryNode: (nodeId: string) => Promise<void>;
@@ -274,6 +282,15 @@ export function registerVolodkaE2EBridge(): void {
       }
       const [px, py, pz] = getLivePlayerPosition();
       return { x: px, y: py, z: pz };
+    },
+    getCurrentSceneId() {
+      return getLiveCurrentSceneId() as SceneId;
+    },
+    getRuntimeDiagnosticsSnapshot() {
+      return getRuntimeDiagnosticsSnapshotE2E();
+    },
+    clearRuntimeDiagnostics() {
+      clearRuntimeDiagnosticsSnapshot();
     },
     getCameraHeading() {
       return {

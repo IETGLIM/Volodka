@@ -39,6 +39,9 @@ export const e2eBridge = {
   setPlayerPosition: (page: Page, x: number, y: number, z: number) =>
     callE2EBridge(page, 'setPlayerPosition', x, y, z),
   getPlayerPosition: (page: Page) => callE2EBridge(page, 'getPlayerPosition'),
+  getCurrentSceneId: (page: Page) => callE2EBridge(page, 'getCurrentSceneId'),
+  getRuntimeDiagnosticsSnapshot: (page: Page) => callE2EBridge(page, 'getRuntimeDiagnosticsSnapshot'),
+  clearRuntimeDiagnostics: (page: Page) => callE2EBridge(page, 'clearRuntimeDiagnostics'),
   getCameraHeading: (page: Page) => callE2EBridge(page, 'getCameraHeading'),
   ensureStoryOverlay: (page: Page, nodeId: string) =>
     callE2EBridge(page, 'ensureStoryOverlay', nodeId),
