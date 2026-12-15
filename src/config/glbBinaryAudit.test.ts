@@ -8,7 +8,7 @@ function makeGlb(document: Record<string, unknown>, binary?: Buffer): Buffer {
   const binaryPayload = binary ?? Buffer.alloc(0);
   const binaryPadding = (4 - (binaryPayload.length % 4)) % 4;
   const paddedBinary = Buffer.concat([binaryPayload, Buffer.alloc(binaryPadding)]);
-  const hasBinary = document.buffers !== undefined;
+  const hasBinary = binary !== undefined;
   const totalLength = 12 + 8 + jsonChunk.length + (hasBinary ? 8 + paddedBinary.length : 0);
   const header = Buffer.alloc(12);
   header.writeUInt32LE(0x46546c67, 0);
