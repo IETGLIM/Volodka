@@ -95,5 +95,13 @@ export function computeKccMovementSubstepped(
     }
   }
 
+  // PhysicsPlayer is a kinematicPosition RigidBody. setTranslation() is
+  // needed above so each KCC sub-step queries from the updated pose, but it
+  // teleports the body and does not publish the target for Rapier's upcoming
+  // world.step(). Without a kinematic target, the physics step can restore the
+  // previous pose and discard most of the displacement we just computed.
+  // Publish the final collision-resolved pose as the next kinematic position.
+  rb.setNextKinematicTranslation(rb.translation());
+
   return { actualDisplacement: totalActual, isGrounded, collisionCount };
 }
