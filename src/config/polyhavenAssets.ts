@@ -204,7 +204,7 @@ export const POLYHAVEN_MODELS = {
   deskLampArm: publicAsset('/models/polyhaven/desk_lamp_arm_01/desk_lamp_arm_01_2k.glb'),
   sofa: publicAsset('/models/polyhaven/sofa_02/sofa_02_2k.glb'),
   cassettePlayer: publicAsset('/models/polyhaven/portable_cassette_player/portable_cassette_player_1k.glb'),
-  gothicBed: publicAsset('/models/polyhaven/GothicBed_01/GothicBed_01_1k.glb'),
+  oldBedFrame: publicAsset('/models/polyhaven/old_bed_frame/old_bed_frame.draco.glb'),
   hangingPictureFrame: publicAsset('/models/polyhaven/hanging_picture_frame_01/hanging_picture_frame_01_1k.glb'),
 } as const;
 

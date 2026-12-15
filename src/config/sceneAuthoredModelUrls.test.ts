@@ -9,7 +9,7 @@ describe('sceneAuthoredModelUrls', () => {
   it('records all eight direct Volodka room furniture URLs, including models outside PropModelRegistry', () => {
     const urls = getSceneAuthoredModelUrls('volodka_room');
     expect(urls).toEqual(expect.arrayContaining([
-      POLYHAVEN_MODELS.gothicBed,
+      POLYHAVEN_MODELS.oldBedFrame,
       POLYHAVEN_MODELS.armChair,
       POLYHAVEN_MODELS.hangingPictureFrame,
       POLYHAVEN_MODELS.shutterWindow,
@@ -19,6 +19,7 @@ describe('sceneAuthoredModelUrls', () => {
       POLYHAVEN_MODELS.paintedWoodenCabinet,
     ]));
     expect(urls).toHaveLength(8);
+    expect(urls).not.toContain('/models/polyhaven/GothicBed_01/GothicBed_01_1k.glb');
   });
 
   it('does not claim dormant office authored props as active scene consumers', () => {

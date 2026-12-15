@@ -46,7 +46,7 @@ describe('graphicsGpuCleanup', () => {
   it('evicts directly mounted room GLBs missing from the generic prop registry', () => {
     evictQualityDependentGpuCache();
 
-    expect(useGLTF.clear).toHaveBeenCalledWith(POLYHAVEN_MODELS.gothicBed);
+    expect(useGLTF.clear).toHaveBeenCalledWith(POLYHAVEN_MODELS.oldBedFrame);
     expect(useGLTF.clear).toHaveBeenCalledWith(POLYHAVEN_MODELS.hangingPictureFrame);
   });
 

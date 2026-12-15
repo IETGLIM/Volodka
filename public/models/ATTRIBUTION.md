@@ -109,11 +109,13 @@ Rendered via `ScenePropDressing` in volodka_room, corridor, office, library, caf
 
 Downloaded via `npm run assets:polyhaven-models` from the [Poly Haven API](https://api.polyhaven.com) / CDN. License: CC0 · Author/source: [Poly Haven](https://polyhaven.com).
 
+The Volodka bedroom uses [Old Bed Frame](https://polyhaven.com/a/old_bed_frame), CC0, imported at 1K and optimized to `models/polyhaven/old_bed_frame/old_bed_frame.draco.glb` (2.24 MB). The baseline, Draco and Meshopt outputs each passed Khronos glTF Validator with zero errors; one generated-tangent-space warning remains documented in the import log. The raw source bundle is intentionally not shipped.
+
 Scene-facing set under `models/polyhaven/`:
 
 - Urban shell: modular urban apartments facade, modular fire escape, roller shutter door/window, road barriers, manhole cover.
 - Street/industrial props: barrel, cardboard box, metal trash can, street lamp, trash bag, wet floor sign, exterior aircon unit, power box, security camera, utility box, old tyre.
-- Interior/cinematic props: arm chair, painted wooden bench/table/cabinet, worn wooden bookshelf, desk lamp arm, sofa, gothic bed, hanging picture frame, portable cassette player, wooden crate.
+- Interior/cinematic props: arm chair, painted wooden bench/table/cabinet, worn wooden bookshelf, desk lamp arm, sofa, CC0 Old Bed Frame (1K Draco runtime GLB), hanging picture frame, portable cassette player, wooden crate.
 - Mood/landmark props: hanging industrial lamp, gothic statue.
 
 Each downloaded model keeps its source `.gltf`, `.bin`, and required texture maps together in its own folder. Do not delete these folders as "large junk" unless the manifest no longer references the asset and `npm run assets:validate` confirms it is unused.

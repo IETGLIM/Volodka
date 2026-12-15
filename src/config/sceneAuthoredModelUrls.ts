@@ -8,7 +8,7 @@ import { POLYHAVEN_MODELS } from '@/config/polyhavenAssets';
  */
 const SCENE_AUTHORED_MODEL_URLS: Partial<Record<SceneId, readonly string[]>> = {
   volodka_room: [
-    POLYHAVEN_MODELS.gothicBed,
+    POLYHAVEN_MODELS.oldBedFrame,
     POLYHAVEN_MODELS.armChair,
     POLYHAVEN_MODELS.hangingPictureFrame,
     POLYHAVEN_MODELS.shutterWindow,

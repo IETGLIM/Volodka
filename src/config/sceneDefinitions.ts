@@ -62,9 +62,8 @@ export const volodka_room_def: SceneDefinition = {
     // Its measured X span is [-2.47, -1.33]; the normalized desk now ends at X=-1.0,
     // leaving a 33 cm clearance between the static furniture proxies.
     { type: 'cuboidObstacle', size: [0.57, 1.05, 0.4], position: [-1.9, 1.05, -2.45], footstepMaterial: 'wood' },
-    // Expanded room gives the gothicBed its full visual footprint (about 1.48×2.0 m).
-    // The old proxy was trimmed against the former 5 m wall and left visible bed area
-    // without collision. It now matches the complete model bounds.
+    // Metal bed frame + mattress preserve the shared 1.48×2.0 m room footprint.
+    // Half-extents cover the frame and mattress; the headboard is visual-only above.
     { type: 'cuboidObstacle', size: [0.74, 0.3, 1.0], position: [1.78, 0.3, 2.05], footstepMaterial: 'wood' },
     // Compact shared bedside table at [2.68, 0, 2.0], scale [0.8, 1, 0.8].
     // Its 32×28 cm footprint sits between the bed edge and the right wall.

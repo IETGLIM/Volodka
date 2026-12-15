@@ -393,12 +393,10 @@ function AuthoredHingedDoorLeaf({ castShadow }: { castShadow: boolean }) {
  *  ровно на крышку — раньше висел на y=1.55 с зазором 0.43 м («тумба ни к месту»). */
 const PAINTED_CABINET_TOP_Y = 1.12;
 
-/** Процедурная кровать (рама + матрас + подушка + одеяло) — Low-пресет и
- *  Suspense-fallback для Poly Haven GothicBed; X-scale 1.48 совпадает с GLB footprint.
- *  FIX v4.15: раньше в GLB-пресете fallback был null — пока GothicBed стримился
- *  (или при отказе загрузки) кровати НЕ БЫЛО ВООБЩЕ, а спавн-зона у кровати
- *  читалась как «Володька висит в воздухе» (репорт игрока v4.15). Теперь кровать
- *  видна всегда: box-заглушка заменяется GLB по мере готовности. */
+/** Процедурная кровать — Low-пресет и Suspense-fallback для Poly Haven Old Bed Frame.
+ *  Её footprint совпадает с импортированным металлическим каркасом; mattress,
+ *  pillow and animated blanket stay as separate authored room elements.
+ *  The fallback keeps the bed visible while the GLB streams or if loading fails. */
 function BoxBed({ castShadow }: { castShadow: boolean }) {
   return (
     <group position={[1.78, 0, 2.05]} scale={[1.48, 1, 1]}>
@@ -414,13 +412,32 @@ function AuthoredVolodkaRoomDressing({ castShadow, backDressingZ }: { castShadow
   return (
     <group>
       <Suspense fallback={<BoxBed castShadow={castShadow} />}>
-        <AuthoredRoomProp
-          url={POLYHAVEN_MODELS.gothicBed}
-          position={[1.78, 0, 2.05]}
-          rotationY={Math.PI}
-          scale={0.92}
-          castShadow={castShadow}
-        />
+        <group position={[1.78, 0, 2.05]} scale={[1.63, 1, 1]}>
+          <AuthoredRoomProp
+            url={POLYHAVEN_MODELS.oldBedFrame}
+            position={[0, 0, 0]}
+            rotationY={Math.PI}
+            castShadow={castShadow}
+          />
+          {/* Poly Haven's frame is a bare metal base: retain a metre-fitted
+              mattress and pillow so the existing animated cloth blanket
+              remains a real, separate object rather than a rigid bed slab. */}
+          <mesh
+            position={[0, 0.35, 0]}
+            scale={[0.905, 1, 0.9]}
+            castShadow={castShadow}
+            receiveShadow
+            geometry={geo_box_38}
+            material={mat_29}
+          />
+          <mesh
+            position={[0, 0.55, -0.7]}
+            scale={[0.905, 1, 1]}
+            castShadow={castShadow}
+            geometry={geo_box_40}
+            material={mat_31}
+          />
+        </group>
       </Suspense>
       {/* GLB chair shares the Low chair's center and metre-scale footprint at [0,0,-1.7]. */}
       <Suspense fallback={null}>
