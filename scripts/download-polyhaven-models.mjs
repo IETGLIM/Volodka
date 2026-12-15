@@ -14,6 +14,7 @@ import { get as httpsGet } from 'node:https';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const POLYHAVEN_DIR = path.join(ROOT, 'public', 'models', 'polyhaven');
 const API_BASE = 'https://api.polyhaven.com/files';
+const USER_AGENT = 'VolodkaRPG-AssetPipeline/1.0 (+https://github.com/IETGLIM/Volodka)';
 
 const ASSETS = [
   // Existing authored street/plaza references; repair missing bins/textures.
@@ -53,11 +54,12 @@ const ASSETS = [
   ['portable_cassette_player', 'portable_cassette_player_1k.gltf', '1k'],
   // Wake-room hero furniture — replaces procedural box bed on Medium+.
   ['GothicBed_01', 'GothicBed_01_1k.gltf', '1k'],
+  ['old_bed_frame', 'old_bed_frame_1k.gltf', '1k'],
   ['hanging_picture_frame_01', 'hanging_picture_frame_01_1k.gltf', '1k'],
 ];
 
 function requestJson(url) {
-  return fetch(url).then((response) => {
+  return fetch(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' } }).then((response) => {
     if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
     return response.json();
   });
@@ -71,7 +73,7 @@ function download(url, dest, expectedSize, options = {}) {
     }
     mkdirSync(path.dirname(dest), { recursive: true });
     const file = createWriteStream(dest);
-    httpsGet(url, (response) => {
+    httpsGet(url, { headers: { 'User-Agent': USER_AGENT } }, (response) => {
       if (response.statusCode === 301 || response.statusCode === 302) {
         file.close();
         const redirect = response.headers.location;
@@ -133,8 +135,17 @@ async function downloadAsset(assetId, targetFile, preferredRes) {
 
 async function main() {
   mkdirSync(POLYHAVEN_DIR, { recursive: true });
+  const onlyIndex = process.argv.indexOf('--only');
+  const onlyAssetId = onlyIndex >= 0 ? process.argv[onlyIndex + 1] : null;
+  const selectedAssets = onlyAssetId
+    ? ASSETS.filter(([assetId]) => assetId === onlyAssetId)
+    : ASSETS;
+  if (onlyAssetId && selectedAssets.length === 0) {
+    throw new Error(`Unknown Poly Haven asset id: ${onlyAssetId}`);
+  }
+
   let changed = 0;
-  for (const [assetId, targetFile, preferredRes] of ASSETS) {
+  for (const [assetId, targetFile, preferredRes] of selectedAssets) {
     changed += await downloadAsset(assetId, targetFile, preferredRes);
   }
   console.log(`\n✓ Poly Haven model download complete (${changed} file(s) updated).`);
