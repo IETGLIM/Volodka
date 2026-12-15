@@ -639,16 +639,17 @@ function RPGGameCanvasScene({
         <RuntimeDebugBridge livePlayerPositionRef={livePlayerPositionRef} livePlayerRotationRef={livePlayerRotationRef} />
       )}
       <VisualizationLayers livePlayerPositionRef={livePlayerPositionRef}>
-        <Suspense
-          fallback={
-            <SimpleSceneFallback
-              livePlayerPositionRef={livePlayerPositionRef}
-              livePlayerRotationRef={livePlayerRotationRef}
-              virtualControlsRef={virtualControlsRef}
-            />
-          }
-        >
-          <PhysicsErrorBoundary
+        {physicsPaused ? (
+          // Do not mount the Rapier world while the menu/intro is paused.
+          // The fallback keeps the canvas responsive; usePhysicsPreload warms
+          // the chunk separately during idle time before exploration begins.
+          <SimpleSceneFallback
+            livePlayerPositionRef={livePlayerPositionRef}
+            livePlayerRotationRef={livePlayerRotationRef}
+            virtualControlsRef={virtualControlsRef}
+          />
+        ) : (
+          <Suspense
             fallback={
               <SimpleSceneFallback
                 livePlayerPositionRef={livePlayerPositionRef}
@@ -657,14 +658,24 @@ function RPGGameCanvasScene({
               />
             }
           >
-            <LazyPhysicsSceneInner
-              livePlayerPositionRef={livePlayerPositionRef}
-              livePlayerRotationRef={livePlayerRotationRef}
-              virtualControlsRef={virtualControlsRef}
-              physicsPaused={physicsPaused}
-            />
-          </PhysicsErrorBoundary>
-        </Suspense>
+            <PhysicsErrorBoundary
+              fallback={
+                <SimpleSceneFallback
+                  livePlayerPositionRef={livePlayerPositionRef}
+                  livePlayerRotationRef={livePlayerRotationRef}
+                  virtualControlsRef={virtualControlsRef}
+                />
+              }
+            >
+              <LazyPhysicsSceneInner
+                livePlayerPositionRef={livePlayerPositionRef}
+                livePlayerRotationRef={livePlayerRotationRef}
+                virtualControlsRef={virtualControlsRef}
+                physicsPaused={physicsPaused}
+              />
+            </PhysicsErrorBoundary>
+          </Suspense>
+        )}
       </VisualizationLayers>
 
       <FrameBudgetRunner />
