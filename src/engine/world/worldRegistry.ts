@@ -79,6 +79,7 @@ export const WORLD_CELLS: Record<WorldCellId, WorldCell> = {
       { x: -2, z: -1 },
       { x: -2, z: -2 },
       { x: 1, z: -4 },
+      { x: 0, z: -4 },
     ],
     locationSceneIds: [
       'volodka_corridor',
@@ -88,6 +89,7 @@ export const WORLD_CELLS: Record<WorldCellId, WorldCell> = {
       'zarema_albert_room',
       'zarema_room',
       'albert_backroom',
+      'home_bathroom',
     ],
   },
   'volodka_city:civic': {
@@ -210,6 +212,14 @@ export const WORLD_LOCATIONS: Partial<Record<SceneId, WorldLocation>> = {
     cellId: 'volodka_city:residential',
     anchorSceneId: 'street_night',
     districtSpawn: [0, 0.01, -3],
+  },
+  home_bathroom: {
+    sceneId: 'home_bathroom',
+    kind: 'interior',
+    regionId: 'volodka_city',
+    cellId: 'volodka_city:residential',
+    anchorSceneId: 'volodka_corridor',
+    districtSpawn: [2.15, 0.01, 2],
   },
   home_evening: {
     sceneId: 'home_evening',
@@ -459,6 +469,7 @@ export const SCENE_CHUNK_COORD: Partial<Record<SceneId, WorldChunkCoord>> = {
   guild_mainframe: { x: 0, z: 4 },
   zarema_room: { x: -2, z: -2 },
   albert_backroom: { x: 1, z: -4 },
+  home_bathroom: { x: 0, z: -4 },
   procedural_aaa: { x: 3, z: 0 },
 };
 

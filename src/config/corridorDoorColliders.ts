@@ -59,6 +59,14 @@ const VOLODKA_DOOR_COLLIDERS: readonly VolodkaDoorColliderDef[] = [
     size: [0.05, 1.075, 0.45],
     position: [-3, 1.1, 4],
   },
+  {
+    type: 'cuboidObstacle',
+    name: 'corridor_door_bathroom',
+    objectId: 'corridor_bathroom_door',
+    sceneId: 'volodka_corridor',
+    size: [0.05, 1.0, 0.45],
+    position: [3, 1.0, 2],
+  },
 ];
 
 /**

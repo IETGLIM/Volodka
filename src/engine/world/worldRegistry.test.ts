@@ -29,6 +29,11 @@ describe('worldRegistry scene ownership', () => {
     expect(getChunkForScene('underground_bunker')).toEqual({ x: -2, z: 1 });
   });
 
+  it('anchors the apartment bathroom to the communal corridor', () => {
+    expect(getWorldLocation('home_bathroom').anchorSceneId).toBe('volodka_corridor');
+    expect(getChunkForScene('home_bathroom')).toEqual({ x: 0, z: -4 });
+  });
+
   it('anchors bunker to factory basement (schedule parent alignment)', () => {
     expect(getWorldLocation('underground_bunker').anchorSceneId).toBe('factory_basement');
     expect(getWorldLocation('underground_bunker').regionId).toBe('industrial_quarter');

@@ -325,6 +325,7 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
   const roomDoorRef = useRef<Group>(null);
   const solnyshDoorRef = useRef<Group>(null);
   const zaremaDoorRef = useRef<Group>(null);
+  const bathroomDoorRef = useRef<Group>(null);
 
   // Door interaction state is owned by InteractionController. This scene only
   // reads interactiveObjectStates to animate the leaves; toggling here as well
@@ -392,6 +393,16 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
       const targetY = open ? Math.PI / 2 : 0;
       zaremaDoorRef.current.rotation.y = MathUtils.lerp(
         zaremaDoorRef.current.rotation.y,
+        targetY,
+        1 - Math.exp(-delta * 5),
+      );
+    }
+
+    if (bathroomDoorRef.current) {
+      const open = objStates['corridor_bathroom_door'] ?? false;
+      const targetY = open ? -Math.PI / 2 : 0;
+      bathroomDoorRef.current.rotation.y = MathUtils.lerp(
+        bathroomDoorRef.current.rotation.y,
         targetY,
         1 - Math.exp(-delta * 5),
       );
@@ -814,14 +825,14 @@ export function VolodkaCorridorVisual({ livePlayerPositionRef: _livePlayerPositi
         </group>
       </group>
 
-      {/* ── Locked bathroom door (right wall, z=2) — examine only ── */}
+      {/* ── Bathroom door (right wall, z=2) — animated and traversable ── */}
       <group position={[W / 2 - 0.02, 0, 2.0]}>
         {/* Door indent */}
         <mesh rotation-y={-Math.PI / 2} geometry={geo_pln_56} material={mat_52} />
         {/* Door frame */}
         <mesh position={[0.01, 1.0, 0]} rotation-y={-Math.PI / 2} geometry={geo_box_57} material={mat_8} />
-        {/* Fixed door panel — this doorway has no traversable scene exit */}
-        <group position={[0.02, 0, 0.35]}>
+        {/* The leaf swings clear when the matching scene-local collider is released. */}
+        <group position={[0.02, 0, 0.35]} ref={bathroomDoorRef}>
           <mesh position={[0, 1.0, -0.35]} geometry={geo_box_58} material={mat_9} />
           <mesh position={[0, 1.0, 0.28 - 0.35]} geometry={geo_cyl_59} material={mat_10} />
         </group>

@@ -33,6 +33,7 @@ export const EXTENSION_SCENE_IDS = [
   'albert_backroom',
   'procedural_aaa',
   'forest_clearing',
+  'home_bathroom',
 ] as const;
 
 export type CoreSceneId = (typeof CORE_SCENE_IDS)[number];

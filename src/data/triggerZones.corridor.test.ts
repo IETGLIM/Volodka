@@ -1,12 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { TRIGGER_ZONES, isTriggerZoneAvailable } from './triggerZones';
+import { SCENE_DEFINITIONS } from '@/config/sceneDefinitions';
 
 describe('Volodka communal corridor trigger placement', () => {
-  it('keeps the bathroom door as a locked examine-only prop', () => {
+  it('opens the bathroom door and releases the real scene exit', () => {
     const bathroomDoor = TRIGGER_ZONES.find((zone) => zone.id === 'corridor_bathroom_door');
-
-    expect(bathroomDoor?.interactionType).toBe('examine');
-    expect(bathroomDoor?.linkedStoryNodeId).toBeUndefined();
+    const bathroomExit = SCENE_DEFINITIONS.volodka_corridor.exits.find(
+      (exit) => exit.id === 'corridor_to_bathroom',
+    );
+    expect(bathroomDoor?.interactionType).toBe('open');
+    expect(bathroomDoor?.isOneTime).toBe(true);
+    expect(bathroomDoor?.effects).toContainEqual({
+      type: 'setFlag', flag: 'bathroom_door_open', flagValue: true,
+    });
+    expect(bathroomExit?.targetScene).toBe('home_bathroom');
+    expect(bathroomExit?.requiredFlag).toBe('bathroom_door_open');
+    expect(bathroomExit?.doorwayId).toBe('corridor_to_bathroom');
   });
 
   it('releases every corridor scene exit after its door is opened once', () => {
@@ -16,6 +25,7 @@ describe('Volodka communal corridor trigger placement', () => {
       'corridor_room_door',
       'corridor_solnysh_door',
       'corridor_zarema_door',
+      'corridor_bathroom_door',
     ];
 
     for (const id of doorIds) {

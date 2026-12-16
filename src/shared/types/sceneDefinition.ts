@@ -49,7 +49,8 @@ export type VisualComponentName =
   | 'UndergroundBunkerVisual'
   | 'LibraryBasementVisual'
   | 'AlbertBackroomVisual'
-  | 'ProceduralAaaVisual';
+  | 'ProceduralAaaVisual'
+  | 'HomeBathroomVisual';
 
 // ─── Doorway ───
 

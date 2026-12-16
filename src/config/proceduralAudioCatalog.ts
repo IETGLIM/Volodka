@@ -74,6 +74,7 @@ export const SCENE_AUDIO_PROFILES: Partial<Record<SceneId, SceneAudioProfile>> =
   zarema_albert_room: { sceneId: 'zarema_albert_room', reverbPreset: 'small_room', musicMood: 'cozy_indoor' },
   home_evening: { sceneId: 'home_evening', reverbPreset: 'small_room', musicMood: 'cozy_indoor' },
   volodka_corridor: { sceneId: 'volodka_corridor', reverbPreset: 'corridor', musicMood: 'noir_street' },
+  home_bathroom: { sceneId: 'home_bathroom', reverbPreset: 'small_room', musicMood: 'cozy_indoor' },
   office_day: { sceneId: 'office_day', reverbPreset: 'corridor', musicMood: 'tension' },
   cafe_evening: { sceneId: 'cafe_evening', reverbPreset: 'corridor', musicMood: 'cozy_indoor', enterStinger: 'discovery' },
   library_day: { sceneId: 'library_day', reverbPreset: 'corridor', musicMood: 'cozy_indoor' },

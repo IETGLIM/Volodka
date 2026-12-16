@@ -432,6 +432,48 @@ export const EXTENSION_SCENE_DEFINITIONS = {
   },
 
   /** Forest clearing — natural, peaceful, mystical glade deep in the woods */
+  home_bathroom: {
+    id: 'home_bathroom',
+    name: 'Санузел',
+    dimensions: [6, 3, 6],
+    type: 'indoor',
+    hasCeiling: true,
+    defaultSpawn: [-1.9, 0.01, 0],
+    defaultSpawnRotation: Math.PI / 2,
+    characterModelScale: 1.0,
+    locomotionScale: 0.85,
+    doorways: [{ id: 'bathroom_to_corridor', position: [-3, 1, 0], width: 1.0, height: 2.1 }],
+    exits: [{
+      id: 'bathroom_to_corridor',
+      targetScene: 'volodka_corridor',
+      position: [-3, 1, 0],
+      spawnPosition: [2.15, 0.01, 2],
+      spawnRotation: -Math.PI / 2,
+      label: '→ Коридор',
+      doorwayId: 'bathroom_to_corridor',
+    }],
+    floors: [{ type: 'cuboid', size: [3, 0.05, 3], position: [0, -0.05, 0], footstepMaterial: 'stone' }],
+    walls: [],
+    obstacles: [
+      { type: 'cuboidObstacle', size: [0.72, 0.42, 0.42], position: [1.55, 0.42, -2.32], footstepMaterial: 'stone' },
+      { type: 'cuboidObstacle', size: [0.32, 0.62, 0.34], position: [-1.55, 0.62, -1.72], footstepMaterial: 'stone' },
+      { type: 'cuboidObstacle', size: [0.45, 0.48, 0.44], position: [-1.55, 0.48, 1.62], footstepMaterial: 'stone' },
+      { type: 'cuboidObstacle', size: [0.82, 0.3, 1.12], position: [1.55, 0.3, 1.38], footstepMaterial: 'stone' },
+    ],
+    ceilings: [{ type: 'cuboid', size: [3, 0.1, 3], position: [0, 3.1, 0] }],
+    visualComponent: 'HomeBathroomVisual',
+    lights: [
+      { position: [0.2, 2.55, -0.2], intensity: 1.35, color: '#ffe2b0', distance: 8 },
+      { position: [-2.1, 2.1, 1.9], intensity: 0.35, color: '#8fa7b7', distance: 4 },
+    ],
+    ambientColor: '#66727a',
+    ambientIntensity: 0.58,
+    groundColor: '#434b50',
+    fogEnabled: false,
+    ambience: { daySound: 'home', nightSound: 'home', transitionDuration: 1800 },
+    entryText: 'Капает вода. Пахнет холодной плиткой.',
+  },
+
   forest_clearing: {
     id: 'forest_clearing',
     name: 'Лесная Поляна',

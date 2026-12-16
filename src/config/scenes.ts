@@ -81,6 +81,7 @@ const SCENE_MOVEMENT_TUNING: Partial<Record<SceneId, ExplorationMovementTuning>>
   // while retaining firm damping so releasing the stick stops the hero promptly.
   volodka_room: { accel: 16, damping: 14 },
   volodka_corridor: { accel: 18, damping: 14 },
+  home_bathroom: { accel: 16, damping: 14 },
   home_evening: { accel: 24, damping: 12 },
   cafe_evening: { accel: 24, damping: 11.5 },
   office_day: { accel: 25, damping: 12 },

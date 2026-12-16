@@ -299,16 +299,8 @@ export const volodka_corridor_def: SceneDefinition = {
     { id: 'corridor_to_street', position: [-2.7, 0.5, -2.0], width: 1.0, height: 2.2 },
     { id: 'corridor_to_solnysh_room', position: [2.7, 0.5, 4.0], width: 0.9, height: 2.0 },
     { id: 'corridor_to_zarema_room', position: [-2.7, 0.5, 4.0], width: 0.9, height: 2.0 },
-    // FIX S12-A5: bathroom doorway — cuts a hole in the right wall so the player
-    // can approach the visible bathroom door (VolodkaCorridorVisual.tsx line 632
-    // at [W/2-0.02, 0, 2.0]). No matching exit (no bathroom scene exists) — the
-    // doorway is just a niche; the corridor_bathroom_door trigger shows a locked-
-    // door flavor examine panel. Without this doorway, the structural wall at
-    // X=3 was solid → player hit an invisible wall at the visible door.
-    // FIX S13-4: y 0.5 → 1.0 (half of height 2.0). The y=0.5 convention on
-    // corridor_to_kitchen/street is pre-existing and likely wrong (opening cut
-    // half below floor if generator uses y=center). Using y=1.0 matches the
-    // room_to_corridor / corridor_to_room convention (y ≈ height/2).
+    // The bathroom entrance is now a real scene exit, not a decorative recess.
+    // Keep its opening aligned with the animated leaf and the door collider.
     { id: 'corridor_to_bathroom', position: [2.7, 1.0, 2.0], width: 0.9, height: 2.0 },
   ],
   exits: [
@@ -357,6 +349,16 @@ export const volodka_corridor_def: SceneDefinition = {
       label: '→ Зарема и Альберт',
       doorwayId: 'corridor_to_zarema_room',
     },
+    {
+      id: 'corridor_to_bathroom',
+      targetScene: 'home_bathroom',
+      position: [2.7, 1.0, 2.0],
+      spawnPosition: [-1.9, 0.01, 0],
+      spawnRotation: Math.PI / 2,
+      label: '→ Санузел',
+      doorwayId: 'corridor_to_bathroom',
+      requiredFlag: 'bathroom_door_open',
+    },
   ],
   floors: [
     { type: 'cuboid', size: [3, 0.05, 9], position: [0, -0.05, 0], footstepMaterial: 'wood' },
@@ -386,10 +388,6 @@ export const volodka_corridor_def: SceneDefinition = {
     // Mirror: visual group at [W/2-0.02, 1.4, -4.0]=[2.98, 1.4, -4.0] (corrected Z
     // per S12-A3 — was -5.5 in triggerZones). Narrow vertical frame.
     { type: 'cuboidObstacle', size: [0.05, 0.35, 0.2], position: [2.95, 1.4, -4.0], footstepMaterial: 'wood' },
-    // Bathroom door panel (closed): visual group at [W/2-0.02, 0, 2.0]=[2.98, 0, 2.0],
-    // door pivot at [0.02, 0, 0.35], panel mesh at [0, 1.0, -0.35] → world ~[3.0, 1.0, 2.0].
-    // Thin tall collider for the closed door.
-    { type: 'cuboidObstacle', size: [0.05, 0.95, 0.4], position: [2.95, 1.0, 2.0], footstepMaterial: 'wood' },
   ],
   ceilings: [
     { type: 'cuboid', size: [3, 0.1, 9], position: [0, 3.1, 0] },
@@ -1307,6 +1305,7 @@ export const SCENE_DEFINITIONS = {
   albert_backroom: withSceneAmbience(EXTENSION_SCENE_DEFINITIONS.albert_backroom),
   procedural_aaa: withSceneAmbience(EXTENSION_SCENE_DEFINITIONS.procedural_aaa),
   forest_clearing: withSceneAmbience(EXTENSION_SCENE_DEFINITIONS.forest_clearing),
+  home_bathroom: withSceneAmbience(EXTENSION_SCENE_DEFINITIONS.home_bathroom),
 } as const satisfies Record<SceneId, SceneDefinition>;
 
 export type { SceneId, ExtensionSceneId, CoreSceneId } from './sceneIds';

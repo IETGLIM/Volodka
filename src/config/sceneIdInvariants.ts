@@ -61,6 +61,7 @@ export const VISUAL_COMPONENT_TO_SCENE_ROOT: Record<VisualComponentName, SceneId
   LibraryBasementVisual: 'library_basement',
   AlbertBackroomVisual: 'albert_backroom',
   ProceduralAaaVisual: 'procedural_aaa',
+  HomeBathroomVisual: 'home_bathroom',
 };
 
 export const VISUAL_SCENE_ROOTS = new Set<SceneId>(

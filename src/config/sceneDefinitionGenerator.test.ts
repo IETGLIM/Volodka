@@ -74,6 +74,7 @@ describe('generateBoundaryWallSegments', () => {
     ['abandoned_factory', 'left'],
     ['factory_basement', 'front'],
     ['library_basement', 'front'],
+    ['home_bathroom', 'left'],
   ];
 
   it.each(perimeterOpeningCases)(

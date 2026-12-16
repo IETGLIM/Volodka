@@ -60,6 +60,7 @@ function lazySceneVisual(
 
 const VolodkaRoomVisual = lazySceneVisual('volodka_room', () => import('./VolodkaRoomVisual'), 'VolodkaRoomVisual');
 const VolodkaCorridorVisual = lazySceneVisual('volodka_corridor', () => import('./VolodkaCorridorVisual'), 'VolodkaCorridorVisual');
+const HomeBathroomVisual = lazySceneVisual('home_bathroom', () => import('./HomeBathroomVisual'), 'HomeBathroomVisual');
 const HomeEveningVisual = lazySceneVisual('home_evening', () => import('./HomeEveningVisual'), 'HomeEveningVisual');
 const StreetVisual = lazySceneVisual('street_night', () => import('./StreetVisual'), 'StreetVisual');
 const CafeVisual = lazySceneVisual('cafe_evening', () => import('./CafeVisual'), 'CafeVisual');
@@ -297,6 +298,8 @@ function VisualScene({ sceneId, livePlayerPositionRef }: VisualSceneProps) {
       return <VolodkaRoomVisual livePlayerPositionRef={livePlayerPositionRef} />;
     case 'volodka_corridor':
       return <VolodkaCorridorVisual livePlayerPositionRef={livePlayerPositionRef} />;
+    case 'home_bathroom':
+      return <HomeBathroomVisual />;
     case 'home_evening':
       return <HomeEveningVisual />;
     case 'street_night':

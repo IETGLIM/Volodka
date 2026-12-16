@@ -10,16 +10,17 @@ describe('getClosedVolodkaDoorColliders', () => {
     expect(colliders[0].position).toEqual([0, 1.1, 4.14]);
   });
 
-  it('keeps all five communal-corridor door blockers inside the corridor scene', () => {
+  it('keeps all six communal-corridor door blockers inside the corridor scene', () => {
     const colliders = getClosedVolodkaDoorColliders('volodka_corridor', {});
 
-    expect(colliders).toHaveLength(5);
+    expect(colliders).toHaveLength(6);
     expect(colliders.map((collider) => collider.name)).toEqual([
       'corridor_door_kitchen',
       'corridor_door_street',
       'corridor_door_volodka_room',
       'corridor_door_solnysh_room',
       'corridor_door_zarema_room',
+      'corridor_door_bathroom',
     ]);
     expect(colliders.map(({ position, size }) => ({ position, size }))).toEqual([
       { position: [3, 1.1, -2], size: [0.05, 1.075, 0.45] },
@@ -27,6 +28,7 @@ describe('getClosedVolodkaDoorColliders', () => {
       { position: [0, 1.1, 9], size: [0.45, 1.075, 0.05] },
       { position: [3, 1.1, 4], size: [0.05, 1.075, 0.45] },
       { position: [-3, 1.1, 4], size: [0.05, 1.075, 0.45] },
+      { position: [3, 1.0, 2], size: [0.05, 1.0, 0.45] },
     ]);
     expect(colliders.some((collider) => collider.name === 'room_door_volodka')).toBe(false);
   });
@@ -57,6 +59,7 @@ describe('getClosedVolodkaDoorColliders', () => {
       corridor_room_door: true,
       corridor_solnysh_door: true,
       corridor_zarema_door: true,
+      corridor_bathroom_door: true,
     })).toHaveLength(0);
   });
 });
