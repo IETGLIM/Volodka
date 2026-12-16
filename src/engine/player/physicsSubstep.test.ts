@@ -54,6 +54,9 @@ describe('physicsSubstep', () => {
 
     expect(result.actualDisplacement).toEqual({ x: 0.2, y: 0, z: -0.4 });
     expect(setNextKinematicTranslation).toHaveBeenCalledOnce();
-    expect(setNextKinematicTranslation).toHaveBeenCalledWith({ x: 1.2, y: 2, z: 2.6 });
+    const [target] = setNextKinematicTranslation.mock.calls[0] ?? [];
+    expect(target.x).toBeCloseTo(1.2, 10);
+    expect(target.y).toBeCloseTo(2, 10);
+    expect(target.z).toBeCloseTo(2.6, 10);
   });
 });
