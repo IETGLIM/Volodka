@@ -31,7 +31,7 @@ describe('physicsSubstep', () => {
 
   it('publishes the collision-resolved pose as the next kinematic target', () => {
     const position = { x: 1, y: 2, z: 3 };
-    const setNextKinematicTranslation = vi.fn();
+    const setNextKinematicTranslation = vi.fn((_target: typeof position) => undefined);
     const rb = {
       translation: () => ({ ...position }),
       setTranslation: (next: typeof position) => Object.assign(position, next),
