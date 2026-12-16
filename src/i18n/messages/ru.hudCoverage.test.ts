@@ -51,6 +51,12 @@ function collectHudKeys(): string[] {
 describe('i18n: покрытие HUD-строк (этап 115)', () => {
   const hudKeys = collectHudKeys();
 
+  it('contains labels and accessibility text for the bathroom ambience', () => {
+    expect(RU_MESSAGES['ambient.bathroom.label']).toBe('Санузел');
+    expect(RU_MESSAGES['ambient.bathroom.description']).toContain('капли воды');
+    expect(RU_MESSAGES['ambient.bathroom.accessibility']).toContain('капли воды');
+  });
+
   it('находит не менее 200 hud.* ключей в t()-вызовах по src/', () => {
     expect(hudKeys.length).toBeGreaterThanOrEqual(200);
   });

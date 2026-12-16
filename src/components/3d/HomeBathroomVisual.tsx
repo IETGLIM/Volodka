@@ -7,9 +7,19 @@ function BathroomDrip() {
   const ref = useRef<Mesh>(null);
   useFrameTick('misc', ({ state }) => {
     if (!ref.current) return;
-    const phase = (state.clock.elapsedTime * 0.9) % 1;
-    ref.current.position.y = 1.02 - phase * 0.72;
-    ref.current.visible = phase < 0.92;
+    const phase = (state.clock.elapsedTime * 0.36) % 1;
+    const fallWindow = 0.16;
+    if (phase < fallWindow) {
+      const progress = Math.min(phase / fallWindow, 1);
+      ref.current.position.y = 1.02 - progress * 0.72;
+      ref.current.scale.y = 1 + (1 - progress) * 0.3;
+      ref.current.visible = true;
+    } else {
+      // Let the sink rest between drops; reset while hidden for the next fall.
+      ref.current.position.y = 1.02;
+      ref.current.scale.y = 1;
+      ref.current.visible = false;
+    }
   });
   return (
     <mesh ref={ref} position={[1.65, 1.02, -2.7]}>
