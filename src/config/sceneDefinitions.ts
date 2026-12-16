@@ -354,7 +354,7 @@ export const volodka_corridor_def: SceneDefinition = {
       targetScene: 'home_bathroom',
       position: [2.7, 1.0, 2.0],
       spawnPosition: [-1.9, 0.01, 0],
-      spawnRotation: Math.PI / 2,
+      spawnRotation: -Math.PI / 2,
       label: '→ Санузел',
       doorwayId: 'corridor_to_bathroom',
       requiredFlag: 'bathroom_door_open',

@@ -14,6 +14,7 @@ describe('Volodka communal corridor trigger placement', () => {
       type: 'setFlag', flag: 'bathroom_door_open', flagValue: true,
     });
     expect(bathroomExit?.targetScene).toBe('home_bathroom');
+    expect(bathroomExit?.spawnRotation).toBe(-Math.PI / 2);
     expect(bathroomExit?.requiredFlag).toBe('bathroom_door_open');
     expect(bathroomExit?.doorwayId).toBe('corridor_to_bathroom');
   });
