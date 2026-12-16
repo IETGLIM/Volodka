@@ -12,7 +12,8 @@ describe('home bathroom gameplay slice', () => {
     expect(scene.exits).toContainEqual(expect.objectContaining({
       targetScene: 'volodka_corridor',
       position: [-3, 1, 0],
-      spawnAt: [2.15, 0.01, 2],
+      doorwayId: 'bathroom_to_corridor',
+      spawnPosition: [2.15, 0.01, 2],
       spawnRotation: Math.PI / 2,
     }));
   });

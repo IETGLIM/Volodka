@@ -15,9 +15,10 @@ describe('Volodka communal corridor trigger placement', () => {
     });
     expect(bathroomExit?.targetScene).toBe('home_bathroom');
     expect(bathroomExit?.position).toEqual([2.7, 1.0, 2.0]);
-    expect(bathroomExit?.spawnAt).toEqual([-1.9, 0.01, 0]);
+    expect(bathroomExit?.spawnPosition).toEqual([-1.9, 0.01, 0]);
     expect(bathroomExit?.spawnRotation).toBe(-Math.PI / 2);
     expect(bathroomExit?.requiredFlag).toBe('bathroom_door_open');
+    expect(bathroomExit?.doorwayId).toBe('corridor_to_bathroom');
   });
 
   it('releases every corridor scene exit after its door is opened once', () => {
