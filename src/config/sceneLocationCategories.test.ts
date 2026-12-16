@@ -10,6 +10,10 @@ describe('scene location categories', () => {
     expect(getSceneLocationCategory('chk_campfire_night')).toBe('unknown');
   });
 
+  it('classifies the apartment bathroom as part of the home', () => {
+    expect(getSceneLocationCategory('home_bathroom')).toBe('home');
+  });
+
   it('keeps direct scene categories unchanged', () => {
     expect(getSceneLocationCategory('city_square')).toBe('street');
   });

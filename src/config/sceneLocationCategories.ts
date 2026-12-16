@@ -6,6 +6,7 @@ import type { LocationCategory } from '@/shared/types/locationCategory';
 export const SCENE_LOCATION_CATEGORIES = {
   volodka_room: 'home',
   volodka_corridor: 'corridor',
+  home_bathroom: 'home',
   home_evening: 'home',
   street_night: 'street',
   street_winter: 'street',
