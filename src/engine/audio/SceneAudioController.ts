@@ -35,6 +35,8 @@ import { getGameSnapshot } from '@/engine/GameActionDispatcher';
 
 export interface AmbientPlayContext {
   proceduralOverride?: AmbientSoundType | null;
+  /** Stops the bathroom drip bed after the player tightens the tap. */
+  bathroomTapFixed?: boolean;
   /** Файловый ambient story-ноды (например 'sounds/ambient/rain_distant.ogg').
    *  v4.15: раньше поле StoryNode.ambientSound было мёртвыми данными — файлов
    *  не существовало и никто их не играл. Теперь контроллер гоняет зацикленный
@@ -447,8 +449,13 @@ export class SceneAudioController {
     this.syncAccessibilityAndVisibility();
 
     const weather = deriveSceneWeather(sceneId, timeOfDay).type;
+    const sceneOverride =
+      sceneId === 'home_bathroom'
+        ? (this.ambientContext.bathroomTapFixed ? 'home' : 'bathroom')
+        : undefined;
     const resolved = resolveAmbienceForScene(sceneId, timeOfDay, {
-      proceduralOverride: this.ambientContext.proceduralOverride ?? undefined,
+      // A story node's explicit soundscape remains the highest-priority override.
+      proceduralOverride: this.ambientContext.proceduralOverride ?? sceneOverride,
       weather,
     });
 

@@ -6,6 +6,7 @@ export type AmbientSoundType =
   | 'library'
   | 'street'
   | 'home'
+  | 'bathroom'
   | 'factory'
   | 'basement'
   | 'rooftop'

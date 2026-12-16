@@ -32,6 +32,7 @@ function buildAmbientContext(
   const storyAudioFile = getStoryAmbientAudioFile(state.showStoryOverlay, state.currentNodeId);
   return {
     ...(override ? { proceduralOverride: override } : {}),
+    bathroomTapFixed: Boolean(state.playerState.flags.bathroom_tap_fixed),
     ...(storyAudioFile ? { storyAudioFile } : {}),
   };
 }
@@ -197,6 +198,7 @@ export function useAudioOrchestrator() {
         currentNodeId: state.currentNodeId,
         sceneId: state.exploration.currentSceneId,
         timeOfDay: state.exploration.timeOfDay,
+        bathroomTapFixed: Boolean(state.playerState.flags.bathroom_tap_fixed),
       }),
       (selected, prev) => {
         if (disposedRef.current) return;
@@ -241,7 +243,8 @@ export function useAudioOrchestrator() {
           }
           if (
             selected.showStoryOverlay !== prev.showStoryOverlay ||
-            selected.currentNodeId !== prev.currentNodeId
+            selected.currentNodeId !== prev.currentNodeId ||
+            selected.bathroomTapFixed !== prev.bathroomTapFixed
           ) {
             ctrl.refreshSceneAmbient(
               selected.sceneId as SceneId,

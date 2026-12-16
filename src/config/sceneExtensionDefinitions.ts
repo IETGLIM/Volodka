@@ -470,7 +470,7 @@ export const EXTENSION_SCENE_DEFINITIONS = {
     ambientIntensity: 0.58,
     groundColor: '#434b50',
     fogEnabled: false,
-    ambience: { daySound: 'home', nightSound: 'home', transitionDuration: 1800 },
+    ambience: { daySound: 'bathroom', nightSound: 'bathroom', transitionDuration: 1800 },
     entryText: 'Капает вода. Пахнет холодной плиткой.',
   },
 

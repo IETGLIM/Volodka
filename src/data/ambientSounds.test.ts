@@ -15,9 +15,11 @@ describe('ambientSounds', () => {
     expect(getAmbienceForScene('office_day', 22)).toBe('corridor');
   });
 
-  it('uses pier and basement profiles for new scenes', () => {
+  it('uses pier, basement and bathroom profiles for their dedicated scenes', () => {
     expect(getAmbienceForScene('river_pier', 12)).toBe('pier');
     expect(getAmbienceForScene('factory_basement', 12)).toBe('basement');
+    expect(getAmbienceForScene('home_bathroom', 12)).toBe('bathroom');
+    expect(getAmbienceForScene('home_bathroom', 22)).toBe('bathroom');
   });
 
   it('applies weather override on outdoor scenes', () => {
@@ -53,6 +55,15 @@ describe('ambientSounds', () => {
     expect(safe.lfoDepth).toBe(0);
     expect(safe.randomSounds).toBeUndefined();
     expect(safe.noise?.lfoFreq).toBe(0);
+  });
+
+  it('keeps bathroom drops distinct while respecting reduced-motion preferences', () => {
+    const full = getPlaybackAmbientDef('bathroom', false);
+    const reduced = getPlaybackAmbientDef('bathroom', true);
+
+    expect(full.randomSounds?.length).toBeGreaterThan(0);
+    expect(reduced.randomSounds).toBeUndefined();
+    expect(full.accessibilityDescription).toContain('капли');
   });
 
   it('passes ambient definition validation', () => {

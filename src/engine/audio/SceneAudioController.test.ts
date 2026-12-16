@@ -2,6 +2,8 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
 const {
   stopMusic,
+  playAmbient,
+  resolveAmbienceForScene,
   playSceneMusic,
   playMenuMusic,
   setPresentationDucked,
@@ -12,6 +14,8 @@ const {
   enableDialogueMuffle,
 } = vi.hoisted(() => ({
   stopMusic: vi.fn(),
+  playAmbient: vi.fn(),
+  resolveAmbienceForScene: vi.fn(() => null),
   playSceneMusic: vi.fn(),
   playMenuMusic: vi.fn(),
   setPresentationDucked: vi.fn(),
@@ -37,7 +41,7 @@ vi.mock('./AmbientEngine', () => ({
     fadeOutAll,
     setDialogueDucked,
     setCombatMuted,
-    play: vi.fn(),
+    play: playAmbient,
     stopAll: vi.fn(),
     setReverbPreset: vi.fn(),
     setReducedMotion: vi.fn(),
@@ -71,7 +75,7 @@ vi.mock('@/engine/frame/frameVisibility', () => ({
 }));
 
 vi.mock('@/data/ambientSounds', () => ({
-  resolveAmbienceForScene: () => null,
+  resolveAmbienceForScene,
   getAmbienceAccessibilityText: () => null,
 }));
 
@@ -155,6 +159,40 @@ describe('SceneAudioController', () => {
     expect(setPresentationDucked).toHaveBeenCalledWith(false, 'cinematic');
     expect(enableDialogueMuffle).toHaveBeenCalledWith(false);
     expect(setDialogueDucked).toHaveBeenCalledWith(false, 'cinematic');
+  });
+
+  it('switches the bathroom soundscape from irregular drips to a calm home bed after repair', () => {
+    controller.setAmbientPlayContext({ bathroomTapFixed: false });
+    controller.refreshSceneAmbient('home_bathroom', 8);
+
+    expect(resolveAmbienceForScene).toHaveBeenLastCalledWith(
+      'home_bathroom',
+      8,
+      expect.objectContaining({ proceduralOverride: 'bathroom' }),
+    );
+
+    controller.setAmbientPlayContext({ bathroomTapFixed: true });
+    controller.refreshSceneAmbient('home_bathroom', 8);
+
+    expect(resolveAmbienceForScene).toHaveBeenLastCalledWith(
+      'home_bathroom',
+      8,
+      expect.objectContaining({ proceduralOverride: 'home' }),
+    );
+  });
+
+  it('keeps an explicit story ambience override above bathroom repair ambience', () => {
+    controller.setAmbientPlayContext({
+      proceduralOverride: 'combat',
+      bathroomTapFixed: false,
+    });
+    controller.refreshSceneAmbient('home_bathroom', 8);
+
+    expect(resolveAmbienceForScene).toHaveBeenLastCalledWith(
+      'home_bathroom',
+      8,
+      expect.objectContaining({ proceduralOverride: 'combat' }),
+    );
   });
 
   it('onModeChange resumes extension scene music after cutscene', () => {

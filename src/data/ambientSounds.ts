@@ -324,6 +324,33 @@ function ambientMeta(
     ] as AmbientSoundDef['randomSounds'],
   },
 
+  /* ─── Bathroom: close enamel drips + soft ventilation resonance ─── */
+  bathroom: {
+    type: 'bathroom',
+    ...ambientMeta(
+      'bathroom',
+      'Санузел',
+      'Тихий гул вентиляции и редкие капли воды в эмалированную раковину',
+      'Слышен тихий гул вентиляции и неровные капли воды в раковину',
+    ),
+    respectReducedMotion: true,
+    baseFrequency: 72,
+    filterFreq: 420,
+    gain: 0.014,
+    oscillators: ['sine', 'triangle'],
+    lfoRate: 0.035,
+    lfoDepth: 1.2,
+    harmonic: {
+      type: 'sine',
+      freqMultiplier: 2,
+      gain: 0.006,
+    },
+    randomSounds: [
+      { type: 'sine', frequency: 1850, duration: 0.045, gain: 0.032, minInterval: 1.8, maxInterval: 3.8, frequencyRamp: 1450 },
+      { type: 'sine', frequency: 2350, duration: 0.032, gain: 0.018, minInterval: 3.4, maxInterval: 6.2, frequencyRamp: 1700 },
+    ],
+  },
+
   /* ─── Factory: Industrial hum + dripping + metal creaks ─── */
   factory: {
     type: 'factory',
