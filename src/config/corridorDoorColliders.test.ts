@@ -40,10 +40,11 @@ describe('getClosedVolodkaDoorColliders', () => {
       corridor_zarema_door: true,
     });
 
-    expect(corridorColliders).toHaveLength(3);
+    expect(corridorColliders).toHaveLength(4);
     expect(corridorColliders.some((collider) => collider.name === 'corridor_door_kitchen')).toBe(false);
     expect(corridorColliders.some((collider) => collider.name === 'corridor_door_zarema_room')).toBe(false);
     expect(corridorColliders.some((collider) => collider.name === 'corridor_door_street')).toBe(true);
+    expect(corridorColliders.some((collider) => collider.name === 'corridor_door_bathroom')).toBe(true);
 
     const roomColliders = getClosedVolodkaDoorColliders('volodka_room', {
       corridor_kitchen_door: true,
