@@ -10,9 +10,9 @@ describe('home bathroom gameplay slice', () => {
     expect(scene.defaultSpawnRotation).toBe(-Math.PI / 2);
     expect(scene.visualComponent).toBe('HomeBathroomVisual');
     expect(scene.exits).toContainEqual(expect.objectContaining({
-      id: 'bathroom_to_corridor',
       targetScene: 'volodka_corridor',
-      doorwayId: 'bathroom_to_corridor',
+      position: [-3, 1, 0],
+      spawnAt: [2.15, 0.01, 2],
       spawnRotation: Math.PI / 2,
     }));
   });
