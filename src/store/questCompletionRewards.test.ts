@@ -30,6 +30,24 @@ const TEST_QUEST_DEF: QuestDefinition = {
 };
 
 /** v4.19.1: регрессия npcChange-наград — раньше молча отбрасывались. */
+const OPTIONAL_QUEST_DEF: QuestDefinition = {
+  id: 'optional_reward_test_quest',
+  title: 'Optional Reward Test',
+  description: 'Required goal with a bonus',
+  questType: 'side',
+  objectives: [
+    { id: 'required', description: 'Required', type: 'flag_set', target: 'required_done', completed: false },
+    { id: 'bonus', description: 'Bonus', type: 'flag_set', target: 'bonus_done', completed: false, optional: true },
+  ],
+};
+
+const OPTIONAL_ACTIVE_QUEST: QuestState = {
+  questId: 'optional_reward_test_quest',
+  status: 'active',
+  objectives: { required: true, bonus: false },
+  startedAtTime: 12,
+};
+
 const NPC_REWARD_QUEST_DEF: QuestDefinition = {
   id: 'npc_reward_test_quest',
   title: 'NPC Reward Test',
@@ -50,7 +68,7 @@ const NPC_REWARD_QUEST_DEF: QuestDefinition = {
 };
 
 vi.mock('@/data/gameDataLoader', () => ({
-  getQuestDefinitions: vi.fn(() => [TEST_QUEST_DEF, NPC_REWARD_QUEST_DEF]),
+  getQuestDefinitions: vi.fn(() => [TEST_QUEST_DEF, NPC_REWARD_QUEST_DEF, OPTIONAL_QUEST_DEF]),
   getItemDefinition: vi.fn(),
   createInventoryItem: vi.fn(),
   findNpcById: vi.fn(),
@@ -134,6 +152,28 @@ describe('quest completion reward invariant', () => {
     expect(afterSecond.progression.xp).toBe(afterFirst.progression.xp);
     expect(afterSecond.karma).toBe(afterFirst.karma);
     expect(afterSecond.credits).toBe(afterFirst.credits);
+  });
+
+  it('preserves an uncompleted optional objective when the required quest is completed', () => {
+    useGameStore.setState({
+      playerState: createDefaultPlayerState(),
+      quests: [OPTIONAL_ACTIVE_QUEST],
+    });
+
+    dispatchGameAction({ type: 'quest/complete', questId: 'optional_reward_test_quest' });
+
+    const completed = useGameStore.getState().quests.find((q) => q.questId === 'optional_reward_test_quest');
+    expect(completed?.status).toBe('completed');
+    expect(completed?.objectives.required).toBe(true);
+    expect(completed?.objectives.bonus).toBe(false);
+
+    dispatchGameAction({
+      type: 'quest/completeObjective',
+      questId: 'optional_reward_test_quest',
+      objectiveId: 'bonus',
+    });
+
+    expect(useGameStore.getState().quests.find((q) => q.questId === 'optional_reward_test_quest')?.objectives.bonus).toBe(true);
   });
 
   it('v4.19.1: npcChange-награда начисляет отношение NPC (fairmath от 50)', () => {

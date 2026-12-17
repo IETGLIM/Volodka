@@ -10,6 +10,7 @@ import type {
   QuestObjective,
 } from '@/engine/guidedStory/guidedStoryTypes';
 import { areQuestDependenciesMet } from '@/shared/quest/questDependencies';
+import { findNextRequiredQuestObjective } from '@/shared/quest/questObjectives';
 import { getVisitedNodeSet } from '@/shared/visitedNodesIndex';
 
 export function getActForNode(nodeId: string, path: GuidedStoryPathConfig): number {
@@ -192,7 +193,7 @@ export function deriveObjectiveFromStep(
     const questState = snapshot.quests.find((q) => q.questId === questDef.id);
 
     if (questState?.status === 'active') {
-      const nextObj = questDef.objectives.find((o) => !questState.objectives[o.id]);
+      const nextObj = findNextRequiredQuestObjective(questDef.objectives, questState.objectives);
       if (nextObj) {
         return buildGuidanceFromObjective(nextObj, questDef, act, path, deps.npc.findNpcById);
       }

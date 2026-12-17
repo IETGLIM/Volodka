@@ -8,52 +8,24 @@ const mockDefinitions: QuestDefinition[] = [
     description: 'Test',
     questType: 'main',
     objectives: [
-      {
-        id: 'loc',
-        description: 'Visit scene',
-        type: 'location_visited',
-        target: 'scene_b',
-        completed: false,
-      },
-      {
-        id: 'flag',
-        description: 'Set flag',
-        type: 'flag_set',
-        target: 'new_flag',
-        completed: false,
-      },
-      {
-        id: 'item',
-        description: 'Collect item',
-        type: 'item_collected',
-        target: 'key_item',
-        completed: false,
-      },
+      { id: 'loc', description: 'Visit scene', type: 'location_visited', target: 'scene_b', completed: false },
+      { id: 'flag', description: 'Set flag', type: 'flag_set', target: 'new_flag', completed: false },
+      { id: 'item', description: 'Collect item', type: 'item_collected', target: 'key_item', completed: false },
     ],
   },
 ];
 
 const mockSnapshot = {
-  exploration: {
-    currentSceneId: 'scene_a' as const,
-    timeOfDay: 12,
-  },
-  playerState: {
-    flags: {} as Record<string, boolean>,
-    inventory: [] as Array<{ id: string }>,
-  },
+  exploration: { currentSceneId: 'scene_a' as const, timeOfDay: 12 },
+  playerState: { flags: {} as Record<string, boolean>, inventory: [] as Array<{ id: string }> },
   collectedPoems: [] as string[],
-  quests: [
-    {
-      questId: 'q1',
-      status: 'active' as const,
-      objectives: {} as Record<string, boolean>,
-    },
-  ] as Array<{
+  quests: [] as Array<{
     questId: string;
     status: 'active' | 'failed' | 'inactive' | 'completed';
     objectives: Record<string, boolean>;
     startedAtTime?: number;
+    startedAtWallMs?: number;
+    hoursElapsed?: number;
   }>,
 };
 
@@ -67,6 +39,8 @@ type StateChangeHandler = (slice: {
     questId: string;
     status: string;
     startedAtTime?: number;
+    startedAtWallMs?: number;
+    hoursElapsed?: number;
     objectives: Record<string, boolean>;
   }>;
 }) => void;
@@ -109,13 +83,18 @@ describe('QuestTracker state-change batching', () => {
     mockSnapshot.playerState.flags = {};
     mockSnapshot.playerState.inventory = [];
     mockSnapshot.collectedPoems = [];
-    mockSnapshot.quests = [
-      {
-        questId: 'q1',
-        status: 'active',
-        objectives: {},
-      },
-    ];
+    mockSnapshot.quests = [{ questId: 'q1', status: 'active', objectives: {} }];
+    mockDefinitions.splice(0, mockDefinitions.length, {
+      id: 'q1',
+      title: 'Test Quest',
+      description: 'Test',
+      questType: 'main',
+      objectives: [
+        { id: 'loc', description: 'Visit scene', type: 'location_visited', target: 'scene_b', completed: false },
+        { id: 'flag', description: 'Set flag', type: 'flag_set', target: 'new_flag', completed: false },
+        { id: 'item', description: 'Collect item', type: 'item_collected', target: 'key_item', completed: false },
+      ],
+    });
     vi.clearAllMocks();
   });
 
@@ -133,32 +112,85 @@ describe('QuestTracker state-change batching', () => {
       flags: { new_flag: true },
       inventory: [{ id: 'key_item' }],
       collectedPoems: [],
-      quests: [
-        {
-          questId: 'q1',
-          status: 'active',
-          objectives: {},
-        },
-      ],
+      quests: [{ questId: 'q1', status: 'active', objectives: {} }],
     });
 
     expect(getQuestDefinitions).toHaveBeenCalledTimes(1);
+    expect(dispatchGameAction).toHaveBeenCalledWith({ type: 'quest/completeObjective', questId: 'q1', objectiveId: 'loc' });
+    expect(dispatchGameAction).toHaveBeenCalledWith({ type: 'quest/completeObjective', questId: 'q1', objectiveId: 'flag' });
+    expect(dispatchGameAction).toHaveBeenCalledWith({ type: 'quest/completeObjective', questId: 'q1', objectiveId: 'item' });
+
+    tracker.stop();
+  });
+});
+
+describe('QuestTracker optional objectives', () => {
+  const optionalQuest: QuestDefinition = {
+    id: 'optional_quest',
+    title: 'Optional quest',
+    description: 'Required path plus a bonus',
+    questType: 'side',
+    objectives: [
+      { id: 'required', description: 'Required step', type: 'flag_set', target: 'required_done', completed: false },
+      { id: 'bonus', description: 'Bonus step', type: 'flag_set', target: 'bonus_done', completed: false, optional: true },
+    ],
+  };
+
+  beforeEach(() => {
+    resetQuestTrackerDefinitionCache();
+    mockDefinitions.splice(0, mockDefinitions.length, optionalQuest);
+    mockSnapshot.exploration.currentSceneId = 'scene_a';
+    mockSnapshot.playerState.flags = {};
+    mockSnapshot.playerState.inventory = [];
+    mockSnapshot.collectedPoems = [];
+    vi.clearAllMocks();
+  });
+
+  it('completes the quest when required objectives are done even when bonus is not', () => {
+    mockSnapshot.quests = [{
+      questId: 'optional_quest',
+      status: 'active',
+      objectives: { required: true, bonus: false },
+    }];
+    const tracker = new QuestTracker();
+
+    (tracker as unknown as { checkQuestCompletion: (questId: string) => void })
+      .checkQuestCompletion('optional_quest');
+
     expect(dispatchGameAction).toHaveBeenCalledWith({
-      type: 'quest/completeObjective',
-      questId: 'q1',
-      objectiveId: 'loc',
+      type: 'quest/complete',
+      questId: 'optional_quest',
     });
-    expect(dispatchGameAction).toHaveBeenCalledWith({
-      type: 'quest/completeObjective',
-      questId: 'q1',
-      objectiveId: 'flag',
-    });
-    expect(dispatchGameAction).toHaveBeenCalledWith({
-      type: 'quest/completeObjective',
-      questId: 'q1',
-      objectiveId: 'item',
+  });
+
+  it('continues tracking an optional flag after the required quest is completed', () => {
+    mockSnapshot.quests = [{
+      questId: 'optional_quest',
+      status: 'completed',
+      objectives: { required: true, bonus: false },
+    }];
+    const tracker = new QuestTracker();
+    tracker.start();
+
+    mockSnapshot.playerState.flags = { bonus_done: true };
+    stateChangeHandler!({
+      currentSceneId: 'scene_a',
+      timeOfDay: 12,
+      flags: { bonus_done: true },
+      inventory: [],
+      collectedPoems: [],
+      quests: [{
+        questId: 'optional_quest',
+        status: 'completed',
+        objectives: { required: true, bonus: false },
+      }],
     });
 
+    expect(dispatchGameAction).toHaveBeenCalledWith({
+      type: 'quest/completeObjective',
+      questId: 'optional_quest',
+      objectiveId: 'bonus',
+    });
     tracker.stop();
   });
 });
@@ -170,14 +202,11 @@ describe('QuestTracker.canActivateQuest', () => {
     description: 'Needs poem',
     questType: 'side',
     requiredPoem: 'poem_11',
-    objectives: [
-      { id: 'step', description: 'Step', type: 'flag_set', target: 'done', completed: false },
-    ],
+    objectives: [{ id: 'step', description: 'Step', type: 'flag_set', target: 'done', completed: false }],
   };
 
   beforeEach(() => {
-    mockDefinitions.length = 0;
-    mockDefinitions.push(poemGatedQuest as (typeof mockDefinitions)[number]);
+    mockDefinitions.splice(0, mockDefinitions.length, poemGatedQuest);
     resetQuestTrackerDefinitionCache();
     mockSnapshot.collectedPoems = [];
     mockSnapshot.quests = [];
@@ -198,18 +227,10 @@ describe('QuestTracker.canActivateQuest', () => {
       title: 'Retryable',
       description: 'Retryable',
       questType: 'side',
-      objectives: [
-        { id: 'step', description: 'Step', type: 'flag_set', target: 'done', completed: false },
-      ],
+      objectives: [{ id: 'step', description: 'Step', type: 'flag_set', target: 'done', completed: false }],
     };
-    const permanent: QuestDefinition = {
-      ...retryable,
-      id: 'permanent_fail',
-      canRetry: false,
-    };
-
-    mockDefinitions.length = 0;
-    mockDefinitions.push(retryable, permanent);
+    const permanent: QuestDefinition = { ...retryable, id: 'permanent_fail', canRetry: false };
+    mockDefinitions.splice(0, mockDefinitions.length, retryable, permanent);
     resetQuestTrackerDefinitionCache();
 
     mockSnapshot.quests = [{ questId: 'retryable_quest', status: 'failed', objectives: {} }];

@@ -17,6 +17,8 @@ export interface QuestObjective {
     | 'custom';
   readonly target?: string;
   readonly completed: boolean;
+  /** Optional bonus objective — never blocks quest completion or the main objective chain. */
+  readonly optional?: boolean;
   readonly poemPowerBypass?: string;
   readonly poemPowerHint?: string;
 }

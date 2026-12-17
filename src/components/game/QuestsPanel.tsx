@@ -38,6 +38,7 @@ import {
 import { GOLDEN_PATH_QUEST_SPINE, ACT1_SOLNYSH_QUEST_SPINE } from '@/data/goldenPath';
 import { dispatchGameAction } from '@/shared/gameBridge/gameActionBridge';
 import { questCanRetry } from '@/shared/quest/questRetry';
+import { getRequiredQuestObjectives } from '@/shared/quest/questObjectives';
 import {
   canBypassRetryLock,
   isCriticalPathQuest,
@@ -1034,8 +1035,9 @@ export function QuestsPanel({ open, onClose }: QuestsPanelProps) {
 
                                   {/* Progressive reveal total progress summary */}
                                   {def.progressiveRevealCount && (() => {
-                                    const totalObjs = def.objectives.length;
-                                    const completedObjs = def.objectives.filter((o) => qs.objectives[o.id]).length;
+                                    const requiredObjectives = getRequiredQuestObjectives(def.objectives);
+                                    const totalObjs = requiredObjectives.length;
+                                    const completedObjs = requiredObjectives.filter((objective) => qs.objectives[objective.id] === true).length;
                                     // Choose appropriate Russian word form for "стихотворение"
                                     const poemWord = completedObjs === 1 ? 'стихотворение'
                                       : completedObjs >= 2 && completedObjs <= 4 ? 'стихотворения'
@@ -1058,13 +1060,13 @@ export function QuestsPanel({ open, onClose }: QuestsPanelProps) {
                                         // Progressive reveal: for quests with progressiveRevealCount,
                                         // only show completed objectives + next N uncompleted ones.
                                         const revealCount = def.progressiveRevealCount;
-                                        if (!revealCount) return true;
+                                        if (obj.optional === true || !revealCount) return true;
                                         if (qs.objectives[obj.id]) return true; // always show completed
                                         // Count how many uncompleted objectives appear before this one
                                         let uncompletedBefore = 0;
                                         for (const prev of allObjs) {
                                           if (prev.id === obj.id) break;
-                                          if (!qs.objectives[prev.id]) uncompletedBefore++;
+                                          if (prev.optional !== true && !qs.objectives[prev.id]) uncompletedBefore++;
                                         }
                                         return uncompletedBefore < revealCount;
                                       })
@@ -1074,11 +1076,13 @@ export function QuestsPanel({ open, onClose }: QuestsPanelProps) {
                                         <button
                                           type="button"
                                           key={obj.id}
-                                          disabled={completed}
+                                          disabled={completed || obj.optional === true}
                                           className={`flex items-start gap-2 text-xs text-left w-full rounded-md px-1 py-0.5 -mx-1 transition-colors ${
                                             completed
                                               ? 'text-emerald-400/70 cursor-default'
-                                              : 'text-slate-300 hover:bg-stone-950/30 hover:text-stone-100'
+                                              : obj.optional
+                                                ? 'text-slate-400/75 cursor-default'
+                                                : 'text-slate-300 hover:bg-stone-950/30 hover:text-stone-100'
                                           }`}
                                           onClick={(e) => {
                                             e.stopPropagation();
@@ -1115,7 +1119,10 @@ export function QuestsPanel({ open, onClose }: QuestsPanelProps) {
                                             </div>
                                           )}
                                           <div className="flex-1">
-                                            <span className={completed ? 'quest-objective-complete' : ''}>{obj.description}</span>
+                                            <span className={completed ? 'quest-objective-complete' : ''}>
+                                              {obj.description}
+                                              {obj.optional && <span className="ml-1 text-[10px] text-slate-500">(опционально)</span>}
+                                            </span>
                                             {/* Poem power hint */}
                                             {!completed && obj.poemPowerHint && (
                                               <div className="mt-0.5 flex items-center gap-1 text-[10px] text-purple-400/80">
@@ -1129,13 +1136,14 @@ export function QuestsPanel({ open, onClose }: QuestsPanelProps) {
                                     })}
                                     {/* Progressive reveal indicator */}
                                     {def.progressiveRevealCount && (() => {
-                                      const totalIncomplete = def.objectives.filter((o) => !qs.objectives[o.id]).length;
-                                      const revealedIncomplete = def.objectives.filter((obj, _idx, allObjs) => {
+                                      const requiredObjectives = getRequiredQuestObjectives(def.objectives);
+                                      const totalIncomplete = requiredObjectives.filter((objective) => !qs.objectives[objective.id]).length;
+                                      const revealedIncomplete = requiredObjectives.filter((obj, _idx, allObjs) => {
                                         if (qs.objectives[obj.id]) return false;
                                         let uncompletedBefore = 0;
                                         for (const prev of allObjs) {
                                           if (prev.id === obj.id) break;
-                                          if (!qs.objectives[prev.id]) uncompletedBefore++;
+                                          if (prev.optional !== true && !qs.objectives[prev.id]) uncompletedBefore++;
                                         }
                                         return uncompletedBefore < def.progressiveRevealCount!;
                                       }).length;

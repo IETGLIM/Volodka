@@ -197,7 +197,7 @@ export function adaptQuestToCardData(questState: QuestState): QuestData | null {
       target: 1,
       isCompleted,
       isHidden: false,
-      isOptional: false,
+      isOptional: objDef.optional === true,
     };
   });
 

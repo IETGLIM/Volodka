@@ -12,6 +12,11 @@ import { useGameSelector } from './hooks';
 import { selectQuests } from './worldSelectors';
 import { areQuestDependenciesMet } from '@/shared/quest/questDependencies';
 import { canStartQuestFromEngine } from '../storeEngineHost';
+import {
+  areRequiredQuestObjectivesComplete,
+  calculateRequiredQuestProgress,
+  findNextRequiredQuestObjective,
+} from '@/shared/quest/questObjectives';
 
 /* ─── Memo caches for imperative getters ─── */
 
@@ -65,14 +70,7 @@ export function getQuestProgress(questId: string): number {
   const definition = getQuestDefinitions().find((d) => d.id === questId);
   if (!definition) return 0;
 
-  const total = definition.objectives.length;
-  if (total === 0) return 0;
-
-  const completed = definition.objectives.filter(
-    (obj) => quest.objectives[obj.id] === true,
-  ).length;
-
-  return Math.round((completed / total) * 100);
+  return calculateRequiredQuestProgress(definition.objectives, quest.objectives);
 }
 
 export function areDependenciesMet(questId: string): { met: boolean; missing: string[] } {
@@ -91,7 +89,7 @@ export function getQuestMarker(
   if (!questState || questState.status !== 'active') return null;
 
   for (const objDef of definition.objectives) {
-    if (questState.objectives[objDef.id]) continue;
+    if (objDef.optional === true || questState.objectives[objDef.id]) continue;
 
     const sceneHint = getObjectiveSceneHint(questId, objDef.id);
     if (sceneHint) {
@@ -109,6 +107,7 @@ export function getQuestMarker(
   }
 
   for (const objDef of definition.objectives) {
+    if (objDef.optional === true) continue;
     if (objDef.target) {
       const config = getSceneConfig(objDef.target as SceneId);
       if (config.id === objDef.target) {
@@ -133,17 +132,10 @@ export function getNextTrackedObjective(
   const definition = getQuestDefinitions().find((d) => d.id === questId);
   if (!definition) return null;
 
-  for (const objDef of definition.objectives) {
-    if (!questState.objectives[objDef.id]) {
-      return {
-        objectiveId: objDef.id,
-        description: objDef.description,
-        poemPowerHint: objDef.poemPowerHint,
-      };
-    }
-  }
-
-  return null;
+  const next = findNextRequiredQuestObjective(definition.objectives, questState.objectives);
+  return next
+    ? { objectiveId: next.id, description: next.description, poemPowerHint: next.poemPowerHint }
+    : null;
 }
 
 export type NpcQuestMarkerType = 'available' | 'active' | 'complete';
@@ -162,8 +154,8 @@ function isNpcRelevantToQuest(questId: string, npcId: string): boolean {
   if (!def) return false;
   const canonical = resolveCanonicalNpcId(npcId);
   if (def.questGiverNpcId && resolveCanonicalNpcId(def.questGiverNpcId) === canonical) return true;
-  if (def.objectives.some((o) => o.type === 'npc_talked' && o.target === canonical)) return true;
-  return def.objectives.some((o) => getObjectiveNpcHint(questId, o.id) === canonical);
+  if (def.objectives.some((o) => o.optional !== true && o.type === 'npc_talked' && o.target === canonical)) return true;
+  return def.objectives.some((o) => o.optional !== true && getObjectiveNpcHint(questId, o.id) === canonical);
 }
 
 function npcMatchesObjective(questId: string, objectiveId: string, npcId: string): boolean {
@@ -183,9 +175,9 @@ export function getNpcQuestMarkerDisplay(npcId: string): NpcQuestMarkerDisplay |
 
   for (const q of quests) {
     if (q.status !== 'active') continue;
-    if (!Object.values(q.objectives).every((v) => v)) continue;
     const questDef = getQuestDefinitions().find((d) => d.id === q.questId);
-    if (!questDef || !isNpcRelevantToQuest(q.questId, canonicalNpcId)) continue;
+    if (!questDef || !areRequiredQuestObjectivesComplete(questDef.objectives, q.objectives)) continue;
+    if (!isNpcRelevantToQuest(q.questId, canonicalNpcId)) continue;
     return {
       icon: '✓',
       color: '#46b96e',
@@ -198,12 +190,11 @@ export function getNpcQuestMarkerDisplay(npcId: string): NpcQuestMarkerDisplay |
 
   for (const q of quests) {
     if (q.status !== 'active') continue;
-    if (!Object.values(q.objectives).some((v) => !v)) continue;
     const questDef = getQuestDefinitions().find((d) => d.id === q.questId);
-    if (!questDef) continue;
+    if (!questDef || !findNextRequiredQuestObjective(questDef.objectives, q.objectives)) continue;
 
     for (const obj of questDef.objectives) {
-      if (q.objectives[obj.id]) continue;
+      if (obj.optional === true || q.objectives[obj.id]) continue;
       if (npcMatchesObjective(q.questId, obj.id, canonicalNpcId)) {
         return {
           icon: '?',
@@ -275,7 +266,10 @@ export function getQuestIndicatorForNpc(npcId: string): QuestIndicatorType | nul
         hasAvailable = true;
       }
     } else if (questState.status === 'active') {
-      const hasIncomplete = Object.values(questState.objectives).some((v) => !v);
+      const definition = getQuestDefinitions().find((entry) => entry.id === def.id);
+      const hasIncomplete = definition
+        ? findNextRequiredQuestObjective(definition.objectives, questState.objectives) !== undefined
+        : false;
       if (hasIncomplete) {
         hasActive = true;
       }
@@ -318,17 +312,10 @@ export function useNextTrackedObjective(
     const definition = getQuestDefinitions().find((d) => d.id === questId);
     if (!definition) return null;
 
-    for (const objDef of definition.objectives) {
-      if (!questState.objectives[objDef.id]) {
-        return {
-          objectiveId: objDef.id,
-          description: objDef.description,
-          poemPowerHint: objDef.poemPowerHint,
-        };
-      }
-    }
-
-    return null;
+    const next = findNextRequiredQuestObjective(definition.objectives, questState.objectives);
+    return next
+      ? { objectiveId: next.id, description: next.description, poemPowerHint: next.poemPowerHint }
+      : null;
   });
 }
 
@@ -356,7 +343,10 @@ export function useQuestIndicatorForNpc(npcId: string): QuestIndicatorType | nul
         hasAvailable = true;
       }
     } else if (questState.status === 'active') {
-      const hasIncomplete = Object.values(questState.objectives).some((v) => !v);
+      const definition = getQuestDefinitions().find((entry) => entry.id === def.id);
+      const hasIncomplete = definition
+        ? findNextRequiredQuestObjective(definition.objectives, questState.objectives) !== undefined
+        : false;
       if (hasIncomplete) {
         hasActive = true;
       }

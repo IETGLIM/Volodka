@@ -925,12 +925,12 @@ export const QUESTS_ACT1: QuestDefinition[] = [
     id: 'morning_ritual',
     title: 'Утренний обход',
     description:
-      'Проснуться — не значит проснуться по-настоящему. Проверь терминал, шкаф и полку, услышь домофон, выпей чай у Заремы и загляни в окно — прежде чем шагнуть в город.',
+      'Проснуться — не значит проснуться по-настоящему. Проверь терминал, шкаф и полку, услышь домофон, выпей чай у Заремы и загляни в окно — прежде чем шагнуть в город. По пути можно заглянуть в санузел и остановить течь — это необязательно, но дому станет тише.',
     act: 1,
     faction: undefined,
     questType: 'side',
     difficulty: 'easy',
-    hint: 'Комната → терминал → шкаф → полка → коридор/домофон → кухня/чай → окно.',
+    hint: 'Комната → терминал → шкаф → полка → коридор/домофон → кухня/чай → окно. Санузел и кран — по желанию.',
     objectives: [
       {
         id: 'ritual_terminal',
@@ -973,6 +973,14 @@ export const QUESTS_ACT1: QuestDefinition[] = [
         type: 'flag_set',
         target: 'morning_ritual_kitchen',
         completed: false,
+      },
+      {
+        id: 'ritual_bathroom_tap',
+        description: 'Затянуть вентиль и остановить течь в санузле',
+        type: 'flag_set',
+        target: 'bathroom_tap_fixed',
+        completed: false,
+        optional: true,
       },
     ],
     rewards: [

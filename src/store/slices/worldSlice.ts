@@ -290,10 +290,15 @@ export const createWorldSlice: StateCreator<
   },
 
   completeQuestObjective: (questId, objectiveId) => {
+    const objective = getQuestDefinitions()
+      .find((definition) => definition.id === questId)
+      ?.objectives.find((entry) => entry.id === objectiveId);
+    const canCompleteAfterQuest = objective?.optional === true;
+
     set((state) => {
       const quests = state.quests.map((q) => {
         if (q.questId !== questId) return q;
-        if (q.status !== 'active') return q;
+        if (q.status !== 'active' && !(q.status === 'completed' && canCompleteAfterQuest)) return q;
         if (q.objectives[objectiveId] === true) return q;
 
         return {
@@ -317,6 +322,9 @@ export const createWorldSlice: StateCreator<
 
     const questDef = getQuestDefinitions().find((d) => d.id === questId);
     const questTitle = questDef?.title ?? questId;
+    const optionalObjectiveIds = new Set(
+      questDef?.objectives.filter((objective) => objective.optional === true).map((objective) => objective.id) ?? [],
+    );
 
     set((state) => ({
       quests: state.quests.map((q) => {
@@ -325,7 +333,7 @@ export const createWorldSlice: StateCreator<
           ...q,
           status: 'completed' as const,
           objectives: Object.fromEntries(
-            Object.keys(q.objectives).map((k) => [k, true]),
+            Object.keys(q.objectives).map((k) => [k, optionalObjectiveIds.has(k) ? q.objectives[k] === true : true]),
           ),
         };
       }),

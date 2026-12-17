@@ -18,6 +18,7 @@ import {
   REAL_MS_PER_GAME_HOUR,
 } from '@/engine/quest/questTimeLimits';
 import { questCanRetry } from '@/shared/quest/questRetry';
+import { areRequiredQuestObjectivesComplete, calculateRequiredQuestProgress } from '@/shared/quest/questObjectives';
 import { devWarn, devInfo } from '@/shared/utils/devLog';
 import {
   canBypassRetryLock,
@@ -128,7 +129,7 @@ function questTrackerSliceEqual(a: QuestTrackerRelevantSlice, b: QuestTrackerRel
 type QuestTrackerQuestRef = GameStoreSnapshot['quests'][number];
 
 interface QuestTrackerContext {
-  activeQuests: readonly QuestTrackerQuestRef[];
+  trackedQuests: readonly QuestTrackerQuestRef[];
   definitionById: ReadonlyMap<string, QuestDefinition>;
 }
 
@@ -302,10 +303,10 @@ export class QuestTracker {
   private retroactiveCheck(): void {
     const state = getGameSnapshot();
     const ctx = this.createContext(
-      state.quests.filter((q) => q.status === 'active').map(toQuestTrackerQuestRef),
+      state.quests.filter((q) => q.status === 'active' || q.status === 'completed').map(toQuestTrackerQuestRef),
     );
 
-    for (const quest of ctx.activeQuests) {
+    for (const quest of ctx.trackedQuests) {
       const definition = ctx.definitionById.get(quest.questId);
       if (!definition) continue;
 
@@ -374,10 +375,10 @@ export class QuestTracker {
     this.unsubscribeEvents = [];
   }
 
-  private createContext(activeQuests: QuestTrackerQuestRef[]): QuestTrackerContext {
+  private createContext(trackedQuests: QuestTrackerQuestRef[]): QuestTrackerContext {
     return {
-      activeQuests,
-      definitionById: activeQuests.length > 0
+      trackedQuests,
+      definitionById: trackedQuests.length > 0
         ? getQuestDefinitionByIdMap()
         : emptyQuestDefinitionById,
     };
@@ -386,7 +387,7 @@ export class QuestTracker {
   private createContextFromSnapshot(): QuestTrackerContext {
     const state = getGameSnapshot();
     return this.createContext(
-      state.quests.filter((q) => q.status === 'active').map(toQuestTrackerQuestRef),
+      state.quests.filter((q) => q.status === 'active' || q.status === 'completed').map(toQuestTrackerQuestRef),
     );
   }
 
@@ -424,7 +425,9 @@ export class QuestTracker {
     const currentFlags = slice.flags;
     const currentInventoryIds = inventoryToIdSet(slice.inventory);
     const currentPoems = new Set(slice.collectedPoems);
-    const ctx = this.createContext(slice.quests.filter((q) => q.status === 'active'));
+    const ctx = this.createContext(
+      slice.quests.filter((q) => q.status === 'active' || q.status === 'completed'),
+    );
 
     // ── location_visited ──
     if (currentSceneId !== this.previousSceneId) {
@@ -447,7 +450,7 @@ export class QuestTracker {
 
   /** Scene changed — check location_visited objectives */
   private onSceneChanged(sceneId: SceneId, ctx: QuestTrackerContext): void {
-    for (const quest of ctx.activeQuests) {
+    for (const quest of ctx.trackedQuests) {
       const definition = ctx.definitionById.get(quest.questId);
       if (!definition) continue;
 
@@ -464,7 +467,7 @@ export class QuestTracker {
   /** NPC talked — check npc_talked objectives */
   private onNpcTalked(npcId: string): void {
     const ctx = this.createContextFromSnapshot();
-    for (const quest of ctx.activeQuests) {
+    for (const quest of ctx.trackedQuests) {
       const definition = ctx.definitionById.get(quest.questId);
       if (!definition) continue;
 
@@ -489,7 +492,7 @@ export class QuestTracker {
 
     if (newFlags.length === 0) return;
 
-    for (const quest of ctx.activeQuests) {
+    for (const quest of ctx.trackedQuests) {
       const definition = ctx.definitionById.get(quest.questId);
       if (!definition) continue;
 
@@ -535,7 +538,7 @@ export class QuestTracker {
 
     if (newItems.length === 0) return;
 
-    for (const quest of ctx.activeQuests) {
+    for (const quest of ctx.trackedQuests) {
       const definition = ctx.definitionById.get(quest.questId);
       if (!definition) continue;
 
@@ -560,7 +563,7 @@ export class QuestTracker {
 
     if (newPoems.length === 0) return;
 
-    for (const quest of ctx.activeQuests) {
+    for (const quest of ctx.trackedQuests) {
       const definition = ctx.definitionById.get(quest.questId);
       if (!definition) continue;
 
@@ -602,7 +605,7 @@ export class QuestTracker {
     }
 
     const ctx = this.createContextFromSnapshot();
-    for (const quest of ctx.activeQuests) {
+    for (const quest of ctx.trackedQuests) {
       const definition = ctx.definitionById.get(quest.questId);
       if (!definition) continue;
 
@@ -680,7 +683,8 @@ export class QuestTracker {
     const wallClockFallbackEnabled = snapshot.mode === 'exploration';
     const ctx = this.createContextFromSnapshot();
 
-    for (const quest of ctx.activeQuests) {
+    for (const quest of ctx.trackedQuests) {
+      if (quest.status !== 'active') continue;
       const definition = ctx.definitionById.get(quest.questId);
       if (!definition?.timeLimitHours) continue;
 
@@ -711,7 +715,7 @@ export class QuestTracker {
   private onPoemPowerUsed(poemId: string): void {
     const ctx = this.createContextFromSnapshot();
 
-    for (const quest of ctx.activeQuests) {
+    for (const quest of ctx.trackedQuests) {
       const definition = ctx.definitionById.get(quest.questId);
       if (!definition) continue;
 
@@ -785,13 +789,17 @@ export class QuestTracker {
     const snapshot = getGameSnapshot();
 
     const quest = snapshot.quests.find((q) => q.questId === questId);
-    if (!quest || quest.status !== 'active') return;
-    if (quest.objectives[objectiveId]) return;
+    if (!quest || quest.objectives[objectiveId]) return;
+
+    const objective = getQuestDefinitionByIdMap()
+      .get(questId)?.objectives.find((entry) => entry.id === objectiveId);
+    if (!objective) return;
+    if (quest.status !== 'active' && !(quest.status === 'completed' && objective.optional === true)) return;
 
     dispatchGameAction({ type: 'quest/completeObjective', questId, objectiveId });
 
-    // Check if all objectives are now complete
-    this.checkQuestCompletion(questId);
+    // A post-completion bonus updates the journal only; it never reopens the quest.
+    if (quest.status === 'active') this.checkQuestCompletion(questId);
   }
 
   /** Check if all objectives of a quest are complete, and if so, complete the quest */
@@ -803,9 +811,7 @@ export class QuestTracker {
     const definition = getQuestDefinitionByIdMap().get(questId);
     if (!definition) return;
 
-    const allComplete = definition.objectives.every(
-      (obj) => quest.objectives[obj.id] === true,
-    );
+    const allComplete = areRequiredQuestObjectivesComplete(definition.objectives, quest.objectives);
 
     if (allComplete) {
       dispatchGameAction({ type: 'quest/complete', questId });
@@ -881,14 +887,7 @@ export class QuestTracker {
     const definition = getQuestDefinitionByIdMap().get(questId);
     if (!definition) return 0;
 
-    const total = definition.objectives.length;
-    if (total === 0) return 0;
-
-    const completed = definition.objectives.filter(
-      (obj) => quest.objectives[obj.id] === true,
-    ).length;
-
-    return Math.round((completed / total) * 100);
+    return calculateRequiredQuestProgress(definition.objectives, quest.objectives);
   }
 }
 

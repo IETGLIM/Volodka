@@ -21,6 +21,7 @@ import { useGamePhase } from '@/store/selectors'
 import { useQuests } from '@/store/selectors'
 import type { QuestState } from '@/shared/types/game'
 import { formatQuestCompletionRewards } from '@/shared/utils/questRewards'
+import { getRequiredQuestObjectives } from '@/shared/quest/questObjectives'
 import { dispatchGameAction } from '@/shared/gameBridge/gameActionBridge'
 import { uiTextScaledPx } from '@/engine/accessibility/uiTextScaleCss';
 
@@ -506,7 +507,7 @@ export function QuestNotificationSystem() {
       // New quest activated (was inactive, now active)
       if ((!prev || prev.status === 'inactive') && quest.status === 'active') {
         // Check if this is a quest becoming "available" or "started"
-        const firstObj = def.objectives[0]
+        const firstObj = getRequiredQuestObjectives(def.objectives)[0]
         addNotification({
           type: 'started',
           questId: quest.questId,
@@ -516,19 +517,25 @@ export function QuestNotificationSystem() {
       }
 
       // Objective completed
-      if (prev && prev.status === 'active' && quest.status === 'active') {
+      if (prev && (
+        (prev.status === 'active' && quest.status === 'active') ||
+        (prev.status === 'completed' && quest.status === 'completed')
+      )) {
         for (const [objId, completed] of Object.entries(quest.objectives)) {
           const prevCompleted = prev.objectives[objId]
           if (completed && !prevCompleted) {
             const objDef = def.objectives.find((o) => o.id === objId)
-            const completedCount = Object.values(quest.objectives).filter(Boolean).length
-            const totalCount = def.objectives.length
+            const requiredObjectives = getRequiredQuestObjectives(def.objectives)
+            const completedCount = requiredObjectives.filter((objective) => quest.objectives[objective.id] === true).length
+            const totalCount = requiredObjectives.length
 
             addNotification({
               type: 'objective',
               questId: quest.questId,
               questTitle: def.title,
-              objectiveDescription: objDef?.description,
+              objectiveDescription: objDef
+                ? `${objDef.description}${objDef.optional ? ' (опционально)' : ''}`
+                : undefined,
               completedObjectives: completedCount,
               totalObjectives: totalCount,
             })
@@ -581,14 +588,17 @@ export function QuestNotificationSystem() {
         if (!def || !questState) return
 
         const objDef = def.objectives.find((o) => o.id === objectiveId)
-        const completedCount = Object.values(questState.objectives).filter(Boolean).length
-        const totalCount = def.objectives.length
+        const requiredObjectives = getRequiredQuestObjectives(def.objectives)
+        const completedCount = requiredObjectives.filter((objective) => questState.objectives[objective.id] === true).length
+        const totalCount = requiredObjectives.length
 
         addNotification({
           type: 'objective',
           questId,
           questTitle: def.title,
-          objectiveDescription: objDef?.description,
+          objectiveDescription: objDef
+            ? `${objDef.description}${objDef.optional ? ' (опционально)' : ''}`
+            : undefined,
           completedObjectives: completedCount,
           totalObjectives: totalCount,
         })

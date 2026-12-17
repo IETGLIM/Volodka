@@ -345,6 +345,7 @@ export function ActiveQuestMiniTracker() {
                         </span>
                         <span className={isCompleted ? 'line-through opacity-70' : ''}>
                           {obj.description}
+                          {obj.optional && <span className="ml-1 text-stone-500">(опционально)</span>}
                         </span>
                       </div>
                     );

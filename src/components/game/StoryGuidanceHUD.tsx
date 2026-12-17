@@ -23,6 +23,7 @@ import {
 // useTutorialActive removed — guidance is now shown during tutorial too
 import { QUEST_DEFINITIONS } from '@/data/quests';
 import { GOLDEN_PATH_QUEST_SPINE } from '@/data/goldenPath';
+import { getRequiredQuestObjectives } from '@/shared/quest/questObjectives';
 import { resolvePrimaryTrackedQuest } from './hud/parts/primaryQuestSelection';
 import { UI_LAYERS } from '@/shared/constants/uiLayers';
 import {
@@ -106,10 +107,9 @@ export function StoryGuidanceHUD() {
           targetSceneId ?? undefined,
           currentSceneId,
         );
-        const totalObjectives = questDef?.objectives.length ?? 0;
-        const completedObjectives = questDef
-          ? questDef.objectives.filter((o) => aq.objectives[o.id] === true).length
-          : 0;
+        const requiredObjectives = questDef ? getRequiredQuestObjectives(questDef.objectives) : [];
+        const totalObjectives = requiredObjectives.length;
+        const completedObjectives = requiredObjectives.filter((objective) => aq.objectives[objective.id] === true).length;
         return {
           text: obj.description,
           questTitle: questDef?.title ?? '',
@@ -152,7 +152,7 @@ export function StoryGuidanceHUD() {
         directionHint,
         targetSceneId,
         completedObjectives: 0,
-        totalObjectives: questDef.objectives.length,
+        totalObjectives: getRequiredQuestObjectives(questDef.objectives).length,
       };
     }
 
