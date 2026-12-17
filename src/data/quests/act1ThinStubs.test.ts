@@ -49,7 +49,7 @@ describe('Act 1–2 thin stub → multi-beat conversion', () => {
 
   it('morning_ritual spans bookshelf → tea → kitchen window flags', () => {
     const quest = QUEST_DEFINITIONS.find((q) => q.id === 'morning_ritual')!;
-    expect(quest.objectives.map((o) => o.id)).toEqual([
+    expect(quest.objectives.filter((o) => o.optional !== true).map((o) => o.id)).toEqual([
       'ritual_terminal',
       'ritual_wardrobe',
       'ritual_bookshelf',
@@ -57,6 +57,11 @@ describe('Act 1–2 thin stub → multi-beat conversion', () => {
       'ritual_tea',
       'ritual_window',
     ]);
+    expect(quest.objectives.find((o) => o.id === 'ritual_bathroom_tap')).toMatchObject({
+      type: 'flag_set',
+      target: 'bathroom_tap_fixed',
+      optional: true,
+    });
   });
 
   it('pier ritka strings spans elis → office → pack → song', () => {
