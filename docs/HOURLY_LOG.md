@@ -3,6 +3,12 @@
 > Журнал ведёт каждый почасовой агент. Новые записи — СВЕРХУ.
 > Не дублируй уже сделанное: это источник истины о прогрессе.
 
+## Сессия 2026-12-19 08:01 UTC (guardian, 02caa2a0) — зелёный прогон
+- Проверки: poems sha256=OK, validate:protected=OK, typecheck=OK, validate:content=OK, vitest=OK
+- eslint --fix применён
+- poems.ts sha256: 6d95924da1651f6c18db8a05f3e5431486763fd8d2c29a24e4b84730c41c4c88
+- Дальше: см. docs/HOURLY_IMPROVEMENT.md §3
+
 ## Сессия 2026-12-19 04:35 UTC (frame pipeline) — исправлено замедление KCC при низком FPS
 - Диагноз: FrameBudgetRunner заранее обрезал R3F delta до 0.05 с для всех тиков; это лишало PhysicsPlayer предусмотренного PLAYER_SIM_DELTA_MAX=0.2 с, хотя KCC уже разбивает движение на безопасные подшаги.
 - Исправление: добавлен исходный rawDelta и адресный maxDelta для PhysicsPlayer, скелетного PlayerLocomotionMixer, первого лица и процедурного body-layer. Их шаг ограничен 0.2 с и синхронен; камера, NPC, contact shadow и декоративные тики сохраняют общие 0.05 с.
