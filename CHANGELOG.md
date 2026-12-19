@@ -1,3 +1,14 @@
+## 2026-12-19 — fix(physics): preserve player simulation time under low FPS
+
+The frame-budget runner had already clamped every frame tick to 50 ms before the player movement system received it. This bypassed the separately documented 200 ms player simulation ceiling and made KCC movement run in slow motion below 20 FPS.
+
+- Added an explicit per-tick maxDelta opt-in backed by the original R3F frame delta.
+- Enabled it only for PhysicsPlayer pre-physics movement; the player KCC remains capped at 200 ms and internally subdivides the displacement.
+- Camera, visual animation, weather, post-processing and cosmetic frame ticks retain the shared 50 ms clamp.
+- Added regression coverage for low-FPS catch-up and the 200 ms ceiling.
+
+Verification pending: CI, unit tests, production build and the Playwright first-playable vertical slice.
+
 ## v4.65.0 (2026-11-21) — fix(gpu): OOM на iGPU → белый экран + «куча слоёв» в бою
 
 Репорт игрока: «GL вообще теперь по ООМ падает. А экран вообще белый».

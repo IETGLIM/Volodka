@@ -18,6 +18,7 @@ import { eventBus } from '@/engine/EventBus';
 import { clearPlayerRigidBody } from '@/engine/PlayerRigidBodyState';
 import type { RapierCharacterController } from '@/engine/physics/rapierTypes';
 import { SKIN_WIDTH } from '@/engine/player/playerConstants';
+import { PLAYER_SIM_DELTA_MAX } from '@/engine/player/playerOwnership';
 import {
   restoreKccMovementMode,
   type DirectMovementTelemetryRefs,
@@ -366,7 +367,14 @@ export function usePhysicsPlayerMovement({
       return;
     }
     pendingFinalizeRef.current = true;
-  }, { label: 'PhysicsPlayer', phase: 'pre_physics', enabled: !physicsPaused });
+  }, {
+    label: 'PhysicsPlayer',
+    phase: 'pre_physics',
+    enabled: !physicsPaused,
+    // KCC is subdivided into collision-safe steps up to 6 × 1/30s = 0.2s.
+    // Other frame ticks retain the shared 50ms delta.
+    maxDelta: PLAYER_SIM_DELTA_MAX,
+  });
 
   useFrameTick('player', () => {
     if (!mountedRef.current || !pendingFinalizeRef.current) return;

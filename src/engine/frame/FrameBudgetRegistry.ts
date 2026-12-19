@@ -82,6 +82,12 @@ export function registerFrameTick(
     enabled: options.enabled ?? true,
     phase: normalizeFrameTickPhase(options.phase),
     critical: isFrameSystemCritical(system, options.critical),
+    maxDelta:
+      options.maxDelta !== undefined &&
+      Number.isFinite(options.maxDelta) &&
+      options.maxDelta > 0
+        ? options.maxDelta
+        : undefined,
     callback,
     consecutiveFailures: 0,
   });
@@ -234,6 +240,16 @@ function getSortedTicksForPhase(phase: FrameTickPhase): RegisteredFrameTick[] {
   return sortedTickCache[phase] ?? [];
 }
 
+function getContextForTick(ctx: FrameTickContext, tick: RegisteredFrameTick): FrameTickContext {
+  if (tick.maxDelta === undefined) return ctx;
+
+  const sourceDelta = ctx.rawDelta ?? ctx.delta;
+  const delta = Number.isFinite(sourceDelta)
+    ? Math.min(Math.max(0, sourceDelta), tick.maxDelta)
+    : 0;
+  return delta === ctx.delta ? ctx : { ...ctx, delta };
+}
+
 function runTicks(
   ctx: FrameTickContext,
   phase: FrameTickPhase,
@@ -263,7 +279,7 @@ function runTicks(
 
     const tickStartMs = trackTiming ? performance.now() : 0;
     try {
-      tick.callback(ctx);
+      tick.callback(getContextForTick(ctx, tick));
       tick.consecutiveFailures = 0;
     } catch (error) {
       tick.consecutiveFailures += 1;

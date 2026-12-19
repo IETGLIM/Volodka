@@ -37,21 +37,21 @@ export function useFrameTick(
   const callbackRef = useRef(callback);
   callbackRef.current = callback;
 
-  const { priority = 0, label, enabled = true, phase = 'pre_render', visibilityRef, critical } = options;
+  const { priority = 0, label, enabled = true, phase = 'pre_render', visibilityRef, critical, maxDelta } = options;
   const tickIdRef = useRef<number | null>(null);
 
   useLayoutEffect(() => {
     const id = registerFrameTick(
       system,
       wrapFrameTickGuards((ctx) => callbackRef.current(ctx), visibilityRef),
-      { priority, label, enabled, phase: normalizeFrameTickPhase(phase), critical },
+      { priority, label, enabled, phase: normalizeFrameTickPhase(phase), critical, maxDelta },
     );
     tickIdRef.current = id;
     return () => {
       unregisterFrameTick(id);
       tickIdRef.current = null;
     };
-  }, [system, priority, label, phase, enabled, visibilityRef, critical]);
+  }, [system, priority, label, phase, enabled, visibilityRef, critical, maxDelta]);
 
   useLayoutEffect(() => {
     if (tickIdRef.current != null) {

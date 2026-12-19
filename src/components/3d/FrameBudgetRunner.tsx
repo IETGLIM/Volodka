@@ -28,6 +28,7 @@ export function FrameBudgetRunner() {
   const frameCtxRef = useRef<FrameTickContext>({
     state: {} as FrameTickContext['state'],
     delta: 1 / 60,
+    rawDelta: 1 / 60,
     game: DEFAULT_FRAME_GAME_SNAPSHOT,
   });
 
@@ -41,6 +42,7 @@ export function FrameBudgetRunner() {
     // аллокаций/сек + мусор для GC. game-снапшот создаётся один раз
     // здесь (pre_physics) и переиспользуется пост-фазами этого же кадра.
     frameCtxRef.current.state = state;
+    frameCtxRef.current.rawDelta = delta;
     frameCtxRef.current.delta = Math.min(delta, 0.05);
     // PERF (v4.40): снапшот мемоизирован по ссылке стора — пока стор не
     // мутировал, переиспользуется прошлый объект (0 аллокаций/кадр).
@@ -58,6 +60,7 @@ export function FrameBudgetRunner() {
     if (!isFrameSimulationActive()) return;
 
     frameCtxRef.current.state = state;
+    frameCtxRef.current.rawDelta = delta;
     frameCtxRef.current.delta = Math.min(delta, 0.05);
     runFrameBudgetForPhase(frameCtxRef.current, 'post_physics');
   }, FRAME_PHASE_R3F_PRIORITY.post_physics);
@@ -66,6 +69,7 @@ export function FrameBudgetRunner() {
     if (!isFrameSimulationActive()) return;
 
     frameCtxRef.current.state = state;
+    frameCtxRef.current.rawDelta = delta;
     frameCtxRef.current.delta = Math.min(delta, 0.05);
     runFrameBudgetForPhase(frameCtxRef.current, 'pre_render');
   }, FRAME_PHASE_R3F_PRIORITY.pre_render);

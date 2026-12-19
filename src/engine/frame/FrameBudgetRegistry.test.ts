@@ -43,6 +43,42 @@ describe('FrameBudgetRegistry soft-skip', () => {
     };
   }
 
+  it('lets an opted-in physics tick catch up while default ticks keep the shared 50ms clamp', () => {
+    const deltas: Record<string, number> = {};
+
+    registerFrameTick('player', ({ delta }) => {
+      deltas.physics = delta;
+    }, { label: 'physics', phase: 'pre_physics', maxDelta: 0.2 });
+    registerFrameTick('camera', ({ delta }) => {
+      deltas.camera = delta;
+    }, { label: 'camera', phase: 'pre_physics' });
+
+    runFrameBudget({
+      ...fakeCtx(),
+      delta: 0.05,
+      rawDelta: 0.18,
+    });
+
+    expect(deltas.physics).toBeCloseTo(0.18, 10);
+    expect(deltas.camera).toBe(0.05);
+  });
+
+  it('caps an opted-in physics tick at its declared sub-step budget', () => {
+    let physicsDelta = 0;
+
+    registerFrameTick('player', ({ delta }) => {
+      physicsDelta = delta;
+    }, { label: 'physics', phase: 'pre_physics', maxDelta: 0.2 });
+
+    runFrameBudget({
+      ...fakeCtx(),
+      delta: 0.05,
+      rawDelta: 0.65,
+    });
+
+    expect(physicsDelta).toBe(0.2);
+  });
+
   it('runs all ticks when under budget', () => {
     const order: string[] = [];
     registerFrameTick('player', () => order.push('player'), { label: 'p' });

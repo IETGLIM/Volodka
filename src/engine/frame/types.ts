@@ -118,7 +118,10 @@ export function isFrameSystemCritical(
 
 export interface FrameTickContext {
   state: RootState;
+  /** Shared, hitch-clamped simulation delta (normally <= 50ms). */
   delta: number;
+  /** Original R3F frame delta; only ticks with maxDelta opt in to catch-up. */
+  rawDelta?: number;
   /** Store snapshot captured once before pre_physics ticks. */
   game: FrameGameSnapshot;
 }
@@ -137,6 +140,11 @@ export interface FrameTickOptions {
    * Critical ticks always run; non-critical may be skipped when over FRAME_BUDGET_MS.
    */
   critical?: boolean;
+  /**
+   * Opt into the original R3F frame delta, capped to this value.
+   * Without this option, ticks receive the shared 50ms-clamped delta.
+   */
+  maxDelta?: number;
 }
 
 export interface RegisteredFrameTick {
@@ -147,6 +155,8 @@ export interface RegisteredFrameTick {
   enabled: boolean;
   phase: FrameTickPhase;
   critical: boolean;
+  /** Optional per-tick cap for the original renderer delta. */
+  maxDelta?: number;
   callback: FrameTickCallback;
   /** Consecutive callback failures before automatic quarantine. */
   consecutiveFailures: number;

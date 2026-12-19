@@ -23,12 +23,13 @@ export function PostFrameBudgetRunner() {
   // Последний известный (state, delta) кадра — захват в отрицательном
   // приоритете (безопасно для авторендера). addAfterEffect получает только
   // timestamp, поэтому контекст кадра берём из рефа.
-  const latestFrameRef = useRef<{ state: FrameTickContext['state']; delta: number } | null>(null);
+  const latestFrameRef = useRef<{ state: FrameTickContext['state']; delta: number; rawDelta: number } | null>(null);
 
   useFrame((state, delta) => {
     /* PERF (GC): мутируем один хост-объект вместо новой аллокации каждый кадр */
-    const latest = latestFrameRef.current ?? (latestFrameRef.current = { state, delta: 0 });
+    const latest = latestFrameRef.current ?? (latestFrameRef.current = { state, delta: 0, rawDelta: 0 });
     latest.state = state;
+    latest.rawDelta = delta;
     latest.delta = Math.min(delta, 0.05);
   }, -700);
 
@@ -44,6 +45,7 @@ export function PostFrameBudgetRunner() {
       runPostFrameBudget({
         state: latest.state,
         delta: latest.delta,
+        rawDelta: latest.rawDelta,
         game: getLatestFrameGameSnapshot(),
       });
     });
