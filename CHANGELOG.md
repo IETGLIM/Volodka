@@ -3,8 +3,8 @@
 The frame-budget runner had already clamped every frame tick to 50 ms before the player movement system received it. This bypassed the separately documented 200 ms player simulation ceiling and made KCC movement run in slow motion below 20 FPS.
 
 - Added an explicit per-tick maxDelta opt-in backed by the original R3F frame delta.
-- Enabled it only for PhysicsPlayer pre-physics movement; the player KCC remains capped at 200 ms and internally subdivides the displacement.
-- Camera, visual animation, weather, post-processing and cosmetic frame ticks retain the shared 50 ms clamp.
+- Enabled it for PhysicsPlayer movement, the skeletal locomotion mixer, the first-person viewmodel and the procedural body layer; all use the same 200 ms ceiling.
+- Camera, NPC, contact shadow, weather, post-processing and decorative frame ticks retain the shared 50 ms clamp.
 - Added regression coverage for low-FPS catch-up and the 200 ms ceiling.
 
 Verification pending: CI, unit tests, production build and the Playwright first-playable vertical slice.

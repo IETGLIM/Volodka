@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import type { MutableRefObject } from 'react';
 import { AnimationAction, AnimationClip, AnimationMixer, LoopRepeat, Object3D } from 'three';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
+import { PLAYER_SIM_DELTA_MAX } from '@/engine/player/playerOwnership';
 import {
   resolveLocomotionClipState,
 } from '@/engine/player/playerLocomotionPresentation';
@@ -450,6 +451,10 @@ export function usePlayerLocomotionController({
 
       mixer.update(delta);
     },
-    { phase: 'post_physics', label: 'PlayerLocomotionMixer' },
+    {
+      phase: 'post_physics',
+      label: 'PlayerLocomotionMixer',
+      maxDelta: PLAYER_SIM_DELTA_MAX,
+    },
   );
 }

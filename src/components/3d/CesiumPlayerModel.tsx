@@ -7,6 +7,7 @@ import { publicAsset } from '@/config/publicAssetPath';
 import { extendGltfLoader } from '@/engine/assets/gltfPipeline';
 import { fitCharacterGltf, measureCharacterGltfBounds } from '@/engine/assets/gltfScale';
 import { usePlayerLocomotionController } from '@/engine/player/usePlayerLocomotionController';
+import { PLAYER_SIM_DELTA_MAX } from '@/engine/player/playerOwnership';
 import { deplasticizeCharacterMaterials } from '@/engine/graphics/materials/deplasticizeCharacterMaterials';
 import { useMixamoAnimationClips } from '@/hooks/useMixamoAnimationClips';
 import { useSkinnedGltfClone } from '@/hooks/useSkinnedGltfClone';
@@ -164,7 +165,7 @@ function CesiumPlayerModelInner({
 
   useFrameTick('player', ({ delta, state }) => {
     if (!ready) return;
-    const frameDelta = Math.min(Math.max(delta, 0), 0.05);
+    const frameDelta = Math.min(Math.max(delta, 0), PLAYER_SIM_DELTA_MAX);
     const elapsedSeconds = state.clock.elapsedTime;
     if (yawRef.current) yawRef.current.rotation.y = rotationRef.current + FORWARD_OFFSET;
 
@@ -301,7 +302,11 @@ function CesiumPlayerModelInner({
         if (landingSquashRef.current < 0.002) landingSquashRef.current = 0;
       }
     }
-  }, { label: 'PlayerAvatarYaw', phase: 'pre_render' });
+  }, {
+    label: 'PlayerAvatarYaw',
+    phase: 'pre_render',
+    maxDelta: PLAYER_SIM_DELTA_MAX,
+  });
 
   // Listen for hard brake to trigger torso pitch recovery
   useEffect(() => {

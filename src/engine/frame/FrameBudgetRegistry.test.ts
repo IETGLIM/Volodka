@@ -49,6 +49,9 @@ describe('FrameBudgetRegistry soft-skip', () => {
     registerFrameTick('player', ({ delta }) => {
       deltas.physics = delta;
     }, { label: 'physics', phase: 'pre_physics', maxDelta: 0.2 });
+    registerFrameTick('player', ({ delta }) => {
+      deltas.animation = delta;
+    }, { label: 'animation', phase: 'post_physics', maxDelta: 0.2 });
     registerFrameTick('camera', ({ delta }) => {
       deltas.camera = delta;
     }, { label: 'camera', phase: 'pre_physics' });
@@ -60,6 +63,7 @@ describe('FrameBudgetRegistry soft-skip', () => {
     });
 
     expect(deltas.physics).toBeCloseTo(0.18, 10);
+    expect(deltas.animation).toBeCloseTo(0.18, 10);
     expect(deltas.camera).toBe(0.05);
   });
 

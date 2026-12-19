@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
+import { PLAYER_SIM_DELTA_MAX } from '@/engine/player/playerOwnership';
 import { useGLTF } from '@react-three/drei';
 import {
   AnimationAction,
@@ -237,7 +238,7 @@ function FirstPersonHandsInner({ moveBlendRef, inCombat }: FirstPersonHandsInner
     }
 
     if (mixer && !presentation.proceduralOnly) mixer.update(delta);
-  });
+  }, { maxDelta: PLAYER_SIM_DELTA_MAX });
 
   return (
     <group ref={rigRef}>
