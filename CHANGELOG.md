@@ -1,3 +1,13 @@
+## 2026-12-20 — harden interaction ranking for story exits
+
+The semantic door preference is implemented as a small score adjustment rather than a pair-specific sort comparator. This keeps the comparator transitive across doors, ordinary zones, NPCs and exits.
+
+- Story-linked open doors receive a modest 0.05 score bonus, enough to resolve the room_door / room_door_deep overlap with the corrected third-person facing direction.
+- NPCs are not assigned a bonus; regression coverage verifies a materially closer nearby NPC still wins.
+- Retained the first-/third-person interaction direction resolver and the room-door overlap test.
+
+Verification pending: unit tests, typecheck, build, and the Playwright first-playable vertical slice.
+
 ## 2026-12-20 — fix(interaction): give story doors priority over overlapping inspection zones
 
 The first regression run showed that using the correct third-person body yaw was not enough: a closer optional inspection zone still won by distance at the room doorway. Story-linked open doors now outrank other trigger zones, while NPC conversations retain the existing ranking behavior.

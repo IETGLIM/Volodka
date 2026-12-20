@@ -163,6 +163,38 @@ describe('interaction target yaw', () => {
 
     expect(hits[0]?.id).toBe('room_door');
     expect(hits[1]?.id).toBe('room_door_deep');
+
+    const withNearbyNpc = queryInteractionTargets({
+      playerPos,
+      playerYaw: 0,
+      zones: [
+        {
+          id: 'room_door',
+          sceneId: 'volodka_room',
+          position: [0, 0, 4.128],
+          size: [1.4, 2.2, 0.5],
+          interactionType: 'open',
+          linkedStoryNodeId: 'corridor_door',
+        },
+        {
+          id: 'room_door_deep',
+          sceneId: 'volodka_room',
+          position: [0, 0, 2.0],
+          size: [0.8, 1.4, 0.4],
+          interactionType: 'examine',
+          linkedStoryNodeId: 'examine_door',
+        },
+      ],
+      npcs: [{
+        id: 'npc_albert',
+        npcId: 'albert',
+        position: [0, 0, 3.8],
+        label: 'Поговорить с Альбертом',
+      }],
+      checkLineOfSight: false,
+    });
+    expect(withNearbyNpc[0]?.kind).toBe('npc');
+    expect(withNearbyNpc[0]?.id).toBe('npc_albert');
   });
 
   it('keeps camera look as the interaction direction in first person', () => {
