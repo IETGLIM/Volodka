@@ -21,6 +21,8 @@ export interface InteractionTargetHit {
   npcId?: string;
   triggerZoneId?: string;
   label: string;
+  /** Semantic override used only when ranking zones against other zones. */
+  interactionPriority?: number;
 }
 
 export interface NpcQueryTarget {
@@ -221,6 +223,9 @@ function pushZoneTarget(
     maxRange: range,
     triggerZoneId: zone.id,
     label: zone.interactionLabel ?? (zone.interactionType ? INTERACTION_LABELS[zone.interactionType] : zone.id),
+    // A story-linked door is the primary way out; keep a nearby optional
+    // examine zone from intercepting the same E press at the doorway.
+    interactionPriority: zone.interactionType === 'open' && zone.linkedStoryNodeId ? 1 : 0,
   });
 }
 
@@ -286,6 +291,14 @@ export function queryInteractionTargets(
   }
 
   hits.sort((a, b) => {
+    // A major story door outranks secondary inspection zones, but this
+    // preference is deliberately limited to zone-vs-zone comparisons so
+    // close NPC conversations keep their existing priority behavior.
+    if (a.kind === 'zone' && b.kind === 'zone') {
+      const priorityDelta = (b.interactionPriority ?? 0) - (a.interactionPriority ?? 0);
+      if (priorityDelta !== 0) return priorityDelta;
+    }
+
     const scoreDelta = a.score - b.score;
     if (Math.abs(scoreDelta) > 1e-4) return scoreDelta;
     const distDelta = a.distance - b.distance;

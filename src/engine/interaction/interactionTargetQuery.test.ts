@@ -92,7 +92,7 @@ describe('queryInteractionTargets', () => {
 
 
 describe('interaction target yaw', () => {
-  it('uses body facing in third person so a door beats a closer rear inspection zone', () => {
+  it('uses body facing in third person rather than the orbit camera yaw', () => {
     const previous = {
       firstPerson: sharedCameraFirstPersonRef.current,
       cameraYaw: sharedCameraYawRef.current,
@@ -101,47 +101,68 @@ describe('interaction target yaw', () => {
 
     try {
       sharedCameraFirstPersonRef.current = false;
-      sharedCameraYawRef.current = Math.PI; // orbit camera is behind the actor
-      sharedPlayerRotationRef.current = 0; // actor faces the door at +Z
+      sharedCameraYawRef.current = Math.PI;
+      sharedPlayerRotationRef.current = 0;
+      expect(getInteractionTargetYaw()).toBe(0);
 
-      const playerPos = new THREE.Vector3(0, 0.13, 2.91);
-      const zones = [
-        {
-          id: 'room_door',
-          sceneId: 'volodka_room',
-          position: [0, 0, 4.128] as [number, number, number],
-          size: [1.4, 2.2, 0.5] as [number, number, number],
-        },
-        {
-          id: 'room_door_deep',
-          sceneId: 'volodka_room',
-          position: [0, 0, 2.0] as [number, number, number],
-          size: [0.8, 1.4, 0.4] as [number, number, number],
-        },
-      ];
-
-      const incorrectlyRanked = queryInteractionTargets({
-        playerPos,
-        playerYaw: sharedCameraYawRef.current,
-        zones,
-        npcs: [],
-        checkLineOfSight: false,
-      });
-      expect(incorrectlyRanked[0]?.id).toBe('room_door_deep');
-
-      const actual = queryInteractionTargets({
-        playerPos,
+      const hits = queryInteractionTargets({
+        playerPos: new THREE.Vector3(0, 0, 0),
         playerYaw: getInteractionTargetYaw(),
-        zones,
+        zones: [
+          {
+            id: 'target_in_front',
+            sceneId: 'volodka_room',
+            position: [0, 0, 1.1],
+            size: [0.8, 1.4, 0.4],
+          },
+          {
+            id: 'target_behind',
+            sceneId: 'volodka_room',
+            position: [0, 0, -1.1],
+            size: [0.8, 1.4, 0.4],
+          },
+        ],
         npcs: [],
         checkLineOfSight: false,
       });
-      expect(actual[0]?.id).toBe('room_door');
+
+      expect(hits[0]?.id).toBe('target_in_front');
     } finally {
       sharedCameraFirstPersonRef.current = previous.firstPerson;
       sharedCameraYawRef.current = previous.cameraYaw;
       sharedPlayerRotationRef.current = previous.playerYaw;
     }
+  });
+
+  it('prioritizes a story-linked door over a closer optional inspection zone', () => {
+    const playerPos = new THREE.Vector3(0, 0.13, 2.91);
+    const hits = queryInteractionTargets({
+      playerPos,
+      playerYaw: 0,
+      zones: [
+        {
+          id: 'room_door',
+          sceneId: 'volodka_room',
+          position: [0, 0, 4.128],
+          size: [1.4, 2.2, 0.5],
+          interactionType: 'open',
+          linkedStoryNodeId: 'corridor_door',
+        },
+        {
+          id: 'room_door_deep',
+          sceneId: 'volodka_room',
+          position: [0, 0, 2.0],
+          size: [0.8, 1.4, 0.4],
+          interactionType: 'examine',
+          linkedStoryNodeId: 'examine_door',
+        },
+      ],
+      npcs: [],
+      checkLineOfSight: false,
+    });
+
+    expect(hits[0]?.id).toBe('room_door');
+    expect(hits[1]?.id).toBe('room_door_deep');
   });
 
   it('keeps camera look as the interaction direction in first person', () => {

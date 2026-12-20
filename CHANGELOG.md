@@ -1,3 +1,13 @@
+## 2026-12-20 — fix(interaction): give story doors priority over overlapping inspection zones
+
+The first regression run showed that using the correct third-person body yaw was not enough: a closer optional inspection zone still won by distance at the room doorway. Story-linked open doors now outrank other trigger zones, while NPC conversations retain the existing ranking behavior.
+
+- Kept the shared interaction direction resolver: first person uses camera look; third person uses body yaw.
+- Added a zone-only semantic priority for story-linked open doors, without promoting them over NPC targets.
+- Reworked coverage into three focused checks: third-person body-facing, door-over-inspection priority with the actual room coordinates, and first-person camera aiming.
+
+Verification pending: unit tests, typecheck, build, and the Playwright first-playable vertical slice.
+
 ## 2026-12-20 — fix(interaction): aim third-person interactions with the character
 
 Third-person prompts and the E-key resolver used the orbit camera yaw as the actor's facing direction. When the camera sat behind the character, a nearby rear-facing inspection zone could outrank the door directly in front of the character, so pressing E opened the wrong interaction instead of leaving the room.
