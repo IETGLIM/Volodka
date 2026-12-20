@@ -27,3 +27,14 @@ export const sharedPlayerBlockRef: { current: boolean } = { current: false };
 
 /** Camera projection mode mirrored for deterministic camera-relative locomotion. */
 export const sharedCameraFirstPersonRef: { current: boolean } = { current: false };
+
+/**
+ * Interaction target direction must follow the actual aim direction:
+ * first person uses camera look; third person uses the character's body yaw.
+ * Orbit yaw is not the direction the avatar is facing in third-person mode.
+ */
+export function getInteractionTargetYaw(): number {
+  return sharedCameraFirstPersonRef.current
+    ? sharedCameraYawRef.current
+    : sharedPlayerRotationRef.current;
+}

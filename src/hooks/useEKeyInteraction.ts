@@ -15,7 +15,7 @@ import {
   type NpcQueryTarget,
 } from '@/engine/interaction/interactionTargetQuery';
 import { isGameplayOverlayLocomotionLocked } from '@/engine/player/playerLocomotionGate';
-import { sharedCameraYawRef } from '@/engine/PlayerRotationState';
+import { getInteractionTargetYaw } from '@/engine/PlayerRotationState';
 import type { TriggerZone } from '@/data/triggerZones';
 import type { SceneExit } from '@/shared/types/definitions/scene';
 import {
@@ -74,7 +74,7 @@ export function useEKeyInteraction({
     }
 
     const playerPos = livePlayerPositionRef.current;
-    const lookYaw = sharedCameraYawRef.current;
+    const lookYaw = getInteractionTargetYaw();
     const sceneExits = sceneExitsRef.current;
     const zones = zonesRef.current;
     const sceneId = sceneIdRef.current;

@@ -1,3 +1,13 @@
+## 2026-12-20 — fix(interaction): aim third-person interactions with the character
+
+Third-person prompts and the E-key resolver used the orbit camera yaw as the actor's facing direction. When the camera sat behind the character, a nearby rear-facing inspection zone could outrank the door directly in front of the character, so pressing E opened the wrong interaction instead of leaving the room.
+
+- Added one shared interaction-yaw resolver: first person uses camera look; third person uses live body yaw.
+- Applied the resolver to both proximity prompt ranking and the actual E/LMB interaction query so the hint and action cannot disagree.
+- Added a regression test reproducing the room_door / room_door_deep overlap from the first playable route, plus first-person camera-aim coverage.
+
+Verification pending: focused unit tests, typecheck, and Playwright first-playable vertical slice.
+
 ## 2026-12-19 — fix(physics): preserve player simulation time under low FPS
 
 The frame-budget runner had already clamped every frame tick to 50 ms before the player movement system received it. This bypassed the separately documented 200 ms player simulation ceiling and made KCC movement run in slow motion below 20 FPS.

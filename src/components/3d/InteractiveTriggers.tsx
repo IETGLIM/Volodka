@@ -28,7 +28,7 @@ import {
 } from '@/engine/interaction/interactionTargetQuery';
 import { requestSceneTransition } from '@/engine/scene/sceneTransition';
 import { resolveNpcPlacementForScene } from '@/engine/scene/placementAudit';
-import { sharedCameraYawRef } from '@/engine/PlayerRotationState';
+import { getInteractionTargetYaw } from '@/engine/PlayerRotationState';
 import { resetEKeyConsumption } from '@/engine/input/eKeyConsumption';
 import { triggerInteractionFeedback } from '@/engine/input/interactionFeedback';
 import { NPC_INTERACTION_RANGE } from '@/engine/player/playerConstants';
@@ -312,7 +312,7 @@ export function InteractiveTriggers({
     }
 
     const playerPos = livePlayerPositionRef.current;
-    const playerYaw = sharedCameraYawRef.current;
+    const playerYaw = getInteractionTargetYaw();
     const tempVec = proximityTempVecRef.current;
     const interactionLocked = isInteractionLocked();
 
