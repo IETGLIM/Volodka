@@ -420,6 +420,62 @@ export function createVolodkaRoomCityViewTexture(): CanvasTexture {
   return getOrCreateSkyTexture('volodka_room_city_view', buildVolodkaRoomCityViewTexture);
 }
 
+/**
+ * Fine, static rain trails for the inside surface of Volodka's bedroom window.
+ * Kept as a cached alpha texture: no per-frame work and identical across presets.
+ */
+export function createVolodkaRoomWindowRainTexture(): CanvasTexture {
+  return getOrCreateSkyTexture('volodka_room_window_rain', buildVolodkaRoomWindowRainTexture);
+}
+
+function buildVolodkaRoomWindowRainTexture(): CanvasTexture {
+  const w = 384;
+  const h = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  // Sparse, cool highlights — enough to catch the city glow without veiling it.
+  for (let i = 0; i < 58; i++) {
+    const x = seededRand(5301 + i * 31) * w;
+    const y = seededRand(6701 + i * 47) * h;
+    const length = 18 + seededRand(7901 + i * 19) * 74;
+    const drift = (seededRand(9109 + i * 23) - 0.5) * 7;
+    const alpha = 0.12 + seededRand(10301 + i * 29) * 0.22;
+    const width = 0.65 + seededRand(11701 + i * 37) * 1.15;
+    const trail = ctx.createLinearGradient(x, y, x + drift, y + length);
+    trail.addColorStop(0, 'rgba(190,220,238,0)');
+    trail.addColorStop(0.28, `rgba(190,220,238,${alpha * 0.6})`);
+    trail.addColorStop(0.82, `rgba(210,232,244,${alpha})`);
+    trail.addColorStop(1, 'rgba(220,238,248,0)');
+    ctx.strokeStyle = trail;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + drift * 0.35, y + length * 0.55, x + drift, y + length);
+    ctx.stroke();
+  }
+
+  // A few tiny beads at the ends of trails add scale, not a noisy speckle layer.
+  for (let i = 0; i < 34; i++) {
+    const x = seededRand(13101 + i * 41) * w;
+    const y = seededRand(14903 + i * 53) * h;
+    const radius = 0.8 + seededRand(16703 + i * 17) * 1.25;
+    ctx.fillStyle = `rgba(205,228,242,${0.12 + seededRand(18121 + i * 13) * 0.16})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, radius * 0.72, radius * 1.35, -0.12, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const texture = new CanvasTexture(canvas);
+  texture.wrapS = ClampToEdgeWrapping;
+  texture.wrapT = ClampToEdgeWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
 function buildVolodkaRoomCityViewTexture(): CanvasTexture {
   const w = 512;
   const h = 384;
