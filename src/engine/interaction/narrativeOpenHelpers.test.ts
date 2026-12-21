@@ -131,6 +131,29 @@ describe('triggerSceneEntryStoryIfNeeded', () => {
     });
   });
 
+  it('replays an untriggered corridor arrival cutscene even when its story node is already visited', async () => {
+    mockSnapshot.currentNodeId = 'corridor_explore_mode';
+    mockSnapshot.playerState.visitedNodes = ['corridor_door'];
+    mockSnapshot.triggeredCutscenes = [];
+    mockSnapshot.exploration.currentSceneId = 'volodka_corridor';
+
+    await openLinkedStory('corridor_door');
+
+    expect(peekPendingEntryBeatFromZoneInteraction()).toBe('corridor_door');
+    expect(dispatchStateAction).toHaveBeenCalledWith({
+      type: 'story/visitNode',
+      nodeId: 'corridor_door',
+    });
+    expect(dispatchStateAction).toHaveBeenCalledWith({
+      type: 'story/setCurrentNodeId',
+      nodeId: 'corridor_door',
+    });
+    expect(dispatchStateAction).not.toHaveBeenCalledWith({
+      type: 'story/setCurrentNodeId',
+      nodeId: 'corridor_explore_mode',
+    });
+  });
+
   it('publishes the zone entry node before the synchronous scene transition', async () => {
     mockSnapshot.currentNodeId = 'explore_mode';
     mockSnapshot.exploration.currentSceneId = 'volodka_room';
