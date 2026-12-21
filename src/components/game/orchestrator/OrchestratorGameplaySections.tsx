@@ -469,7 +469,6 @@ export const GameplaySharedEffects = memo(function GameplaySharedEffects() {
       {/* QTE-триггеры (v4.31): контентный слой — хак-гейт терминалов
           (linkedQte) и финишер-усилитель; слушатели EventBus, null-рендер. */}
       <QuickTimeEventTriggers />
-      <GameplayCutsceneOverlay />
       <GameplayPoemReveal />
       <GameplaySceneTransitionFx />
       <GameplayPoemWorldFx />
