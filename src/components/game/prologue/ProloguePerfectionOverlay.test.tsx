@@ -52,6 +52,7 @@ describe('ProloguePerfectionOverlay viewport host', () => {
     expect(root).toBeInTheDocument();
     expect(root?.parentElement).toBe(document.body);
     expect(root).toHaveClass('fixed', 'inset-0', 'w-screen', 'h-[100dvh]');
+    expect(root).toHaveAttribute('data-prologue-viewport', 'true');
     expect(prologueState.startInFilm).toBe(false);
     expect(screen.getByTestId('prologue-film')).toBeInTheDocument();
     expect(screen.queryByTestId('cinematic-bars')).not.toBeInTheDocument();
