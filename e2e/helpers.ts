@@ -53,6 +53,13 @@ export const e2eBridge = {
 } as const;
 
 export async function waitForMenuReady(page: Page) {
+  // E2E motion mode is controlled by Playwright's prefers-reduced-motion
+  // emulation. Clear only the persisted in-game override before app boot so a
+  // stale accessibility preference cannot silently turn normal-motion smoke
+  // tests into the accelerated editorial path.
+  await page.addInitScript(() => {
+    localStorage.removeItem('volodka_reduced_motion_override');
+  });
   await page.goto('/');
   await expect(page).toHaveTitle(/ВОЛОДЬКА/i, { timeout: 90_000 });
   await expect(page.getByTestId('menu-new-game')).toBeVisible({ timeout: 90_000 });
