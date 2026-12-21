@@ -11,6 +11,7 @@ import { OrchestratorQuestOverlays } from './OrchestratorQuestOverlays';
 import { useOrchestratorComposition } from './useOrchestratorComposition';
 import { GameAnnouncer } from '@/components/a11y/GameAnnouncer';
 import { ColorBlindFilters } from '@/components/a11y/ColorBlindFilters';
+import { GameplayCutsceneOverlay } from './OrchestratorGameplaySections';
 
 /** Renders orchestrator layers from memoized prop bundles. */
 export function OrchestratorContent() {
@@ -29,6 +30,14 @@ export function OrchestratorContent() {
 
             <ErrorBoundary name="gameplay">
               <OrchestratorGameplayLayer {...gameplayProps} />
+            </ErrorBoundary>
+
+            {/* CutsceneOverlay listens for one-shot EventBus messages. Keep its
+                listener alive across menu/exploration/cutscene phase changes:
+                mounting it inside the gameplay-only layer can miss the first
+                overlay emitted in the same commit that enters cutscene mode. */}
+            <ErrorBoundary name="cutscene-overlay">
+              <GameplayCutsceneOverlay />
             </ErrorBoundary>
 
             <ErrorBoundary name="panels">
