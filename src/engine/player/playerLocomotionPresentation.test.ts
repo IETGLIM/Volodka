@@ -3,6 +3,8 @@ import * as accessibilitySettings from '@/engine/accessibility/accessibilitySett
 import {
   computeSlopeLocomotionScale,
   getExplorationCameraMotionScale,
+  normalizeLocomotionAnimName,
+  resolveHorizontalMovementSpeed,
   resolveLocomotionClipState,
   resolveLockedLocomotionPresentation,
   resolveMovementIntent,
@@ -34,6 +36,30 @@ describe('playerLocomotionPresentation', () => {
     expect(resolveLocomotionClipState('walk').runWeight).toBe(0);
     expect(resolveLocomotionClipState('run').runWeight).toBe(0);
     expect(resolveLocomotionClipState('run', RUN_SPEED).runWeight).toBe(1);
+  });
+
+  it('normalizes timeline walking clips to the player locomotion state', () => {
+    expect(normalizeLocomotionAnimName('walking')).toBe('walk');
+    expect(normalizeLocomotionAnimName('running')).toBe('run');
+    expect(normalizeLocomotionAnimName('sitting')).toBe('sitting');
+
+    const walk = resolveLocomotionClipState('walking', 0.66);
+    expect(walk.locomotionActive).toBe(true);
+    expect(walk.walkTimeScale).toBeCloseTo(1, 5);
+  });
+
+  it('measures cinematic horizontal root speed and ignores vertical movement', () => {
+    expect(resolveHorizontalMovementSpeed(null, { x: 0.8, z: 0.6 }, 0.5)).toBe(0);
+    expect(resolveHorizontalMovementSpeed(
+      { x: 0, z: 0 },
+      { x: 0.8, z: 0.6 },
+      0.5,
+    )).toBeCloseTo(2, 6);
+    expect(resolveHorizontalMovementSpeed(
+      { x: 0, z: 0 },
+      { x: 1, z: 0 },
+      0,
+    )).toBe(0);
   });
 
   it('resolveMovementIntent prefers keyboard over virtual', () => {
