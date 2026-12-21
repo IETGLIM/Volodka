@@ -74,6 +74,43 @@ export interface ExplorationCameraMotionScale {
   bobScale: number;
 }
 
+/**
+ * Timeline assets use authored clip names ("walking"/"running"), while the
+ * player locomotion blend tree uses state names ("walk"/"run"). Normalize at
+ * the animation boundary so both systems drive the same blend contract.
+ */
+export function normalizeLocomotionAnimName(anim: string): string {
+  const normalized = anim.trim().toLowerCase();
+  if (normalized === 'walking') return 'walk';
+  if (normalized === 'running') return 'run';
+  return normalized;
+}
+
+/** Horizontal root speed used to phase-lock cinematic locomotion to keyframes. */
+export interface HorizontalPosition {
+  x: number;
+  z: number;
+}
+
+export function resolveHorizontalMovementSpeed(
+  previous: HorizontalPosition | null,
+  current: HorizontalPosition,
+  deltaSeconds: number,
+): number {
+  if (
+    !previous ||
+    !Number.isFinite(deltaSeconds) ||
+    deltaSeconds <= 1e-4 ||
+    !Number.isFinite(previous.x) ||
+    !Number.isFinite(previous.z) ||
+    !Number.isFinite(current.x) ||
+    !Number.isFinite(current.z)
+  ) {
+    return 0;
+  }
+  return Math.hypot(current.x - previous.x, current.z - previous.z) / deltaSeconds;
+}
+
 export const WALK_CLIP_TIME_SCALE = 1.05;
 export const RUN_CLIP_TIME_SCALE = 1.45;
 
@@ -199,7 +236,8 @@ export function resolveLocomotionClipState(
   anim: string,
   hSpeed: number = 0,
 ): LocomotionClipPresentation {
-  if (anim !== 'walk' && anim !== 'run') {
+  const locomotionState = normalizeLocomotionAnimName(anim);
+  if (locomotionState !== 'walk' && locomotionState !== 'run') {
     return {
       locomotionActive: false,
       walkTimeScale: 0,
