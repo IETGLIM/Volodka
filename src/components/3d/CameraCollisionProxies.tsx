@@ -2,7 +2,7 @@
 /* Mirrors Rapier cuboid colliders on CAMERA_COLLISION_LAYER (layer 5). */
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { Mesh } from 'three';
+import { DoubleSide, Mesh } from 'three';
 import { useGameStore } from '@/store/gameStore';
 import { buildCameraCollisionProxyDefs } from '@/config/cameraCollisionProxyDefs';
 import type { ColliderDef } from '@/shared/types/sceneDefinition';
@@ -39,7 +39,9 @@ function CameraCollisionBox({ def }: { def: ColliderDef }) {
       matrixAutoUpdate
     >
       <boxGeometry args={[hx * 2, hy * 2, hz * 2]} />
-      <meshBasicMaterial colorWrite={false} depthWrite={false} />
+      {/* Reverse raycasts must also hit from inside a proxy after a
+          camera snap/scene transition; otherwise a back-face exit is invisible. */}
+      <meshBasicMaterial side={DoubleSide} colorWrite={false} depthWrite={false} />
     </mesh>
   );
 }
