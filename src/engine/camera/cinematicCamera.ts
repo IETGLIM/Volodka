@@ -202,7 +202,7 @@ export function updateSpringCamera(
 
 /* ════════════════════════════════════════════════════
  * CAMERA COLLISION AVOIDANCE
- * Pulls camera in front of walls so it doesn't clip.
+ * Keeps the camera on the near side of collision geometry with a fixed safety margin.
  * ════════════════════════════════════════════════════ */
 
 export function resolveCameraCollision(
@@ -211,7 +211,6 @@ export function resolveCameraCollision(
   lookTarget: Vector3,
   desiredPos: Vector3,
   margin: number = 0.25,
-  minDistance: number = 0.8,
   out: Vector3 = desiredPos,
 ): Vector3 {
   _camDir.copy(desiredPos).sub(lookTarget);
@@ -244,13 +243,10 @@ export function resolveCameraCollision(
   for (const hit of hits) {
     if (!isCameraCollisionHit(hit.object)) continue;
     if (hit.distance < fullDistance - margin) {
-      // Keep the camera on the near side of the hit. If the requested margin
-      // cannot fit, use at most half the remaining segment rather than forcing
-      // a minimum distance that could cross a close wall.
-      const safeDistance = Math.max(
-        0,
-        Math.min(minDistance, hit.distance - margin, hit.distance * 0.5),
-      );
+      // Stop exactly one safety margin before the first obstruction. Do not
+      // halve the remaining segment or apply a fixed distance cap: either
+      // shortcut pulls the camera much closer to the actor than the wall requires.
+      const safeDistance = Math.max(0, Math.min(fullDistance, hit.distance - margin));
       out.copy(lookTarget).addScaledVector(_camDir, safeDistance);
       return out;
     }
@@ -268,14 +264,11 @@ export function resolveCameraCollision(
     if (!isCameraCollisionHit(hit.object)) continue;
     if (hit.distance < fullDistance) {
       // Camera is inside or very close to a wall — pull it toward the lookTarget.
-      // Стена находится на (fullDistance - hit.distance) от lookTarget; камера
-      // must remain between lookTarget and the wall. The same half-segment
-      // clamp below handles cases where the requested margin cannot fit.
+      // The reverse ray uses the same world-space wall margin as the forward
+      // ray. A camera that starts inside geometry is pulled only as far as
+      // necessary; the available segment is not arbitrarily halved.
       const wallDistance = fullDistance - hit.distance;
-      const safeDistance = Math.max(
-        0,
-        Math.min(minDistance, wallDistance - margin, wallDistance * 0.5),
-      );
+      const safeDistance = Math.max(0, Math.min(fullDistance, wallDistance - margin));
       out.copy(lookTarget).addScaledVector(_camDir, safeDistance);
       return out;
     }
