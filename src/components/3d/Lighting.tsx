@@ -38,7 +38,7 @@ export const CANONICAL_SHADOW_NORMAL_BIAS = SHADOW_NORMAL_BIAS;
  *  to let scene-specific lights (monitor, lamp, window) drive the atmosphere.
  *  Format: { color, intensity } */
 const INDOOR_AMBIENT: Record<string, { color: string; intensity: number }> = {
-  volodka_room:       { color: '#2a2538', intensity: 0.55 },
+  volodka_room:       { color: '#252d3b', intensity: 0.34 },
   volodka_corridor:   { color: '#2a2438', intensity: 0.52 },
   home_evening:       { color: '#4a3828', intensity: 0.62 },
   cafe_evening:       { color: '#2a3048', intensity: 0.58 },
@@ -162,8 +162,12 @@ export function ExplorationLighting() {
   });
 
   const ambientColor = config.ambientColor ?? '#1a1a2e';
+  // Volodka's bedroom is lit by authored practicals (desk lamp, monitor and
+  // window spill). Keep its global fill restrained so those sources shape the room
+  // instead of washing every surface into the same flat mid-tone.
   const ambientIntensity =
-    (config.ambientIntensity ?? 1.2) * SCENE_VISIBILITY.ambientScale;
+    (config.ambientIntensity ?? 1.2)
+    * (sceneId === 'volodka_room' ? 1.45 : SCENE_VISIBILITY.ambientScale);
   const groundColor = config.groundColor ?? '#1a1a1a';
 
   // Different light settings per scene type
@@ -184,7 +188,7 @@ export function ExplorationLighting() {
 
   // Directional light — very dim indoors (barely-there ceiling bounce)
   // to let scene-specific point lights dominate the atmosphere
-  const dirIntensity = isIndoor ? 1.15 : isDream ? 1.2 : isStreet ? 1.85 : isNight ? 1.45 : 2.2;
+  const dirIntensity = isIndoor ? (sceneId === 'volodka_room' ? 0.72 : 1.15) : isDream ? 1.2 : isStreet ? 1.85 : isNight ? 1.45 : 2.2;
   const dirColor = isIndoor ? '#2a2540' : isStreet && sceneId === 'street_winter' ? '#d0d8e8' : isNight ? '#3a3a6a' : isDream ? '#2a1040' : '#ffffff';
   const dirPosition: [number, number, number] = isIndoor
     ? [2, 4, 2]
@@ -244,7 +248,7 @@ export function ExplorationLighting() {
           ambientColor,
           groundColor,
           isIndoor
-            ? ambientIntensity * SCENE_VISIBILITY.indoorHemisphereMul
+            ? ambientIntensity * (sceneId === 'volodka_room' ? 0.92 : SCENE_VISIBILITY.indoorHemisphereMul)
             : ambientIntensity * SCENE_VISIBILITY.outdoorHemisphereMul,
         ]}
       />
