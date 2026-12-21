@@ -217,8 +217,16 @@ export async function openLinkedStory(nodeId: string): Promise<boolean> {
 
   if (entryHubId && storyNode.sceneId) {
     const alreadyVisited = hasVisitedNode(snapshot.playerState.visitedNodes, nodeId);
+    const entryCutscene = getCutsceneForNode(nodeId);
+    const entryCutscenePending =
+      entryCutscene != null && !snapshot.triggeredCutscenes.includes(entryCutscene.id);
 
-    if (alreadyVisited) {
+    // A visited entry node is only a plain hub revisit after its one-shot
+    // arrival cutscene has actually played. Story visitation can be persisted
+    // before the cutscene controller starts (or while the scene is loading);
+    // treating that state as a completed visit silently skips the character
+    // introduction on the next scene-entry pass.
+    if (alreadyVisited && !entryCutscenePending) {
       dispatchStateAction({ type: 'story/visitNode', nodeId });
       if (entryHubId !== nodeId) {
         if (isClosedOverlayExploreHub(entryHubId)) {
