@@ -7,7 +7,7 @@ import {
   DIALOGUE_SPRING_DAMPING,
   type DialogueSpeaker,
 } from '../cinematicCamera';
-import { MIN_DISTANCE, WALL_MARGIN } from '../cameraConstants';
+import { WALL_MARGIN } from '../cameraConstants';
 import { getInteractionState, getInteractionTargetNPCId } from '@/components/3d/InteractionSystemBridge';
 import { InteractionState } from '@/engine/interaction/interactionMachine';
 import { getNPCGroup } from '@/engine/interaction/npcRegistry';
@@ -87,7 +87,6 @@ export const dialogStrategy: CameraModeStrategy = {
       lookAtTarget,
       _driftedPos,
       WALL_MARGIN,
-      MIN_DISTANCE,
       ctx.desiredPos,
     );
 
