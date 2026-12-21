@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useThree } from '@react-three/fiber';
-import { Group, PerspectiveCamera } from 'three';
+import { Group, PerspectiveCamera, Vector3 } from 'three';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { eventBus } from '@/engine/EventBus';
 import { audioEngine } from '@/engine/AudioEngine';
@@ -25,6 +25,10 @@ import {
 } from '@/engine/camera/cameraOwnerState';
 import { getNPCGroup } from '@/engine/interaction/npcRegistry';
 import { isEffectiveReducedMotion } from '@/engine/accessibility/accessibilitySettings';
+import {
+  normalizeLocomotionAnimName,
+  resolveHorizontalMovementSpeed,
+} from '@/engine/player/playerLocomotionPresentation';
 import {
   CHAIR_FACING_DESK_YAW,
   CHAIR_POSITION,
@@ -91,6 +95,15 @@ export function CinematicTimelineRunner() {
   const lastTickWallRef = useRef(0);
   const playerGroupRef = useRef<Group>(null);
   const currentAnimRef = useRef('idle');
+  const currentHSpeedRef = useRef(0);
+  const previousActorPositionRef = useRef<Vector3 | null>(null);
+  const previousActorClipRef = useRef<string | null>(null);
+  const resetActorLocomotionTracking = (): void => {
+    currentAnimRef.current = 'idle';
+    currentHSpeedRef.current = 0;
+    previousActorPositionRef.current = null;
+    previousActorClipRef.current = null;
+  };
   const modelRotationRef = useRef(0);
   const headRotationRef = useRef<[number, number, number]>([0, 0, 0]);
   const torsoRotationRef = useRef<[number, number, number] | null>(null);
@@ -177,6 +190,7 @@ export function CinematicTimelineRunner() {
     stateRef.current = null;
     timelineIdRef.current = null;
     sequenceStartedRef.current = false;
+    resetActorLocomotionTracking();
     clearFallback();
     clearOverlayTimers();
 
@@ -382,6 +396,7 @@ export function CinematicTimelineRunner() {
     setShowAvatar(false);
     stateRef.current = null;
     timelineIdRef.current = null;
+    resetActorLocomotionTracking();
     clearFallback();
     clearOverlayTimers();
     completeCinematicTimeline(timelineId);
@@ -406,6 +421,7 @@ export function CinematicTimelineRunner() {
     timelineIdRef.current = null;
     sequenceStartedRef.current = false;
     cameraAcquireRetryRef.current = null;
+    resetActorLocomotionTracking();
     clearFallback();
     clearOverlayTimers();
   };
@@ -479,6 +495,7 @@ export function CinematicTimelineRunner() {
 
     sequenceStartedRef.current = true;
     timelineIdRef.current = def.id;
+    resetActorLocomotionTracking();
 
     const state = createCinematicTimelineState(def, options);
     stateRef.current = state;
@@ -566,6 +583,7 @@ export function CinematicTimelineRunner() {
       stateRef.current = null;
       timelineIdRef.current = null;
       sequenceStartedRef.current = false;
+      resetActorLocomotionTracking();
       clearFallback();
       clearOverlayTimers();
       if (introWakeTimerRef.current) {
@@ -794,8 +812,34 @@ export function CinematicTimelineRunner() {
       // the phaseId), which downstream consumers use for phase-based logic.
     }
 
+    if (!result.actor) {
+      currentHSpeedRef.current = 0;
+      previousActorPositionRef.current = null;
+      previousActorClipRef.current = null;
+    }
+
     if (result.actor && playerGroupRef.current) {
-      currentAnimRef.current = result.actor.clip;
+      const actorClip = result.actor.clip.toLowerCase();
+      const locomotionState = normalizeLocomotionAnimName(actorClip);
+      const previousPosition = previousActorPositionRef.current;
+      const isLocomotion = locomotionState === 'walk' || locomotionState === 'run';
+      currentHSpeedRef.current =
+        isLocomotion && previousActorClipRef.current === actorClip
+          ? resolveHorizontalMovementSpeed(
+              previousPosition,
+              result.actor.position,
+              Math.min(Math.max(delta, 0), 0.05),
+            )
+          : 0;
+      if (previousPosition) {
+        previousPosition.copy(result.actor.position);
+      } else {
+        previousActorPositionRef.current = result.actor.position.clone();
+      }
+      previousActorClipRef.current = actorClip;
+      // The locomotion mixer consumes state names ("walk"/"run"), not the
+      // source GLB/timeline asset names ("walking"/"running").
+      currentAnimRef.current = locomotionState;
       modelRotationRef.current = result.actor.facingY;
       headRotationRef.current = result.actor.headRotation.toArray() as [number, number, number];
       torsoRotationRef.current = result.actor.hasTorsoPose ? result.actor.torsoRotation.toArray() as [number, number, number] : null;
@@ -843,6 +887,7 @@ export function CinematicTimelineRunner() {
         <CinematicPlayerAvatar
           groupRef={playerGroupRef}
           currentAnimRef={currentAnimRef}
+          currentHSpeedRef={currentHSpeedRef}
           rotationRef={modelRotationRef}
           headRotationRef={headRotationRef}
           torsoRotationRef={torsoRotationRef}
