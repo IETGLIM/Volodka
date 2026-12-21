@@ -19,8 +19,8 @@ import {
 } from '@/components/game/cinematic';
 import type { SceneBannerPresentation } from '@/engine/world/worldAmbiencePresentation';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { CutsceneOverlay } from '@/components/game/CutsceneOverlay';
 import {
-  useActiveCutsceneId,
   useOrchestratorShell,
   useOrchestratorNarrativeOverlay,
 } from '@/store/selectors';
@@ -77,9 +77,6 @@ import { DayNightCycleIndicator } from '../DayNightCycleIndicator';
 import { FloatingTextLayer } from '../FloatingText';
 const LazyScreenEffects = lazy(() =>
   import('../ScreenEffects').then((m) => ({ default: m.ScreenEffects })),
-);
-const LazyCutsceneOverlay = lazy(() =>
-  import('@/components/game/CutsceneOverlay').then((m) => ({ default: m.CutsceneOverlay })),
 );
 // FIX-C1: IntroWakeOverlay import removed — CutsceneOverlay now handles
 // the intro_wakeup cutscene's letterbox + skip + per-phase text. The
@@ -386,19 +383,13 @@ export const GameplayScreenEffectsLayer = memo(function GameplayScreenEffectsLay
 // prologue". The IntroWakeOverlay file itself is also deleted as dead code.
 
 /**
- * Cutscene text overlay — mounted while a cutscene is active.
- * MUST stay mounted for the full cutscene: listens on cutscene:overlay EventBus.
+ * Keep the cutscene EventBus listener mounted before any timeline can start.
+ * The first overlay is emitted at the opening phase (often on the next task
+ * tick); mounting a lazy component only after activeCutsceneId changes can
+ * miss that one-shot event and play the entire camera move without its title.
  */
 export const GameplayCutsceneOverlay = memo(function GameplayCutsceneOverlay() {
-  const { mode } = useOrchestratorShell();
-  const cutsceneId = useActiveCutsceneId();
-  if (mode !== 'cutscene' && cutsceneId == null) return null;
-
-  return (
-    <Suspense fallback={null}>
-      <LazyCutsceneOverlay />
-    </Suspense>
-  );
+  return <CutsceneOverlay />;
 });
 
 /** Scene transition progress bar and wipe overlay. */
