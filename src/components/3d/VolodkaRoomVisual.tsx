@@ -211,7 +211,6 @@ const mat_28 = getSharedStandardMaterial({ color: '#4a3525' });
 const mat_29 = getSharedStandardMaterial({ color: '#2a3040', roughness: 0.9 });
 const mat_30 = getSharedStandardMaterial({ color: '#3a2a20', roughness: 0.8 });
 const mat_31 = getSharedStandardMaterial({ color: '#aaaacc', roughness: 0.95 });
-const mat_bedBlanket = getSharedStandardMaterial({ color: '#657783', roughness: 0.98, side: DoubleSide });
 // FIX v4.48.15: mat_34 (второе окно) и mat_city_view (5×3 плоскость) удалены —
 // см. volodkaRoomWindow.ts. City-вид теперь текстурный бэкдроп за проёмом.
 const mat_35 = getSharedStandardMaterial({ color: '#333333', metalness: 0.5, roughness: 0.4 });
@@ -536,6 +535,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
   // FIX v4.48.15: текстурный ночной город ЗА правой стеной (виден сквозь проём).
   const cityViewTexture = useCachedCanvasTexture('volodka_room:city-view:v1', createVolodkaRoomCityViewTexture);
   const windowRainTexture = useCachedCanvasTexture('volodka_room:window-rain:v1', createVolodkaRoomWindowRainTexture);
+  const bedBlanketTexture = useCachedCanvasTexture('volodka_room:bed-blanket:v1', createBedBlanketTexture);
   // Canvas textures created synchronously via useMemo
   const floorTexture = useCachedCanvasTexture('volodka_room:floor:v2', createFloorTexture);
   const wallTexture = useCachedCanvasTexture('volodka_room:wall:v2', createWallTexture);
@@ -586,6 +586,18 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
         emissiveIntensity: 0.15,
       }),
     [wallTexture],
+  );
+  const mat_bedBlanket = useMemo(
+    () =>
+      getSharedStandardMaterial({
+        map: bedBlanketTexture,
+        bumpMap: bedBlanketTexture,
+        bumpScale: 0.008,
+        color: '#a5b0b4',
+        roughness: 0.98,
+        side: DoubleSide,
+      }),
+    [bedBlanketTexture],
   );
 
   // ── Desk monitor screen textures (Grafana · terminal · Zabbix) ──
@@ -1654,6 +1666,66 @@ function createWallTexture(): CanvasTexture {
   tex.anisotropy = 4;
   tex.repeat.set(2, 2);
   return tex;
+}
+
+/** Woven cotton/linen detail for the bed throw — cached and shared by room visits. */
+function createBedBlanketTexture(): CanvasTexture {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  const base = ctx.createLinearGradient(0, 0, size, size);
+  base.addColorStop(0, '#c7cece');
+  base.addColorStop(0.52, '#b9c3c4');
+  base.addColorStop(1, '#c5cccc');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, size, size);
+
+  // Fine warp threads: low-contrast lines, close enough to read as cloth at room scale.
+  for (let y = 0; y < size; y += 4) {
+    ctx.strokeStyle = y % 8 === 0 ? 'rgba(255,255,255,0.13)' : 'rgba(43,58,66,0.075)';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(0, y + 0.5);
+    ctx.lineTo(size, y + 0.5);
+    ctx.stroke();
+  }
+  for (let x = 0; x < size; x += 4) {
+    ctx.strokeStyle = x % 8 === 0 ? 'rgba(255,255,255,0.11)' : 'rgba(43,58,66,0.065)';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(x + 0.5, 0);
+    ctx.lineTo(x + 0.5, size);
+    ctx.stroke();
+  }
+
+  // Irregular yarn flecks prevent the weave from looking like a perfect grid.
+  for (let i = 0; i < 210; i++) {
+    const x = (i * 137 + 29) % size;
+    const y = (i * 223 + 71) % size;
+    ctx.strokeStyle = i % 3 === 0 ? 'rgba(245,248,246,0.2)' : 'rgba(45,58,64,0.11)';
+    ctx.lineWidth = 0.7 + (i % 3) * 0.25;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 2 + (i % 5), y + ((i % 3) - 1) * 0.6);
+    ctx.stroke();
+  }
+
+  // A quiet stitched hem sits close to the blanket edge.
+  ctx.strokeStyle = 'rgba(52,68,76,0.3)';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([4, 5]);
+  ctx.strokeRect(9, 9, size - 18, size - 18);
+  ctx.setLineDash([]);
+
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = ClampToEdgeWrapping;
+  texture.wrapT = ClampToEdgeWrapping;
+  texture.anisotropy = 4;
+  return texture;
 }
 
 // FIX S13-13: module-level preload loop REMOVED. Was queuing 11 GLB preloads
