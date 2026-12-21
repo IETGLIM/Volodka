@@ -479,7 +479,7 @@
 @media (max-width: 768px) {
   /* Full-screen panels (inventory, journal, quests, etc.) */
   [data-panel],
-  [role="dialog"] {
+  [role="dialog"]:not([data-prologue-viewport="true"]) {
     max-width: 100vw !important;
     max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom)) !important;
     margin-top: var(--safe-top) !important;
@@ -495,6 +495,19 @@
     min-width: 44px !important;
     min-height: 44px !important;
   }
+}
+
+/* The cinematic opening is a viewport layer, not a bounded responsive panel.
+   Keep it edge-to-edge even though it remains an accessible ARIA dialog. */
+[data-prologue-viewport="true"] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
 }
 
 /* ══════════════════════════════════════════════════════════════
