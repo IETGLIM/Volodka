@@ -6,7 +6,6 @@ import { Vector3 } from 'three';
 import type { SceneId } from '@/shared/types/game';
 import {
   LOOK_HEIGHT,
-  MIN_DISTANCE,
   WALL_MARGIN,
   LOOK_AHEAD_STRENGTH,
   LOOK_AHEAD_LERP_SPEED,
@@ -324,7 +323,6 @@ export const explorationStrategy: CameraModeStrategy = {
       targetLook,
       targetPos,
       WALL_MARGIN,
-      MIN_DISTANCE,
     );
 
     return {
