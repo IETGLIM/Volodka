@@ -71,6 +71,11 @@ export type StartNewGameOptions = {
  */
 export async function startNewGameFromMenu(page: Page, options: StartNewGameOptions = {}) {
   const path = options.path ?? 'prologue';
+  // This helper asserts the authored first 3D shot, not the reduced-motion
+  // text-first fallback. Make that rendering contract deterministic in CI.
+  if (path === 'prologue') {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+  }
   const canvasTimeoutMs = options.canvasTimeoutMs ?? 90_000;
   await page.getByTestId('menu-new-game').click();
   const confirmTestId = path === 'skip' ? 'menu-skip-prologue' : 'menu-start-prologue';
