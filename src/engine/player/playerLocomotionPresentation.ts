@@ -83,7 +83,9 @@ export function normalizeLocomotionAnimName(anim: string): string {
   const normalized = anim.trim().toLowerCase();
   if (normalized === 'walking') return 'walk';
   if (normalized === 'running') return 'run';
-  return normalized;
+  // Preserve authored casing for non-locomotion actions: some imported
+  // cinematic clips are registered under their exact source names.
+  return anim;
 }
 
 /** Horizontal root speed used to phase-lock cinematic locomotion to keyframes. */
