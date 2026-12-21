@@ -1,5 +1,6 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { eventBus } from '@/engine/EventBus';
+import { bindCutsceneControllerRetryListeners } from './cutsceneControllerRetry';
 import {
   resetCinematicTimelineOrchestratorForTests,
   startCinematicTimeline,
@@ -47,22 +48,31 @@ describe('useCutsceneController skipActiveCutscene', () => {
 });
 
 describe('useCutsceneController retry signals', () => {
-  it('retries deferred entry cutscenes after the destination scene has loaded', () => {
+  it('retries deferred entry cutscenes when the scene transition gate clears', () => {
     const onRetry = vi.fn();
-    const unsubscribe = eventBus.on('scene:loaded', onRetry);
+    const unsubscribe = bindCutsceneControllerRetryListeners(onRetry);
 
     eventBus.emit('scene:loaded', {
       sceneId: 'volodka_corridor',
       fromSceneId: 'volodka_room',
     });
+    eventBus.emit('scene:transition_failed', {
+      reason: 'test',
+      targetScene: 'volodka_corridor',
+      fromScene: 'volodka_room',
+      errorCode: 'test',
+    });
+    eventBus.emit('cinematic:timeline_complete', { timelineId: 'test' });
+    eventBus.emit('cinematic:timeline_stop', { timelineId: 'test' });
 
-    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(onRetry).toHaveBeenCalledTimes(4);
     unsubscribe();
+
     eventBus.emit('scene:loaded', {
       sceneId: 'volodka_corridor',
       fromSceneId: 'volodka_room',
     });
-    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(onRetry).toHaveBeenCalledTimes(4);
   });
 });
 
