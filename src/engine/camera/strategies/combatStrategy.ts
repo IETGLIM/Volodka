@@ -11,7 +11,6 @@ import {
   FIRST_PERSON_FOV_MAX,
   FIRST_PERSON_FOV_MIN,
   LOOK_HEIGHT,
-  MIN_DISTANCE,
   WALL_MARGIN,
 } from '../cameraConstants';
 import { applyShoulderOffset } from '../cameraShoulder';
@@ -87,7 +86,6 @@ export const combatStrategy: CameraModeStrategy = {
       targetLook,
       targetPos,
       WALL_MARGIN,
-      MIN_DISTANCE,
     );
 
     const shakenPos = ctx.tempVec2.copy(targetPos).add(combatResult.shakeOffset);
