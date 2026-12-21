@@ -61,7 +61,7 @@ test.describe('New game flow', () => {
     // WebGL film with a text-only or 2D fallback.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await waitForMenuReady(page);
-    await startNewGameFromMenu(page, { path: 'prologue' });
+    await startNewGameFromMenu(page, { path: 'prologue', reducedMotion: 'reduce' });
 
     const film = page.getByTestId('prologue-film');
     await expect(film).toBeVisible({ timeout: 20_000 });
