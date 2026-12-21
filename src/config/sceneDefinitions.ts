@@ -86,10 +86,11 @@ export const volodka_room_def: SceneDefinition = {
   // array. Net effect: ~3 fewer point lights + 2 fewer shadow-casters in the
   // per-frame forward-render loop. S12-C owns VolodkaRoomVisual accent lights.
   lights: [],
-  // Slightly reduced ambient to let point lights dominate more
-  ambientColor: '#4a4565',
-  ambientIntensity: 1.05,
-  groundColor: '#222238',
+  // Balanced nocturnal fill: local practicals and the blue window spill carry
+  // the composition; global fill stays low enough to preserve contact shadows.
+  ambientColor: '#35445a',
+  ambientIntensity: 0.65,
+  groundColor: '#171d2a',
   fogEnabled: true,
   // Pushed fog back so it no longer hides the desk/bed across the expanded room
   fog: { near: 8, far: 18 },
