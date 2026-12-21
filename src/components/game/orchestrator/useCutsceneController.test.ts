@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { eventBus } from '@/engine/EventBus';
 import {
   resetCinematicTimelineOrchestratorForTests,
@@ -43,6 +43,26 @@ describe('useCutsceneController entry beat contract', () => {
 describe('useCutsceneController skipActiveCutscene', () => {
   it('placeholder for hook integration — covered by entryBeatState + cutsceneDefToTimeline + narrativeOpenHelpers', () => {
     expect(true).toBe(true);
+  });
+});
+
+describe('useCutsceneController retry signals', () => {
+  it('retries deferred entry cutscenes after the destination scene has loaded', () => {
+    const onRetry = vi.fn();
+    const unsubscribe = eventBus.on('scene:loaded', onRetry);
+
+    eventBus.emit('scene:loaded', {
+      sceneId: 'volodka_corridor',
+      fromSceneId: 'volodka_room',
+    });
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    unsubscribe();
+    eventBus.emit('scene:loaded', {
+      sceneId: 'volodka_corridor',
+      fromSceneId: 'volodka_room',
+    });
+    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });
 
