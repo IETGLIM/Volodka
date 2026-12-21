@@ -91,6 +91,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
       exit={{ opacity: 0 }}
       transition={{ duration: reducedMotion ? 0 : 0.7, ease: [0.16, 1, 0.3, 1] }}
       role="dialog"
+      data-prologue-viewport="true"
       aria-modal="true"
       aria-label="Пролог — сигнал из завтрашнего дня"
     >
