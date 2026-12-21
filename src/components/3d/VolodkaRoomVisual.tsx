@@ -3,7 +3,7 @@
 
 import { memo, useMemo, useRef, useEffect, useState, Suspense, type MutableRefObject } from 'react';
 import { useGLTF } from '@react-three/drei';
-import { BoxGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DoubleSide, Group, Material, Mesh, MeshStandardMaterial, Object3D, PlaneGeometry, PointLight, RepeatWrapping, SRGBColorSpace, SphereGeometry, TorusGeometry, Vector3 } from 'three';
+import { BoxGeometry, CanvasTexture, CircleGeometry, ClampToEdgeWrapping, Color, CylinderGeometry, DoubleSide, Group, Material, Mesh, MeshStandardMaterial, Object3D, PlaneGeometry, PointLight, RepeatWrapping, SRGBColorSpace, SphereGeometry, TorusGeometry, Vector3 } from 'three';
 import { isAssetEffectiveShipped } from '@/config/assetManifest';
 import { getSharedStandardMaterial, mat } from '@/engine/three/moduleMaterialRegistry';
 import {
