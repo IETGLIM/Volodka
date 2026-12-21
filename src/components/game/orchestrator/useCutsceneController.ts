@@ -33,6 +33,7 @@ import {
 import { cutsceneDefToTimeline } from '@/engine/cinematic/cutsceneToTimeline';
 import { INTRO_WAKE_TIMELINE } from '@/engine/cinematic/introWakeTimeline';
 import { shouldPlayStoryCutscene } from '@/engine/cinematic/shouldPlayStoryCutscene';
+import { bindCutsceneControllerRetryListeners } from './cutsceneControllerRetry';
 
 /** Watches story node changes and drives cutscenes via the unified timeline orchestrator. */
 export function useCutsceneController() {
@@ -44,16 +45,7 @@ export function useCutsceneController() {
 
   useEffect(() => {
     const bump = () => setTimelineGateTick((n) => n + 1);
-    // SceneTransitionManager selects the entry node before scene:loaded.
-    // The first resolution attempt is blocked by its async transition guard;
-    // retry once the target canvas frame has committed (or the load fails).
-    const unsubs = [
-      eventBus.on('scene:loaded', bump),
-      eventBus.on('scene:transition_failed', bump),
-      eventBus.on('cinematic:timeline_complete', bump),
-      eventBus.on('cinematic:timeline_stop', bump),
-    ];
-    return () => unsubs.forEach((u) => u());
+    return bindCutsceneControllerRetryListeners(bump);
   }, []);
 
   const cancelCutsceneSession = useCallback(() => {
