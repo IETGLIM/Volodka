@@ -329,7 +329,7 @@ export function StoryGuidanceHUD() {
           }}
         >
           <div
-            className="hud-filmic-caption px-4 py-1"
+            className="hud-filmic-caption hud-story-guidance-card px-4 py-1"
             style={initialHudFocus ? {
               background: 'linear-gradient(90deg, transparent, rgba(4, 5, 10, 0.56) 18%, rgba(4, 5, 10, 0.56) 82%, transparent)',
             } : undefined}
@@ -412,7 +412,7 @@ export function StoryGuidanceHUD() {
               openQuestJournal(currentObjective?.questId);
             }
           }}
-          className="relative cursor-pointer hud-filmic-objective px-1 pt-1"
+          className="relative cursor-pointer hud-filmic-objective hud-story-guidance-card px-1 pt-1"
           aria-label={`Цель акта ${actNumber}: ${displayText}`}
         >
           <div className="flex flex-col items-center gap-1.5 px-8 sm:px-10">
