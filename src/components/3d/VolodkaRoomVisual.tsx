@@ -610,9 +610,6 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
 
   // ── Interactive object animation refs ──
   const roomDoorRef = useRef<Group>(null);
-  const bedBlanketRef = useRef<Group>(null);
-  const bedBlanketMeshRef = useRef<Mesh>(null);
-  const bedBlanketGeometry = useMemo(() => geo_bedBlanket.clone(), []);
   const roomWardrobeDoorRef = useRef<Group>(null);
 
   const W = 6; // width (x) — widened to give furniture and interaction lanes room
@@ -620,8 +617,6 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
   const H = 3; // height (y)
 
   // terminalTexRef now initialized directly above — no useEffect needed.
-
-  useEffect(() => () => bedBlanketGeometry.dispose(), [bedBlanketGeometry]);
 
   useEffect(() => {
     return () => {
@@ -649,8 +644,6 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
     zabbixAlertRef,
     neuroHologramMaterialRef,
     roomDoorRef,
-    bedBlanketRef,
-    bedBlanketMeshRef,
     roomWardrobeDoorRef,
     keyboardGroupRef,
     mouseGroupRef,
@@ -1074,8 +1067,11 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           Suspense-fallback = тот же box-комплект, кровать не исчезает) ── */}
       {!useGltfFurniture ? <BoxBed castShadow={roomCastShadows} /> : null}
       {/* Soft cloth overlay: folded mesh only — no rigid box insert that reads as a slab. */}
-      <group ref={bedBlanketRef} position={[1.78, 0.625, 2.05]}>
-        <mesh ref={bedBlanketMeshRef} rotation-x={-Math.PI / 2} castShadow={roomCastShadows} receiveShadow geometry={bedBlanketGeometry} material={mat_bedBlanket} />
+      <group position={[1.78, 0.625, 2.05]}>
+        {/* Static authored drape matches the current workstation handoff: the
+            opening no longer animates a bed exit, so the blanket must not move
+            during the unrelated chair-to-exploration camera handoff. */}
+        <mesh rotation-x={-Math.PI / 2} castShadow={roomCastShadows} receiveShadow geometry={geo_bedBlanket} material={mat_bedBlanket} />
       </group>
 
       {/* ── Window (right wall) — FIX v4.48.15: выровнено по РЕАЛЬНОМУ проёму
