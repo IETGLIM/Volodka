@@ -12,7 +12,7 @@ import {
 } from '@/engine/three/moduleGeometryRegistry';
 import { Lamp, Rug, Radiator } from './lazyInteriorModels';
 import { useCachedCanvasTexture } from '@/hooks/useCachedCanvasTexture';
-import { createVolodkaRoomCityViewTexture, createVolodkaRoomNightSkyTexture } from '@/engine/graphics/proceduralSkyTextures';
+import { createVolodkaRoomCityViewTexture, createVolodkaRoomNightSkyTexture, createVolodkaRoomWindowRainTexture } from '@/engine/graphics/proceduralSkyTextures';
 import {
   VOLKODA_ROOM_WINDOW_CITY_BACKDROP,
   VOLKODA_ROOM_WINDOW_FRAME,
@@ -535,6 +535,7 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
     : VOLKODA_ROOM_BACK_WALL_FALLBACK_INTERIOR_Z + 0.02;
   // FIX v4.48.15: текстурный ночной город ЗА правой стеной (виден сквозь проём).
   const cityViewTexture = useCachedCanvasTexture('volodka_room:city-view:v1', createVolodkaRoomCityViewTexture);
+  const windowRainTexture = useCachedCanvasTexture('volodka_room:window-rain:v1', createVolodkaRoomWindowRainTexture);
   // Canvas textures created synchronously via useMemo
   const floorTexture = useCachedCanvasTexture('volodka_room:floor:v2', createFloorTexture);
   const wallTexture = useCachedCanvasTexture('volodka_room:wall:v2', createWallTexture);
@@ -1126,6 +1127,22 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
             <mesh renderOrder={2} rotation-y={-Math.PI / 2} position={[0.018, 0, 0]} geometry={geo_box_43} material={mat_26} />
           </>
         )}
+        {/* Inside-glass rain catches the city light; its cached alpha map adds no frame work. */}
+        <mesh
+          renderOrder={useAuthoredShell ? 2 : 3}
+          rotation-y={-Math.PI / 2}
+          position={[-0.008, 0, 0]}
+          geometry={geo_pln_42}
+        >
+          <meshBasicMaterial
+            map={windowRainTexture}
+            color="#a9c5d8"
+            transparent
+            opacity={0.82}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
         {/* Restrained blue spill keeps the window readable without bleaching the bed. */}
         <pointLight position={[-0.8, 0, 0.5]} color="#4488ee" intensity={3.2} distance={7} decay={2} />
       </group>
@@ -1146,21 +1163,36 @@ export const VolodkaRoomVisual = memo(function VolodkaRoomVisual({ livePlayerPos
           куда ведут промпты. Зеркало — овальное в алюминевой раме (текст
           examine_mirror), постер — палimpsest: советский плакат под
           полупрозрачной голограммой «НейроСинтез» (текст examine_poster). */}
-      <group position={[2.94, 1.5, 0.5]} rotation={[0, -Math.PI / 2, 0]}>
-        {/* алюминиевая овальная рама */}
+      <group position={[2.94, 1.5, 0.5]} rotation={[0, -Math.PI / 2, 0]} scale={[1, 1.2, 1]}>
+        {/* Brushed aluminium oval frame — torus lies in the same plane as the wall. */}
         <mesh position={[0, 0, -0.012]} castShadow={roomCastShadows}>
-          <cylinderGeometry args={[0.22, 0.22, 0.024, 24]} />
-          <meshStandardMaterial color="#9aa3a8" metalness={0.75} roughness={0.35} />
+          <torusGeometry args={[0.2, 0.014, 8, 40]} />
+          <meshStandardMaterial color="#9aa8ad" metalness={0.82} roughness={0.28} />
         </mesh>
-        {/* стекло — тёмное, ловит блики ламп */}
-        <mesh position={[0, 0, 0.002]}>
-          <circleGeometry args={[0.2, 24]} />
-          <meshStandardMaterial color="#3d4a52" metalness={0.9} roughness={0.12} />
+        {/* Smoked mirror glass with a narrow inner metal lip. */}
+        <mesh position={[0, 0, 0.001]}>
+          <circleGeometry args={[0.194, 32]} />
+          <meshPhysicalMaterial
+            color="#52636b"
+            metalness={0.78}
+            roughness={0.18}
+            clearcoat={0.9}
+            clearcoatRoughness={0.12}
+          />
         </mesh>
-        {/* трещина — тонкая светлая царапина через стекло */}
-        <mesh position={[0.04, 0.05, 0.004]} rotation={[0, 0, 0.6]}>
+        <mesh position={[0, 0, 0.005]}>
+          <torusGeometry args={[0.188, 0.003, 6, 40]} />
+          <meshStandardMaterial color="#718087" metalness={0.86} roughness={0.24} />
+        </mesh>
+        {/* A restrained diagonal reflection gives the dark glass a readable surface. */}
+        <mesh position={[0.07, 0.015, 0.008]} rotation={[0, 0, -0.55]}>
+          <planeGeometry args={[0.026, 0.28]} />
+          <meshBasicMaterial color="#dce8ed" transparent opacity={0.14} depthWrite={false} />
+        </mesh>
+        {/* Fine age crack retained as a story detail. */}
+        <mesh position={[0.04, 0.05, 0.01]} rotation={[0, 0, 0.6]}>
           <planeGeometry args={[0.26, 0.006]} />
-          <meshBasicMaterial color="#b8c4c8" transparent opacity={0.5} />
+          <meshBasicMaterial color="#b8c4c8" transparent opacity={0.5} depthWrite={false} />
         </mesh>
       </group>
       <group position={[2.94, 1.5, -0.3]} rotation={[0, -Math.PI / 2, 0]}>
