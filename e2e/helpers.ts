@@ -61,6 +61,8 @@ export async function waitForMenuReady(page: Page) {
 export type StartNewGameOptions = {
   /** Default: prologue wake path. Use `skip` for skip-prologue narrative. */
   path?: 'prologue' | 'skip';
+  /** Override system motion preference for the specific E2E scenario. */
+  reducedMotion?: 'reduce' | 'no-preference';
   canvasTimeoutMs?: number;
 };
 
@@ -72,9 +74,10 @@ export type StartNewGameOptions = {
 export async function startNewGameFromMenu(page: Page, options: StartNewGameOptions = {}) {
   const path = options.path ?? 'prologue';
   // This helper asserts the authored first 3D shot, not the reduced-motion
-  // text-first fallback. Make that rendering contract deterministic in CI.
+  // text-first fallback. Default to normal motion, but keep explicit a11y
+  // scenarios intact so the reduced-motion spec can test its real code path.
   if (path === 'prologue') {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.emulateMedia({ reducedMotion: options.reducedMotion ?? 'no-preference' });
   }
   const canvasTimeoutMs = options.canvasTimeoutMs ?? 90_000;
   await page.getByTestId('menu-new-game').click();
