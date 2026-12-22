@@ -3,6 +3,7 @@ import { DIALOGUE_NODES } from '@/data/dialogue';
 import { INITIAL_LORE_ENTRIES } from '@/data/loreEntries';
 import { LORE_SCENE_MAP } from '@/data/loreSceneMap';
 import { NPC_DEFINITIONS } from '@/data/npcDefinitions';
+import { NARRATIVE_EXPANSION_TRIGGER_ZONES } from '@/data/narrativeExpansionTriggerZones';
 import { ACT4_STORY_EXPANDED_NODES } from '@/data/story/act4-story-expanded';
 import { STORY_NODES_ACT1_OFFICE_AFTERMATH } from '@/data/story/act1ExtendedOfficeAftermath';
 import { ACT34_CASE_EXPANSION_STORY_NODES } from '@/data/story/act34CaseExpansions';
@@ -144,13 +145,24 @@ describe('canonical narrative lore consistency', () => {
     expect(message.contextNote).not.toContain('баристы Альберта');
   });
 
+  it('calculates the bunker message wall span against the 2034 story present', () => {
+    const wall = NARRATIVE_EXPANSION_TRIGGER_ZONES.find(
+      (zone) => zone.id === 'aaa_underground_bunker_messages',
+    );
+
+    expect(JSON.stringify(wall)).toContain('Самая старая — 1989-й');
+    expect(JSON.stringify(wall)).toContain('Самая свежая — вчера');
+    expect(JSON.stringify(wall)).toContain('сорок пять лет тишины');
+    expect(JSON.stringify(wall)).not.toContain('тридцать пять лет');
+  });
+
   it('keeps factory history dates readable and separate from Zarya-M age', () => {
     expect(ACT4_STORY_EXPANDED_NODES.act4_exp_factory_glimpse.text)
       .toContain('резонансом пятидесяти герц, который не отключался с 1987 года');
     expect(ACT4_STORY_EXPANDED_NODES.act4_exp_factory_baba_zina_call.text)
       .toContain('Ламповый приёмник из 1973 года');
     expect(ACT5_STORY_EXPANDED_NODES.act5_exp_factory_baba_zina_tea.text)
-      .toContain('«В 1987 году,»');
+      .toContain('«В 1987 году я паяла платы');
     expect(ACT5_STORY_EXPANDED_NODES.act5_exp_factory_welder_poem.text)
       .toContain('маской, которая помнит 1984 год');
   });
