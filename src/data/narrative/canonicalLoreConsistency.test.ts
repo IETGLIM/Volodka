@@ -93,6 +93,30 @@ describe('canonical narrative lore consistency', () => {
     expect(DIALOGUE_NODES.maria_revelation.text).not.toContain('Виктория Королёва');
   });
 
+  it('keeps Maria distinct from the separate cafe barista', () => {
+    const maria = lore('lore_maria_secret').body;
+    const origin = lore('lore_maria_origin').body;
+    const cafe = lore('lore_cafe_blue_hole').body;
+
+    expect(maria).toContain('в переулке возле «Синей ямы»');
+    expect(maria).toContain('не бариста за стойкой');
+    expect(maria).not.toContain('тихую баристу');
+    expect(origin).toContain('не работает за стойкой');
+    expect(cafe).toContain('отдельный мужчина-бариста');
+    expect(cafe).toContain('Мария под именем Виктория — другая посетительница');
+    expect(lore('lore_maria').title).toContain('Мария');
+  });
+
+  it('explains why Albert is both sheltered by the cafe and lives with Zarema', () => {
+    const history = lore('lore_zarema_albert_backstory').body;
+    const home = lore('lore_zarema_albert_home').body;
+
+    expect(history).toContain('временный приют в «Синей яме»');
+    expect(history).toContain('позднее');
+    expect(history).toContain('комнату, которую они делят в коммуналке');
+    expect(home).toContain('Комната Заремы и Альберта');
+  });
+
   it('uses the canonical Great Crash timestamp and preserves the 4729 clue as a later echo', () => {
     const fedor = ACT34_CASE_EXPANSION_STORY_NODES.thread_fyodor_2029.text;
     const crossref = ACT34_CASE_EXPANSION_STORY_NODES.maria_records_crossref.text;
