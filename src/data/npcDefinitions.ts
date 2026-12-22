@@ -94,7 +94,7 @@ export const NPC_DEFINITIONS: NPCDefinition[] = [
     dialogueNodeId: 'zarema_greeting',
     returnDialogueNodeId: 'zarema_return',
     npcSplashProfile: 'zarema_kitchen',
-    description: 'Тёплая, заботливая соседка по коммуналке. Единственный человек, который по-настоящему переживает за Володьку.',
+    description: 'Тёплая, заботливая соседка по коммуналке и близкая подруга семьи. Переживает о Володьке вместе с его родителями и остаётся одним из самых надёжных людей в его жизни.',
     barkTexts: {
       hostile: [
         'Ты опять... Ладно. Как хочешь.',

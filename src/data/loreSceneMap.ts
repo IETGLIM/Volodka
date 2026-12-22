@@ -15,7 +15,7 @@ export const LORE_SCENE_MAP: Partial<Record<SceneId, string[]>> = {
   volodka_room: [
     'lore_volodka_engineer',   // Engineering past discovered in own room
     'lore_volodka_night_ritual', // Night ritual in the engineer's room
-    'lore_volodka_thirty_three', // The thirty-three mystery
+    'lore_volodka_thirty_three', // Legacy save id; current 34-year-old character memory
   ],
   volodka_corridor: [
     'lore_corridor_liminal',   // Liminal space discovered in the corridor

@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { DIALOGUE_NODES } from '@/data/dialogue';
+import { INITIAL_LORE_ENTRIES } from '@/data/loreEntries';
+import { LORE_SCENE_MAP } from '@/data/loreSceneMap';
+import { STORY_NODES_ACT1_OFFICE_AFTERMATH } from '@/data/story/act1ExtendedOfficeAftermath';
+import act1Texts from '@/data/story/texts/act1.json';
+
+const loreById = new Map(INITIAL_LORE_ENTRIES.map((entry) => [entry.id, entry]));
+
+function lore(id: string) {
+  const entry = loreById.get(id);
+  if (!entry) throw new Error(`Missing canonical lore entry: ${id}`);
+  return entry;
+}
+
+describe('canonical narrative lore consistency', () => {
+  it('keeps Volodka at 34 in the Act 1 start and persistent codex entries', () => {
+    expect(act1Texts.start.text).toContain('тебе тридцать четыре');
+    expect(act1Texts.skip_prologue_intro.text).toContain('тебе тридцать четыре');
+    expect(lore('lore_vladimir').body).toContain('34 года');
+    expect(lore('lore_volodka_thirty_three').title).toContain('Тридцать четвёртый год');
+    expect(lore('lore_volodka_thirty_three').body).toContain('Мне тридцать четыре');
+    expect(LORE_SCENE_MAP.volodka_room).toContain('lore_volodka_thirty_three');
+  });
+
+  it('keeps Volodka living with both parents and Zarema as a close neighbour', () => {
+    expect(lore('lore_vladimir').body).toContain('с матерью и отцом');
+    expect(lore('lore_zarema').body).toContain('с родителями');
+    expect(lore('lore_zarema').body).toContain('соседней комнате');
+    expect(lore('lore_home_evening_routine').body).toContain('его родители');
+    expect(lore('lore_zarema_albert_backstory').body).toContain('с родителями');
+  });
+
+  it('places Zarema and Albert meeting after the 2029 Great Crash', () => {
+    const backstory = lore('lore_zarema_albert_backstory').body;
+    expect(backstory).toContain('в конце 2029 года');
+    expect(backstory).toContain('после Великого Сбоя');
+  });
+
+  it('matches the 1986 Zarya-M build date to the 2034 present', () => {
+    expect(lore('lore_quantum_computer').body).toContain('сорок восемь лет');
+    expect(DIALOGUE_NODES.dmitry_about_factory.text).toContain('Сорок восемь лет');
+    expect(DIALOGUE_NODES.dmitry_factory_impossible.text).toContain('Сорок восемь лет назад');
+  });
+
+  it('keeps the Act 1 Friday beat within the same opening chronology', () => {
+    const text = STORY_NODES_ACT1_OFFICE_AFTERMATH.friday_arrives.text;
+    expect(text).toContain('Первая пятница после сегодняшнего разговора в гильдии');
+    expect(text).not.toContain('147');
+  });
+
+  it('keeps Maria and the guild vault keeper as two distinct people', () => {
+    expect(DIALOGUE_NODES.maria_milestone_50_name.speakerId).toBe('maria');
+    expect(DIALOGUE_NODES.maria_milestone_50_name.text).toContain('настоящее имя — Мария');
+    expect(DIALOGUE_NODES.victoria_greeting.speakerId).toBe('victoria');
+    expect(lore('lore_maria_secret').body).toContain('отдельной хранительницей');
+  });
+});
