@@ -101,6 +101,9 @@ describe('canonical narrative lore consistency', () => {
     expect(maria).toContain('в переулке возле «Синей ямы»');
     expect(maria).toContain('не бариста за стойкой');
     expect(maria).not.toContain('тихую баристу');
+    expect(maria).toContain('узнаёт почерк Владимира в архивах');
+    expect(maria).toContain('не знает всей глубины его роли');
+    expect(maria).not.toContain('Мария не знает, что Владимир — поэт кода');
     expect(origin).toContain('не работает за стойкой');
     expect(cafe).toContain('отдельный мужчина-бариста');
     expect(cafe).toContain('Мария под именем Виктория — другая посетительница');
