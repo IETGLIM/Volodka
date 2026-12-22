@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { DIALOGUE_NODES } from '@/data/dialogue';
 import { INITIAL_LORE_ENTRIES } from '@/data/loreEntries';
 import { LORE_SCENE_MAP } from '@/data/loreSceneMap';
+import { NPC_DEFINITIONS } from '@/data/npcDefinitions';
+import { ACT4_STORY_EXPANDED_NODES } from '@/data/story/act4-story-expanded';
 import { STORY_NODES_ACT1_OFFICE_AFTERMATH } from '@/data/story/act1ExtendedOfficeAftermath';
 import { ACT34_CASE_EXPANSION_STORY_NODES } from '@/data/story/act34CaseExpansions';
 import { EXPLORATION_DIALOGUE_NODES } from '@/data/explorationDialogueNodes';
@@ -126,6 +128,31 @@ describe('canonical narrative lore consistency', () => {
     expect(future).toContain('останусь человеком');
     expect(ACT5_STORY_EXPANDED_NODES.act5_exp_factory_zarya_hum.text)
       .toContain('Сорок восемь лет она жила с ровным гулом');
+  });
+
+  it('keeps Albert as a cafe guest and the barista as a separate NPC', () => {
+    const albert = NPC_DEFINITIONS.find((npc) => npc.id === 'albert');
+    const barista = NPC_DEFINITIONS.find((npc) => npc.id === 'cafe_barista');
+    const message = act4Texts.act4_quiet_albert_message;
+
+    expect(albert?.description).toContain('постоянный гость кафе');
+    expect(albert?.description).not.toContain('Бариста');
+    expect(barista?.description).toContain('Бариста кафе');
+    expect(message.text).toContain('Я попросил бариста оставить одну');
+    expect(message.text).not.toContain('Я сварил сегодня сто двадцать чашек');
+    expect(message.contextNote).toContain('постоянного гостя');
+    expect(message.contextNote).not.toContain('баристы Альберта');
+  });
+
+  it('keeps the factory 50 Hz clue in 1987, separate from Zarya-M age', () => {
+    expect(ACT4_STORY_EXPANDED_NODES.act4_exp_factory_glimpse.text)
+      .toContain('резонансом пятидесяти герц, который не отключался с 1987 года');
+  });
+
+  it('separates the 2029 Great Crash date from the 2034 incident #4729', () => {
+    const mirrorClue = act5Texts.ending_machine_mirror.choices[4];
+    expect(mirrorClue).toContain('дата Великого Сбоя — 8 марта 2029 года');
+    expect(mirrorClue).toContain('код #4729 из дела, открытого в 2034-м');
   });
 
   it('keeps Maria distinct from the separate cafe barista', () => {
