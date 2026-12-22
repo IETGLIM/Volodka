@@ -4,6 +4,7 @@ import { INITIAL_LORE_ENTRIES } from '@/data/loreEntries';
 import { LORE_SCENE_MAP } from '@/data/loreSceneMap';
 import { STORY_NODES_ACT1_OFFICE_AFTERMATH } from '@/data/story/act1ExtendedOfficeAftermath';
 import { ACT34_CASE_EXPANSION_STORY_NODES } from '@/data/story/act34CaseExpansions';
+import { EXPLORATION_DIALOGUE_NODES } from '@/data/explorationDialogueNodes';
 import act1Texts from '@/data/story/texts/act1.json';
 
 const loreById = new Map(INITIAL_LORE_ENTRIES.map((entry) => [entry.id, entry]));
@@ -30,6 +31,18 @@ describe('canonical narrative lore consistency', () => {
     expect(lore('lore_zarema').body).toContain('соседней комнате');
     expect(lore('lore_home_evening_routine').body).toContain('его родители');
     expect(lore('lore_zarema_albert_backstory').body).toContain('с родителями');
+  });
+
+  it('keeps parents present in both base and exploration kitchen scenes', () => {
+    const baseKitchen = act1Texts.kitchen_table.text;
+    const explorationKitchen = EXPLORATION_DIALOGUE_NODES.explore_kitchen_table.text;
+
+    for (const text of [baseKitchen, explorationKitchen]) {
+      expect(text).toContain('мать');
+      expect(text).toContain('отец');
+      expect(text).not.toContain('единственный человек');
+      expect(text).toContain('Зарема');
+    }
   });
 
   it('places Zarema and Albert meeting after the 2029 Great Crash', () => {
