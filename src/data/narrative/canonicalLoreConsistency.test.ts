@@ -3,6 +3,7 @@ import { DIALOGUE_NODES } from '@/data/dialogue';
 import { INITIAL_LORE_ENTRIES } from '@/data/loreEntries';
 import { LORE_SCENE_MAP } from '@/data/loreSceneMap';
 import { STORY_NODES_ACT1_OFFICE_AFTERMATH } from '@/data/story/act1ExtendedOfficeAftermath';
+import { ACT34_CASE_EXPANSION_STORY_NODES } from '@/data/story/act34CaseExpansions';
 import act1Texts from '@/data/story/texts/act1.json';
 
 const loreById = new Map(INITIAL_LORE_ENTRIES.map((entry) => [entry.id, entry]));
@@ -54,6 +55,40 @@ describe('canonical narrative lore consistency', () => {
     expect(baseText).not.toMatch(/147|сто сорок седьм/i);
     expect(activeText).not.toMatch(/147|сто сорок седьм/i);
     expect(afterSpleenText).not.toContain('147-я рекурсия');
+  });
+
+  it('keeps Maria’s 2022–2034 biography and identity split coherent', () => {
+    const origin = lore('lore_maria_origin').body;
+    const secret = lore('lore_maria_secret').body;
+    const specialCircuit = lore('lore_victoria_special_circuit').body;
+
+    expect(origin).toContain('В 2022 году');
+    expect(origin).toContain('Марии было четырнадцать');
+    expect(origin).toContain('к 2030 году');
+    expect(origin).toContain('В 2031-м, в двадцать три года');
+    expect(origin).toContain('К 2034 году Марии двадцать шесть');
+    expect(origin).toContain('Отдельную работу над кодом «Ока» она ведёт с 2027 года');
+    expect(secret).toContain('В 2030-м');
+    expect(secret).toContain('В 2031-м');
+    expect(specialCircuit).toContain('«Viktoriya M.» — имя, под которым там числилась Мария');
+    expect(specialCircuit).toContain('12% повреждённой цифровой копии');
+    expect(specialCircuit).toContain('одноимённому инциденту, обнаруженному за три недели');
+    expect(act1Texts.maria_introduction.text).toContain('После Великого Сбоя');
+    expect(act1Texts.maria_introduction.text).not.toContain('До Краха');
+    expect(DIALOGUE_NODES.maria_dialogue_identity.text).toContain('Во внешнем контуре меня знали как Викторию');
+    expect(DIALOGUE_NODES.maria_revelation.text).toContain('Моё имя при рождении — Мария');
+    expect(DIALOGUE_NODES.maria_revelation.text).not.toContain('Виктория Королёва');
+  });
+
+  it('uses the canonical Great Crash timestamp and preserves the 4729 clue as a later echo', () => {
+    const fedor = ACT34_CASE_EXPANSION_STORY_NODES.thread_fyodor_2029.text;
+    const crossref = ACT34_CASE_EXPANSION_STORY_NODES.maria_records_crossref.text;
+
+    expect(fedor).toContain('Восьмого марта 2029 года');
+    expect(fedor).toContain('ноль три сорок семь');
+    expect(fedor).not.toContain('октября');
+    expect(crossref).toContain('нового инцидента, обнаруженного три недели назад, в 2034 году');
+    expect(crossref).toContain('Сам инцидент не произошёл в 2029-м');
   });
 
   it('keeps Maria and the guild vault keeper as two distinct people', () => {

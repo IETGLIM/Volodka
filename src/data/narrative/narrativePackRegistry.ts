@@ -212,7 +212,7 @@ const ACT_STORY_SATELLITES: Partial<Record<StoryPackId, readonly StorySatelliteP
   act1: ['act1Extended', 'act1CafeOffice', 'act1OfficeAftermath', 'act1RoomExpanded', 'solnysh'],
   act2: ['act2Expanded'],
   act3: ['act3Expanded'],
-  act4: ['act4Expanded', 'act4QuietHour', 'act4SideQuests'],
+  act4: ['act4Expanded', 'act4QuietHour'],
   act5: ['act5Expanded', 'act5DreamWorld'],
   act6: ['act6Expanded'],
   act7: ['act7Expanded'],
@@ -228,13 +228,13 @@ export const STANDALONE_STORY_SATELLITE_ORDER: readonly StorySatellitePackId[] =
   'epilogue',
   'phase5Quests',
   'expansionQuests',
+  'act4SideQuests',
   'aaaExpansion',
   'streetLegends',
   'pierVoices',
   'pierEcho',
   'zaryaFourthVoice',
   'factionContracts',
-  'act5DreamWorld',
   'act34CaseExpansions',
 ] as const;
 
