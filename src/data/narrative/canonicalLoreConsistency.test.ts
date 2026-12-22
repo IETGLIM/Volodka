@@ -43,10 +43,17 @@ describe('canonical narrative lore consistency', () => {
     expect(DIALOGUE_NODES.dmitry_factory_impossible.text).toContain('Сорок восемь лет назад');
   });
 
-  it('keeps the Act 1 Friday beat within the same opening chronology', () => {
-    const text = STORY_NODES_ACT1_OFFICE_AFTERMATH.friday_arrives.text;
-    expect(text).toContain('Первая пятница после сегодняшнего разговора в гильдии');
-    expect(text).not.toContain('147');
+  it('keeps the Act 1 Friday beat consistent in base and active story sources', () => {
+    const firstFriday = 'Первая пятница после сегодняшнего разговора в гильдии';
+    const baseText = act1Texts.friday_arrives.text;
+    const activeText = STORY_NODES_ACT1_OFFICE_AFTERMATH.friday_arrives.text;
+    const afterSpleenText = STORY_NODES_ACT1_OFFICE_AFTERMATH.friday_spleen_night.text;
+
+    expect(baseText).toContain(firstFriday);
+    expect(activeText).toContain(firstFriday);
+    expect(baseText).not.toMatch(/147|сто сорок седьм/i);
+    expect(activeText).not.toMatch(/147|сто сорок седьм/i);
+    expect(afterSpleenText).not.toContain('147-я рекурсия');
   });
 
   it('keeps Maria and the guild vault keeper as two distinct people', () => {

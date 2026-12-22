@@ -16,13 +16,20 @@ import {
  * Солныш (relationMilestones @50/@80) не резолвились ensureDialogueNode.
  */
 describe('narrativePackRegistry — паритет со статическим реестром (v4.8.9)', () => {
-  it('runtime-кэш диалогов покрывает весь статический DIALOGUE_NODES', async () => {
+  it('runtime-кэш диалогов совпадает со статическим DIALOGUE_NODES по ID и содержимому', async () => {
     await loadAllNarrativePacks();
     const runtime = getDialogueNodesCache();
     const missing = Object.keys(DIALOGUE_NODES).filter((id) => !(id in runtime));
+    const mismatched = Object.keys(DIALOGUE_NODES).filter(
+      (id) => JSON.stringify(runtime[id]) !== JSON.stringify(DIALOGUE_NODES[id]),
+    );
     expect(
       missing,
       'узлы статического реестра без runtime-лоадера (добавить пак в DIALOGUE_PACK_ORDER)',
+    ).toEqual([]);
+    expect(
+      mismatched,
+      `runtime-кэш выбрал другую версию для ${mismatched.length} диалоговых узлов`,
     ).toEqual([]);
   });
 

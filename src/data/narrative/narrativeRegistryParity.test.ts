@@ -15,13 +15,20 @@ describe('narrative registry parity (static vs runtime)', () => {
     resetNarrativePackRegistryForTests();
   });
 
-  it('loadAllNarrativePacks includes every static STORY_NODES id', async () => {
+  it('loadAllNarrativePacks preserves every static STORY_NODES definition', async () => {
     await loadAllNarrativePacks();
 
-    const runtimeIds = new Set(Object.keys(getStoryNodesCache()));
-    const missing = Object.keys(STORY_NODES).filter((id) => !runtimeIds.has(id));
+    const runtime = getStoryNodesCache();
+    const missing = Object.keys(STORY_NODES).filter((id) => !(id in runtime));
+    const mismatched = Object.keys(STORY_NODES).filter(
+      (id) => JSON.stringify(runtime[id]) !== JSON.stringify(STORY_NODES[id]),
+    );
 
     expect(missing, `runtime registry missing ${missing.length} static node(s)`).toEqual([]);
+    expect(
+      mismatched,
+      `runtime registry resolved a different version for ${mismatched.length} node(s)`,
+    ).toEqual([]);
   });
 
   it('act expanded satellites resolve via ensureStoryNode (act3–7)', async () => {

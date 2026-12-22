@@ -212,7 +212,7 @@ const ACT_STORY_SATELLITES: Partial<Record<StoryPackId, readonly StorySatelliteP
   act1: ['act1Extended', 'act1CafeOffice', 'act1OfficeAftermath', 'act1RoomExpanded', 'solnysh'],
   act2: ['act2Expanded'],
   act3: ['act3Expanded'],
-  act4: ['act4QuietHour', 'act4SideQuests', 'act4Expanded'],
+  act4: ['act4Expanded', 'act4QuietHour', 'act4SideQuests'],
   act5: ['act5Expanded', 'act5DreamWorld'],
   act6: ['act6Expanded'],
   act7: ['act7Expanded'],
@@ -379,7 +379,12 @@ async function loadStorySatellitePackInternal(id: StorySatellitePackId): Promise
 async function loadActStorySatellites(actId: StoryPackId): Promise<void> {
   const satellites = ACT_STORY_SATELLITES[actId];
   if (!satellites?.length) return;
-  await Promise.all(satellites.map(loadStorySatellitePackInternal));
+
+  // Preserve the same merge order as STORY_NODE_SOURCES in buildStoryNodes.ts.
+  // Concurrent imports that write on completion make duplicate IDs race-dependent.
+  for (const satellite of satellites) {
+    await loadStorySatellitePackInternal(satellite);
+  }
 }
 
 async function loadStoryPackInternal(id: StoryPackId): Promise<void> {
@@ -404,7 +409,10 @@ async function loadStoryPackInternal(id: StoryPackId): Promise<void> {
 }
 
 async function loadAllStorySatellitePacksInternal(): Promise<void> {
-  await Promise.all(STANDALONE_STORY_SATELLITE_ORDER.map(loadStorySatellitePackInternal));
+  // Standalone sources follow the same declared order as STORY_NODE_SOURCES.
+  for (const satellite of STANDALONE_STORY_SATELLITE_ORDER) {
+    await loadStorySatellitePackInternal(satellite);
+  }
 }
 
 async function loadDialoguePackInternal(id: DialoguePackId): Promise<void> {
@@ -440,20 +448,32 @@ export async function loadSceneExploreHubs(): Promise<void> {
 }
 
 export async function loadBootstrapNarrativePacks(): Promise<void> {
-  await Promise.all([
-    ...BOOTSTRAP_STORY_PACKS.map(loadStoryPackInternal),
-    ...BOOTSTRAP_DIALOGUE_PACKS.map(loadDialoguePackInternal),
-    loadSceneExploreHubsInternal(),
-  ]);
+  // Preserve source precedence: Act 1 + satellites, exploration hubs, then
+  // dialogue packs in their canonical bootstrap order.
+  for (const pack of BOOTSTRAP_STORY_PACKS) {
+    await loadStoryPackInternal(pack);
+  }
+  await loadSceneExploreHubsInternal();
+  for (const pack of BOOTSTRAP_DIALOGUE_PACKS) {
+    await loadDialoguePackInternal(pack);
+  }
 }
 
 export async function loadAllNarrativePacks(): Promise<void> {
-  await Promise.all([
-    ...STORY_PACK_ORDER.map(loadStoryPackInternal),
-    ...DIALOGUE_PACK_ORDER.map(loadDialoguePackInternal),
-    loadSceneExploreHubsInternal(),
-    loadAllStorySatellitePacksInternal(),
-  ]);
+  // A node ID can be defined by more than one pack. Merging as imports finish
+  // made the active text depend on network/cache timing instead of source order.
+  // Load each ordered source before advancing to the next one.
+  for (const pack of STORY_PACK_ORDER) {
+    await loadStoryPackInternal(pack);
+    // buildStoryNodes places scene exploration hubs directly after Act 1.
+    if (pack === 'act1') {
+      await loadSceneExploreHubsInternal();
+    }
+  }
+  await loadAllStorySatellitePacksInternal();
+  for (const pack of DIALOGUE_PACK_ORDER) {
+    await loadDialoguePackInternal(pack);
+  }
 }
 
 export async function ensureStoryNode(nodeId: string): Promise<void> {
