@@ -144,9 +144,15 @@ describe('canonical narrative lore consistency', () => {
     expect(message.contextNote).not.toContain('баристы Альберта');
   });
 
-  it('keeps the factory 50 Hz clue in 1987, separate from Zarya-M age', () => {
+  it('keeps factory history dates readable and separate from Zarya-M age', () => {
     expect(ACT4_STORY_EXPANDED_NODES.act4_exp_factory_glimpse.text)
       .toContain('резонансом пятидесяти герц, который не отключался с 1987 года');
+    expect(ACT4_STORY_EXPANDED_NODES.act4_exp_factory_baba_zina_call.text)
+      .toContain('Ламповый приёмник из 1973 года');
+    expect(ACT5_STORY_EXPANDED_NODES.act5_exp_factory_baba_zina_tea.text)
+      .toContain('«В 1987 году,»');
+    expect(ACT5_STORY_EXPANDED_NODES.act5_exp_factory_welder_poem.text)
+      .toContain('маской, которая помнит 1984 год');
   });
 
   it('separates the 2029 Great Crash date from the 2034 incident #4729', () => {
