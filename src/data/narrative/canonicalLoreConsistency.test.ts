@@ -91,6 +91,20 @@ describe('canonical narrative lore consistency', () => {
     expect(crossref).toContain('Сам инцидент не произошёл в 2029-м');
   });
 
+  it('routes Maria’s archived voice separately from the physical Victoria keeper', () => {
+    expect(DIALOGUE_NODES.victoria_vault_truth_revealed.speakerId).toBe('maria');
+    expect(DIALOGUE_NODES.victoria_human_question.speakerId).toBe('maria');
+    expect(DIALOGUE_NODES.victoria_sacrifice.speakerId).toBe('maria');
+    expect(DIALOGUE_NODES.victoria_after_storm.speakerId).toBe('maria');
+    expect(DIALOGUE_NODES.victoria_sacrifice_debate.speakerId).toBe('maria');
+    expect(DIALOGUE_NODES.ws17b_victoria_memory_bridge.speakerId).toBe('maria');
+    expect(DIALOGUE_NODES.victoria_greeting.speakerId).toBe('victoria');
+    expect(DIALOGUE_NODES.ws23b_victoria_vault_key.speakerId).toBe('victoria');
+    expect(DIALOGUE_NODES.victoria_vault_truth_revealed.text).toContain('цифровой отпечаток Марии');
+    expect(DIALOGUE_NODES.victoria_sacrifice.text).toContain('Мария — физический человек — останется жить');
+    expect(DIALOGUE_NODES.victoria_after_storm.text).toContain('она продолжает жить вне Сети');
+  });
+
   it('keeps Maria and the guild vault keeper as two distinct people', () => {
     expect(DIALOGUE_NODES.maria_milestone_50_name.speakerId).toBe('maria');
     expect(DIALOGUE_NODES.maria_milestone_50_name.text).toContain('настоящее имя — Мария');
