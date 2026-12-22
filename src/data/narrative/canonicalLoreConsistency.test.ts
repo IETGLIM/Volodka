@@ -6,6 +6,11 @@ import { STORY_NODES_ACT1_OFFICE_AFTERMATH } from '@/data/story/act1ExtendedOffi
 import { ACT34_CASE_EXPANSION_STORY_NODES } from '@/data/story/act34CaseExpansions';
 import { EXPLORATION_DIALOGUE_NODES } from '@/data/explorationDialogueNodes';
 import act1Texts from '@/data/story/texts/act1.json';
+import act3Texts from '@/data/story/texts/act3.json';
+import act4Texts from '@/data/story/texts/act4.json';
+import act5Texts from '@/data/story/texts/act5.json';
+import act7Texts from '@/data/story/texts/act7.json';
+import { ACT5_STORY_EXPANDED_NODES } from '@/data/story/act5-story-expanded';
 
 const loreById = new Map(INITIAL_LORE_ENTRIES.map((entry) => [entry.id, entry]));
 
@@ -91,6 +96,36 @@ describe('canonical narrative lore consistency', () => {
     expect(DIALOGUE_NODES.maria_dialogue_identity.text).toContain('В старом внешнем контуре меня знали как Викторию');
     expect(DIALOGUE_NODES.maria_revelation.text).toContain('Моё имя при рождении — Мария');
     expect(DIALOGUE_NODES.maria_revelation.text).not.toContain('Виктория Королёва');
+  });
+
+  it('keeps Maria human and her 12% recovered imprint distinct across Acts 3–7', () => {
+    const revelation = act3Texts.act3_maria_revelation;
+    const accepted = act3Texts.act3_maria_truth_accepted.text;
+    const broadcast = act4Texts.act4_broadcast_prep.text;
+    const sacrificeEpilogue = act5Texts.act5_epilogue.text;
+    const reconciliation = act5Texts.ending_reconciliation.text;
+    const machineEnding = act5Texts.ending_machine.text;
+    const finalWalk = act7Texts.act7_final_walk.text;
+    const future = act7Texts.act7_maria_future.text;
+
+    expect(revelation.text).toContain('Моё имя — Мария');
+    expect(revelation.text).toContain('двенадцать процентов');
+    expect(revelation.text).toContain('цифровой отпечаток');
+    expect(revelation.text).not.toMatch(/«Я — первый живой код/i);
+    expect(revelation.text).not.toContain('я написала их все');
+    expect(accepted).toContain('не половина тела и не вся я');
+    expect(accepted).toContain('двенадцать процентов');
+    expect(broadcast).toContain('Цифровой отпечаток памяти Марии');
+    expect(broadcast).not.toContain('цифровая половина');
+    expect(sacrificeEpilogue).toContain('двенадцать процентов восстановленной копии');
+    expect(reconciliation).toContain('Сама Мария остаётся человеком');
+    expect(reconciliation).not.toContain('обеими своими половинами');
+    expect(machineEnding).not.toContain('как Виктория');
+    expect(finalWalk).toContain('впервые встретил Марию');
+    expect(future).toContain('двенадцать процентов восстановленной копии');
+    expect(future).toContain('останусь человеком');
+    expect(ACT5_STORY_EXPANDED_NODES.act5_exp_factory_zarya_hum.text)
+      .toContain('Сорок восемь лет она жила с ровным гулом');
   });
 
   it('keeps Maria distinct from the separate cafe barista', () => {
