@@ -228,6 +228,7 @@ export const STANDALONE_STORY_SATELLITE_ORDER: readonly StorySatellitePackId[] =
   'epilogue',
   'phase5Quests',
   'expansionQuests',
+  'act5DreamWorld',
   'act4SideQuests',
   'aaaExpansion',
   'streetLegends',

@@ -75,7 +75,7 @@ describe('canonical narrative lore consistency', () => {
     expect(specialCircuit).toContain('одноимённому инциденту, обнаруженному за три недели');
     expect(act1Texts.maria_introduction.text).toContain('После Великого Сбоя');
     expect(act1Texts.maria_introduction.text).not.toContain('До Краха');
-    expect(DIALOGUE_NODES.maria_dialogue_identity.text).toContain('Во внешнем контуре меня знали как Викторию');
+    expect(DIALOGUE_NODES.maria_dialogue_identity.text).toContain('В старом внешнем контуре меня знали как Викторию');
     expect(DIALOGUE_NODES.maria_revelation.text).toContain('Моё имя при рождении — Мария');
     expect(DIALOGUE_NODES.maria_revelation.text).not.toContain('Виктория Королёва');
   });
