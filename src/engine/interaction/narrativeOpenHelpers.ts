@@ -196,7 +196,7 @@ export async function openLinkedDialogue(nodeId: string): Promise<boolean> {
 }
 
 /** Zone/object linked story — includes scene transition for visited nodes. */
-export async function openLinkedStory(nodeId: string): Promise<boolean> {
+export async function openLinkedStory(nodeId: string, expectedSceneId?: SceneId): Promise<boolean> {
   // Capture the scene we're in *before* the async load.
   // After the await, we re-read the snapshot to detect mid-load scene changes.
   const snapshotBefore = getGameSnapshot();
@@ -212,6 +212,18 @@ export async function openLinkedStory(nodeId: string): Promise<boolean> {
   const storyNode = getStoryNodes()[nodeId];
   if (!storyNode) {
     notifyNarrativeUnavailable('story', nodeId, 'missing');
+    return false;
+  }
+
+  // Scene-entry topology may point at a stale/wrong node. Validate against
+  // the fully loaded node before it is allowed to request another scene.
+  if (expectedSceneId && storyNode.sceneId && storyNode.sceneId !== expectedSceneId) {
+    devWarn(
+      '[narrative] Skipping scene-entry node with mismatched authored scene:',
+      nodeId,
+      storyNode.sceneId,
+      expectedSceneId,
+    );
     return false;
   }
 
@@ -371,7 +383,7 @@ export function triggerSceneEntryStoryIfNeeded(
         return;
       }
       entryStoryInFlight = true;
-      void openLinkedStory(entryNodeId)
+      void openLinkedStory(entryNodeId, toSceneId)
         .catch((error) => {
           devWarn('[narrative] triggerSceneEntryStoryIfNeeded failed:', entryNodeId, error);
           // If generation changed, another transition already took over — reset to avoid corruption.
