@@ -38,6 +38,8 @@ vi.mock('@/data/gameDataLoader', () => ({
   ensureStoryNode: vi.fn().mockResolvedValue(undefined),
   getStoryNodes: () => ({
     corridor_door: { id: 'corridor_door', sceneId: 'volodka_corridor', choices: [] },
+    go_to_cafe: { id: 'go_to_cafe', sceneId: 'street_night', choices: [] },
+    cafe_enter: { id: 'cafe_enter', sceneId: 'cafe_evening', choices: [] },
   }),
 }));
 
@@ -147,6 +149,17 @@ describe('triggerSceneEntryStoryIfNeeded', () => {
       type: 'story/setCurrentNodeId',
       nodeId: 'corridor_door',
     });
+  });
+
+  it('does not let a stale street node redirect a cafe entry after its lazy pack loads', async () => {
+    mockSnapshot.currentNodeId = 'street_bench_view';
+    mockSnapshot.exploration.currentSceneId = 'cafe_evening';
+
+    const opened = await openLinkedStory('go_to_cafe', 'cafe_evening');
+
+    expect(opened).toBe(false);
+    expect(requestSceneTransition).not.toHaveBeenCalled();
+    expect(dispatchStateAction).not.toHaveBeenCalled();
   });
 
   it('replays an untriggered corridor arrival cutscene even when its story node is already visited', async () => {
