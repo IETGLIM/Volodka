@@ -10,7 +10,7 @@ export interface FireflyConfig {
   driftSpeed: number;
 }
 
-const FIREFLY_CONFIGS: Record<string, FireflyConfig> = {
+export const FIREFLY_CONFIGS: Record<string, FireflyConfig> = {
   street_night: {
     count: 18,
     position: [0, 2.5, 0],

@@ -164,7 +164,7 @@ function AuthoredOfficeProp({
   const gltf = useGLTF(url, true, true, extendLoader);
   const scene = useMemo(
     () => cloneOfficeAsset(gltf.scene, castShadow),
-    [gltf.scene, castShadow, preset.proceduralTextureScale],
+    [gltf.scene, castShadow],
   );
   useEffect(() => () => {
     disposeClonedScene(scene, { skip: createSourceSkipSet(gltf.scene) });
