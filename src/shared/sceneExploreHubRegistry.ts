@@ -81,7 +81,6 @@ export const SCENE_EXPLORE_HUB_DEFS: readonly SceneExploreHubDef[] = [
     hubId: 'cafe_explore_mode',
     sceneId: 'cafe_evening',
     entryNodeIds: [
-      'go_to_cafe',
       'cafe_enter',
       'blind_spot_approach',
       'poem_undercover_approach',
