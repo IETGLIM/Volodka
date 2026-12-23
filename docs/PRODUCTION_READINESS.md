@@ -16,6 +16,10 @@ The command checks scene definitions, collider values, doorway/exit links, visua
 
 Local GLB validation checks the binary glTF 2.0 header, exact container length, ordered and bounded chunks, JSON metadata, embedded BIN-buffer size and `bufferViews` bounds. It reads the JSON chunk and chunk headers while skipping large BIN payloads by file offset, avoiding whole-model reads during the audit. This proves container consistency, not successful decompression, texture decoding, GPU upload or visual quality; those remain runtime checks. A placed manifest asset that is not shipped is a blocker because the current `GltfAsset` renderer returns `null`. An unknown prop model id is a blocker because the current prop renderer skips unresolved models.
 
+## Continuous integration gate
+
+`npm run audit:scenes` runs in CI for every push and pull request. Any code-verifiable blocker in any registered scene fails the workflow before the production build. Findings marked `review` or `unverified` remain visible in the report but are not silently promoted to `pass`; a successful CI run is still not a production-readiness certificate.
+
 ## Status semantics
 
 - `fail`: a static, code-verifiable contract is broken (for example a missing GLB, unknown prop id, invalid collider, or broken exit-to-doorway reference).

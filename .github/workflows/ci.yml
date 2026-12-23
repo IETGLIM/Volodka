@@ -38,6 +38,11 @@ jobs:
       # ДО сборки — облачная линия защиты вместе с hourly-guardian.
       - run: npm run validate:protected
 
+      # Every registered location must pass all code-verifiable production-readiness checks.
+      # Runtime-only checks remain explicitly unverified until real device evidence is recorded.
+      - name: All-scene static production readiness
+        run: npm run audit:scenes
+
       - run: npm run typecheck
 
       - run: npm run build
