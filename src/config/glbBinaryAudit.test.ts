@@ -24,7 +24,6 @@ function makeGlb(document: Record<string, unknown>, binary?: Buffer): Buffer {
   return Buffer.concat([header, jsonHeader, jsonChunk, binHeader, paddedBinary]);
 }
 
-
 function meshoptFallbackDocument() {
   return {
     asset: { version: '2.0', generator: 'meshopt-test' },
@@ -89,7 +88,7 @@ describe('glbBinaryAudit', () => {
     const document = meshoptFallbackDocument();
     delete (document.bufferViews[0] as { extensions?: unknown }).extensions;
     expect(validateGlbBuffer(makeGlb(document, Buffer.from([1, 2, 3, 4])))).toContain(
-      'secondary buffer without URI',
+      'соответствующего EXT_meshopt_compression extension',
     );
   });
 
