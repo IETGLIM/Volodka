@@ -5,7 +5,7 @@ import { eventBus } from '@/engine/EventBus';
 import { dispatchGameAction } from '@/engine/GameActionDispatcher';
 import { getInteractionSession, isInteractionLocked } from '@/engine/interaction/interactionSession';
 import { resolvePlayerMovementLockContract } from '@/engine/player/playerLocomotionGate';
-import { getActiveCinematicTimelineId, isCinematicTimelineActive } from '@/engine/cinematic/cinematicTimelineOrchestrator';
+import { getActiveCinematicTimelineId, isCinematicTimelineActive, stopCinematicTimeline } from '@/engine/cinematic/cinematicTimelineOrchestrator';
 import { isCinematicHoldActive } from '@/engine/camera/cinematicPresentation';
 import { openLinkedStory, tryOpenDialogue } from '@/engine/interaction/narrativeOpenHelpers';
 import {
@@ -546,8 +546,18 @@ export function registerVolodkaE2EBridge(): void {
       store.setMainMenuOpen(false);
       dismissFirstPlayTutorialForBootstrap();
       closeNarrativeOverlay();
-      if (store.activeCutsceneId) {
-        store.setCutscene(null, []);
+
+      // A scene-entry story can start an independent cinematic timeline after
+      // the previous scene transition. Clearing only activeCutsceneId does not
+      // stop that timeline, and requestSceneTransition correctly refuses to
+      // switch scenes while it is active. The E2E mount bootstrap is explicitly
+      // non-narrative, so finish the previous timeline before requesting the
+      // next scene rather than weakening the production transition gate.
+      if (isCinematicTimelineActive()) {
+        stopCinematicTimeline();
+      }
+      if (getGameStore().activeCutsceneId) {
+        getGameStore().setCutscene(null, []);
       }
       await waitForScene(sceneId);
     },
