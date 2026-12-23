@@ -162,7 +162,6 @@ function AuthoredOfficeProp({
   castShadow: boolean;
 }) {
   const gltf = useGLTF(url, true, true, extendLoader);
-  const { preset } = useGraphicsQuality();
   const scene = useMemo(
     () => cloneOfficeAsset(gltf.scene, castShadow),
     [gltf.scene, castShadow, preset.proceduralTextureScale],

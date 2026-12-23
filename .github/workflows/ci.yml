@@ -69,7 +69,7 @@ jobs:
       # Retain the opening-film browser frame and Playwright failure traces for review.
       - name: Upload browser evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: browser-evidence-${{ github.run_id }}
           path: |

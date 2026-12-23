@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { AdditiveBlending, CanvasTexture, LinearFilter } from 'three';
+import { AdditiveBlending } from 'three';
+import { getSharedBlobTexture } from './contactBlobTexture';
 
 /**
  * PERF (v4.40, этап 28): контакт-блоб вместо point-light cube-теней.
@@ -12,29 +13,6 @@ import { AdditiveBlending, CanvasTexture, LinearFilter } from 'three';
  *
  * Текстура — модульный синглтон: все блобы сцены делят одну CanvasTexture.
  */
-
-let sharedBlobTexture: CanvasTexture | null = null;
-
-function getSharedBlobTexture(): CanvasTexture {
-  if (sharedBlobTexture) return sharedBlobTexture;
-  const size = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  // Радиальный градиент: плотная середина → прозрачный край (мягкий контакт).
-  const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  gradient.addColorStop(0, 'rgba(0,0,0,0.55)');
-  gradient.addColorStop(0.55, 'rgba(0,0,0,0.28)');
-  gradient.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, size, size);
-  sharedBlobTexture = new CanvasTexture(canvas);
-  sharedBlobTexture.minFilter = LinearFilter;
-  sharedBlobTexture.magFilter = LinearFilter;
-  sharedBlobTexture.generateMipmaps = false;
-  return sharedBlobTexture;
-}
 
 interface ContactBlobShadowProps {
   position: [number, number, number];
@@ -101,8 +79,3 @@ export function LightPoolDecal({
   );
 }
 
-/** Тестовый доступ к синглтону текстуры (сброс между тест-средами). */
-export function resetContactBlobTextureForTests(): void {
-  sharedBlobTexture?.dispose();
-  sharedBlobTexture = null;
-}

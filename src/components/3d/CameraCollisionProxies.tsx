@@ -19,14 +19,14 @@ function CameraCollisionBox({ def }: { def: ColliderDef }) {
   const [hx, hy, hz] = def.size;
 
   useLayoutEffect(() => {
-    if (meshRef.current) {
-      enableCameraCollisionLayer(meshRef.current);
-      registerCameraCollisionProxy(meshRef.current);
-    }
+    const mesh = meshRef.current;
+    if (!mesh) return;
+
+    enableCameraCollisionLayer(mesh);
+    registerCameraCollisionProxy(mesh);
+
     return () => {
-      if (meshRef.current) {
-        unregisterCameraCollisionProxy(meshRef.current);
-      }
+      unregisterCameraCollisionProxy(mesh);
     };
   }, []);
 

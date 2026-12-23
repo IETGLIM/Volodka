@@ -408,10 +408,11 @@ export function CesiumPlayerModel(props: ProceduralPlayerModelProps & {
   /** Suppress the unrelated procedural stand-in in authored cinematics. */
   hideProceduralFallback?: boolean;
 }) {
+  const { onModelReady } = props;
   const [glbReady, setGlbReady] = useState(false);
   useEffect(() => {
-    props.onModelReady?.(glbReady);
-  }, [glbReady, props.onModelReady]);
+    onModelReady?.(glbReady);
+  }, [glbReady, onModelReady]);
 
   if (!PLAYER_MODEL_SHIPPED) {
     return props.hideProceduralFallback ? null : (

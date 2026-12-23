@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isMatrixRainEnabled } from './MatrixRain';
+import { isMatrixRainEnabled } from './matrixRainUtils';
 
 /* ─── v4.65.0: гейтинг матрицы-дождя по фазе игры ───
  * Репорт игрока: «куча непонятных слоёв» в бою. До фикса до 48

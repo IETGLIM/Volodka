@@ -19,12 +19,14 @@ import { GodRays, GODRAY_PRESETS } from './GodRays';
 import { SteamParticles } from './SteamParticles';
 import { MatrixFogParticles } from './MatrixFogParticles';
 import { DustMotes, EmberParticles } from './WeatherParticles';
-import { FireflyParticles, FIREFLY_SCENES } from './FireflyParticles';
+import { FireflyParticles } from './FireflyParticles';
+import { FIREFLY_SCENES } from './fireflyConfigs';
 import { IndustrialSparkles } from './IndustrialSparkles';
 import { NeonRainReflections } from './NeonRainReflections';
 import { ServerRoomMist } from './ServerRoomMist';
 import { FlickeringLightEffect } from './FlickeringLightEffect';
-import { LensFlare, LENSFLARE_SCENES } from './LensFlare';
+import { LensFlare } from './LensFlare';
+import { LENSFLARE_SCENES } from './lensFlarePresets';
 
 function sceneHasFog(sceneId: string): boolean {
   return sceneId in FOG_PRESETS;

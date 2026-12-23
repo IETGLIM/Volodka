@@ -91,11 +91,14 @@ export function RainEffect({
   const rainIntensity = useExplorationStore((s) => s.rainIntensity);
 
   const clampedDensity = Math.max(1000, Math.min(5000, density));
+  const [boundX, boundY, boundZ] = bounds;
 
   // Build rain drop positions — spread across bounding box
   const geometry = useMemo(() => {
     const positions = new Float32Array(clampedDensity * 3);
-    const [bx, by, bz] = bounds;
+    const bx = boundX;
+    const by = boundY;
+    const bz = boundZ;
 
     for (let i = 0; i < clampedDensity; i++) {
       const i3 = i * 3;
@@ -107,7 +110,7 @@ export function RainEffect({
     const geo = new BufferGeometry();
     geo.setAttribute('position', new BufferAttribute(positions, 3));
     return geo;
-  }, [clampedDensity, bounds[0], bounds[1], bounds[2]]);
+  }, [clampedDensity, boundX, boundY, boundZ]);
 
   const uniforms = useMemo(
     () => ({
@@ -115,9 +118,9 @@ export function RainEffect({
       uSpeed: { value: speed },
       uWindAngle: { value: windAngle },
       uFade: { value: 0 },
-      uBounds: { value: new Vector3(bounds[0], bounds[1], bounds[2]) },
+      uBounds: { value: new Vector3(boundX, boundY, boundZ) },
     }),
-    [speed, windAngle, bounds[0], bounds[1], bounds[2]],
+    [speed, windAngle, boundX, boundY, boundZ],
   );
 
   // Animate: update time + smooth fade in/out
