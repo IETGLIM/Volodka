@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { SCENE_IDS } from '../src/config/sceneIds';
 import {
+  advancePastAct1WakePrologue,
   e2eBridge,
   startNewGameFromMenu,
+  waitForExplorationInputReady,
   waitForMenuReady,
 } from './helpers';
 
@@ -29,7 +31,17 @@ test.describe('All-scene production-readiness smoke', () => {
     page.on('pageerror', (error) => uncaughtErrors.push(error.message));
 
     await waitForMenuReady(page);
-    await startNewGameFromMenu(page, { path: 'skip' });
+    await startNewGameFromMenu(page);
+
+    // Use the real in-film Skip action, then advance through the authored wake
+    // handoff to free exploration. The menu's separate "skip prologue" route
+    // opens a narrative typewriter overlay and is not equivalent to gameplay.
+    const prologueFilm = page.getByTestId('prologue-film');
+    await expect(prologueFilm).toBeVisible({ timeout: 20_000 });
+    await page.getByTestId('prologue-skip').click();
+    await expect(prologueFilm).not.toBeVisible({ timeout: 15_000 });
+    await advancePastAct1WakePrologue(page);
+    await waitForExplorationInputReady(page);
 
     const canvas = page.locator('[data-game-canvas] canvas[data-engine]');
     await expect(canvas).toBeVisible({ timeout: 90_000 });
@@ -39,8 +51,9 @@ test.describe('All-scene production-readiness smoke', () => {
       { timeout: 90_000 },
     );
 
-    // Ignore any startup diagnostics from the menu/new-game handoff. From this
-    // point onward every recorded failure belongs to the scene traversal run.
+    // The opening-film and wake path have their own smoke coverage. Clear only
+    // startup diagnostics so this test isolates failures caused by scene mounts.
+    uncaughtErrors.length = 0;
     await e2eBridge.clearRuntimeDiagnostics(page);
 
     for (const sceneId of SCENE_IDS) {
