@@ -24,6 +24,37 @@ function makeGlb(document: Record<string, unknown>, binary?: Buffer): Buffer {
   return Buffer.concat([header, jsonHeader, jsonChunk, binHeader, paddedBinary]);
 }
 
+
+function meshoptFallbackDocument() {
+  return {
+    asset: { version: '2.0', generator: 'meshopt-test' },
+    extensionsUsed: ['EXT_meshopt_compression'],
+    extensionsRequired: ['EXT_meshopt_compression'],
+    buffers: [
+      { byteLength: 4 },
+      {
+        byteLength: 4,
+        extensions: { EXT_meshopt_compression: { fallback: true } },
+      },
+    ],
+    bufferViews: [{
+      buffer: 1,
+      byteOffset: 0,
+      byteLength: 4,
+      extensions: {
+        EXT_meshopt_compression: {
+          buffer: 0,
+          byteOffset: 0,
+          byteLength: 4,
+          byteStride: 4,
+          count: 1,
+          mode: 'ATTRIBUTES',
+        },
+      },
+    }],
+  };
+}
+
 describe('glbBinaryAudit', () => {
   it('accepts a complete glTF 2.0 GLB with an embedded buffer', () => {
     const glb = makeGlb({
@@ -33,6 +64,55 @@ describe('glbBinaryAudit', () => {
     }, Buffer.from([1, 2, 3, 4]));
 
     expect(validateGlbBuffer(glb)).toBeNull();
+  });
+
+  it('accepts a valid meshopt GLB with a no-URI fallback placeholder buffer', () => {
+    const glb = makeGlb(meshoptFallbackDocument(), Buffer.from([1, 2, 3, 4]));
+    expect(validateGlbBuffer(glb)).toBeNull();
+  });
+
+  it('accepts an untagged meshopt placeholder when every reference is redirected by the required extension', () => {
+    const document = meshoptFallbackDocument();
+    delete (document.buffers[1] as { extensions?: unknown }).extensions;
+    expect(validateGlbBuffer(makeGlb(document, Buffer.from([1, 2, 3, 4])))).toBeNull();
+  });
+
+  it('rejects a meshopt placeholder when its extension is not required', () => {
+    const document = meshoptFallbackDocument();
+    document.extensionsRequired = [];
+    expect(validateGlbBuffer(makeGlb(document, Buffer.from([1, 2, 3, 4])))).toContain(
+      'extensionsRequired',
+    );
+  });
+
+  it('rejects a fallback bufferView without its matching meshopt extension', () => {
+    const document = meshoptFallbackDocument();
+    delete (document.bufferViews[0] as { extensions?: unknown }).extensions;
+    expect(validateGlbBuffer(makeGlb(document, Buffer.from([1, 2, 3, 4])))).toContain(
+      'secondary buffer without URI',
+    );
+  });
+
+  it('rejects meshopt compressed data that points back to its own fallback buffer', () => {
+    const document = meshoptFallbackDocument();
+    const view = document.bufferViews[0] as {
+      extensions: { EXT_meshopt_compression: { buffer: number } };
+    };
+    view.extensions.EXT_meshopt_compression.buffer = 1;
+    expect(validateGlbBuffer(makeGlb(document, Buffer.from([1, 2, 3, 4])))).toContain(
+      'fallback/dummy buffer',
+    );
+  });
+
+  it('rejects meshopt compressed byte ranges that exceed their source buffer', () => {
+    const document = meshoptFallbackDocument();
+    const view = document.bufferViews[0] as {
+      extensions: { EXT_meshopt_compression: { byteOffset: number } };
+    };
+    view.extensions.EXT_meshopt_compression.byteOffset = 4;
+    expect(validateGlbBuffer(makeGlb(document, Buffer.from([1, 2, 3, 4])))).toContain(
+      'compressed buffer',
+    );
   });
 
   it('accepts a valid JSON-only GLB without an embedded buffer', () => {
