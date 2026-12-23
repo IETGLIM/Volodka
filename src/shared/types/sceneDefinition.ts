@@ -133,9 +133,10 @@ export interface ExitDef {
   minKarma?: number;
   /** Optional maximum karma allowed */
   maxKarma?: number;
+  /** Physical doorway or scripted non-physical portal. Legacy omissions remain reviewable. */
+  connectionType?: 'doorway' | 'portal';
   /** Reference to a DoorwayDef.id — links exit to physical doorway geometry.
-   *  When set, the doorway position/width come from the DoorwayDef,
-   *  avoiding duplication and reducing risk of geometry drift. */
+   *  Required when connectionType is 'doorway'; portals intentionally have no physical opening. */
   doorwayId?: string;
 }
 

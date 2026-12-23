@@ -171,6 +171,80 @@ describe('scene production readiness audit', () => {
     expect(findings.some((finding) => finding.code === 'exit-spawn-out-of-target-bounds')).toBe(false);
   });
 
+  it('allows a declared scripted portal without physical doorway geometry', () => {
+    const definition = {
+      dimensions: [50, 4, 50],
+      doorways: [],
+      exits: [{
+        id: 'dream_to_room',
+        targetScene: 'volodka_room',
+        position: [0, 1, 0],
+        spawnPosition: [0, 0, 2],
+        spawnRotation: 0,
+        label: 'Wake up',
+        connectionType: 'portal',
+      }],
+    } as unknown as Pick<SceneDefinition, 'dimensions' | 'doorways' | 'exits'>;
+    const findings = inspectSceneNavigationContract(
+      'sleep_dream',
+      definition,
+      new Set(['sleep_dream', 'volodka_room']),
+      SCENE_DEFINITIONS,
+    );
+    expect(findings).toEqual([]);
+  });
+
+  it('blocks a declared physical doorway exit without its doorway reference', () => {
+    const definition = {
+      dimensions: [6, 3, 8.4],
+      doorways: [],
+      exits: [{
+        id: 'leave',
+        targetScene: 'volodka_corridor',
+        position: [0, 1, 4],
+        spawnPosition: [0, 0, 1],
+        spawnRotation: 0,
+        label: 'Exit',
+        connectionType: 'doorway',
+      }],
+    } as unknown as Pick<SceneDefinition, 'dimensions' | 'doorways' | 'exits'>;
+    const findings = inspectSceneNavigationContract(
+      'volodka_room',
+      definition,
+      new Set(['volodka_room', 'volodka_corridor']),
+      SCENE_DEFINITIONS,
+    );
+    expect(findings.some((finding) =>
+      finding.code === 'missing-doorway-link' && finding.severity === 'blocker',
+    )).toBe(true);
+  });
+
+  it('blocks a portal that is incorrectly linked to physical doorway geometry', () => {
+    const definition = {
+      dimensions: [6, 3, 8.4],
+      doorways: [{ id: 'door', position: [0, 1, 4], width: 1, height: 2 }],
+      exits: [{
+        id: 'portal',
+        targetScene: 'volodka_corridor',
+        position: [0, 1, 4],
+        spawnPosition: [0, 0, 1],
+        spawnRotation: 0,
+        label: 'Portal',
+        connectionType: 'portal',
+        doorwayId: 'door',
+      }],
+    } as unknown as Pick<SceneDefinition, 'dimensions' | 'doorways' | 'exits'>;
+    const findings = inspectSceneNavigationContract(
+      'volodka_room',
+      definition,
+      new Set(['volodka_room', 'volodka_corridor']),
+      SCENE_DEFINITIONS,
+    );
+    expect(findings.some((finding) =>
+      finding.code === 'portal-has-doorway-link' && finding.severity === 'blocker',
+    )).toBe(true);
+  });
+
   it('marks old exits without explicit doorway links for review instead of a false blocker', () => {
     const definition = {
       dimensions: [6, 3, 8], doorways: [],

@@ -809,6 +809,7 @@ export const sleep_dream_def: SceneDefinition = {
       position: [0, 1, 0],
       spawnPosition: [0, 0, 2],
       spawnRotation: 0,
+      connectionType: 'portal',
       label: '→ Проснуться',
     },
   ],

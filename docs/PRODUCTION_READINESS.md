@@ -7,10 +7,12 @@ This audit covers every entry in `SCENE_IDS`. It is a diagnostic tool, not a rel
 ```bash
 npm run audit:scenes
 npm run audit:scenes -- --json
-npm run test:e2e -- e2e/all-scenes-production-readiness.spec.ts
+npm run build
+npx playwright install chromium
+npm run test:e2e:all-scenes
 ```
 
-The Playwright smoke command builds the game and requests every registered scene in one browser session. It verifies the exact active scene ID after each transition, preserves the gameplay canvas and a finite player position, inspects runtime GLB/texture/audio load failures from the shared Three.js loading diagnostics, and fails on uncaught browser errors or failed Rapier initialization. It is a mount and resource-load smoke only; it does not replace physical door traversal, visual inspection, audio listening, or device performance measurements.
+The Playwright smoke command starts the built game and requests every registered scene in one browser session. It verifies the exact active scene ID after each transition, preserves the gameplay canvas and a finite player position, inspects runtime GLB/texture/audio load failures from the shared Three.js loading diagnostics, and fails on uncaught browser errors or failed Rapier initialization. It is a mount and resource-load smoke only; it does not replace physical door traversal, visual inspection, audio listening, or device performance measurements.
 
 The command checks scene definitions, collider values, doorway/exit links, visual-root mapping, static placements, prop and manifest registries, directly mounted authored room/procedural-AAA URLs, the canonical quality-aware street/plaza GLB collections, and local GLB files and scheduled NPC model availability. It also incorporates the full content-pipeline cross-reference validator for story nodes, dialogue, quests, NPCs, trigger zones, scenes, rewards, items, cutscenes and ambience, so unresolved interaction links become global blockers instead of living only in a separate validation command.
 
@@ -18,12 +20,12 @@ Local GLB validation checks the binary glTF 2.0 header, exact container length, 
 
 ## Continuous integration gate
 
-`npm run audit:scenes` runs in CI for every push and pull request. Any code-verifiable blocker in any registered scene fails the workflow before the production build. Findings marked `review` or `unverified` remain visible in the report but are not silently promoted to `pass`; a successful CI run is still not a production-readiness certificate.
+`npm run audit:scenes` runs in CI for every push and pull request. Any code-verifiable blocker in any registered scene fails the workflow before the production build. After the build, `npm run test:e2e:all-scenes` mounts every registered scene in Chromium and fails on uncaught runtime errors, Rapier initialization failures or GLB/texture/audio load failures. This is a mount/resource smoke, not a physical traversal or visual/audio/performance certification. Findings marked `review` or `unverified` remain visible in the static report; a successful CI run is still not a production-readiness certificate.
 
 ## Status semantics
 
 - `fail`: a static, code-verifiable contract is broken (for example a missing GLB, unknown prop id, invalid collider, or broken exit-to-doorway reference).
-- `review`: the data is incomplete or declared policy lacks a verified runtime counterpart (for example an NPC uses a procedural fallback, or an exit has no explicit doorway link).
+- `review`: the data is incomplete or declared policy lacks a verified runtime counterpart (for example an NPC uses a procedural fallback, or a legacy exit has no explicit connection type). A declared `portal` is a valid scripted transition; a declared physical `doorway` without a matching link is a blocker.
 - `unverified`: the behavior requires a game run, rendered frame, device measurement or audio listening.
 - `pass`: the checks that can be evaluated statically passed. It does not mean the scene is production-ready.
 

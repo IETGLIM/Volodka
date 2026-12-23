@@ -307,8 +307,22 @@ export function inspectSceneNavigationContract(
       }
     }
 
+    if (exit.connectionType === 'portal') {
+      if (exit.doorwayId) {
+        add(
+          'blocker',
+          'portal-has-doorway-link',
+          'сценарный портал ' + exit.id + ' не должен ссылаться на физический DoorwayDef',
+        );
+      }
+      continue;
+    }
     if (!exit.doorwayId) {
-      add('review', 'unlinked-exit', 'выход ' + exit.id + ' не связан с DoorwayDef');
+      if (exit.connectionType === 'doorway') {
+        add('blocker', 'missing-doorway-link', 'физический выход ' + exit.id + ' не связан с DoorwayDef');
+      } else {
+        add('review', 'unlinked-exit', 'выход ' + exit.id + ' не связан с DoorwayDef');
+      }
       continue;
     }
     const matches = definition.doorways.filter((doorway) => doorway.id === exit.doorwayId);
