@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  isSceneEntryNodeCompatible,
   openLinkedStory,
   peekPendingEntryBeatFromZoneInteraction,
   triggerSceneEntryStoryIfNeeded,
 } from './narrativeOpenHelpers';
+import { SCENE_ENTRY_NODE_TO_HUB } from '@/shared/sceneExploreHubRegistry';
 import { resetEntryBeatState } from './entryBeatState';
 
 const dispatchStateAction = vi.fn();
@@ -62,6 +64,8 @@ vi.mock('@/engine/guidedStory/createGuidedStoryDeps', () => ({
   getStoryNodeSceneId: (nodeId: string) => {
     const map: Record<string, string> = {
       corridor_door: 'volodka_corridor',
+      go_to_cafe: 'street_night',
+      cafe_enter: 'cafe_evening',
       act2_albert_hint: 'cafe_evening',
       start_diagnosis: 'office_day',
     };
@@ -75,6 +79,20 @@ vi.mock('@/shared/sceneExploreHubRegistry', async (importOriginal) => {
     ...actual,
     isExploreHubNode: (nodeId: string) => nodeId.endsWith('_explore_mode') || nodeId === 'explore_mode',
   };
+});
+
+describe('scene-entry node ownership', () => {
+  it('keeps the street handoff out of the cafe arrival registry', () => {
+    expect(SCENE_ENTRY_NODE_TO_HUB.go_to_cafe).toBeUndefined();
+    expect(SCENE_ENTRY_NODE_TO_HUB.cafe_enter).toBe('cafe_explore_mode');
+  });
+
+  it('rejects loaded entry nodes whose authored scene differs from the destination', () => {
+    expect(isSceneEntryNodeCompatible('go_to_cafe', 'cafe_evening')).toBe(false);
+    expect(isSceneEntryNodeCompatible('cafe_enter', 'cafe_evening')).toBe(true);
+    // An unresolved lazy-pack node is not rejected before its pack is loaded.
+    expect(isSceneEntryNodeCompatible('not_loaded_yet', 'cafe_evening')).toBe(true);
+  });
 });
 
 describe('triggerSceneEntryStoryIfNeeded', () => {
