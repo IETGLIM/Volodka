@@ -71,6 +71,19 @@ function isNaturalEntryTransition(
   return fromSceneId !== toSceneId;
 }
 
+/**
+ * A scene-entry registry is topology, not authority over a story node's
+ * authored location. Ignore mismatched candidates when their narrative pack
+ * is already loaded; allow unresolved nodes so lazy packs can still load.
+ */
+export function isSceneEntryNodeCompatible(
+  entryNodeId: string,
+  toSceneId: SceneId,
+): boolean {
+  const declaredSceneId = getStoryNodeSceneId(entryNodeId);
+  return declaredSceneId === undefined || declaredSceneId === toSceneId;
+}
+
 function userMessageForKind(kind: NarrativeKind, nodeId: string, reason: 'missing' | 'load_failed'): string {
   if (reason === 'load_failed') {
     return kind === 'dialogue'
@@ -301,6 +314,9 @@ export function triggerSceneEntryStoryIfNeeded(
   }
 
   for (const entryNodeId of hubDef.entryNodeIds) {
+    if (!isSceneEntryNodeCompatible(entryNodeId, toSceneId)) {
+      continue;
+    }
     if (!isNaturalEntryTransition(entryNodeId, fromSceneId, toSceneId)) {
       continue;
     }
