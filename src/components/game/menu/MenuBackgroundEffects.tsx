@@ -78,12 +78,25 @@ export const MenuBackgroundEffects = memo(function MenuBackgroundEffects({
                 'radial-gradient(ellipse at 50% 115%, rgba(8,12,28,0.92) 0%, transparent 55%), linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 22%, transparent 78%, rgba(0,0,0,0.7) 100%)',
             }}
           />
+          <motion.div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            initial={{ opacity: 0.035 }}
+            animate={contentMotion ? { opacity: [0.035, 0.12, 0.035] } : { opacity: 0.04 }}
+            transition={contentMotion
+              ? { duration: 13, ease: 'easeInOut', repeat: Infinity }
+              : { duration: 0 }}
+            style={{
+              background: 'radial-gradient(ellipse 28% 22% at 67% 42%, rgba(114,217,194,0.34) 0%, rgba(114,217,194,0.12) 38%, transparent 78%)',
+              mixBlendMode: 'screen',
+            }}
+          />
         </div>
       ) : null}
 
       {fx.matrixRain && matrixRainEnabled ? (
         <ErrorBoundary name="menu-matrix-rain" fallback={<MatrixRainFallback />}>
-          <CanvasMatrixRain opacity={0.22} charOpacity={0.75} chars="アイウエオカキクケコ0123456789ABCDEF" />
+          <CanvasMatrixRain opacity={0.12} charOpacity={0.55} chars="アイウエオカキクケコ0123456789ABCDEF" />
         </ErrorBoundary>
       ) : null}
 
