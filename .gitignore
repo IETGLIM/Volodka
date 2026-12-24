@@ -12,6 +12,7 @@ node_modules
 
 # testing
 /coverage
+/browser-evidence/
 /reports/
 /test-results/
 /playwright-report/
