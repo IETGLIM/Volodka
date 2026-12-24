@@ -27,6 +27,7 @@ import { audioEngine } from '@/engine/AudioEngine';
 import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 import { useDeviceTier } from '@/hooks/useDeviceTier';
 import { useMenuNavigation } from '@/hooks/useMenuNavigation';
+import { pollGamepad, consumeButtonPress, GAMEPAD } from '@/engine/input/gamepad';
 import { useMenuScreenActions, useMenuVisualToggles } from '@/store/selectors';
 import { UI_LAYERS } from '@/shared/constants/uiLayers';
 
@@ -118,6 +119,41 @@ function AaaLuxTitle({ text, animate, visited }: { text: string; animate: boolea
   );
 }
 
+function useNewGameDialogBackInput(enabled: boolean, onBack: () => void) {
+  const previousButtonsRef = useRef<Map<number, boolean[]>>(new Map());
+
+  useEffect(() => {
+    if (!enabled) {
+      previousButtonsRef.current.clear();
+      return;
+    }
+
+    let rafId = 0;
+    const poll = () => {
+      const frame = pollGamepad();
+      if (!frame.connected) {
+        previousButtonsRef.current.clear();
+      } else if (
+        consumeButtonPress(
+          frame.index,
+          GAMEPAD.B,
+          frame.buttons[GAMEPAD.B] ?? false,
+          previousButtonsRef,
+        )
+      ) {
+        onBack();
+      }
+      rafId = requestAnimationFrame(poll);
+    };
+
+    rafId = requestAnimationFrame(poll);
+    return () => {
+      cancelAnimationFrame(rafId);
+      previousButtonsRef.current.clear();
+    };
+  }, [enabled, onBack]);
+}
+
 function MenuScreenPanelInner() {
   const actions = useMenuScreenActions();
   const { matrixRainEnabled } = useMenuVisualToggles();
@@ -204,6 +240,7 @@ function MenuScreenPanelInner() {
     setShowNewGameDialog(false);
     safePlayMenuSfx(audioEngine.playSfx.bind(audioEngine), 'ui_close');
   }, []);
+  useNewGameDialogBackInput(showNewGameDialog, handleDialogClose);
 
   return (
     <div
@@ -362,6 +399,9 @@ function MenuScreenPanelInner() {
                       Отмена
                     </button>
                   </div>
+                  <p className="mt-4 text-[9px] tracking-[0.2em] uppercase text-stone-500/60">
+                    Esc / B — назад
+                  </p>
                 </motion.div>
               </FocusTrap>
             </motion.div>
