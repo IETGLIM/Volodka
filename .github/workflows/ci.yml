@@ -82,6 +82,7 @@ jobs:
         with:
           name: browser-evidence-${{ github.run_id }}
           path: |
+            browser-evidence/
             test-results/
             playwright-report/
           if-no-files-found: ignore
