@@ -21,14 +21,25 @@ test.describe('All-scene production-readiness smoke', () => {
   test('mounts every registered scene in one gameplay session', async ({ page }) => {
     test.setTimeout(8 * 60 * 1000);
 
-    const uncaughtErrors: string[] = [];
+    const uncaughtErrors: Array<{
+      sceneId: string;
+      message: string;
+      stack: string;
+    }> = [];
+    let activeSceneUnderTest = 'startup';
     const assetFailures = new Map<string, {
       firstObservedAfterScene: string;
       kind: string;
       url: string;
       count: number;
     }>();
-    page.on('pageerror', (error) => uncaughtErrors.push(error.message));
+    page.on('pageerror', (error) => {
+      uncaughtErrors.push({
+        sceneId: activeSceneUnderTest,
+        message: error.message,
+        stack: error.stack ?? '',
+      });
+    });
 
     await waitForMenuReady(page);
     await startNewGameFromMenu(page);
@@ -54,10 +65,12 @@ test.describe('All-scene production-readiness smoke', () => {
     // The opening-film and wake path have their own smoke coverage. Clear only
     // startup diagnostics so this test isolates failures caused by scene mounts.
     uncaughtErrors.length = 0;
+    activeSceneUnderTest = 'scene traversal setup';
     await e2eBridge.clearRuntimeDiagnostics(page);
 
     for (const sceneId of SCENE_IDS) {
       await test.step('mount ' + sceneId, async () => {
+        activeSceneUnderTest = sceneId;
         await e2eBridge.bootstrapExtensionScene(page, sceneId);
         await expect(canvas).toBeVisible({ timeout: 45_000 });
 
@@ -90,6 +103,7 @@ test.describe('All-scene production-readiness smoke', () => {
     }
 
     // Capture late failures from the final scene as well.
+    activeSceneUnderTest = SCENE_IDS[SCENE_IDS.length - 1] ?? 'final scene';
     await page.waitForTimeout(1_000);
     const finalDiagnostics = await e2eBridge.getRuntimeDiagnosticsSnapshot(page);
     for (const failure of finalDiagnostics.failures) {
