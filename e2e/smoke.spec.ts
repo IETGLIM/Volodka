@@ -33,6 +33,45 @@ test.describe('Volodka smoke', () => {
     await expect(trigger).toBeFocused();
   });
 
+  test('new-game dialog can be cancelled with gamepad B', async ({ page }) => {
+    await waitForMenuReady(page);
+    const trigger = page.getByTestId('menu-new-game');
+    await trigger.click();
+    const dialog = page.getByRole('dialog', { name: 'Новая игра' });
+    await expect(dialog).toBeVisible();
+
+    await page.evaluate(() => {
+      const buttons = Array.from({ length: 16 }, () => ({
+        pressed: false,
+        value: 0,
+        touched: false,
+      }));
+      const gamepad = {
+        index: 0,
+        connected: true,
+        id: 'Volodka E2E Controller',
+        mapping: 'standard',
+        timestamp: performance.now(),
+        axes: [0, 0, 0, 0],
+        buttons,
+      } as unknown as Gamepad;
+      Object.defineProperty(navigator, 'getGamepads', {
+        configurable: true,
+        value: () => [gamepad],
+      });
+      (window as unknown as { __pressDialogBackForTest: () => void }).__pressDialogBackForTest = () => {
+        buttons[1].pressed = true;
+        buttons[1].value = 1;
+      };
+    });
+
+    await page.evaluate(() => {
+      (window as unknown as { __pressDialogBackForTest: () => void }).__pressDialogBackForTest();
+    });
+    await expect(dialog).not.toBeVisible({ timeout: 2_000 });
+    await expect(trigger).toBeFocused();
+  });
+
   test('renders the actual bedroom as the live main-menu world', async ({ page }, testInfo) => {
     await waitForMenuReady(page);
 
