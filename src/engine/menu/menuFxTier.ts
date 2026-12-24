@@ -24,9 +24,9 @@ export type MenuScreenFx = {
   contentMotion: boolean;
 };
 
-/** Filmic title card — photographic plate + letterbox; no matrix/ASCII/CRT soup. */
+/** Filmic title card — photographic plate + restrained, optional Matrix signal layer. */
 const FILMIC_TITLE_FX: MenuScreenFx = {
-  matrixRain: false,
+  matrixRain: true,
   menuParticles: false,
   particleSystem: false,
   fogLayers: false,
@@ -79,6 +79,7 @@ export function getMenuScreenFx(tier: DeviceTier, reducedMotion: boolean): MenuS
     case 'low':
       return {
         ...STATIC_FX,
+        matrixRain: true,
         pulsingVignette: true,
         contentMotion: true,
       };
