@@ -65,9 +65,80 @@ test.describe('Volodka smoke', () => {
       };
     });
 
+    await page.waitForTimeout(120);
     await page.evaluate(() => {
       (window as unknown as { __pressDialogBackForTest: () => void }).__pressDialogBackForTest();
     });
+    await expect(dialog).not.toBeVisible({ timeout: 2_000 });
+    await expect(trigger).toBeFocused();
+  });
+
+  test('new-game dialog supports full gamepad navigation and does not replay the opening A press', async ({ page }) => {
+    await waitForMenuReady(page);
+    const trigger = page.getByTestId('menu-new-game');
+    const dialog = page.getByRole('dialog', { name: 'Новая игра' });
+    const start = page.getByTestId('menu-start-prologue');
+    const skip = page.getByTestId('menu-skip-prologue');
+    const cancel = page.getByTestId('menu-new-game-cancel');
+
+    await page.evaluate(() => {
+      const buttons = Array.from({ length: 16 }, () => ({
+        pressed: false,
+        value: 0,
+        touched: false,
+      }));
+      const gamepad = {
+        index: 0,
+        connected: true,
+        id: 'Volodka E2E Controller',
+        mapping: 'standard',
+        timestamp: performance.now(),
+        axes: [0, 0, 0, 0],
+        buttons,
+      } as unknown as Gamepad;
+      Object.defineProperty(navigator, 'getGamepads', {
+        configurable: true,
+        value: () => [gamepad],
+      });
+      (window as unknown as { __setVolodkaPadButton: (index: number, pressed: boolean) => void })
+        .__setVolodkaPadButton = (index, pressed) => {
+          buttons[index]!.pressed = pressed;
+          buttons[index]!.value = pressed ? 1 : 0;
+        };
+    });
+
+    const setPadButton = async (index: number, pressed: boolean) => {
+      await page.evaluate(({ index, pressed }) => {
+        (window as unknown as { __setVolodkaPadButton: (index: number, pressed: boolean) => void })
+          .__setVolodkaPadButton(index, pressed);
+      }, { index, pressed });
+    };
+
+    await page.waitForTimeout(220);
+    await setPadButton(0, true);
+    await expect(dialog).toBeVisible();
+
+    // Keep the opening A held across the transition; it must not confirm Start.
+    await page.waitForTimeout(220);
+    await setPadButton(0, false);
+    await expect(dialog).toBeVisible();
+    await expect(start).toBeFocused();
+
+    await page.waitForTimeout(220);
+    await setPadButton(13, true);
+    await page.waitForTimeout(80);
+    await setPadButton(13, false);
+    await expect(skip).toBeFocused();
+
+    await page.waitForTimeout(220);
+    await setPadButton(13, true);
+    await page.waitForTimeout(80);
+    await setPadButton(13, false);
+    await expect(cancel).toBeFocused();
+
+    await setPadButton(0, true);
+    await page.waitForTimeout(80);
+    await setPadButton(0, false);
     await expect(dialog).not.toBeVisible({ timeout: 2_000 });
     await expect(trigger).toBeFocused();
   });

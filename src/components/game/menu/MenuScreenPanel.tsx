@@ -156,11 +156,25 @@ function MenuScreenPanelInner() {
     [menu.menuItems, menu.hasSave],
   );
 
+  const wrappedHandleMenuAction = useCallback(
+    (id: string) => {
+      if (showNewGameDialog) return;
+      if (id === 'new') {
+        setNewGameDialogSelectedIndex(0);
+        startTransition(() => setShowNewGameDialog(true));
+        safePlayMenuSfx(audioEngine.playSfx.bind(audioEngine), 'ui_open');
+        return;
+      }
+      menu.handleMenuAction(id);
+    },
+    [showNewGameDialog, menu.handleMenuAction],
+  );
+
   useMenuNavigation({
     items: visibleMenuItems,
     selectedIndex: menu.selectedIndex,
     setSelectedIndex: menu.setSelectedIndex,
-    onSelect: menu.handleMenuAction,
+    onSelect: wrappedHandleMenuAction,
     enabled: menu.navigationEnabled && !showNewGameDialog,
   });
 
@@ -180,27 +194,6 @@ function MenuScreenPanelInner() {
   }, [menu.showAbout, menu.showSettings, menu.closeAbout, menu.closeSettings, showNewGameDialog]);
 
   const contentMotion = fx.contentMotion && !reducedMotion;
-
-  const wrappedHandleMenuAction = useCallback(
-    (id: string) => {
-      if (showNewGameDialog) return;
-      if (id === 'new') {
-        // The modal opens on its first action for predictable keyboard/gamepad focus.
-        setNewGameDialogSelectedIndex(0);
-        // startTransition: the dialog mounts a motion.div with backdrop-blur +
-        // blur filter animation (very expensive — forces re-rasterize per frame).
-        // Marking it non-urgent lets the browser paint the menu click feedback
-        // first, then mount the dialog without blocking the pointer event's INP.
-        startTransition(() => {
-          setShowNewGameDialog(true);
-        });
-        safePlayMenuSfx(audioEngine.playSfx.bind(audioEngine), 'ui_open');
-        return;
-      }
-      menu.handleMenuAction(id);
-    },
-    [showNewGameDialog, menu.handleMenuAction],
-  );
 
   const handleDialogStartPrologue = useCallback(() => {
     setShowNewGameDialog(false);
