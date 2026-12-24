@@ -124,6 +124,7 @@ export function OrchestratorCanvasLayer({
 
       {canvasMounted && (
         <div
+          className={mode === 'menu' ? 'menu-room-canvas-stage' : undefined}
           inert={panelStackOpen || mode === "menu" ? true : undefined}
           aria-hidden={mode === "menu" ? true : undefined}
           data-game-canvas-shell=""
