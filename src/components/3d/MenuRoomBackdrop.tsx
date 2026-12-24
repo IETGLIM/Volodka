@@ -35,9 +35,23 @@ function MenuRoomCamera() {
  */
 function MenuRoomWarmup() {
   const invalidate = useThree((state) => state.invalidate);
+  const gl = useThree((state) => state.gl);
   const startedAt = useRef<number | null>(null);
+  const firstFrame = useRef<number | null>(null);
+
+  useEffect(() => {
+    gl.domElement.dataset.menuRoomReady = 'loading';
+    return () => {
+      delete gl.domElement.dataset.menuRoomReady;
+    };
+  }, [gl]);
 
   useFrame(({ clock }) => {
+    if (firstFrame.current === null) firstFrame.current = gl.info.render.frame;
+    else if (gl.info.render.frame > firstFrame.current) {
+      gl.domElement.dataset.menuRoomReady = 'true';
+    }
+
     if (startedAt.current === null) startedAt.current = clock.elapsedTime;
     if (clock.elapsedTime - startedAt.current < 1.8) invalidate();
   });
