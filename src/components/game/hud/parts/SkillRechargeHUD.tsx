@@ -14,11 +14,13 @@
    - Fully memoized for performance
    ───────────────────────────────────────────────────────────── */
 
-import { useState, useCallback, memo } from 'react';
+import { useState, useCallback, useEffect, memo } from 'react';
 import { AnimatePresence, motion, useAnimation } from 'framer-motion';
 import { Clock, Zap } from 'lucide-react';
 import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 import { UI_LAYERS } from '@/shared/constants/uiLayers';
+import { devWarn } from '@/shared/utils/devLog';
+import { sanitizeSkillSlots } from './skillSlotData';
 
 import { uiTextScaledPx } from '@/engine/accessibility/uiTextScaleCss';
 
@@ -585,8 +587,18 @@ export const SkillRechargeHUD = memo(function SkillRechargeHUD({
   /* Hooks */
   const reducedMotion = useEffectiveReducedMotion();
 
-  /* Limit to max skills */
-  const displaySkills = skills.slice(0, MAX_SKILLS);
+  /* Validate runtime data before any slot renderer dereferences it. */
+  const { slots: safeSkills, invalidCount } = sanitizeSkillSlots(skills);
+  useEffect(() => {
+    if (invalidCount > 0) {
+      devWarn(
+        `[SkillRechargeHUD] Ignored ${invalidCount} malformed skill slot(s); valid slots remain visible.`,
+      );
+    }
+  }, [invalidCount]);
+
+  /* Limit to max valid skills */
+  const displaySkills = safeSkills.slice(0, MAX_SKILLS);
 
   /* Stable click handler */
   const handleSkillClick = useCallback(
