@@ -549,15 +549,16 @@ function CityShot({ event, reducedMotion }: { event: FilmBeat; reducedMotion: bo
 
   return (
     <group>
-      <color attach="background" args={['#101923']} />
-      <fog attach="fog" args={['#172633', isEmptyStreet ? 6 : 8, isEmptyStreet ? 24 : 29]} />
+      <color attach="background" args={['#111d29']} />
+      <fog attach="fog" args={['#1b2b3a', isEmptyStreet ? 6 : 8, isEmptyStreet ? 24 : 29]} />
       <StreetVisual sceneId="street_night" />
       <CityGridWindows event={event} reducedMotion={reducedMotion} />
       {highlightWindow && <CityWindowSignal reducedMotion={reducedMotion} />}
       <RainStreaks />
-      {/* The outage drains the city; the lone window becomes the only surviving practical. */}
-      <ambientLight intensity={highlightWindow ? 0.28 : isEmptyStreet ? 0.07 : isGridCollapse ? 0.055 : 0.12} color="#9ab4c8" />
-      <directionalLight position={[-5, 9, 4]} intensity={highlightWindow ? 0.62 : isGridCollapse ? 0.035 : 0.12} color="#c2d5e0" />
+      {/* Preserve the blackout, but keep the skyline and wet street readable on a real display. */}
+      <hemisphereLight args={['#a8c2d6', '#303744', 0.3]} />
+      <ambientLight intensity={highlightWindow ? 0.38 : isEmptyStreet ? 0.15 : isGridCollapse ? 0.11 : 0.24} color="#a8bfd1" />
+      <directionalLight position={[-5, 9, 4]} intensity={highlightWindow ? 0.78 : isGridCollapse ? 0.1 : isEmptyStreet ? 0.18 : 0.32} color="#c7d9e8" />
     </group>
   );
 }

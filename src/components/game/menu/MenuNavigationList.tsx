@@ -59,9 +59,7 @@ export const MenuNavigationList = memo(function MenuNavigationList({
         // почти три секунды). Меню должно быть готово к взаимодействию
         // за полсекунды; «вау» делает титр, а не очередь кнопок.
         const animDelay = contentMotion
-          ? fastAnimation
-            ? 0.1 + index * 0.03
-            : 0.3 + index * 0.06
+          ? (fastAnimation ? 0.02 : 0.06) + index * 0.025
           : 0;
         const style: CSSProperties | undefined = contentMotion
           ? {

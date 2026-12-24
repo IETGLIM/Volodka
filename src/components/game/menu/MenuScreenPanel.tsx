@@ -315,9 +315,10 @@ function MenuScreenPanelInner() {
           {/* Правая страница: строки-действия */}
           <motion.div
             ref={menuRef}
-            initial={contentMotion ? { opacity: 0, y: 16, filter: 'blur(4px)' } : false}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.6, delay: d(0.7, visited), ease: [0.16, 1, 0.3, 1] }}
+            data-testid="menu-primary-navigation"
+            initial={contentMotion ? { opacity: 0.92, y: 10 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, delay: d(0.08, visited), ease: [0.16, 1, 0.3, 1] }}
             className="menu-compact-tight w-full max-w-[23rem] justify-self-center lg:justify-self-end"
           >
             <div className="relative overflow-hidden cinematic-menu-panel cinematic-menu-primary-nav py-4">

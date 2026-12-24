@@ -168,6 +168,10 @@ test.describe('Volodka smoke', () => {
     await expect(canvas).toHaveAttribute('data-menu-room-ready', 'true', { timeout: 60_000 });
 
     await expect(page.getByTestId('menu-screen')).toBeVisible();
+    const primaryNavigation = page.getByTestId('menu-primary-navigation');
+    await expect(primaryNavigation).toHaveCSS('filter', 'none');
+    await expect(primaryNavigation).toHaveCSS('opacity', '1');
+    await expect(page.getByTestId('menu-new-game')).toHaveCSS('opacity', '1');
     const evidenceDir = resolve(testInfo.config.rootDir, 'browser-evidence');
     await mkdir(evidenceDir, { recursive: true });
     const screenshotPath = resolve(evidenceDir, 'main-menu-room.png');
@@ -200,6 +204,10 @@ test.describe('Volodka smoke', () => {
         timeout: 60_000,
       })
       .toBe(true);
+    await expect(canvas).toHaveAttribute('data-prologue-ready-scene', '0');
+    // Capture an actual composed part of the opening shot, not the first two
+    // renderer ticks before its camera move and practical lighting settle.
+    await page.waitForTimeout(900);
 
     // Keep a real browser frame with the test run for visual regression review.
     const evidenceDir = resolve(testInfo.config.rootDir, 'browser-evidence');
