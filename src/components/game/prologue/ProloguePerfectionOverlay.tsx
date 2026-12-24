@@ -198,7 +198,7 @@ export function ProloguePerfectionOverlay({ onComplete }: Props) {
             </div>
             {!captureMode && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.28 }} transition={{ delay: 1.4, duration: 1 }} className="absolute bottom-[14vh] left-1/2 -translate-x-1/2 font-mono text-[9px] tracking-[0.18em] text-stone-500/40 whitespace-nowrap hidden md:block" aria-hidden>
-              MEM 37% FRAG • PHYSICS WASM STREAMED • WORLD CHUNKS READY • 13 POEMS IN L2 CACHE
+              ИСТОЧНИК: ЗАВТРА · ПОЛУЧАТЕЛЬ: ВОЛОДЬКА
             </motion.div>
             )}
           </motion.div>
