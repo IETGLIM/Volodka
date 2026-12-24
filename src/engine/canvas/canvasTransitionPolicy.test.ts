@@ -11,6 +11,11 @@ describe('canvasTransitionPolicy', () => {
     expect(CANVAS_GAMEPLAY_MODES.has('intro')).toBe(false);
   });
 
+  it('shows the shared 3D room Canvas behind the main menu without enabling gameplay input', () => {
+    expect(CANVAS_COMPOSITE_MODES.has('menu')).toBe(true);
+    expect(CANVAS_GAMEPLAY_MODES.has('menu')).toBe(false);
+  });
+
   it('gameplay modes are a subset of composite modes', () => {
     for (const mode of CANVAS_GAMEPLAY_MODES) {
       expect(CANVAS_COMPOSITE_MODES.has(mode)).toBe(true);
