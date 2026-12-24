@@ -50,6 +50,7 @@ export function MenuRoomBackdrop() {
   const currentAnimRef = useRef('sitting');
   const currentHSpeedRef = useRef(0);
   const rotationRef = useRef(CHAIR_FACING_DESK_YAW);
+  const headRotationRef = useRef<[number, number, number]>([0.035, -0.08, 0]);
 
   return (
     <group>
@@ -68,6 +69,7 @@ export function MenuRoomBackdrop() {
           currentAnimRef={currentAnimRef}
           currentHSpeedRef={currentHSpeedRef}
           rotationRef={rotationRef}
+          headRotationRef={headRotationRef}
           requiredAnimation="sitting"
         />
       </group>
