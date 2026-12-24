@@ -17,9 +17,14 @@ test.describe('Volodka smoke', () => {
     await expect(canvas).toHaveAttribute('data-menu-room-ready', 'true', { timeout: 60_000 });
 
     await expect(page.getByTestId('menu-screen')).toBeVisible();
+    const screenshotPath = testInfo.outputPath('main-menu-room.png');
     await page.screenshot({
-      path: testInfo.outputPath('main-menu-room.png'),
+      path: screenshotPath,
       fullPage: false,
+    });
+    await testInfo.attach('main-menu-room', {
+      path: screenshotPath,
+      contentType: 'image/png',
     });
   });
 
