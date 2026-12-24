@@ -1,3 +1,5 @@
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { test, expect } from '@playwright/test';
 import { startNewGameFromMenu, waitForMenuReady } from './helpers';
 
@@ -17,7 +19,9 @@ test.describe('Volodka smoke', () => {
     await expect(canvas).toHaveAttribute('data-menu-room-ready', 'true', { timeout: 60_000 });
 
     await expect(page.getByTestId('menu-screen')).toBeVisible();
-    const screenshotPath = testInfo.outputPath('main-menu-room.png');
+    const evidenceDir = resolve(testInfo.config.rootDir, 'browser-evidence');
+    await mkdir(evidenceDir, { recursive: true });
+    const screenshotPath = resolve(evidenceDir, 'main-menu-room.png');
     await page.screenshot({
       path: screenshotPath,
       fullPage: false,
@@ -49,6 +53,13 @@ test.describe('Volodka smoke', () => {
       .toBe(true);
 
     // Keep a real browser frame with the test run for visual regression review.
-    await page.screenshot({ path: testInfo.outputPath('prologue-opening.png'), fullPage: false });
+    const evidenceDir = resolve(testInfo.config.rootDir, 'browser-evidence');
+    await mkdir(evidenceDir, { recursive: true });
+    const screenshotPath = resolve(evidenceDir, 'prologue-opening.png');
+    await page.screenshot({ path: screenshotPath, fullPage: false });
+    await testInfo.attach('prologue-opening', {
+      path: screenshotPath,
+      contentType: 'image/png',
+    });
   });
 });
