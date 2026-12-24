@@ -333,7 +333,7 @@ function MenuScreenPanelInner() {
                 <div className="absolute inset-x-[15%] top-0 h-px bg-gradient-to-r from-transparent via-[rgba(143,182,217,0.5)] to-transparent" aria-hidden />
                 <p className="text-[11px] tracking-[0.34em] uppercase mb-3" style={{ color: 'rgba(169,166,152,0.7)' }}>Начало</p>
                 <p className="font-serif text-2xl tracking-[0.12em] mb-3" style={{ color: 'rgba(232,238,245,0.95)' }}>Новая игра</p>
-                <p className="text-sm leading-relaxed mb-6" style={{ color: 'rgba(169,166,152,0.8)' }}>Полный пролог — короткометражный фильм о сообщении из завтрашнего дня; после него игра начнётся у рабочего стола. Короткий старт — три страницы вступления без фильма и переход к первой сюжетной сцене.</p>
+                <p className="text-sm leading-relaxed mb-6" style={{ color: 'rgba(169,166,152,0.8)' }}>Полный старт: 3-минутный кинопролог и переход к рабочему столу. Короткий: три страницы вступления без 3D-фильма.</p>
                 <div className="flex flex-col gap-2">
                   <button type="button" data-testid="menu-start-prologue" onClick={handleDialogStartPrologue} className="group relative overflow-hidden rounded-[10px] border border-[rgba(143,182,217,0.35)] hover:border-[rgba(143,182,217,0.6)] hover:bg-[rgba(143,182,217,0.08)] py-3 px-4 text-[13px] font-medium tracking-[0.14em] transition-all duration-300" style={{ color: 'rgba(232,238,245,0.95)' }}>
                     Начать с пролога
