@@ -39,7 +39,7 @@ export function getWorkstationActorPose(
         -response * 0.12,
         breath * 0.003 - response * 0.018,
       ],
-      torso: [-response * 0.035, -response * 0.045, response * 0.008],
+      torso: response > 0.001 ? [-response * 0.035, -response * 0.045, response * 0.008] : null,
     };
   }
 
@@ -53,11 +53,13 @@ export function getWorkstationActorPose(
         response * 0.105 * intensity,
         response * 0.012 * intensity,
       ],
-      torso: [
-        response * 0.035 * intensity,
-        response * 0.048 * intensity,
-        -response * 0.014 * intensity,
-      ],
+      torso: response > 0.001
+        ? [
+            response * 0.035 * intensity,
+            response * 0.048 * intensity,
+            -response * 0.014 * intensity,
+          ]
+        : null,
     };
   }
 
@@ -70,11 +72,13 @@ export function getWorkstationActorPose(
         -response * 0.34,
         response * 0.045,
       ],
-      torso: [
-        response * 0.28,
-        response * 0.24,
-        -response * 0.11,
-      ],
+      torso: response > 0.001
+        ? [
+            response * 0.28,
+            response * 0.24,
+            -response * 0.11,
+          ]
+        : null,
     };
   }
 
@@ -87,7 +91,9 @@ export function getWorkstationActorPose(
         -response * 0.065,
         response * 0.008,
       ],
-      torso: [response * 0.025, response * 0.032, -response * 0.009],
+      torso: response > 0.001
+        ? [response * 0.025, response * 0.032, -response * 0.009]
+        : null,
     };
   }
 

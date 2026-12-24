@@ -7,7 +7,7 @@ describe('getWorkstationActorPose', () => {
     const peak = getWorkstationActorPose('monitor_wake', 1.5, false);
     const settled = getWorkstationActorPose('monitor_wake', 3.5, false);
 
-    expect(start.torso).toEqual([0, 0, 0]);
+    expect(start.torso).toBeNull();
     expect(peak.head[1]).toBeLessThan(0);
     expect(peak.torso?.[0]).toBeLessThan(0);
     expect(Math.abs(settled.torso?.[0] ?? 0)).toBeLessThan(0.001);
@@ -23,13 +23,13 @@ describe('getWorkstationActorPose', () => {
 
   it('uses the three-knock sound envelope for the actor recoil', () => {
     const before = getWorkstationActorPose('final_knock', 0.25, false);
-    const firstHit = getWorkstationActorPose('final_knock', 0.75, false);
-    const betweenHits = getWorkstationActorPose('final_knock', 1.4, false);
-    const secondHit = getWorkstationActorPose('final_knock', 1.55, false);
+    const firstHit = getWorkstationActorPose('final_knock', 0.5, false);
+    const betweenHits = getWorkstationActorPose('final_knock', 0.8, false);
+    const finalHit = getWorkstationActorPose('final_knock', 1.05, false);
 
-    expect(before.torso?.[0]).toBe(0);
+    expect(before.torso).toBeNull();
     expect(firstHit.torso?.[0]).toBeGreaterThan(0);
-    expect(secondHit.torso?.[0]).toBeGreaterThan(betweenHits.torso?.[0] ?? 0);
+    expect(finalHit.torso?.[0]).toBeGreaterThan(betweenHits.torso?.[0] ?? 0);
   });
 
   it('holds a genuinely still pose on the hero_still insert', () => {
