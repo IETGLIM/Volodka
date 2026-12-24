@@ -170,7 +170,7 @@ describe('PrologueFilm', () => {
 
     expect(screen.getByText(/В 06:47 город исчез из сети/)).toBeInTheDocument();
     expect(screen.queryByText(/ДАЛЕЕ · ПРОБЕЛ/)).not.toBeInTheDocument();
-    expect(screen.queryByText('VOLODKA')).not.toBeInTheDocument();
+    expect(screen.queryByText(/VOLODKA/)).not.toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
   });
 
