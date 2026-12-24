@@ -6,6 +6,23 @@ test.describe('Volodka smoke', () => {
     await waitForMenuReady(page);
   });
 
+  test('renders the actual bedroom as the live main-menu world', async ({ page }, testInfo) => {
+    await waitForMenuReady(page);
+
+    const canvasShell = page.locator('[data-game-canvas-shell]');
+    await expect(canvasShell).toBeVisible({ timeout: 30_000 });
+
+    const canvas = canvasShell.locator('canvas[data-engine]');
+    await expect(canvas).toBeVisible();
+    await expect(canvas).toHaveAttribute('data-menu-room-ready', 'true', { timeout: 60_000 });
+
+    await expect(page.getByTestId('menu-screen')).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath('main-menu-room.png'),
+      fullPage: false,
+    });
+  });
+
   test('starts new game and mounts WebGL canvas', async ({ page }) => {
     await waitForMenuReady(page);
     await startNewGameFromMenu(page);
