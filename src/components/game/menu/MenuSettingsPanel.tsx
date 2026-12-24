@@ -6,11 +6,18 @@
  * качество можно выбрать ДО начала игры (важно для слабых устройств).
  */
 
+import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { UI_LAYERS } from '@/shared/constants/uiLayers';
 import { FocusTrap } from '@/components/a11y/FocusTrap';
 import { usePanelDialog } from '@/components/a11y/usePanelDialog';
 import { audioEngine } from '@/engine/AudioEngine';
+import {
+  AUDIO_SETTINGS_CHANGED,
+  readAudioSettings,
+  persistAndApplyVolume,
+  type AudioSettingsSnapshot,
+} from '@/engine/audio/AudioSettings';
 import { safePlayMenuSfx } from '@/engine/menu/menuPresentation';
 import { useMenuVisualToggles } from '@/store/selectors';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
@@ -25,6 +32,7 @@ import {
   SettingsSwitchRow,
   SettingsChipsRow,
   SettingsHint,
+  SettingsSliderRow,
 } from '@/components/game/settings/NotebookSettings';
 
 type MenuSettingsPanelProps = {
@@ -41,6 +49,54 @@ const QUALITY_OPTIONS: { id: QualityPresetId; label: string }[] = [
   { id: 'auto', label: 'Авто' },
   ...QUALITY_PRESET_ORDER.map((id) => ({ id, label: QUALITY_PRESETS[id].labelRu })),
 ];
+
+type VolumeBus = 'music' | 'sfx' | 'ambient' | 'voice';
+type VolumeField = 'musicVolume' | 'sfxVolume' | 'ambientVolume' | 'voiceVolume';
+
+const AUDIO_VOLUME_CONTROLS: ReadonlyArray<{
+  key: VolumeBus;
+  field: VolumeField;
+  label: string;
+}> = [
+  { key: 'music', field: 'musicVolume', label: 'Музыка' },
+  { key: 'sfx', field: 'sfxVolume', label: 'Звуковые эффекты' },
+  { key: 'ambient', field: 'ambientVolume', label: 'Окружение' },
+  { key: 'voice', field: 'voiceVolume', label: 'Голос и реплики' },
+];
+
+function AudioLevelsSection() {
+  const [settings, setSettings] = useState<AudioSettingsSnapshot>(readAudioSettings);
+
+  useEffect(() => {
+    const sync = () => setSettings(readAudioSettings());
+    window.addEventListener(AUDIO_SETTINGS_CHANGED, sync);
+    return () => window.removeEventListener(AUDIO_SETTINGS_CHANGED, sync);
+  }, []);
+
+  const changeVolume = useCallback((key: VolumeBus, field: VolumeField, value: number) => {
+    setSettings((current) => ({ ...current, [field]: value / 100 }));
+    persistAndApplyVolume(key, value);
+    playMenuClick();
+  }, []);
+
+  return (
+    <SettingsSection title="Звук">
+      {AUDIO_VOLUME_CONTROLS.map(({ key, field, label }) => (
+        <SettingsSliderRow
+          key={key}
+          label={label}
+          value={Math.round(settings[field] * 100)}
+          min={0}
+          max={100}
+          step={1}
+          unit="%"
+          onChange={(value) => changeVolume(key, field, value)}
+        />
+      ))}
+      <SettingsHint>Голос отделён от эффектов: настрой баланс до начала фильма.</SettingsHint>
+    </SettingsSection>
+  );
+}
 
 function GraphicsQualitySection() {
   const { selectedPreset, preset, setPreset } = useGraphicsQuality();
@@ -120,6 +176,7 @@ export function MenuSettingsPanel({ musicEnabled, onToggleMusic, onClose }: Menu
         </h2>
 
         <div className="flex flex-col gap-3">
+          <AudioLevelsSection />
           <GraphicsQualitySection />
 
           <SettingsSection title="Персонализация">
@@ -137,7 +194,7 @@ export function MenuSettingsPanel({ musicEnabled, onToggleMusic, onClose }: Menu
 
           <SettingsSection title="Управление">
             <SettingsHint>
-              Доступность, сложность боя и аудио-микшер — в паузе во время игры.
+              Полные настройки управления и доступности — в паузе во время игры.
             </SettingsHint>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] font-serif">
               <span className="text-stone-300/55">WASD</span>
