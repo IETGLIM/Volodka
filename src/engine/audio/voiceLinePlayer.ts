@@ -31,14 +31,14 @@ let activeVoicesChangedHandler: SpeechSynthesis['onvoiceschanged'] = null;
 
 /** FIX v4.35.0: VO обходил мастер-мьют и ползунки громкости (audio.volume = 0.9
  *  и utterance.volume жёстко) — «Без звука» не глушал голос. Теперь:
- *  мьют → 0; иначе — доля от SFX-громкости (отдельного VO-слайдера нет).
+ *  мьют → 0; иначе — отдельная громкость голоса, не связанная с SFX.
  *  Живая громкость активного <audio> обновляется подпиской ниже; для уже
  *  играющего utterance (Web Speech API не позволяет менять volume после
  *  старта) настройка применяется с новой реплики. */
 function resolveVoiceGain(): number {
   const s = readAudioSettings();
   if (s.muted) return 0;
-  return Math.max(0, Math.min(1, s.sfxVolume));
+  return Math.max(0, Math.min(1, s.voiceVolume));
 }
 
 const handleAudioSettingsChanged = (): void => {
@@ -244,7 +244,7 @@ export async function playVoiceLineForNode(nodeId: string, options?: VoiceLinePl
   const audio = new Audio(url);
   activeAudio = audio;
   activeNodeId = nodeId;
-  // FIX v4.35.0: мастер-мьют/SFX-громкость вместо жёстких 0.9 (см. resolveVoiceGain).
+  // Голос использует отдельный уровень и остаётся под мастер-мьютом.
   audio.volume = 0.9 * resolveVoiceGain();
   /* Субтитр — на старт воспроизведения (реальный VO может грузиться). */
   emitVoiceLineStart(nodeId, speaker, text);
