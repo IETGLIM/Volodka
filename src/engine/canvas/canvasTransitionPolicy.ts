@@ -1,5 +1,6 @@
 /** Modes where the WebGL canvas is composited (visible or warming hidden). */
 export const CANVAS_COMPOSITE_MODES = new Set([
+  'menu',
   'exploration',
   'cutscene',
   'combat',
