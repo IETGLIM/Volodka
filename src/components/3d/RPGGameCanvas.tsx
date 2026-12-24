@@ -55,6 +55,10 @@ import { colorBlindModeToFilter } from '@/components/a11y/ColorBlindFilters';
 import { uiTextScaledPx } from '@/engine/accessibility/uiTextScaleCss';
 import { startKeepAliveBurst } from '@/engine/canvas/canvasKeepAliveBurst';
 
+const LazyMenuRoomBackdrop = lazy(() =>
+  import('./MenuRoomBackdrop').then((m) => ({ default: m.MenuRoomBackdrop })),
+);
+
 const LazyPhysicsSceneInner = lazy(() =>
   import('./PhysicsSceneInner').then((m) => ({ default: m.PhysicsSceneInner })),
 );
@@ -639,10 +643,22 @@ function RPGGameCanvasScene({
         <RuntimeDebugBridge livePlayerPositionRef={livePlayerPositionRef} livePlayerRotationRef={livePlayerRotationRef} />
       )}
       <VisualizationLayers livePlayerPositionRef={livePlayerPositionRef}>
-        {physicsPaused ? (
-          // Do not mount the Rapier world while the menu/intro is paused.
-          // The fallback keeps the canvas responsive; usePhysicsPreload warms
-          // the chunk separately during idle time before exploration begins.
+        {gameMode === 'menu' ? (
+          // The menu is a shot of the actual bedroom, rendered in the same
+          // Canvas and asset cache as gameplay. Physics remains unmounted.
+          <Suspense
+            fallback={
+              <SimpleSceneFallback
+                livePlayerPositionRef={livePlayerPositionRef}
+                livePlayerRotationRef={livePlayerRotationRef}
+                virtualControlsRef={virtualControlsRef}
+              />
+            }
+          >
+            <LazyMenuRoomBackdrop />
+          </Suspense>
+        ) : physicsPaused ? (
+          // Intro remains lightweight while the authored film owns its own camera.
           <SimpleSceneFallback
             livePlayerPositionRef={livePlayerPositionRef}
             livePlayerRotationRef={livePlayerRotationRef}
@@ -682,9 +698,9 @@ function RPGGameCanvasScene({
       <PostFrameBudgetRunner />
       <RuntimeBudgetBridge enabled={monitoringEnabled} />
 
-      <WeatherController />
-      <QualityGatedRainEffect />
-      <QualityGatedVolumetricLightRays />
+      {!physicsPaused && <WeatherController />}
+      {!physicsPaused && <QualityGatedRainEffect />}
+      {!physicsPaused && <QualityGatedVolumetricLightRays />
 
       {!physicsPaused && <AtmosphericEffects />}
       {!physicsPaused && <AtmosphericDust />}
