@@ -50,9 +50,7 @@ test.describe('Volodka smoke', () => {
   test('new-game dialog can be cancelled with gamepad B', async ({ page }) => {
     await waitForMenuReady(page);
     const trigger = page.getByTestId('menu-new-game');
-    await trigger.click();
     const dialog = page.getByRole('dialog', { name: 'Новая игра' });
-    await expect(dialog).toBeVisible();
 
     await page.evaluate(() => {
       const buttons = Array.from({ length: 16 }, () => ({
@@ -73,17 +71,26 @@ test.describe('Volodka smoke', () => {
         configurable: true,
         value: () => [gamepad],
       });
-      (window as unknown as { __pressDialogBackForTest: () => void }).__pressDialogBackForTest = () => {
-        buttons[1].pressed = true;
-        buttons[1].value = 1;
+      (window as unknown as { __setDialogBackForTest: (pressed: boolean) => void }).__setDialogBackForTest = (pressed) => {
+        buttons[1]!.pressed = pressed;
+        buttons[1]!.value = pressed ? 1 : 0;
       };
     });
 
-    await page.waitForTimeout(120);
+    // Let the always-on main-menu poller observe the connected controller
+    // before the dialog's navigation scope takes ownership.
+    await page.waitForTimeout(300);
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await page.waitForTimeout(300);
+
     await page.evaluate(() => {
-      (window as unknown as { __pressDialogBackForTest: () => void }).__pressDialogBackForTest();
+      (window as unknown as { __setDialogBackForTest: (pressed: boolean) => void }).__setDialogBackForTest(true);
     });
     await expect(dialog).not.toBeVisible({ timeout: 2_000 });
+    await page.evaluate(() => {
+      (window as unknown as { __setDialogBackForTest: (pressed: boolean) => void }).__setDialogBackForTest(false);
+    });
     await expect(trigger).toBeFocused();
   });
 
@@ -128,11 +135,12 @@ test.describe('Volodka smoke', () => {
       }, { index, pressed });
     };
 
-    await page.waitForTimeout(220);
+    // Establish the connected controller before transferring navigation to the dialog.
+    await page.waitForTimeout(300);
     await setPadButton(0, true);
     await expect(dialog).toBeVisible();
 
-    // Keep the opening A held across the transition; it must not confirm Start.
+    // The modal navigator must seed the held opening A, not replay it as Start.
     await page.waitForTimeout(220);
     await setPadButton(0, false);
     await expect(dialog).toBeVisible();
@@ -150,6 +158,7 @@ test.describe('Volodka smoke', () => {
     await setPadButton(13, false);
     await expect(cancel).toBeFocused();
 
+    await page.waitForTimeout(220);
     await setPadButton(0, true);
     await page.waitForTimeout(80);
     await setPadButton(0, false);

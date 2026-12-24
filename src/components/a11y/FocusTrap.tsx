@@ -7,10 +7,12 @@ interface FocusTrapProps {
   children: ReactNode;
   /** Focus this element when the trap mounts (typically the close button). */
   initialFocusRef?: RefObject<HTMLElement | null>;
+  /** Custom focus restoration after the trapped content unmounts. */
+  onUnmountAutoFocus?: (event: Event) => void;
 }
 
 /** Radix focus scope — traps Tab inside modal overlays when active. */
-export function FocusTrap({ active = true, children, initialFocusRef }: FocusTrapProps) {
+export function FocusTrap({ active = true, children, initialFocusRef, onUnmountAutoFocus }: FocusTrapProps) {
   const trapActive = usePanelFocusTrapActive(active);
   if (!trapActive) return <>{children}</>;
   return (
@@ -23,6 +25,7 @@ export function FocusTrap({ active = true, children, initialFocusRef }: FocusTra
           initialFocusRef.current.focus();
         }
       }}
+      onUnmountAutoFocus={onUnmountAutoFocus}
     >
       {children}
     </FocusScope>

@@ -214,12 +214,13 @@ function MenuScreenPanelInner() {
     safePlayMenuSfx(audioEngine.playSfx.bind(audioEngine), 'ui_close');
   }, []);
 
-  // Framer Motion keeps the exiting dialog mounted until its fade finishes.
-  // Restore focus only after that exit completes, otherwise the still-active
-  // FocusScope can immediately pull focus back into the disappearing dialog.
-  const handleNewGameDialogExitComplete = useCallback(() => {
+  // Let Radix restore focus at the FocusScope lifecycle boundary. Framer
+  // Motion keeps the dialog mounted during its exit animation, so restoring
+  // from AnimatePresence can race the scope's own unmount autofocus.
+  const handleNewGameDialogUnmountAutoFocus = useCallback((event: Event) => {
     if (!restoreNewGameFocusOnExitRef.current) return;
     restoreNewGameFocusOnExitRef.current = false;
+    event.preventDefault();
 
     const trigger = newGameMenuActionRef.current;
     if (trigger?.isConnected && !trigger.disabled) {
@@ -368,7 +369,7 @@ function MenuScreenPanelInner() {
         ) : null}
       </AnimatePresence>
 
-      <AnimatePresence onExitComplete={handleNewGameDialogExitComplete}>
+      <AnimatePresence>
         {showNewGameDialog ? (
           <motion.div
             key="new-game-dialog-backdrop"
@@ -389,7 +390,10 @@ function MenuScreenPanelInner() {
               transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
             >
-              <FocusTrap initialFocusRef={newGamePrimaryActionRef}>
+              <FocusTrap
+                initialFocusRef={newGamePrimaryActionRef}
+                onUnmountAutoFocus={handleNewGameDialogUnmountAutoFocus}
+              >
                 <motion.div
                   {...newGameDialog.dialogProps}
                   aria-describedby={`${newGameDialog.titleId}-description`}
