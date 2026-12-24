@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MenuSettingsPanel } from '@/components/game/menu/MenuSettingsPanel';
@@ -7,6 +7,24 @@ import {
   resetDefaultAccessibilityManager,
   initAccessibilitySettings,
 } from '@/engine/accessibility/accessibilitySettings';
+
+const audioSettingsMock = vi.hoisted(() => ({
+  snapshot: {
+    musicVolume: 0.7,
+    sfxVolume: 0.8,
+    ambientVolume: 0.6,
+    voiceVolume: 0.9,
+    musicEnabled: true,
+    muted: false,
+  },
+  persist: vi.fn(),
+}));
+
+vi.mock('@/engine/audio/AudioSettings', () => ({
+  AUDIO_SETTINGS_CHANGED: 'volodka:audio-settings-changed',
+  readAudioSettings: () => ({ ...audioSettingsMock.snapshot }),
+  persistAndApplyVolume: (key: string, value: number) => audioSettingsMock.persist(key, value),
+}));
 
 vi.mock('@/engine/AudioEngine', () => ({
   audioEngine: { playSfx: vi.fn() },
@@ -21,11 +39,45 @@ describe('MenuSettingsPanel (compact mode of unified settings)', () => {
     localStorage.clear();
     resetDefaultAccessibilityManager();
     initAccessibilitySettings();
+    audioSettingsMock.persist.mockClear();
+    audioSettingsMock.snapshot = {
+      musicVolume: 0.7,
+      sfxVolume: 0.8,
+      ambientVolume: 0.6,
+      voiceVolume: 0.9,
+      musicEnabled: true,
+      muted: false,
+    };
   });
 
   afterEach(() => {
     localStorage.clear();
     resetDefaultAccessibilityManager();
+  });
+
+  it('exposes independent music, effects, ambience and voice volume controls', () => {
+    render(
+      <MenuSettingsPanel musicEnabled onToggleMusic={vi.fn()} onClose={vi.fn()} />,
+    );
+
+    expect(screen.getByRole('slider', { name: 'Музыка' })).toHaveValue('70');
+    expect(screen.getByRole('slider', { name: 'Звуковые эффекты' })).toHaveValue('80');
+    expect(screen.getByRole('slider', { name: 'Окружение' })).toHaveValue('60');
+    expect(screen.getByRole('slider', { name: 'Голос и реплики' })).toHaveValue('90');
+  });
+
+  it('updates voice independently of the effects level', () => {
+    render(
+      <MenuSettingsPanel musicEnabled onToggleMusic={vi.fn()} onClose={vi.fn()} />,
+    );
+
+    fireEvent.change(screen.getByRole('slider', { name: 'Голос и реплики' }), {
+      target: { value: '42' },
+    });
+
+    expect(audioSettingsMock.persist).toHaveBeenCalledWith('voice', 42);
+    expect(screen.getByRole('slider', { name: 'Голос и реплики' })).toHaveValue('42');
+    expect(screen.getByRole('slider', { name: 'Звуковые эффекты' })).toHaveValue('80');
   });
 
   it('renders graphics quality presets in the main menu', () => {
