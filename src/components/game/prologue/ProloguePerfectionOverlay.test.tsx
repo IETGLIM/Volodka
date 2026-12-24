@@ -73,6 +73,14 @@ describe('ProloguePerfectionOverlay viewport host', () => {
     expect(screen.getByTestId('prologue-film')).toHaveAttribute('data-capture-mode', 'true');
   });
 
+  it('uses story-facing end-card copy instead of internal build telemetry', () => {
+    prologueState.phase = 'title';
+    render(<ProloguePerfectionOverlay onComplete={vi.fn()} />);
+
+    expect(screen.getByText('ИСТОЧНИК: ЗАВТРА · ПОЛУЧАТЕЛЬ: ВОЛОДЬКА')).toBeInTheDocument();
+    expect(screen.queryByText(/MEM 37% FRAG|PHYSICS WASM STREAMED|L2 CACHE/)).not.toBeInTheDocument();
+  });
+
   it('keeps the authored letterbox for the title phase', () => {
     prologueState.phase = 'title';
     render(<ProloguePerfectionOverlay onComplete={vi.fn()} />);
