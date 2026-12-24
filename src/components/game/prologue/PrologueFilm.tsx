@@ -702,11 +702,17 @@ function ImpossibleDouble({ visible }: { visible: boolean }) {
   const revealGroupRef = useRef<Group>(null);
   const revealLightRef = useRef<PointLight>(null);
   const revealStartedAt = useRef<number | null>(null);
-  if (!visible) return null;
 
   // The duplicate is the same canonical skinned hero rig, not a cheap proxy.
   // It emerges over 1.4 seconds instead of popping into the room on a hard cut.
+  // Keep the frame hook unconditional; visibility is presentation state, not hook order.
   useFrameTick('misc', ({ state }) => {
+    if (!visible) {
+      revealStartedAt.current = null;
+      revealGroupRef.current?.scale.setScalar(0.88);
+      if (revealLightRef.current) revealLightRef.current.intensity = 0;
+      return;
+    }
     if (revealStartedAt.current === null) revealStartedAt.current = state.clock.elapsedTime;
     const elapsed = Math.max(0, state.clock.elapsedTime - revealStartedAt.current);
     const t = Math.min(1, elapsed / 1.4);
@@ -714,6 +720,8 @@ function ImpossibleDouble({ visible }: { visible: boolean }) {
     revealGroupRef.current?.scale.setScalar(0.88 + eased * 0.12);
     if (revealLightRef.current) revealLightRef.current.intensity = 0.52 * eased;
   });
+
+  if (!visible) return null;
 
   return (
     <group ref={revealGroupRef} position={[0.82, 0.02, -0.34]} scale={0.88}>
