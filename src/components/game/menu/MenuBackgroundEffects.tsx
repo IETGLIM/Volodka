@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { motion } from 'framer-motion';
 import { FilmGrain, CinematicBars } from '@/components/game/cinematic';
 import { MenuParticles } from '@/components/game/menu/MenuParticles';
 import { CanvasMatrixRain } from '@/components/game/shared/CanvasMatrixRain';
@@ -39,7 +40,7 @@ export const MenuBackgroundEffects = memo(function MenuBackgroundEffects({
   fx,
   tier,
   matrixRainEnabled,
-  contentMotion: _contentMotion,
+  contentMotion,
 }: MenuBackgroundEffectsProps) {
   const particleCounts = getMenuParticleCounts(tier);
 
@@ -48,11 +49,19 @@ export const MenuBackgroundEffects = memo(function MenuBackgroundEffects({
       {fx.atmosphericPan ? (
         <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
           {/* Photographic night plate (Poly Haven CC0) + noir grade overlays */}
-          <div
-            className="absolute inset-0 bg-cover bg-center scale-[1.06]"
+          <motion.div
+            className="absolute inset-0 bg-cover bg-center"
+            initial={{ scale: 1.035, x: '-0.25%', y: '0.1%' }}
+            animate={contentMotion
+              ? { scale: 1.105, x: '0.3%', y: '-0.2%' }
+              : { scale: 1.045, x: 0, y: 0 }}
+            transition={contentMotion
+              ? { duration: 52, ease: 'easeInOut', repeat: Infinity, repeatType: 'reverse' }
+              : { duration: 0 }}
             style={{
               backgroundImage: `url(${POLYHAVEN_MENU_PLATE})`,
-              filter: 'saturate(0.7) brightness(0.5) contrast(1.18)',
+              filter: 'saturate(0.74) brightness(0.64) contrast(1.12)',
+              transformOrigin: 'center center',
             }}
           />
           <div
