@@ -40,7 +40,7 @@ const decodedCues = new Map<PrologueNarrationCueId, DecodedCue>();
 function resolveVoiceBusGain(): number {
   const settings = readAudioSettings();
   if (settings.muted) return 0;
-  return Math.max(0, Math.min(1, settings.sfxVolume));
+  return Math.max(0, Math.min(1, settings.voiceVolume));
 }
 
 function emitStart(nodeId: string, text: string): void {
