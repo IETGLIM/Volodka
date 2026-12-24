@@ -4,7 +4,7 @@ export { APP_BUILD, APP_VERSION };
 
 export const MENU_TITLE = 'ВОЛОДЬКА';
 export const MENU_SUBTITLE = 'сказка между сменами';
-export const MENU_TAGLINE = 'История уставшего инженера';
+export const MENU_TAGLINE = 'Уфа. 06:47. Одно сообщение из завтрашнего дня.';
 export const MENU_POET_CREDIT = 'Стихи Владимира Лебедева';
 export const MENU_DEDICATION = 'Памяти Владимира Лебедева';
 
