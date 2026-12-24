@@ -13,6 +13,7 @@ export interface AudioSettingsSnapshot {
   musicVolume: number;   // 0–1
   sfxVolume: number;
   ambientVolume: number;
+  voiceVolume: number;
   musicEnabled: boolean;
   /** Global mute toggle from SettingsPanel ("Без звука") */
   muted: boolean;
@@ -21,6 +22,7 @@ export interface AudioSettingsSnapshot {
 const LS_MUSIC = 'volodka_music_volume';
 const LS_SFX = 'volodka_sfx_volume';
 const LS_AMBIENT = 'volodka_ambient_volume';
+const LS_VOICE = 'volodka_voice_volume';
 const LS_MUSIC_ENABLED = 'volodka_music_enabled';
 const LS_MUTED = 'volodka_muted';
 
@@ -51,6 +53,7 @@ export function readAudioSettings(): AudioSettingsSnapshot {
     musicVolume: lsGetPercent(LS_MUSIC, 70),
     sfxVolume: lsGetPercent(LS_SFX, 80),
     ambientVolume: lsGetPercent(LS_AMBIENT, 60),
+    voiceVolume: lsGetPercent(LS_VOICE, 90),
     musicEnabled: lsGetBool(LS_MUSIC_ENABLED, true),
     muted: lsGetBool(LS_MUTED, false),
   };
@@ -74,12 +77,16 @@ export function applyAudioSettings(snapshot?: AudioSettingsSnapshot): AudioSetti
 
 /** Persist one slider value (0–100) and re-apply. */
 export function persistAndApplyVolume(
-  key: 'music' | 'sfx' | 'ambient',
+  key: 'music' | 'sfx' | 'ambient' | 'voice',
   percent: number,
 ): void {
   const clamped = Math.max(0, Math.min(100, percent));
-  const lsKey =
-    key === 'music' ? LS_MUSIC : key === 'sfx' ? LS_SFX : LS_AMBIENT;
+  const lsKey = {
+    music: LS_MUSIC,
+    sfx: LS_SFX,
+    ambient: LS_AMBIENT,
+    voice: LS_VOICE,
+  }[key];
   try {
     localStorage.setItem(lsKey, String(clamped));
   } catch {
