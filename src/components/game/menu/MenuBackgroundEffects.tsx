@@ -50,7 +50,7 @@ export const MenuBackgroundEffects = memo(function MenuBackgroundEffects({
         <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
           {/* Photographic night plate (Poly Haven CC0) + noir grade overlays */}
           <motion.div
-            className="absolute inset-0 bg-cover bg-center"
+            className="absolute inset-0 bg-cover bg-center opacity-[0.16]"
             initial={{ scale: 1.035, x: '-0.25%', y: '0.1%' }}
             animate={contentMotion
               ? { scale: 1.105, x: '0.3%', y: '-0.2%' }
@@ -65,17 +65,17 @@ export const MenuBackgroundEffects = memo(function MenuBackgroundEffects({
             }}
           />
           <div
-            className="absolute inset-0"
+            className="absolute inset-0 opacity-50"
             style={{
               backgroundImage:
-                'radial-gradient(ellipse 90% 55% at 50% 38%, rgba(20,40,70,0.38) 0%, transparent 70%), linear-gradient(180deg, rgba(2,2,8,0.6) 0%, rgba(10,16,32,0.28) 42%, rgba(18,16,26,0.48) 70%, rgba(5,5,8,0.9) 100%)',
+                'radial-gradient(ellipse 90% 55% at 50% 38%, rgba(20,40,70,0.28) 0%, transparent 70%), linear-gradient(180deg, rgba(2,2,8,0.32) 0%, rgba(10,16,32,0.18) 42%, rgba(18,16,26,0.30) 70%, rgba(5,5,8,0.64) 100%)',
             }}
           />
           <div
-            className="absolute inset-0"
+            className="absolute inset-0 opacity-45"
             style={{
               background:
-                'radial-gradient(ellipse at 50% 115%, rgba(8,12,28,0.92) 0%, transparent 55%), linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 22%, transparent 78%, rgba(0,0,0,0.7) 100%)',
+                'radial-gradient(ellipse at 50% 115%, rgba(8,12,28,0.72) 0%, transparent 55%), linear-gradient(180deg, rgba(0,0,0,0.26) 0%, transparent 22%, transparent 78%, rgba(0,0,0,0.46) 100%)',
             }}
           />
           <motion.div
