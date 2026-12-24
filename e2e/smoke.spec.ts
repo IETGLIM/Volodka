@@ -8,6 +8,31 @@ test.describe('Volodka smoke', () => {
     await waitForMenuReady(page);
   });
 
+  test('new-game dialog traps focus and restores it on close', async ({ page }) => {
+    await waitForMenuReady(page);
+    const trigger = page.getByTestId('menu-new-game');
+    await trigger.click();
+
+    const dialog = page.getByRole('dialog', { name: 'Новая игра' });
+    const start = page.getByTestId('menu-start-prologue');
+    const skip = page.getByTestId('menu-skip-prologue');
+    const cancel = page.getByTestId('menu-new-game-cancel');
+
+    await expect(dialog).toBeVisible();
+    await expect(start).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(skip).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(start).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible();
+    await expect(trigger).toBeFocused();
+  });
+
   test('renders the actual bedroom as the live main-menu world', async ({ page }, testInfo) => {
     await waitForMenuReady(page);
 
@@ -45,7 +70,7 @@ test.describe('Volodka smoke', () => {
     await startNewGameFromMenu(page);
     const canvas = page.locator('[data-testid="prologue-film"] canvas[data-engine]');
     await expect(canvas).toBeVisible();
-    await expect(canvas).toHaveAttribute('data-prologue-ready-scene', '0');
+    await expect(canvas).toHaveAttribute('data-prologue-first-ready-scene', '0');
     await expect
       .poll(async () => canvas.evaluate((el) => el.width > 0 && el.height > 0), {
         timeout: 60_000,

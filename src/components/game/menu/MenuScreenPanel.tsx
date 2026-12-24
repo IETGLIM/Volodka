@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, startTransition } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { FocusTrap } from '@/components/a11y/FocusTrap';
+import { usePanelDialog } from '@/components/a11y/usePanelDialog';
 import { MenuAboutPanel } from '@/components/game/menu/MenuAboutPanel';
 import { MenuBackgroundEffects } from '@/components/game/menu/MenuBackgroundEffects';
 import { MenuNavigationList } from '@/components/game/menu/MenuNavigationList';
@@ -49,29 +51,37 @@ function d(baseDelay: number, visited: boolean): number {
  * v4.45.0: циановое свечение титра → тёплый фонарь; вес 500 (Cormorant самохостится). */
 function AaaLuxTitle({ text, animate, visited }: { text: string; animate: boolean; visited: boolean }) {
   const reducedMotion = useEffectiveReducedMotion();
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const targetX = useMotionValue(0);
+  const targetY = useMotionValue(0);
+  const parallaxX = useSpring(targetX, { stiffness: 92, damping: 24, mass: 0.8 });
+  const parallaxY = useSpring(targetY, { stiffness: 92, damping: 24, mass: 0.8 });
+  const glowX = useTransform(parallaxX, (value) => value * 0.35);
+  const glowY = useTransform(parallaxY, (value) => value * 0.35);
 
   useEffect(() => {
     if (reducedMotion) return;
     const onMove = (e: MouseEvent) => {
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight / 2;
-      setParallax({
-        x: ((e.clientX - cx) / cx) * 8,
-        y: ((e.clientY - cy) / cy) * 5,
-      });
+      const cx = Math.max(1, window.innerWidth / 2);
+      const cy = Math.max(1, window.innerHeight / 2);
+      targetX.set(((e.clientX - cx) / cx) * 8);
+      targetY.set(((e.clientY - cy) / cy) * 5);
     };
     window.addEventListener('mousemove', onMove, { passive: true });
-    return () => window.removeEventListener('mousemove', onMove);
-  }, [reducedMotion]);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      targetX.set(0);
+      targetY.set(0);
+    };
+  }, [reducedMotion, targetX, targetY]);
 
   return (
-    <div className="relative">
-      <div
+    <motion.div className="relative" style={{ x: parallaxX, y: parallaxY }}>
+      <motion.div
         className="absolute inset-0 blur-[52px] pointer-events-none opacity-50"
         style={{
+          x: glowX,
+          y: glowY,
           background: 'radial-gradient(ellipse at center, rgba(143,182,217,0.10) 0%, rgba(157,179,200,0.07) 42%, transparent 74%)',
-          transform: `translate(${parallax.x * 0.35}px, ${parallax.y * 0.35}px)`,
         }}
         aria-hidden
       />
@@ -81,7 +91,6 @@ function AaaLuxTitle({ text, animate, visited }: { text: string; animate: boolea
         transition={{ duration: 0.9, delay: d(0.1, visited), ease: [0.16, 1, 0.3, 1] }}
         className="menu-lux-title relative font-serif text-[3.2rem] md:text-[5.6rem] lg:text-[7rem] font-medium tracking-[0.12em] leading-none select-none"
         style={{
-          transform: `translate(${parallax.x}px, ${parallax.y}px)`,
           textShadow: '0 0 46px rgba(143,182,217,0.18), 0 0 120px rgba(157,179,200,0.10), 0 2px 0 rgba(0,0,0,0.75), 0 12px 28px rgba(0,0,0,0.55)',
           color: 'var(--vk-ink-hero, #f8f4eb)',
         }}
@@ -105,7 +114,7 @@ function AaaLuxTitle({ text, animate, visited }: { text: string; animate: boolea
       >
         {text}
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -119,6 +128,8 @@ function MenuScreenPanelInner() {
 
   const [visited] = useState(checkHasVisitedBefore);
   const [showNewGameDialog, setShowNewGameDialog] = useState(false);
+  const newGameDialog = usePanelDialog();
+  const newGamePrimaryActionRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     markMenuVisited();
@@ -329,23 +340,30 @@ function MenuScreenPanelInner() {
               transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="relative overflow-hidden rounded-[16px] border border-white/10 bg-gradient-to-b from-[rgba(18,22,31,0.92)] to-[rgba(10,12,18,0.94)] backdrop-blur-[24px] shadow-[0_20px_60px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(232,238,245,0.06)] px-6 py-6 text-center">
-                <div className="absolute inset-x-[15%] top-0 h-px bg-gradient-to-r from-transparent via-[rgba(143,182,217,0.5)] to-transparent" aria-hidden />
-                <p className="text-[11px] tracking-[0.34em] uppercase mb-3" style={{ color: 'rgba(169,166,152,0.7)' }}>Начало</p>
-                <p className="font-serif text-2xl tracking-[0.12em] mb-3" style={{ color: 'rgba(232,238,245,0.95)' }}>Новая игра</p>
-                <p className="text-sm leading-relaxed mb-6" style={{ color: 'rgba(169,166,152,0.8)' }}>Полный старт: 3-минутный кинопролог и переход к рабочему столу. Короткий: три страницы вступления без 3D-фильма.</p>
-                <div className="flex flex-col gap-2">
-                  <button type="button" data-testid="menu-start-prologue" onClick={handleDialogStartPrologue} className="group relative overflow-hidden rounded-[10px] border border-[rgba(143,182,217,0.35)] hover:border-[rgba(143,182,217,0.6)] hover:bg-[rgba(143,182,217,0.08)] py-3 px-4 text-[13px] font-medium tracking-[0.14em] transition-all duration-300" style={{ color: 'rgba(232,238,245,0.95)' }}>
-                    Начать с пролога
-                  </button>
-                  <button type="button" data-testid="menu-skip-prologue" onClick={handleDialogSkipPrologue} className="rounded-[10px] border border-white/10 hover:border-white/20 hover:bg-white/[0.04] py-3 px-4 text-[13px] tracking-[0.14em] transition-all duration-300" style={{ color: 'rgba(169,166,152,0.85)' }}>
-                    Пропустить пролог
-                  </button>
-                  <button type="button" onClick={handleDialogClose} className="rounded-[10px] border border-transparent hover:border-white/10 py-2.5 px-4 text-[12px] tracking-[0.16em] transition-all duration-300 mt-1" style={{ color: 'rgba(130,128,118,0.75)' }}>
-                    Отмена
-                  </button>
-                </div>
-              </div>
+              <FocusTrap initialFocusRef={newGamePrimaryActionRef}>
+                <motion.div
+                  {...newGameDialog.dialogProps}
+                  aria-describedby={`${newGameDialog.titleId}-description`}
+                  data-testid="new-game-dialog"
+                  className="relative overflow-hidden rounded-[16px] border border-white/10 bg-gradient-to-b from-[rgba(18,22,31,0.92)] to-[rgba(10,12,18,0.94)] backdrop-blur-[24px] shadow-[0_20px_60px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(232,238,245,0.06)] px-6 py-6 text-center"
+                >
+                  <div className="absolute inset-x-[15%] top-0 h-px bg-gradient-to-r from-transparent via-[rgba(143,182,217,0.5)] to-transparent" aria-hidden />
+                  <p className="text-[11px] tracking-[0.34em] uppercase mb-3" style={{ color: 'rgba(169,166,152,0.7)' }}>Начало</p>
+                  <h2 id={newGameDialog.titleId} className="font-serif text-2xl tracking-[0.12em] mb-3" style={{ color: 'rgba(232,238,245,0.95)' }}>Новая игра</h2>
+                  <p id={`${newGameDialog.titleId}-description`} className="text-sm leading-relaxed mb-6" style={{ color: 'rgba(169,166,152,0.8)' }}>Полный старт: 3-минутный кинопролог и переход к рабочему столу. Короткий: три страницы вступления без 3D-фильма.</p>
+                  <div className="flex flex-col gap-2">
+                    <button ref={newGamePrimaryActionRef} type="button" data-testid="menu-start-prologue" onClick={handleDialogStartPrologue} className="group relative overflow-hidden rounded-[10px] border border-[rgba(143,182,217,0.35)] hover:border-[rgba(143,182,217,0.6)] hover:bg-[rgba(143,182,217,0.08)] py-3 px-4 text-[13px] font-medium tracking-[0.14em] transition-all duration-300" style={{ color: 'rgba(232,238,245,0.95)' }}>
+                      Начать с пролога
+                    </button>
+                    <button type="button" data-testid="menu-skip-prologue" onClick={handleDialogSkipPrologue} className="rounded-[10px] border border-white/10 hover:border-white/20 hover:bg-white/[0.04] py-3 px-4 text-[13px] tracking-[0.14em] transition-all duration-300" style={{ color: 'rgba(169,166,152,0.85)' }}>
+                      Пропустить пролог
+                    </button>
+                    <button type="button" data-testid="menu-new-game-cancel" onClick={handleDialogClose} className="rounded-[10px] border border-transparent hover:border-white/10 py-2.5 px-4 text-[12px] tracking-[0.16em] transition-all duration-300 mt-1" style={{ color: 'rgba(130,128,118,0.75)' }}>
+                      Отмена
+                    </button>
+                  </div>
+                </motion.div>
+              </FocusTrap>
             </motion.div>
           </motion.div>
         ) : null}
