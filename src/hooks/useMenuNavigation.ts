@@ -14,8 +14,6 @@ export interface UseMenuNavigationOptions {
   onSelect: (id: string) => void;
   /** When false, keyboard/gamepad handlers are inactive. */
   enabled: boolean;
-  /** Optional B / cancel action for nested menus and modal choices. */
-  onGamepadBack?: () => void;
 }
 
 const STICK_DEADZONE = 0.45;
@@ -31,7 +29,6 @@ export function useMenuNavigation({
   setSelectedIndex,
   onSelect,
   enabled,
-  onGamepadBack,
 }: UseMenuNavigationOptions): void {
   const enabledIndices = items.map((item, i) => (!item.disabled ? i : -1)).filter((i) => i >= 0);
 
@@ -120,13 +117,6 @@ export function useMenuNavigation({
           const item = items[selectedIndex];
           if (item && !item.disabled) onSelect(item.id);
         }
-
-        if (
-          onGamepadBack
-          && consumeButtonPress(padIdx, GAMEPAD.B, frame.buttons[GAMEPAD.B] ?? false, previousButtonsRef)
-        ) {
-          onGamepadBack();
-        }
       } else {
         previousButtonsRef.current.clear();
       }
@@ -136,5 +126,5 @@ export function useMenuNavigation({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [enabled, items, selectedIndex, moveSelection, onSelect, onGamepadBack]);
+  }, [enabled, items, selectedIndex, moveSelection, onSelect]);
 }

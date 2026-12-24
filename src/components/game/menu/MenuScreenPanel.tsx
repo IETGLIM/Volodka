@@ -37,7 +37,7 @@ const NEW_GAME_DIALOG_ITEMS = [
   { id: 'full' },
   { id: 'short' },
   { id: 'cancel' },
-] as const;
+];
 
 function checkHasVisitedBefore(): boolean {
   if (typeof window === 'undefined') return false;
