@@ -27,12 +27,17 @@ import { audioEngine } from '@/engine/AudioEngine';
 import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 import { useDeviceTier } from '@/hooks/useDeviceTier';
 import { useMenuNavigation } from '@/hooks/useMenuNavigation';
-import { pollGamepad, consumeButtonPress, GAMEPAD } from '@/engine/input/gamepad';
 import { useMenuScreenActions, useMenuVisualToggles } from '@/store/selectors';
 import { UI_LAYERS } from '@/shared/constants/uiLayers';
 
 /* ── Visit tracking ── */
 const MENU_VISITED_KEY = 'volodka_menu_visited';
+
+const NEW_GAME_DIALOG_ITEMS = [
+  { id: 'full' },
+  { id: 'short' },
+  { id: 'cancel' },
+] as const;
 
 function checkHasVisitedBefore(): boolean {
   if (typeof window === 'undefined') return false;
@@ -119,40 +124,6 @@ function AaaLuxTitle({ text, animate, visited }: { text: string; animate: boolea
   );
 }
 
-function useNewGameDialogBackInput(enabled: boolean, onBack: () => void) {
-  const previousButtonsRef = useRef<Map<number, boolean[]>>(new Map());
-
-  useEffect(() => {
-    if (!enabled) {
-      previousButtonsRef.current.clear();
-      return;
-    }
-
-    let rafId = 0;
-    const poll = () => {
-      const frame = pollGamepad();
-      if (!frame.connected) {
-        previousButtonsRef.current.clear();
-      } else if (
-        consumeButtonPress(
-          frame.index,
-          GAMEPAD.B,
-          frame.buttons[GAMEPAD.B] ?? false,
-          previousButtonsRef,
-        )
-      ) {
-        onBack();
-      }
-      rafId = requestAnimationFrame(poll);
-    };
-
-    rafId = requestAnimationFrame(poll);
-    return () => {
-      cancelAnimationFrame(rafId);
-      previousButtonsRef.current.clear();
-    };
-  }, [enabled, onBack]);
-}
 
 function MenuScreenPanelInner() {
   const actions = useMenuScreenActions();
@@ -164,8 +135,11 @@ function MenuScreenPanelInner() {
 
   const [visited] = useState(checkHasVisitedBefore);
   const [showNewGameDialog, setShowNewGameDialog] = useState(false);
+  const [newGameDialogSelectedIndex, setNewGameDialogSelectedIndex] = useState(0);
   const newGameDialog = usePanelDialog();
   const newGamePrimaryActionRef = useRef<HTMLButtonElement>(null);
+  const skipPrologueActionRef = useRef<HTMLButtonElement>(null);
+  const cancelNewGameActionRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     markMenuVisited();
@@ -211,6 +185,8 @@ function MenuScreenPanelInner() {
     (id: string) => {
       if (showNewGameDialog) return;
       if (id === 'new') {
+        // The modal opens on its first action for predictable keyboard/gamepad focus.
+        setNewGameDialogSelectedIndex(0);
         // startTransition: the dialog mounts a motion.div with backdrop-blur +
         // blur filter animation (very expensive — forces re-rasterize per frame).
         // Marking it non-urgent lets the browser paint the menu click feedback
@@ -240,7 +216,31 @@ function MenuScreenPanelInner() {
     setShowNewGameDialog(false);
     safePlayMenuSfx(audioEngine.playSfx.bind(audioEngine), 'ui_close');
   }, []);
-  useNewGameDialogBackInput(showNewGameDialog, handleDialogClose);
+
+  const handleNewGameDialogSelect = useCallback((id: string) => {
+    if (id === 'full') handleDialogStartPrologue();
+    else if (id === 'short') handleDialogSkipPrologue();
+    else if (id === 'cancel') handleDialogClose();
+  }, [handleDialogStartPrologue, handleDialogSkipPrologue, handleDialogClose]);
+
+  useMenuNavigation({
+    items: NEW_GAME_DIALOG_ITEMS,
+    selectedIndex: newGameDialogSelectedIndex,
+    setSelectedIndex: setNewGameDialogSelectedIndex,
+    onSelect: handleNewGameDialogSelect,
+    enabled: showNewGameDialog,
+    onGamepadBack: handleDialogClose,
+  });
+
+  useEffect(() => {
+    if (!showNewGameDialog) return;
+    const actionRefs = [
+      newGamePrimaryActionRef,
+      skipPrologueActionRef,
+      cancelNewGameActionRef,
+    ];
+    actionRefs[newGameDialogSelectedIndex]?.current?.focus({ preventScroll: true });
+  }, [newGameDialogSelectedIndex, showNewGameDialog]);
 
   return (
     <div
@@ -392,15 +392,15 @@ function MenuScreenPanelInner() {
                     <button ref={newGamePrimaryActionRef} type="button" data-testid="menu-start-prologue" onClick={handleDialogStartPrologue} className="group relative overflow-hidden rounded-[10px] border border-[rgba(143,182,217,0.35)] hover:border-[rgba(143,182,217,0.6)] hover:bg-[rgba(143,182,217,0.08)] py-3 px-4 text-[13px] font-medium tracking-[0.14em] transition-all duration-300" style={{ color: 'rgba(232,238,245,0.95)' }}>
                       Начать с пролога
                     </button>
-                    <button type="button" data-testid="menu-skip-prologue" onClick={handleDialogSkipPrologue} className="rounded-[10px] border border-white/10 hover:border-white/20 hover:bg-white/[0.04] py-3 px-4 text-[13px] tracking-[0.14em] transition-all duration-300" style={{ color: 'rgba(169,166,152,0.85)' }}>
+                    <button ref={skipPrologueActionRef} type="button" data-testid="menu-skip-prologue" onClick={handleDialogSkipPrologue} className="rounded-[10px] border border-white/10 hover:border-white/20 hover:bg-white/[0.04] py-3 px-4 text-[13px] tracking-[0.14em] transition-all duration-300" style={{ color: 'rgba(169,166,152,0.85)' }}>
                       Пропустить пролог
                     </button>
-                    <button type="button" data-testid="menu-new-game-cancel" onClick={handleDialogClose} className="rounded-[10px] border border-transparent hover:border-white/10 py-2.5 px-4 text-[12px] tracking-[0.16em] transition-all duration-300 mt-1" style={{ color: 'rgba(130,128,118,0.75)' }}>
+                    <button ref={cancelNewGameActionRef} type="button" data-testid="menu-new-game-cancel" onClick={handleDialogClose} className="rounded-[10px] border border-transparent hover:border-white/10 py-2.5 px-4 text-[12px] tracking-[0.16em] transition-all duration-300 mt-1" style={{ color: 'rgba(130,128,118,0.75)' }}>
                       Отмена
                     </button>
                   </div>
                   <p className="mt-4 text-[9px] tracking-[0.2em] uppercase text-stone-500/60">
-                    Esc / B — назад
+                    ↑↓ / D-pad — выбор · A / Enter — выбрать · Esc / B — назад
                   </p>
                 </motion.div>
               </FocusTrap>
