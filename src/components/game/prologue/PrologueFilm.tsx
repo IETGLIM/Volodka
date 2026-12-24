@@ -80,11 +80,34 @@ export const PROLOGUE_FILM_DURATION_MS = SCENES.reduce((total, shot) => total + 
 /** Reduced-motion editorial still gives each narrated line time to finish. */
 export const PROLOGUE_FILM_REDUCED_MOTION_SHOT_MS = 3800;
 
+type DirectedCameraMotion = 'cinematic' | 'ease-out' | 'ease-in' | 'linear' | 'hold';
+
 type DirectedShot = {
+  motion?: DirectedCameraMotion;
   camera: readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]];
   focus: readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]];
   fov: number;
 };
+
+export function easeDirectedShotProgress(
+  progress: number,
+  motion: DirectedCameraMotion = 'cinematic',
+): number {
+  const t = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
+  switch (motion) {
+    case 'hold':
+      return 0;
+    case 'linear':
+      return t;
+    case 'ease-in':
+      return t * t * t;
+    case 'ease-out':
+      return 1 - Math.pow(1 - t, 3);
+    case 'cinematic':
+    default:
+      return t * t * t * (t * (t * 6 - 15) + 10);
+  }
+}
 
 const DIRECTED_SHOTS: DirectedShot[] = [
   {
@@ -98,6 +121,7 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     camera: [[3.1,6.45,-15.3],[1.75,6.25,-18.8],[0.8,6.15,-21.9]],
     focus: [[0.2,6.4,-24.48],[0.2,6.4,-24.48],[0.2,6.4,-24.48]],
     fov: 29,
+    motion: 'ease-out',
   },
   {
     // 03 — slow lateral reveal as the grid fails floor by floor.
@@ -122,18 +146,21 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     camera: [[1.45,1.78,7.65],[0.82,1.9,5.45],[0.18,1.82,3.65]],
     focus: [[0.25,1.46,-3.6],[0.08,1.49,-5.3],[0,1.52,-7.2]],
     fov: 37,
+    motion: 'linear',
   },
   {
     // 07 — push into the live intercom lens; the blind spot is the clue.
     camera: [[-0.8,1.82,6.0],[-1.35,1.62,5.98],[-1.82,1.48,5.97]],
     focus: [[-2.96,1.44,5.96],[-2.96,1.44,5.96],[-2.96,1.44,5.96]],
     fov: 31,
+    motion: 'ease-out',
   },
   {
     // 08 — low macro on the cold light under the door.
     camera: [[0.55,1.42,7.9],[0.42,1.18,8.35],[0.3,1.22,8.58]],
     focus: [[0.62,0.1,8.92],[0.62,0.1,8.92],[0.62,0.1,8.92]],
     fov: 33,
+    motion: 'hold',
   },
   {
     // 09 — start on the warning note, then reveal the workstation.
@@ -152,6 +179,7 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     camera: [[1.55,1.62,-2.32],[1.05,1.55,-2.14],[0.72,1.48,-1.98]],
     focus: [[0.04,1.38,-1.7],[0.02,1.44,-1.7],[0,1.48,-1.7]],
     fov: 30,
+    motion: 'hold',
   },
   {
     // 12 — push to the terminal as it wakes.
@@ -164,12 +192,14 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     camera: [[0.25,1.4,-1.55],[0.02,1.25,-2],[-0.1,1.18,-2.18]],
     focus: [[0,1.08,-2.5],[0,1.08,-2.5],[0,1.08,-2.5]],
     fov: 23,
+    motion: 'ease-out',
   },
   {
     // 14 — rack focus across the signed packet proof.
     camera: [[0.62,1.52,-1.35],[0.32,1.35,-1.95],[0.12,1.27,-2.24]],
     focus: [[0,1.1,-2.52],[0,1.1,-2.52],[0,1.1,-2.52]],
     fov: 25,
+    motion: 'hold',
   },
   {
     // 15 — the impossible date fills the frame.
@@ -194,6 +224,7 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     camera: [[4.0,2.6,1.8],[3.65,2.4,1.55],[3.3,2.25,1.25]],
     focus: [[0.82,1.25,-0.34],[0.82,1.25,-0.34],[0.82,1.25,-0.34]],
     fov: 31,
+    motion: 'ease-out',
   },
   {
     // 19 — composed two-shot; hold both Volodkas in the same frame.
@@ -206,6 +237,7 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     camera: [[4.3,2.3,1.8],[3.8,2.1,1.3],[3.1,1.92,0.95]],
     focus: [[0.25,1.12,-1.72],[0.38,1.12,-1.38],[0.42,1.15,-1.1]],
     fov: 37,
+    motion: 'ease-in',
   },
   {
     // 21 — close portrait: the seated figure refuses to react.
@@ -230,12 +262,14 @@ const DIRECTED_SHOTS: DirectedShot[] = [
     camera: [[2.2,1.72,-2.3],[1.48,1.44,-2.12],[0.86,1.34,-1.96]],
     focus: [[0.1,1.22,-1.7],[0.08,1.34,-1.7],[0.02,1.45,-1.7]],
     fov: 26,
+    motion: 'hold',
   },
   {
     // 25 — pull back into an unresolved silence; hand control to the player.
     camera: [[1.4,1.72,-2.4],[1.65,1.58,-2.2],[2.1,1.5,-1.9]],
     focus: [[0,1.45,-1.7],[0.04,1.42,-1.7],[0.08,1.4,-1.7]],
     fov: 29,
+    motion: 'ease-out',
   },
 ];
 
@@ -292,10 +326,9 @@ function CameraDirector({ sceneIndex, reducedMotion, ready }: { sceneIndex: numb
     const knockPulse = !reducedMotion && SCENES[sceneIndex].event === 'final_knock'
       ? getPrologueFinalKnockPulse(shotElapsedMs)
       : 0;
-    const t = reducedMotion ? 0 : raw;
-    // Quintic smootherstep leaves both velocity and acceleration at zero at
-    // the cut boundaries, so each move settles before the next composition.
-    const eased = t * t * t * (t * (t * 6 - 15) + 10);
+    // Each shot declares its own movement language: locked inserts hold,
+    // investigative pushes settle quickly, and long tracking moves stay fluid.
+    const eased = reducedMotion ? 0 : easeDirectedShotProgress(raw, shot.motion);
     from.set(...shot.camera[0]);
     control.set(...shot.camera[1]);
     to.set(...shot.camera[2]);
@@ -1324,14 +1357,22 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
           )}
         </motion.div>
       </AnimatePresence>
+      {!captureMode && (
       <div className="absolute top-[calc(env(safe-area-inset-top)+12%)] left-[8%] font-mono text-[8px] tracking-[0.3em] text-white/35">VOLODKA <span className="text-white/15">/</span> ACT I</div>
+      )}
+      {!captureMode && (
       <div className="absolute top-[calc(env(safe-area-inset-top)+12%)] right-[8%] font-mono text-[8px] tracking-[0.25em] text-white/35">{String(sceneIndex + 1).padStart(2, '0')} — {String(SCENES.length).padStart(2, '0')}</div>
+      )}
+      {!captureMode && (
       <div className="pointer-events-none absolute bottom-[calc(env(safe-area-inset-bottom)+10%)] right-[8%] z-10 font-mono text-[8px] tracking-[0.2em] text-white/40 uppercase">
         ДАЛЕЕ · ПРОБЕЛ / КЛИК / ТАП
       </div>
+      )}
+      {!captureMode && (
       <div className="absolute bottom-[calc(env(safe-area-inset-bottom)+8%)] left-[8%] right-[8%] h-px bg-white/15">
         <motion.div key={sceneIndex} className="h-full origin-left" style={{ backgroundColor: scene.accent }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: (reducedMotion ? 1.8 : scene.durationMs) / 1000, ease: 'linear' }} />
       </div>
+      )}
     </div>
   );
 }
