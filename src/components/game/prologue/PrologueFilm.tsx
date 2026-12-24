@@ -14,6 +14,7 @@ import { StreetVisual } from '@/components/3d/StreetVisual';
 import { CesiumPlayerModel } from '@/components/3d/CesiumPlayerModel';
 import { CHAIR_FACING_DESK_YAW, CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
 import { PrologueFilmNarrationDirector } from './PrologueNarrationDirectors';
+import { getWorkstationActorPose } from './prologueActorPerformance';
 import {
   getPrologueFinalKnockPulse,
   PROLOGUE_FINAL_KNOCK_OFFSETS_MS,
@@ -649,40 +650,41 @@ function CorridorShot({ event, reducedMotion }: { event: FilmBeat; reducedMotion
  * No sleep clip or animation root translation is used in the film.
  */
 function useWorkstationActorPerformance(scene: FilmScene, reducedMotion: boolean) {
-  // The authored working clip owns the torso; only a restrained head cue is layered.
-  const baseHeadPitch = 0.035;
-  const headRotationRef = useRef<[number, number, number]>([baseHeadPitch, 0, 0]);
+  const headRotationRef = useRef<[number, number, number]>([0.035, 0, 0]);
   const torsoRotationRef = useRef<[number, number, number] | null>(null);
   const shotStartedAt = useRef<number | null>(null);
+
   useEffect(() => {
     shotStartedAt.current = null;
-    headRotationRef.current = [baseHeadPitch, 0, 0];
+    headRotationRef.current = [0.035, 0, 0];
     torsoRotationRef.current = null;
   }, [scene.event]);
+
   useFrameTick('misc', ({ state }) => {
     if (shotStartedAt.current === null) shotStartedAt.current = state.clock.elapsedTime;
-    const elapsed = state.clock.elapsedTime - shotStartedAt.current;
-    const smooth = (value: number, start: number, end: number) => {
-      const t = Math.min(1, Math.max(0, (value - start) / (end - start)));
-      return t * t * (3 - 2 * t);
-    };
-    const breath = reducedMotion ? 0 : Math.sin((elapsed / 3.5) * Math.PI * 2);
-    let response = 0;
-    if (!reducedMotion && scene.event === 'monitor_wake') {
-      response = smooth(elapsed, 0.35, 1.1) * (1 - smooth(elapsed, 2.4, 3.2));
-    } else if (!reducedMotion && (scene.event === 'identity_packet' || scene.event === 'future_date')) {
-      response = smooth(elapsed, 0.3, 0.9) * (1 - smooth(elapsed, 2.0, 2.8));
-    } else if (!reducedMotion && scene.event === 'final_knock') {
-      response = getPrologueFinalKnockPulse(elapsed * 1000);
-    } else if (!reducedMotion && scene.event === 'final_aftershock') {
-      response = smooth(elapsed, 0.2, 0.8) * (1 - smooth(elapsed, 2.2, 3.1));
-    }
+    const pose = getWorkstationActorPose(
+      scene.event,
+      state.clock.elapsedTime - shotStartedAt.current,
+      reducedMotion,
+    );
+    // Mutate the existing tuples in the frame loop: no per-frame arrays or
+    // React updates, and keep the mixer in charge between directed beats.
     const head = headRotationRef.current;
-    head[0] = baseHeadPitch + breath * 0.004 + response * 0.075;
-    head[1] = -response * (scene.event === 'final_knock' ? 0.085 : 0.052);
-    head[2] = breath * 0.003 + response * 0.018;
-    // The working clip owns spine and shoulder animation; do not override it.
+    head[0] = pose.head[0];
+    head[1] = pose.head[1];
+    head[2] = pose.head[2];
+
+    if (pose.torso) {
+      if (!torsoRotationRef.current) torsoRotationRef.current = [0, 0, 0];
+      const torso = torsoRotationRef.current;
+      torso[0] = pose.torso[0];
+      torso[1] = pose.torso[1];
+      torso[2] = pose.torso[2];
+    } else {
+      torsoRotationRef.current = null;
+    }
   });
+
   return { headRotationRef, torsoRotationRef };
 }
 
