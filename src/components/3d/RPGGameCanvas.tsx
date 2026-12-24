@@ -700,7 +700,7 @@ function RPGGameCanvasScene({
 
       {!physicsPaused && <WeatherController />}
       {!physicsPaused && <QualityGatedRainEffect />}
-      {!physicsPaused && <QualityGatedVolumetricLightRays />
+      {!physicsPaused && <QualityGatedVolumetricLightRays />}
 
       {!physicsPaused && <AtmosphericEffects />}
       {!physicsPaused && <AtmosphericDust />}
