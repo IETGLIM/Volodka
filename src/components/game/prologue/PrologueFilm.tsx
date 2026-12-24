@@ -1144,8 +1144,13 @@ function PrologueFrameReadyMarker({ sceneIndex, ready }: { sceneIndex: number; r
   const markedSceneRef = useRef(-1);
   const readyFrameRef = useRef<number | null>(null);
   const readySceneRef = useRef(-1);
+  // WebGLRenderer.info.render.frame is renderer telemetry, not a monotonic
+  // frame counter: Three.js resets it by default on every render call.
+  // Keep our own frame ID in a ref so this never causes React re-renders.
+  const renderedFrameCountRef = useRef(0);
 
   useFrame(({ gl }) => {
+    const renderedFrame = ++renderedFrameCountRef.current;
     if (!ready) {
       readySceneRef.current = -1;
       readyFrameRef.current = null;
@@ -1153,17 +1158,21 @@ function PrologueFrameReadyMarker({ sceneIndex, ready }: { sceneIndex: number; r
     }
     if (markedSceneRef.current === sceneIndex) return;
 
-    // useFrame runs before the current draw. Capture the frame counter on the
-    // first ready tick, then wait until it advances: that next tick proves a
-    // complete render of this exact ready scene has happened.
+    // useFrame runs before the current draw. Wait for one further frame tick:
+    // the previous tick's ready scene has now completed an actual WebGL draw.
     if (readySceneRef.current !== sceneIndex || readyFrameRef.current === null) {
       readySceneRef.current = sceneIndex;
-      readyFrameRef.current = gl.info.render.frame;
+      readyFrameRef.current = renderedFrame;
       return;
     }
-    if (gl.info.render.frame <= readyFrameRef.current) return;
+    if (renderedFrame <= readyFrameRef.current) return;
 
     gl.domElement.dataset.prologueReadyScene = String(sceneIndex);
+    // Preserve the first successful frame: E2E and diagnostics must not miss
+    // it just because the 25-shot edit advances while a slow runner is polling.
+    if (gl.domElement.dataset.prologueFirstReadyScene === undefined) {
+      gl.domElement.dataset.prologueFirstReadyScene = String(sceneIndex);
+    }
     markedSceneRef.current = sceneIndex;
   });
   return null;

@@ -107,10 +107,11 @@ export async function startNewGameFromMenu(page: Page, options: StartNewGameOpti
       : page.locator('[data-game-canvas] canvas[data-engine]');
   await expect(activeCanvas).toBeVisible({ timeout: canvasTimeoutMs });
   if (path === 'prologue') {
-    // Wait for the actual authored 3D scene to mount and reach the R3F frame
-    // loop; a canvas node with non-zero dimensions alone is not a rendered shot.
+    // Wait for the first authored shot to complete a real WebGL draw. The
+    // first-ready marker is immutable; the current-shot marker may advance
+    // while a slow CI runner is still sampling the browser.
     await expect.poll(
-      () => activeCanvas.getAttribute('data-prologue-ready-scene'),
+      () => activeCanvas.getAttribute('data-prologue-first-ready-scene'),
       { timeout: canvasTimeoutMs },
     ).toBe('0');
   }
