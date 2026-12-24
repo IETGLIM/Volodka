@@ -15,6 +15,7 @@ import { CesiumPlayerModel } from '@/components/3d/CesiumPlayerModel';
 import { CHAIR_FACING_DESK_YAW, CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
 import { PrologueFilmNarrationDirector } from './PrologueNarrationDirectors';
 import { getWorkstationActorPose } from './prologueActorPerformance';
+import { getTerminalAnomalyCopy, type TerminalAnomalyEvent } from './terminalAnomalyCopy';
 import {
   getPrologueFinalKnockPulse,
   PROLOGUE_FINAL_KNOCK_OFFSETS_MS,
@@ -908,7 +909,7 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
       <AnonymousDeskMessage />
       <CinematicBedroomLightRig
         scene={scene}
-        signalActivity={['monitor_wake', 'identity_packet', 'identity_proof', 'future_date', 'warning'].includes(scene.event)}
+        signalActivity={['monitor_wake', 'identity_packet', 'identity_proof', 'future_date', 'dream_entry', 'dream_glitch', 'warning'].includes(scene.event)}
       />
       <group position={playerPosition}>
         <CesiumPlayerModel
@@ -935,9 +936,9 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
         'final_knock',
         'final_aftershock',
       ].includes(scene.event)} />
-      {(['identity_packet', 'identity_proof', 'future_date', 'warning'] as FilmBeat[]).includes(scene.event) && (
+      {(['monitor_wake', 'identity_packet', 'identity_proof', 'future_date', 'dream_entry', 'dream_glitch', 'warning'] as FilmBeat[]).includes(scene.event) && (
         <TerminalAnomaly
-          event={scene.event as 'identity_packet' | 'identity_proof' | 'future_date' | 'warning'}
+          event={scene.event as TerminalAnomalyEvent}
           reducedMotion={reducedMotion}
         />
       )}
@@ -945,96 +946,88 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
   );
 }
 
-/** Diegetic terminal copy carries the plot without another layer of exposition. */
-function TerminalAnomaly({ event, reducedMotion }: { event: 'identity_packet' | 'identity_proof' | 'future_date' | 'warning'; reducedMotion: boolean }) {
+/** Diegetic monitor events are rendered onto the actual 3D screen surface. */
+function TerminalAnomaly({ event, reducedMotion }: { event: TerminalAnomalyEvent; reducedMotion: boolean }) {
   const sweepRef = useRef<Mesh>(null);
   const materialRef = useRef<MeshBasicMaterial>(null);
-  const finalWarning = event === 'warning';
-  const futureDate = event === 'future_date';
-  const signatureProof = event === 'identity_proof';
+  const copy = useMemo(() => getTerminalAnomalyCopy(event), [event]);
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
     canvas.height = 288;
-    const ctx = canvas.getContext('2d')!;
-    const ink = finalWarning ? '#ff7180' : '#7cebd8';
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Unable to create the prologue monitor texture.');
+
     ctx.fillStyle = 'rgba(1, 7, 12, 0.94)';
     ctx.fillRect(0, 0, 512, 288);
-    ctx.strokeStyle = finalWarning ? 'rgba(255, 91, 112, 0.46)' : 'rgba(105, 235, 214, 0.42)';
+    ctx.strokeStyle = copy.frameColor;
     ctx.lineWidth = 1;
     for (let y = 12; y < 288; y += 18) {
-      ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(500, y); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(12, y);
+      ctx.lineTo(500, y);
+      ctx.stroke();
     }
-    ctx.strokeStyle = ink;
+    ctx.strokeStyle = copy.ink;
     ctx.lineWidth = 2;
     ctx.strokeRect(8, 8, 496, 272);
-    ctx.fillStyle = ink;
+
+    ctx.fillStyle = copy.ink;
     ctx.font = 'bold 20px monospace';
-    ctx.fillText(finalWarning ? 'СИГНАЛ // ТРЕВОГА' : signatureProof ? 'СИГНАЛ // ПРОВЕРКА ПОДПИСИ' : 'СИГНАЛ // ВХОДЯЩИЙ ПАКЕТ', 28, 42);
+    ctx.fillText(copy.header, 28, 42);
     ctx.fillStyle = 'rgba(210, 243, 240, 0.72)';
     ctx.font = '14px monospace';
-    ctx.fillText(
-      event === 'identity_packet' ? 'СОВПАДЕНИЕ ЛИЧНОСТИ: 100%'
-        : signatureProof ? 'ПОДПИСЬ: КРИПТОГРАФИЧЕСКИ ВЕРНА'
-          : futureDate ? 'ДОСТАВКА: ЗАВТРА' : 'ИСТОЧНИК: НЕИЗВЕСТЕН',
-      28,
-      76,
-    );
-    ctx.fillText(
-      event === 'identity_packet' ? 'ОТПРАВИТЕЛЬ: ВОЛОДЬКА'
-        : signatureProof ? 'ХЕШ: SHA-256 / СОВПАДЕНИЕ'
-          : futureDate ? 'ВРЕМЯ: 06:47 / +1 ДЕНЬ' : 'МАРШРУТ: ИЗ ЭТОЙ КОМНАТЫ',
-      28,
-      101,
-    );
-    ctx.fillText(
-      event === 'identity_packet' ? 'КЛЮЧ ДОСТУПА ПРИНЯТ'
-        : signatureProof ? 'СЕРТИФИКАТ: ДЕЙСТВИТЕЛЕН'
-          : futureDate ? 'ПАКЕТ ПОДПИСАН ЗАВТРА' : 'КАМЕРА: ПРЯМОЙ ЭФИР',
-      28,
-      126,
-    );
-    ctx.fillStyle = finalWarning ? '#fff1f2' : '#d7fff7';
-    ctx.font = finalWarning ? 'bold 25px monospace' : 'bold 24px monospace';
-    ctx.fillText(
-      finalWarning ? 'НЕ ОБОРАЧИВАЙСЯ'
-        : signatureProof ? 'ПОДПИСЬ ПОДТВЕРЖДЕНА'
-          : event === 'identity_packet' ? 'ЭТО ТВОЁ ИМЯ' : 'ЭТО ТВОЁ БУДУЩЕЕ',
-      28,
-      190,
-    );
-    ctx.fillStyle = ink;
+    ctx.fillText(copy.lines[0], 28, 76);
+    ctx.fillText(copy.lines[1], 28, 101);
+    ctx.fillText(copy.lines[2], 28, 126);
+
+    ctx.fillStyle = copy.ink;
+    ctx.font = 'bold 24px monospace';
+    ctx.fillText(copy.headline, 28, 190);
+    ctx.fillStyle = copy.ink;
     ctx.font = '13px monospace';
-    ctx.fillText(
-      finalWarning ? '> ЗА СПИНОЙ ЕСТЬ КТО-ТО_'
-        : signatureProof ? '> ИЗМЕНЕНИЙ НЕ ОБНАРУЖЕНО_'
-          : '> ПАКЕТ ПОЛУЧЕН_',
-      28,
-      238,
-    );
+    ctx.fillText(copy.footer, 28, 238);
+
     const tex = new CanvasTexture(canvas);
     tex.colorSpace = SRGBColorSpace;
     return tex;
-  }, [event, finalWarning, futureDate, signatureProof]);
+  }, [copy]);
   useEffect(() => () => texture.dispose(), [texture]);
+
   useFrameTick('misc', ({ state }) => {
     const elapsed = state.clock.elapsedTime;
-    if (materialRef.current) materialRef.current.opacity = reducedMotion ? 1 : 0.9 + 0.1 * Math.sin(elapsed * 24);
+    if (materialRef.current) {
+      materialRef.current.opacity = reducedMotion ? 1 : 0.9 + 0.1 * Math.sin(elapsed * 24);
+    }
     if (sweepRef.current) {
       const phase = reducedMotion ? 0.5 : (elapsed * 0.38) % 1;
       sweepRef.current.position.y = 1.08 + (0.115 - phase * 0.23);
       sweepRef.current.visible = !reducedMotion;
     }
   });
+
   return (
     <group>
       <mesh position={[0, 1.08, -2.525]} renderOrder={12}>
         <planeGeometry args={[0.46, 0.26]} />
-        <meshBasicMaterial ref={materialRef} map={texture} transparent opacity={0.96} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial
+          ref={materialRef}
+          map={texture}
+          transparent
+          opacity={0.96}
+          depthWrite={false}
+          toneMapped={false}
+        />
       </mesh>
       <mesh ref={sweepRef} position={[0, 1.08, -2.518]} renderOrder={13}>
         <planeGeometry args={[0.445, 0.0025]} />
-        <meshBasicMaterial color={finalWarning ? '#ff7180' : '#9dfff0'} transparent opacity={0.74} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial
+          color={copy.sweepColor}
+          transparent
+          opacity={0.74}
+          depthWrite={false}
+          toneMapped={false}
+        />
       </mesh>
     </group>
   );
