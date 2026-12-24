@@ -2,7 +2,7 @@ import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState,
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { PerspectiveCamera as DreiPerspectiveCamera } from '@react-three/drei';
-import { ACESFilmicToneMapping, Camera, CanvasTexture, MathUtils, MeshBasicMaterial, PerspectiveCamera, SRGBColorSpace, Vector3, type BufferGeometry, type Mesh, type PointLight } from 'three';
+import { ACESFilmicToneMapping, Camera, CanvasTexture, MathUtils, MeshBasicMaterial, PerspectiveCamera, SRGBColorSpace, Vector3, type BufferGeometry, type Group, type Mesh, type PointLight } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { ambientEngine } from '@/engine/audio/AmbientEngine';
@@ -699,12 +699,24 @@ function ImpossibleDouble({ visible }: { visible: boolean }) {
   const currentAnimRef = useRef('idle');
   const currentHSpeedRef = useRef(0);
   const rotationRef = useRef(CHAIR_FACING_DESK_YAW);
+  const revealGroupRef = useRef<Group>(null);
+  const revealLightRef = useRef<PointLight>(null);
+  const revealStartedAt = useRef<number | null>(null);
   if (!visible) return null;
 
   // The duplicate is the same canonical skinned hero rig, not a cheap proxy.
-  // It remains mounted across a short sequence of connected reveal angles.
+  // It emerges over 1.4 seconds instead of popping into the room on a hard cut.
+  useFrameTick('misc', ({ state }) => {
+    if (revealStartedAt.current === null) revealStartedAt.current = state.clock.elapsedTime;
+    const elapsed = Math.max(0, state.clock.elapsedTime - revealStartedAt.current);
+    const t = Math.min(1, elapsed / 1.4);
+    const eased = t * t * (3 - 2 * t);
+    revealGroupRef.current?.scale.setScalar(0.88 + eased * 0.12);
+    if (revealLightRef.current) revealLightRef.current.intensity = 0.52 * eased;
+  });
+
   return (
-    <group position={[0.82, 0.02, -0.34]}>
+    <group ref={revealGroupRef} position={[0.82, 0.02, -0.34]} scale={0.88}>
       <CesiumPlayerModel
         modelScale={1}
         karmaGlow="#a82f5a"
@@ -714,7 +726,7 @@ function ImpossibleDouble({ visible }: { visible: boolean }) {
         rotationRef={rotationRef}
         hideProceduralFallback
       />
-      <pointLight position={[0, 1.45, -0.22]} color="#a82f5a" intensity={0.42} distance={2.2} decay={2} />
+      <pointLight ref={revealLightRef} position={[0, 1.45, -0.22]} color="#a82f5a" intensity={0} distance={2.2} decay={2} />
     </group>
   );
 }
@@ -915,27 +927,27 @@ function TerminalAnomaly({ event, reducedMotion }: { event: 'identity_packet' | 
     ctx.strokeRect(8, 8, 496, 272);
     ctx.fillStyle = ink;
     ctx.font = 'bold 20px monospace';
-    ctx.fillText(finalWarning ? 'VOL // EMERGENCY' : signatureProof ? 'VOL // SIGNATURE AUDIT' : 'VOL // INCOMING', 28, 42);
+    ctx.fillText(finalWarning ? 'СИГНАЛ // ТРЕВОГА' : signatureProof ? 'СИГНАЛ // ПРОВЕРКА ПОДПИСИ' : 'СИГНАЛ // ВХОДЯЩИЙ ПАКЕТ', 28, 42);
     ctx.fillStyle = 'rgba(210, 243, 240, 0.72)';
     ctx.font = '14px monospace';
     ctx.fillText(
-      event === 'identity_packet' ? 'IDENTITY MATCH: 100%'
-        : signatureProof ? 'SIGNATURE: CRYPTOGRAPHICALLY VALID'
-          : futureDate ? 'DELIVERY: TOMORROW' : 'SOURCE: UNKNOWN',
+      event === 'identity_packet' ? 'СОВПАДЕНИЕ ЛИЧНОСТИ: 100%'
+        : signatureProof ? 'ПОДПИСЬ: КРИПТОГРАФИЧЕСКИ ВЕРНА'
+          : futureDate ? 'ДОСТАВКА: ЗАВТРА' : 'ИСТОЧНИК: НЕИЗВЕСТЕН',
       28,
       76,
     );
     ctx.fillText(
-      event === 'identity_packet' ? 'SENDER: VOLODKA'
-        : signatureProof ? 'HASH: SHA-256 / MATCH'
-          : futureDate ? 'TIME: 06:47 / +1 DAY' : 'ROUTE: INSIDE THIS ROOM',
+      event === 'identity_packet' ? 'ОТПРАВИТЕЛЬ: ВОЛОДЬКА'
+        : signatureProof ? 'ХЕШ: SHA-256 / СОВПАДЕНИЕ'
+          : futureDate ? 'ВРЕМЯ: 06:47 / +1 ДЕНЬ' : 'МАРШРУТ: ИЗ ЭТОЙ КОМНАТЫ',
       28,
       101,
     );
     ctx.fillText(
-      event === 'identity_packet' ? 'ACCESS KEY ACCEPTED'
-        : signatureProof ? 'CERTIFICATE: NOT EXPIRED'
-          : futureDate ? 'PACKET SIGNED TOMORROW' : 'CAMERA FEED: LIVE',
+      event === 'identity_packet' ? 'КЛЮЧ ДОСТУПА ПРИНЯТ'
+        : signatureProof ? 'СЕРТИФИКАТ: ДЕЙСТВИТЕЛЕН'
+          : futureDate ? 'ПАКЕТ ПОДПИСАН ЗАВТРА' : 'КАМЕРА: ПРЯМОЙ ЭФИР',
       28,
       126,
     );
@@ -951,9 +963,9 @@ function TerminalAnomaly({ event, reducedMotion }: { event: 'identity_packet' | 
     ctx.fillStyle = ink;
     ctx.font = '13px monospace';
     ctx.fillText(
-      finalWarning ? '> WAITING BEHIND YOU_'
-        : signatureProof ? '> NO TAMPERING DETECTED_'
-          : '> PACKET RECEIVED_',
+      finalWarning ? '> ЗА СПИНОЙ ЕСТЬ КТО-ТО_'
+        : signatureProof ? '> ИЗМЕНЕНИЙ НЕ ОБНАРУЖЕНО_'
+          : '> ПАКЕТ ПОЛУЧЕН_',
       28,
       238,
     );
