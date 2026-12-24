@@ -7,9 +7,9 @@ import {
 } from '@/engine/menu/menuPresentation';
 
 describe('menuFxTier', () => {
-  it('keeps filmic plate without matrix/ASCII soup on low tier', () => {
+  it('keeps the filmic plate and makes the optional Matrix layer available on low tier', () => {
     const fx = getMenuScreenFx('low', false);
-    expect(fx.matrixRain).toBe(false);
+    expect(fx.matrixRain).toBe(true);
     expect(fx.asciiDecoration).toBe(false);
     expect(fx.atmosphericPan).toBe(true);
     expect(fx.menuParticles).toBe(false);
@@ -17,21 +17,21 @@ describe('menuFxTier', () => {
     expect(fx.fullScreenScanLine).toBe(false);
   });
 
-  it('keeps filmic high-tier title without cyber soup', () => {
+  it('keeps the filmic high-tier title with an optional Matrix layer, not a cyber-effect stack', () => {
     const fx = getMenuScreenFx('high', false);
     expect(fx.atmosphericPan).toBe(true);
     expect(fx.cinematicBars).toBe(true);
-    expect(fx.matrixRain).toBe(false);
+    expect(fx.matrixRain).toBe(true);
     expect(fx.asciiDecoration).toBe(false);
     expect(fx.crtSweep).toBe(false);
     expect(fx.circuitGridLines).toBe(false);
     expect(fx.filmGrain).toBe(true);
   });
 
-  it('pause and title share filmic language (no matrix/ASCII/CRT)', () => {
+  it('normal motion tiers share the filmic language and optional Matrix layer', () => {
     for (const tier of ['low', 'medium', 'high'] as const) {
       const fx = getMenuScreenFx(tier, false);
-      expect(fx.matrixRain).toBe(false);
+      expect(fx.matrixRain).toBe(true);
       expect(fx.asciiDecoration).toBe(false);
       expect(fx.crtSweep).toBe(false);
       expect(fx.cinematicBars).toBe(true);
