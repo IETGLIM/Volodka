@@ -1,4 +1,4 @@
-import { memo, type CSSProperties } from 'react';
+import { memo, type CSSProperties, type RefObject } from 'react';
 import { audioEngine } from '@/engine/AudioEngine';
 import {
   getFilmicMenuItemClass,
@@ -8,6 +8,7 @@ import {
 } from '@/engine/menu/menuPresentation';
 
 type MenuNavigationListProps = {
+  newGameButtonRef: RefObject<HTMLButtonElement | null>;
   items: MenuItemDef[];
   selectedIndex: number;
   setSelectedIndex: (index: number) => void;
@@ -33,6 +34,7 @@ type MenuNavigationListProps = {
  * the click handler runs immediately, INP drops from ~760ms to <100ms.
  */
 export const MenuNavigationList = memo(function MenuNavigationList({
+  newGameButtonRef,
   items,
   selectedIndex,
   setSelectedIndex,
@@ -71,6 +73,7 @@ export const MenuNavigationList = memo(function MenuNavigationList({
         return (
           <button
             key={item.id}
+            ref={item.id === 'new' ? newGameButtonRef : undefined}
             type="button"
             role="menuitem"
             data-testid={item.id === 'new' ? 'menu-new-game' : undefined}

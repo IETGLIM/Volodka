@@ -33,6 +33,20 @@ test.describe('Volodka smoke', () => {
     await expect(trigger).toBeFocused();
   });
 
+  test('new-game dialog cancel button restores focus to its opener', async ({ page }) => {
+    await waitForMenuReady(page);
+    const trigger = page.getByTestId('menu-new-game');
+    await trigger.click();
+
+    const dialog = page.getByRole('dialog', { name: 'Новая игра' });
+    await expect(dialog).toBeVisible();
+    await expect(page.getByTestId('menu-start-prologue')).toBeFocused();
+
+    await page.getByTestId('menu-new-game-cancel').click();
+    await expect(dialog).not.toBeVisible();
+    await expect(trigger).toBeFocused();
+  });
+
   test('new-game dialog can be cancelled with gamepad B', async ({ page }) => {
     await waitForMenuReady(page);
     const trigger = page.getByTestId('menu-new-game');

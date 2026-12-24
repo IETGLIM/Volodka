@@ -140,6 +140,8 @@ function MenuScreenPanelInner() {
   const newGamePrimaryActionRef = useRef<HTMLButtonElement>(null);
   const skipPrologueActionRef = useRef<HTMLButtonElement>(null);
   const cancelNewGameActionRef = useRef<HTMLButtonElement>(null);
+  const newGameMenuActionRef = useRef<HTMLButtonElement>(null);
+  const restoreNewGameFocusOnExitRef = useRef(false);
 
   useEffect(() => {
     markMenuVisited();
@@ -181,6 +183,7 @@ function MenuScreenPanelInner() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && showNewGameDialog) {
+        restoreNewGameFocusOnExitRef.current = true;
         setShowNewGameDialog(false);
         safePlayMenuSfx(audioEngine.playSfx.bind(audioEngine), 'ui_close');
         return;
@@ -206,8 +209,22 @@ function MenuScreenPanelInner() {
   }, [menu.handleNewGame]);
 
   const handleDialogClose = useCallback(() => {
+    restoreNewGameFocusOnExitRef.current = true;
     setShowNewGameDialog(false);
     safePlayMenuSfx(audioEngine.playSfx.bind(audioEngine), 'ui_close');
+  }, []);
+
+  // Framer Motion keeps the exiting dialog mounted until its fade finishes.
+  // Restore focus only after that exit completes, otherwise the still-active
+  // FocusScope can immediately pull focus back into the disappearing dialog.
+  const handleNewGameDialogExitComplete = useCallback(() => {
+    if (!restoreNewGameFocusOnExitRef.current) return;
+    restoreNewGameFocusOnExitRef.current = false;
+
+    const trigger = newGameMenuActionRef.current;
+    if (trigger?.isConnected && !trigger.disabled) {
+      trigger.focus({ preventScroll: true });
+    }
   }, []);
 
   const handleNewGameDialogSelect = useCallback((id: string) => {
@@ -305,6 +322,7 @@ function MenuScreenPanelInner() {
           >
             <div className="relative overflow-hidden cinematic-menu-panel cinematic-menu-primary-nav py-4">
               <MenuNavigationList
+                newGameButtonRef={newGameMenuActionRef}
                 items={visibleMenuItems}
                 selectedIndex={menu.selectedIndex}
                 setSelectedIndex={menu.setSelectedIndex}
@@ -349,7 +367,7 @@ function MenuScreenPanelInner() {
         ) : null}
       </AnimatePresence>
 
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={handleNewGameDialogExitComplete}>
         {showNewGameDialog ? (
           <motion.div
             key="new-game-dialog-backdrop"
