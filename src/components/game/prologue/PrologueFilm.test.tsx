@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrthographicCamera, PerspectiveCamera as ThreePerspectiveCamera } from 'three';
 import {
   applyDirectedCameraFov,
+  easeDirectedShotProgress,
   PrologueFilm,
   PROLOGUE_FILM_CAMERA_SHOT_COUNT,
   PROLOGUE_FILM_DURATION_MS,
@@ -40,6 +41,15 @@ import { audioEngine } from '@/engine/AudioEngine';
 import { musicEngine } from '@/engine/MusicEngine';
 
 describe('PrologueFilm', () => {
+  it('uses shot-specific camera movement profiles for pushes, locked inserts and tracking shots', () => {
+    expect(easeDirectedShotProgress(0.5, 'hold')).toBe(0);
+    expect(easeDirectedShotProgress(0.5, 'linear')).toBe(0.5);
+    expect(easeDirectedShotProgress(0.5, 'ease-in')).toBeLessThan(0.5);
+    expect(easeDirectedShotProgress(0.5, 'ease-out')).toBeGreaterThan(0.5);
+    expect(easeDirectedShotProgress(0.5, 'cinematic')).toBeCloseTo(0.5);
+    expect(easeDirectedShotProgress(Number.NaN, 'ease-out')).toBe(0);
+  });
+
   it('updates only a real Three.js perspective camera without invoking the Drei component as a constructor', () => {
     const perspective = new ThreePerspectiveCamera();
     applyDirectedCameraFov(perspective, 29, true, 0.016);
@@ -159,6 +169,8 @@ describe('PrologueFilm', () => {
     act(() => vi.advanceTimersByTime(1));
 
     expect(screen.getByText(/В 06:47 город исчез из сети/)).toBeInTheDocument();
+    expect(screen.queryByText(/ДАЛЕЕ · ПРОБЕЛ/)).not.toBeInTheDocument();
+    expect(screen.queryByText('VOLODKA')).not.toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
   });
 
