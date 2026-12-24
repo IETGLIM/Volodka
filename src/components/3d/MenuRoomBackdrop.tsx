@@ -38,6 +38,7 @@ function MenuRoomWarmup() {
   const gl = useThree((state) => state.gl);
   const startedAt = useRef<number | null>(null);
   const firstFrame = useRef<number | null>(null);
+  const renderedFrameCount = useRef(0);
 
   useEffect(() => {
     gl.domElement.dataset.menuRoomReady = 'loading';
@@ -47,8 +48,11 @@ function MenuRoomWarmup() {
   }, [gl]);
 
   useFrame(({ clock }) => {
-    if (firstFrame.current === null) firstFrame.current = gl.info.render.frame;
-    else if (gl.info.render.frame > firstFrame.current) {
+    // Renderer info is diagnostic telemetry and auto-resets by default.
+    // Count rendered frames locally so readiness is deterministic in demand mode.
+    const frame = ++renderedFrameCount.current;
+    if (firstFrame.current === null) firstFrame.current = frame;
+    else if (frame > firstFrame.current) {
       gl.domElement.dataset.menuRoomReady = 'true';
     }
 
