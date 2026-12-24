@@ -124,7 +124,8 @@ export function OrchestratorCanvasLayer({
 
       {canvasMounted && (
         <div
-          inert={panelStackOpen ? true : undefined}
+          inert={panelStackOpen || mode === "menu" ? true : undefined}
+          aria-hidden={mode === "menu" ? true : undefined}
           data-game-canvas-shell=""
           style={{
             position: 'fixed',
@@ -137,7 +138,7 @@ export function OrchestratorCanvasLayer({
           }}
         >
           <Suspense fallback={<div className="fixed inset-0 bg-black" style={{ zIndex: UI_LAYERS.LOADING }} />}>
-            <RPGGameCanvas focusable={!panelStackOpen} />
+            <RPGGameCanvas focusable={!panelStackOpen && mode !== 'menu'} />
           </Suspense>
         </div>
       )}
