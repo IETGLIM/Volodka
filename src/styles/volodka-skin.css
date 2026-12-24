@@ -703,3 +703,30 @@ body {
 .cinematic-menu-item--primary.cinematic-menu-item--selected {
   color: #d7eaff;
 }
+
+
+/* Main-menu world plate: a slow camera-like move without keeping WebGL hot. */
+.menu-room-canvas-stage {
+  transform-origin: 50% 50%;
+  animation: menu-room-camera-drift 54s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  will-change: transform;
+}
+
+@keyframes menu-room-camera-drift {
+  from { transform: scale(1.025) translate3d(-0.18%, 0.10%, 0); }
+  to { transform: scale(1.065) translate3d(0.22%, -0.14%, 0); }
+}
+
+@media (max-width: 640px) {
+  .menu-room-canvas-stage {
+    animation-duration: 66s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-room-canvas-stage {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+}
