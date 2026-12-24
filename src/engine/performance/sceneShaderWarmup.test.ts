@@ -33,25 +33,50 @@ describe('sceneShaderWarmup', () => {
     expect(getSceneShaderWarmupTargets(scene)).toEqual([visible]);
   });
 
-  it('starts one mesh compile at a time and waits before scheduling the next', async () => {
+  it('compiles one mesh per idle slice and schedules the next after the current compile returns', async () => {
     vi.useFakeTimers();
     const scene = new Scene();
     const first = addMesh(scene);
     const second = addMesh(scene);
     const camera = new PerspectiveCamera();
-    const compileAsync = vi.fn(async () => undefined);
-    const renderer = { compileAsync } as unknown as Parameters<typeof warmSceneShadersInIdleSlices>[0];
+    const compile = vi.fn();
+    const renderer = { compile } as unknown as Parameters<typeof warmSceneShadersInIdleSlices>[0];
 
     const cancel = warmSceneShadersInIdleSlices(renderer, scene, camera);
-    expect(compileAsync).not.toHaveBeenCalled();
+    expect(compile).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(96);
-    expect(compileAsync).toHaveBeenCalledTimes(1);
-    expect(compileAsync).toHaveBeenNthCalledWith(1, first, camera, scene);
+    expect(compile).toHaveBeenCalledTimes(1);
+    expect(compile).toHaveBeenNthCalledWith(1, first, camera, scene);
 
     await vi.advanceTimersByTimeAsync(96);
-    expect(compileAsync).toHaveBeenCalledTimes(2);
-    expect(compileAsync).toHaveBeenNthCalledWith(2, second, camera, scene);
+    expect(compile).toHaveBeenCalledTimes(2);
+    expect(compile).toHaveBeenNthCalledWith(2, second, camera, scene);
+
+    cancel();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('continues warming later meshes when one material fails synchronous compilation', async () => {
+    vi.useFakeTimers();
+    const scene = new Scene();
+    const first = addMesh(scene);
+    const second = addMesh(scene);
+    const camera = new PerspectiveCamera();
+    const compile = vi.fn()
+      .mockImplementationOnce(() => {
+        throw new Error('unsupported shader');
+      })
+      .mockImplementation(() => undefined);
+    const renderer = { compile } as unknown as Parameters<typeof warmSceneShadersInIdleSlices>[0];
+
+    const cancel = warmSceneShadersInIdleSlices(renderer, scene, camera);
+    await vi.advanceTimersByTimeAsync(96);
+    expect(compile).toHaveBeenNthCalledWith(1, first, camera, scene);
+
+    await vi.advanceTimersByTimeAsync(96);
+    expect(compile).toHaveBeenCalledTimes(2);
+    expect(compile).toHaveBeenNthCalledWith(2, second, camera, scene);
 
     cancel();
     expect(vi.getTimerCount()).toBe(0);
@@ -63,24 +88,17 @@ describe('sceneShaderWarmup', () => {
     addMesh(scene);
     addMesh(scene);
     const camera = new PerspectiveCamera();
-    let resolveCompile!: () => void;
-    const compileAsync = vi.fn(
-      () => new Promise<void>((resolve) => {
-        resolveCompile = resolve;
-      }),
-    );
-    const renderer = { compileAsync } as unknown as Parameters<typeof warmSceneShadersInIdleSlices>[0];
+    const compile = vi.fn();
+    const renderer = { compile } as unknown as Parameters<typeof warmSceneShadersInIdleSlices>[0];
 
     const cancel = warmSceneShadersInIdleSlices(renderer, scene, camera);
     await vi.advanceTimersByTimeAsync(96);
-    expect(compileAsync).toHaveBeenCalledTimes(1);
+    expect(compile).toHaveBeenCalledTimes(1);
 
     cancel();
-    resolveCompile();
-    await Promise.resolve();
-    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(96);
 
     expect(vi.getTimerCount()).toBe(0);
-    expect(compileAsync).toHaveBeenCalledTimes(1);
+    expect(compile).toHaveBeenCalledTimes(1);
   });
 });
