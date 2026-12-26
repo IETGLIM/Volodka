@@ -1,7 +1,48 @@
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { startNewGameFromMenu, waitForMenuReady } from './helpers';
+
+/** Install the synthetic controller before app code captures its input loops. */
+async function installVirtualGamepad(page: Page) {
+  await page.addInitScript(() => {
+    const buttons = Array.from({ length: 16 }, () => ({
+      pressed: false,
+      value: 0,
+      touched: false,
+    }));
+    const gamepad = {
+      index: 0,
+      connected: true,
+      id: 'Volodka E2E Controller',
+      mapping: 'standard',
+      timestamp: performance.now(),
+      axes: [0, 0, 0, 0],
+      buttons,
+    } as unknown as Gamepad;
+
+    Object.defineProperty(navigator, 'getGamepads', {
+      configurable: true,
+      value: () => [gamepad],
+    });
+
+    (window as unknown as {
+      __setVolodkaPadButton: (index: number, pressed: boolean) => void;
+    }).__setVolodkaPadButton = (index, pressed) => {
+      buttons[index]!.pressed = pressed;
+      buttons[index]!.value = pressed ? 1 : 0;
+    };
+  });
+}
+
+async function setVirtualGamepadButton(page: Page, index: number, pressed: boolean) {
+  await page.evaluate(({ buttonIndex, isPressed }) => {
+    (window as unknown as {
+      __setVolodkaPadButton: (index: number, pressed: boolean) => void;
+    }).__setVolodkaPadButton(buttonIndex, isPressed);
+  }, { buttonIndex: index, isPressed: pressed });
+}
 
 test.describe('Volodka smoke', () => {
   test('boots to menu', async ({ page }) => {
@@ -48,122 +89,66 @@ test.describe('Volodka smoke', () => {
   });
 
   test('new-game dialog can be cancelled with gamepad B', async ({ page }) => {
+    await installVirtualGamepad(page);
     await waitForMenuReady(page);
     const trigger = page.getByTestId('menu-new-game');
     const dialog = page.getByRole('dialog', { name: 'Новая игра' });
 
-    await page.evaluate(() => {
-      const buttons = Array.from({ length: 16 }, () => ({
-        pressed: false,
-        value: 0,
-        touched: false,
-      }));
-      const gamepad = {
-        index: 0,
-        connected: true,
-        id: 'Volodka E2E Controller',
-        mapping: 'standard',
-        timestamp: performance.now(),
-        axes: [0, 0, 0, 0],
-        buttons,
-      } as unknown as Gamepad;
-      Object.defineProperty(navigator, 'getGamepads', {
-        configurable: true,
-        value: () => [gamepad],
-      });
-      (window as unknown as { __setDialogBackForTest: (pressed: boolean) => void }).__setDialogBackForTest = (pressed) => {
-        buttons[1]!.pressed = pressed;
-        buttons[1]!.value = pressed ? 1 : 0;
-      };
-    });
-
-    // Let the always-on main-menu poller observe the connected controller
-    // before the dialog's navigation scope takes ownership.
+    await expect.poll(
+      () => page.evaluate(() => navigator.getGamepads()[0]?.connected ?? false),
+    ).toBe(true);
+    // Let the menu navigation loop register the controller before opening the modal.
     await page.waitForTimeout(300);
     await trigger.click();
     await expect(dialog).toBeVisible();
     await page.waitForTimeout(300);
 
-    await page.evaluate(() => {
-      (window as unknown as { __setDialogBackForTest: (pressed: boolean) => void }).__setDialogBackForTest(true);
-    });
+    await setVirtualGamepadButton(page, 1, true);
     await expect(dialog).not.toBeVisible({ timeout: 2_000 });
-    await page.evaluate(() => {
-      (window as unknown as { __setDialogBackForTest: (pressed: boolean) => void }).__setDialogBackForTest(false);
-    });
+    await setVirtualGamepadButton(page, 1, false);
     await expect(trigger).toBeFocused();
   });
 
   test('new-game dialog supports full gamepad navigation and does not replay the opening A press', async ({ page }) => {
+    await installVirtualGamepad(page);
     await waitForMenuReady(page);
-    const trigger = page.getByTestId('menu-new-game');
     const dialog = page.getByRole('dialog', { name: 'Новая игра' });
     const start = page.getByTestId('menu-start-prologue');
     const skip = page.getByTestId('menu-skip-prologue');
     const cancel = page.getByTestId('menu-new-game-cancel');
 
-    await page.evaluate(() => {
-      const buttons = Array.from({ length: 16 }, () => ({
-        pressed: false,
-        value: 0,
-        touched: false,
-      }));
-      const gamepad = {
-        index: 0,
-        connected: true,
-        id: 'Volodka E2E Controller',
-        mapping: 'standard',
-        timestamp: performance.now(),
-        axes: [0, 0, 0, 0],
-        buttons,
-      } as unknown as Gamepad;
-      Object.defineProperty(navigator, 'getGamepads', {
-        configurable: true,
-        value: () => [gamepad],
-      });
-      (window as unknown as { __setVolodkaPadButton: (index: number, pressed: boolean) => void })
-        .__setVolodkaPadButton = (index, pressed) => {
-          buttons[index]!.pressed = pressed;
-          buttons[index]!.value = pressed ? 1 : 0;
-        };
-    });
-
-    const setPadButton = async (index: number, pressed: boolean) => {
-      await page.evaluate(({ index, pressed }) => {
-        (window as unknown as { __setVolodkaPadButton: (index: number, pressed: boolean) => void })
-          .__setVolodkaPadButton(index, pressed);
-      }, { index, pressed });
-    };
-
+    await expect.poll(
+      () => page.evaluate(() => navigator.getGamepads()[0]?.connected ?? false),
+    ).toBe(true);
     // Establish the connected controller before transferring navigation to the dialog.
     await page.waitForTimeout(300);
-    await setPadButton(0, true);
+    await setVirtualGamepadButton(page, 0, true);
     await expect(dialog).toBeVisible();
 
     // The modal navigator must seed the held opening A, not replay it as Start.
     await page.waitForTimeout(220);
-    await setPadButton(0, false);
+    await setVirtualGamepadButton(page, 0, false);
     await expect(dialog).toBeVisible();
     await expect(start).toBeFocused();
 
     await page.waitForTimeout(220);
-    await setPadButton(13, true);
+    await setVirtualGamepadButton(page, 13, true);
     await page.waitForTimeout(80);
-    await setPadButton(13, false);
+    await setVirtualGamepadButton(page, 13, false);
     await expect(skip).toBeFocused();
 
     await page.waitForTimeout(220);
-    await setPadButton(13, true);
+    await setVirtualGamepadButton(page, 13, true);
     await page.waitForTimeout(80);
-    await setPadButton(13, false);
+    await setVirtualGamepadButton(page, 13, false);
     await expect(cancel).toBeFocused();
 
     await page.waitForTimeout(220);
-    await setPadButton(0, true);
+    await setVirtualGamepadButton(page, 0, true);
     await page.waitForTimeout(80);
-    await setPadButton(0, false);
+    await setVirtualGamepadButton(page, 0, false);
     await expect(dialog).not.toBeVisible({ timeout: 2_000 });
-    await expect(trigger).toBeFocused();
+    await expect(page.getByTestId('menu-new-game')).toBeFocused();
   });
 
   test('renders the actual bedroom as the live main-menu world', async ({ page }, testInfo) => {
