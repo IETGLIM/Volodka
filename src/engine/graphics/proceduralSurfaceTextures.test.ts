@@ -6,6 +6,7 @@ import {
   clearSurfaceDetailCache,
   getCachedSurfaceDetailMaps,
   resolveSurfaceTextureSize,
+  sampleTiledValueNoise,
 } from './proceduralSurfaceTextures';
 
 describe('proceduralSurfaceTextures', () => {
