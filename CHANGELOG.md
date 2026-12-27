@@ -1,3 +1,15 @@
+## 2026-12-27 — art(street): органические лужи на мокром асфальте
+
+Выполнена первая незакрытая художественная задача из арт-очереди street_night: вместо редких случайных пиксельных мокрых пятен асфальт получил бесшовную многочастотную маску луж.
+
+- Три масштаба периодического value-noise формируют крупные неровные лужи с мягкими краями без видимого шва при RepeatWrapping.
+- Маска затемняет мокрые участки, снижает roughness, повышает metalness и уплощает микрорельеф; общий отклик усиливается существующим live-rain applyWetness().
+- Metalness map подключена к общему surface-detail пайплайну с очисткой старых clone-текстур и кэша.
+- Добавлены проверки диапазонов puddle-маски, назначения/очистки metalnessMap и периодичности шума.
+- Защищённые стихи и их манифест не менялись.
+
+Проверка CI — по Actions для коммита этой итерации.
+
 ## 2026-12-20 — harden interaction ranking for story exits
 
 The semantic door preference is implemented as a small score adjustment rather than a pair-specific sort comparator. This keeps the comparator transitive across doors, ordinary zones, NPCs and exits.

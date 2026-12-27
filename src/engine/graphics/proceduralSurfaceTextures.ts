@@ -14,6 +14,8 @@ export interface SurfaceDetailMaps {
   map: DataTexture;
   normalMap: DataTexture;
   roughnessMap: DataTexture;
+  /** Optional per-pixel metallic response; currently authored for wet asphalt puddles. */
+  metalnessMap?: DataTexture;
   /** Suggested tile repeat for a ~10m surface. */
   repeat: number;
 }
@@ -83,36 +85,103 @@ function heightToNormal(height: Uint8Array, size: number, strength: number): Uin
   return out;
 }
 
+/**
+ * Seamless multi-scale value noise. Integer lattice periods keep opposite
+ * texture edges continuous when the asphalt tile repeats across the street.
+ * Exported for a direct periodicity regression test.
+ */
+export function sampleTiledValueNoise(
+  x: number,
+  y: number,
+  cells: number,
+  seed: number,
+): number {
+  const gx = x * cells;
+  const gy = y * cells;
+  const ix = Math.floor(gx);
+  const iy = Math.floor(gy);
+  const tx = gx - ix;
+  const ty = gy - iy;
+  const fade = (value: number) => value * value * (3 - 2 * value);
+  const sx = fade(tx);
+  const sy = fade(ty);
+  const lattice = (dx: number, dy: number) => {
+    const cellX = (ix + dx + cells) % cells;
+    const cellY = (iy + dy + cells) % cells;
+    return seededRand(seed + cellX * 73856093 + cellY * 19349663);
+  };
+  const top = lattice(0, 0) * (1 - sx) + lattice(1, 0) * sx;
+  const bottom = lattice(0, 1) * (1 - sx) + lattice(1, 1) * sx;
+  return top * (1 - sy) + bottom * sy;
+}
+
+function smoothstep(edge0: number, edge1: number, value: number): number {
+  const t = Math.max(0, Math.min(1, (value - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Asphalt keeps a subtle dry aggregate response, while nested seamless noise
+ * draws broad, irregular puddles. applyWetness() scales the base material with
+ * live rainfall, so the same mask becomes much more reflective in a storm.
+ */
 function buildAsphalt(size: number): SurfaceDetailMaps {
   const albedo = alloc(size);
   const height = alloc(size);
   const rough = alloc(size);
+  const metal = alloc(size);
   writeNoise(height, size, 51001, 90, 128);
-  writeNoise(rough, size, 61001, 70, 170);
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const i = (y * size + x) * 4;
+      const u = x / size;
+      const v = y / size;
+      const broad = sampleTiledValueNoise(u, v, 3, 62001);
+      const medium = sampleTiledValueNoise(u, v, 7, 62002);
+      const edgeDetail = sampleTiledValueNoise(u, v, 15, 62003);
+      const puddleField = broad * 0.62 + medium * 0.28 + edgeDetail * 0.1;
+      const puddle = smoothstep(0.51, 0.67, puddleField);
+      const aggregate = seededRand(45000 + i);
       const n = height[i]! - 128;
-      albedo[i] = Math.max(20, Math.min(70, 40 + n * 0.22));
-      albedo[i + 1] = Math.max(20, Math.min(72, 42 + n * 0.2));
-      albedo[i + 2] = Math.max(28, Math.min(90, 58 + n * 0.28));
+
+      const dampenedAlbedo = 1 - puddle * 0.2;
+      const baseRed = 40 + n * 0.22;
+      const baseGreen = 42 + n * 0.2;
+      const baseBlue = 58 + n * 0.28;
+      albedo[i] = Math.max(16, Math.min(70, baseRed * dampenedAlbedo));
+      albedo[i + 1] = Math.max(16, Math.min(72, baseGreen * dampenedAlbedo));
+      albedo[i + 2] = Math.max(22, Math.min(90, baseBlue * dampenedAlbedo));
       albedo[i + 3] = 255;
 
-      // Aggregate chip speckles
-      if (seededRand(45000 + i) > 0.97) {
+      // Small mineral chips stay visible outside the smooth water pockets.
+      if (aggregate > 0.985 && puddle < 0.25) {
         const chip = 90 + seededRand(46000 + i) * 40;
         albedo[i] = chip;
         albedo[i + 1] = chip * 0.95;
         albedo[i + 2] = chip * 1.05;
       }
 
-      const wetPatch = seededRand(62000 + i) > 0.93 ? 70 : 0;
-      const r = Math.max(40, Math.min(230, rough[i]! - wetPatch));
-      rough[i] = r;
-      rough[i + 1] = r;
-      rough[i + 2] = r;
+      // White = rough/dry, black = smooth/puddled. The map multiplies the
+      // material roughness, whose base value is animated by live rain.
+      const roughness = Math.round(232 - puddle * 174 + (aggregate - 0.5) * 8);
+      rough[i] = roughness;
+      rough[i + 1] = roughness;
+      rough[i + 2] = roughness;
       rough[i + 3] = 255;
+
+      // Wet pockets catch more environment reflection than coarse asphalt.
+      const metalness = Math.round(22 + puddle * 208);
+      metal[i] = metalness;
+      metal[i + 1] = metalness;
+      metal[i + 2] = metalness;
+      metal[i + 3] = 255;
+
+      // Water smooths the smallest aggregate relief without erasing road grain.
+      const flattenedHeight = Math.round(128 + n * (1 - puddle * 0.7));
+      height[i] = flattenedHeight;
+      height[i + 1] = flattenedHeight;
+      height[i + 2] = flattenedHeight;
     }
   }
 
@@ -120,6 +189,7 @@ function buildAsphalt(size: number): SurfaceDetailMaps {
     map: makeDataTexture(albedo, size, SRGBColorSpace),
     normalMap: makeDataTexture(heightToNormal(height, size, 0.55), size, NoColorSpace),
     roughnessMap: makeDataTexture(rough, size, NoColorSpace),
+    metalnessMap: makeDataTexture(metal, size, NoColorSpace),
     repeat: 8,
   };
 }
@@ -318,6 +388,7 @@ export function clearSurfaceDetailCache(): void {
     maps.map.dispose();
     maps.normalMap.dispose();
     maps.roughnessMap.dispose();
+    maps.metalnessMap?.dispose();
   }
   cache.clear();
 }
@@ -341,6 +412,7 @@ export function applySurfaceDetailMaps(
   disposePrevSurfaceDetailClone(material.map);
   disposePrevSurfaceDetailClone(material.normalMap);
   disposePrevSurfaceDetailClone(material.roughnessMap);
+  disposePrevSurfaceDetailClone(material.metalnessMap);
 
   const cloneMap = (src: DataTexture) => {
     const t = src.clone();
@@ -359,6 +431,7 @@ export function applySurfaceDetailMaps(
   material.normalMap = cloneMap(maps.normalMap);
   material.normalScale = new Vector2(0.55, 0.55);
   material.roughnessMap = cloneMap(maps.roughnessMap);
+  material.metalnessMap = maps.metalnessMap ? cloneMap(maps.metalnessMap) : null;
   material.needsUpdate = true;
 }
 
