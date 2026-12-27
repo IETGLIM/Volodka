@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { getTerminalAnomalyCopy } from './terminalAnomalyCopy';
+import { isPrologueSurveillanceFeedEvent } from './prologueSurveillanceFeed';
 
 describe('getTerminalAnomalyCopy', () => {
+  it('switches the two time-anomaly beats to a rendered surveillance scene', () => {
+    expect(isPrologueSurveillanceFeedEvent('dream_entry')).toBe(true);
+    expect(isPrologueSurveillanceFeedEvent('dream_glitch')).toBe(true);
+    expect(isPrologueSurveillanceFeedEvent('monitor_wake')).toBe(false);
+    expect(isPrologueSurveillanceFeedEvent('warning')).toBe(false);
+  });
+
   it('puts the first signal on the actual monitor, not only in the subtitle', () => {
     const copy = getTerminalAnomalyCopy('monitor_wake');
     expect(copy.header).toContain('ПРОБУЖДЕНИЕ');
