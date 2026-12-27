@@ -1,9 +1,8 @@
 /* Shared rain-wet planar reflector ground — Poly Haven asphalt/concrete PBR. */
 
-import { Suspense, useRef, useLayoutEffect, type ComponentRef } from 'react';
+import { Suspense, useRef, useLayoutEffect, useMemo, useEffect, type ComponentRef } from 'react';
 import { MeshReflectorMaterial } from '@react-three/drei';
 import { useWetSurfaceMaterial } from '@/hooks/useWetSurfaceMaterial';
-import { getCachedSurfaceDetailMaps } from '@/engine/graphics/proceduralSurfaceTextures';
 import { registerFrameTick, unregisterFrameTick } from '@/engine/frame/FrameBudgetRegistry';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 import { getTextureAnisotropy, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
@@ -21,7 +20,7 @@ import {
 } from '@/engine/graphics/wetStreetScenes';
 import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 import { applyWetness } from '@/engine/graphics/materials/pbrPresets';
-import { applySurfaceDetailMaps } from '@/engine/graphics/proceduralSurfaceTextures';
+import { applySurfaceDetailMaps, getCachedSurfaceDetailMaps } from '@/engine/graphics/proceduralSurfaceTextures';
 import { getSharedPlaneGeometry } from '@/engine/three/moduleGeometryRegistry';
 import { usePolyHavenPbr } from '@/hooks/usePolyHavenPbr';
 import type { SceneId } from '@/shared/types/game';
