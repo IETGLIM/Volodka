@@ -4,6 +4,8 @@ import { OrthographicCamera, PerspectiveCamera as ThreePerspectiveCamera } from 
 import {
   applyDirectedCameraFov,
   easeDirectedShotProgress,
+  getPrologueCutOpacity,
+  shouldBlackoutPrologueCut,
   PrologueFilm,
   PROLOGUE_FILM_CAMERA_SHOT_COUNT,
   PROLOGUE_FILM_DURATION_MS,
@@ -41,6 +43,21 @@ import { audioEngine } from '@/engine/AudioEngine';
 import { musicEngine } from '@/engine/MusicEngine';
 
 describe('PrologueFilm', () => {
+  it('uses clean hard cuts between shots on the same set and blackouts between locations', () => {
+    expect(shouldBlackoutPrologueCut('street', 'street')).toBe(false);
+    expect(shouldBlackoutPrologueCut('corridor', 'corridor')).toBe(false);
+    expect(shouldBlackoutPrologueCut('room', 'room')).toBe(false);
+    expect(shouldBlackoutPrologueCut('street', 'corridor')).toBe(true);
+    expect(shouldBlackoutPrologueCut('corridor', 'room')).toBe(true);
+    expect(shouldBlackoutPrologueCut('room', null)).toBe(true);
+
+    expect(getPrologueCutOpacity('clear', true)).toBe(0);
+    expect(getPrologueCutOpacity('closing', false)).toBe(0);
+    expect(getPrologueCutOpacity('opening', false)).toBe(0);
+    expect(getPrologueCutOpacity('closing', true)).toBe(1);
+    expect(getPrologueCutOpacity('opening', true)).toBe(1);
+  });
+
   it('uses shot-specific camera movement profiles for pushes, locked inserts and tracking shots', () => {
     expect(easeDirectedShotProgress(0.5, 'hold')).toBe(0);
     expect(easeDirectedShotProgress(0.5, 'linear')).toBe(0.5);

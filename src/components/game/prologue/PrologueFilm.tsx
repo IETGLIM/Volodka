@@ -46,6 +46,29 @@ type FilmScene = {
   durationMs: number;
 };
 
+type PrologueLocation = FilmScene['location'];
+type PrologueCutPhase = 'clear' | 'closing' | 'opening';
+
+/**
+ * A same-location shot change is a clean editorial hard cut. Only a change
+ * of physical set (or the final handoff) earns a full blackout transition.
+ */
+export function shouldBlackoutPrologueCut(
+  from: PrologueLocation,
+  to: PrologueLocation | null,
+): boolean {
+  return to === null || from !== to;
+}
+
+/** Semi-transparent black between shots muddies the image; cuts are either clean or fully hidden. */
+export function getPrologueCutOpacity(
+  phase: PrologueCutPhase,
+  isLocationCut: boolean,
+): number {
+  return phase !== 'clear' && isLocationCut ? 1 : 0;
+}
+
+
 const RAIN_STREAK_COUNT = 64;
 
 // A three-minute, twenty-five-shot thriller. The city blackout escalates into a
@@ -1181,6 +1204,7 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
   const [readySceneIndex, setReadySceneIndex] = useState(-1);
   const [failedSceneIndex, setFailedSceneIndex] = useState(-1);
   const [cutPhase, setCutPhase] = useState<'clear' | 'closing' | 'opening'>('clear');
+  const [isLocationCut, setIsLocationCut] = useState(false);
   const previousMusicIntensityRef = useRef<MusicIntensityLayer>('exploration');
   const advanceLockRef = useRef(false);
   const completedRef = useRef(false);
@@ -1194,8 +1218,15 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
   const advanceScene = useCallback((instant = false) => {
     if (advanceLockRef.current || completedRef.current) return;
     advanceLockRef.current = true;
+    const nextLocation = sceneIndex < SCENES.length - 1
+      ? SCENES[sceneIndex + 1].location
+      : null;
+    const locationCut = !reducedMotion && shouldBlackoutPrologueCut(scene.location, nextLocation);
+    setIsLocationCut(locationCut);
     setCutPhase('closing');
-    const delay = instant || reducedMotion ? 0 : 180;
+    // Same-set inserts are hard cuts. Give a physical location change a short
+    // shutter close before replacing the scene graph underneath the black frame.
+    const delay = instant || reducedMotion || !locationCut ? 0 : 180;
     if (sceneIndex >= SCENES.length - 1) {
       completedRef.current = true;
       transitionTimerRef.current = setTimeout(() => {
@@ -1293,7 +1324,14 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
     // Full cinematic timing begins only when the authored 3D shot is mounted.
     if (readySceneIndex !== sceneIndex) return;
 
-    const closeTimer = setTimeout(() => setCutPhase('closing'), Math.max(0, scene.durationMs - 260));
+    const nextLocation = sceneIndex < SCENES.length - 1
+      ? SCENES[sceneIndex + 1].location
+      : null;
+    const locationCut = !reducedMotion && shouldBlackoutPrologueCut(scene.location, nextLocation);
+    const closeTimer = setTimeout(() => {
+      setIsLocationCut(locationCut);
+      setCutPhase('closing');
+    }, Math.max(0, scene.durationMs - 260));
     const advanceTimer = setTimeout(() => advanceScene(true), scene.durationMs);
     return () => {
       clearTimeout(closeTimer);
@@ -1303,7 +1341,10 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
 
   useEffect(() => {
     if (cutPhase !== 'opening') return;
-    const timer = setTimeout(() => setCutPhase('clear'), 420);
+    const timer = setTimeout(() => {
+      setCutPhase('clear');
+      setIsLocationCut(false);
+    }, 420);
     return () => clearTimeout(timer);
   }, [cutPhase]);
 
@@ -1346,8 +1387,10 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
         aria-hidden
         className="pointer-events-none absolute inset-0 z-[30] bg-black"
         initial={{ opacity: 0 }}
-        animate={{ opacity: cutPhase === 'closing' ? (sceneIndex > 0 && SCENES[sceneIndex - 1].location === scene.location ? 0.32 : 1) : 0 }}
-        transition={{ duration: cutPhase === 'closing' ? 0.26 : 0.42, ease: [0.76, 0, 0.24, 1] }}
+        data-testid="prologue-cut"
+        data-cut-kind={isLocationCut ? 'blackout' : 'hard'}
+        animate={{ opacity: getPrologueCutOpacity(cutPhase, isLocationCut) }}
+        transition={{ duration: cutPhase === 'closing' ? 0.18 : 0.42, ease: [0.76, 0, 0.24, 1] }}
       />
       <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 42%, rgba(0,0,0,.44) 100%)' }} />
       <div aria-hidden className="pointer-events-none absolute inset-0 z-20" style={{ background: 'linear-gradient(112deg, rgba(20,38,58,.12), transparent 48%, rgba(115,66,35,.10))', mixBlendMode: 'soft-light' }} />
