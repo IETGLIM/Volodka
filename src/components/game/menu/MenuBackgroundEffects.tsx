@@ -50,7 +50,7 @@ export const MenuBackgroundEffects = memo(function MenuBackgroundEffects({
         <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
           {/* Photographic night plate (Poly Haven CC0) + noir grade overlays */}
           <motion.div
-            className="absolute inset-0 bg-cover bg-center opacity-[0.16]"
+            className="absolute inset-0 bg-cover bg-center opacity-[0.32]" data-testid="menu-photographic-plate"
             initial={{ scale: 1.035, x: '-0.25%', y: '0.1%' }}
             animate={contentMotion
               ? { scale: 1.105, x: '0.3%', y: '-0.2%' }
@@ -60,15 +60,15 @@ export const MenuBackgroundEffects = memo(function MenuBackgroundEffects({
               : { duration: 0 }}
             style={{
               backgroundImage: `url(${POLYHAVEN_MENU_PLATE})`,
-              filter: 'saturate(0.74) brightness(0.64) contrast(1.12)',
+              filter: 'saturate(0.84) brightness(0.76) contrast(1.08)',
               transformOrigin: 'center center',
             }}
           />
           <div
-            className="absolute inset-0 opacity-50"
+            className="absolute inset-0 opacity-40"
             style={{
               backgroundImage:
-                'radial-gradient(ellipse 90% 55% at 50% 38%, rgba(20,40,70,0.28) 0%, transparent 70%), linear-gradient(180deg, rgba(2,2,8,0.32) 0%, rgba(10,16,32,0.18) 42%, rgba(18,16,26,0.30) 70%, rgba(5,5,8,0.64) 100%)',
+                'radial-gradient(ellipse 90% 58% at 50% 38%, rgba(20,40,70,0.22) 0%, transparent 70%), linear-gradient(180deg, rgba(2,2,8,0.24) 0%, rgba(10,16,32,0.12) 42%, rgba(18,16,26,0.26) 70%, rgba(5,5,8,0.58) 100%)',
             }}
           />
           <div
@@ -91,6 +91,20 @@ export const MenuBackgroundEffects = memo(function MenuBackgroundEffects({
               mixBlendMode: 'screen',
             }}
           />
+          <motion.div
+            aria-hidden="true"
+            data-testid="menu-amber-practical"
+            className="absolute inset-0 pointer-events-none"
+            initial={{ opacity: 0.025 }}
+            animate={contentMotion ? { opacity: [0.025, 0.085, 0.025] } : { opacity: 0.035 }}
+            transition={contentMotion
+              ? { duration: 18, ease: 'easeInOut', repeat: Infinity }
+              : { duration: 0 }}
+            style={{
+              background: 'radial-gradient(ellipse 34% 28% at 31% 68%, rgba(222,164,103,0.30) 0%, rgba(222,164,103,0.10) 42%, transparent 78%)',
+              mixBlendMode: 'screen',
+            }}
+          />
         </div>
       ) : null}
 
@@ -106,7 +120,7 @@ export const MenuBackgroundEffects = memo(function MenuBackgroundEffects({
       {/* Единая статичная виньетка */}
       <div
         className="absolute inset-0 pointer-events-none z-[30]"
-        style={{ background: 'radial-gradient(ellipse at center, transparent 24%, rgba(0, 0, 0, 0.78) 100%)' }}
+        style={{ background: 'radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.64) 100%)' }}
         aria-hidden="true"
       />
 

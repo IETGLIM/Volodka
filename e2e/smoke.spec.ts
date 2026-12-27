@@ -162,6 +162,10 @@ test.describe('Volodka smoke', () => {
     await expect(canvas).toHaveAttribute('data-menu-room-ready', 'true', { timeout: 60_000 });
 
     await expect(page.getByTestId('menu-screen')).toBeVisible();
+    const photoPlate = page.getByTestId('menu-photographic-plate');
+    await expect(photoPlate).toBeVisible();
+    await expect(photoPlate).toHaveCSS('opacity', '0.32');
+    await expect(page.getByTestId('menu-amber-practical')).toBeAttached();
     const primaryNavigation = page.getByTestId('menu-primary-navigation');
     await expect(primaryNavigation).toHaveCSS('filter', 'none');
     await expect(primaryNavigation).toHaveCSS('opacity', '1');

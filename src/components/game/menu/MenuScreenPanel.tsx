@@ -97,7 +97,7 @@ function AaaLuxTitle({ text, animate, visited }: { text: string; animate: boolea
         transition={{ duration: 0.9, delay: d(0.1, visited), ease: [0.16, 1, 0.3, 1] }}
         className="menu-lux-title relative font-serif text-[3.2rem] md:text-[5.6rem] lg:text-[7rem] font-medium tracking-[0.12em] leading-none select-none"
         style={{
-          textShadow: '0 0 46px rgba(143,182,217,0.18), 0 0 120px rgba(157,179,200,0.10), 0 2px 0 rgba(0,0,0,0.75), 0 12px 28px rgba(0,0,0,0.55)',
+          textShadow: '0 0 46px rgba(218,171,111,0.20), 0 0 120px rgba(218,171,111,0.10), 0 2px 0 rgba(0,0,0,0.75), 0 12px 28px rgba(0,0,0,0.55)',
           color: 'var(--vk-ink-hero, #f8f4eb)',
         }}
       >
