@@ -20,6 +20,7 @@ import {
   getWorkstationActorPose,
 } from './prologueActorPerformance';
 import { getTerminalAnomalyCopy, type TerminalAnomalyEvent } from './terminalAnomalyCopy';
+import { drawPrologueSurveillanceFeed, isPrologueSurveillanceFeedEvent } from './prologueSurveillanceFeed';
 import {
   getPrologueFinalKnockPulse,
   PROLOGUE_FINAL_KNOCK_OFFSETS_MS,
@@ -1028,35 +1029,39 @@ function TerminalAnomaly({ event, reducedMotion }: { event: TerminalAnomalyEvent
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Unable to create the prologue monitor texture.');
 
-    ctx.fillStyle = 'rgba(1, 7, 12, 0.94)';
-    ctx.fillRect(0, 0, 512, 288);
-    ctx.strokeStyle = copy.frameColor;
-    ctx.lineWidth = 1;
-    for (let y = 12; y < 288; y += 18) {
-      ctx.beginPath();
-      ctx.moveTo(12, y);
-      ctx.lineTo(500, y);
-      ctx.stroke();
+    if (isPrologueSurveillanceFeedEvent(event)) {
+      drawPrologueSurveillanceFeed(ctx, event, copy);
+    } else {
+      ctx.fillStyle = 'rgba(1, 7, 12, 0.94)';
+      ctx.fillRect(0, 0, 512, 288);
+      ctx.strokeStyle = copy.frameColor;
+      ctx.lineWidth = 1;
+      for (let y = 12; y < 288; y += 18) {
+        ctx.beginPath();
+        ctx.moveTo(12, y);
+        ctx.lineTo(500, y);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = copy.ink;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(8, 8, 496, 272);
+
+      ctx.fillStyle = copy.ink;
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText(copy.header, 28, 42);
+      ctx.fillStyle = 'rgba(210, 243, 240, 0.72)';
+      ctx.font = '14px monospace';
+      ctx.fillText(copy.lines[0], 28, 76);
+      ctx.fillText(copy.lines[1], 28, 101);
+      ctx.fillText(copy.lines[2], 28, 126);
+
+      ctx.fillStyle = copy.ink;
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText(copy.headline, 28, 190);
+      ctx.fillStyle = copy.ink;
+      ctx.font = '13px monospace';
+      ctx.fillText(copy.footer, 28, 238);
     }
-    ctx.strokeStyle = copy.ink;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(8, 8, 496, 272);
-
-    ctx.fillStyle = copy.ink;
-    ctx.font = 'bold 20px monospace';
-    ctx.fillText(copy.header, 28, 42);
-    ctx.fillStyle = 'rgba(210, 243, 240, 0.72)';
-    ctx.font = '14px monospace';
-    ctx.fillText(copy.lines[0], 28, 76);
-    ctx.fillText(copy.lines[1], 28, 101);
-    ctx.fillText(copy.lines[2], 28, 126);
-
-    ctx.fillStyle = copy.ink;
-    ctx.font = 'bold 24px monospace';
-    ctx.fillText(copy.headline, 28, 190);
-    ctx.fillStyle = copy.ink;
-    ctx.font = '13px monospace';
-    ctx.fillText(copy.footer, 28, 238);
 
     const tex = new CanvasTexture(canvas);
     tex.colorSpace = SRGBColorSpace;
