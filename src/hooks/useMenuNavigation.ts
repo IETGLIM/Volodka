@@ -16,6 +16,8 @@ export interface UseMenuNavigationOptions {
   enabled: boolean;
   /** Optional B / cancel action for nested menus and modal choices. */
   onGamepadBack?: () => void;
+  /** Disable A/confirm edge handling when a parent owns a more specific modal input loop. */
+  gamepadSelectEnabled?: boolean;
 }
 
 const STICK_DEADZONE = 0.45;
@@ -29,6 +31,7 @@ export function useMenuNavigation({
   onSelect,
   enabled,
   onGamepadBack,
+  gamepadSelectEnabled = true,
 }: UseMenuNavigationOptions): void {
   const enabledIndices = items.map((item, index) => (!item.disabled ? index : -1)).filter((index) => index >= 0);
 
@@ -48,8 +51,8 @@ export function useMenuNavigation({
 
   // The keyboard listener follows React state; the controller loop reads this
   // ref so focus changes do not tear down the RAF loop every time a row moves.
-  const navigationRef = useRef({ items, selectedIndex, onSelect, moveSelection });
-  navigationRef.current = { items, selectedIndex, onSelect, moveSelection };
+  const navigationRef = useRef({ items, selectedIndex, onSelect, moveSelection, gamepadSelectEnabled });
+  navigationRef.current = { items, selectedIndex, onSelect, moveSelection, gamepadSelectEnabled };
   const onGamepadBackRef = useRef(onGamepadBack);
   onGamepadBackRef.current = onGamepadBack;
 
@@ -128,7 +131,10 @@ export function useMenuNavigation({
           }
 
           const navigation = navigationRef.current;
-          if (consumeButtonPress(padIndex, GAMEPAD.A, frame.buttons[GAMEPAD.A] ?? false, previousButtonsRef)) {
+          if (
+            navigation.gamepadSelectEnabled
+            && consumeButtonPress(padIndex, GAMEPAD.A, frame.buttons[GAMEPAD.A] ?? false, previousButtonsRef)
+          ) {
             const item = navigation.items[navigation.selectedIndex];
             if (item && !item.disabled) navigation.onSelect(item.id);
           }
