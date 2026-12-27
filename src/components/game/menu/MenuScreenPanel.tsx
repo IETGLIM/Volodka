@@ -27,6 +27,7 @@ import { audioEngine } from '@/engine/AudioEngine';
 import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 import { useDeviceTier } from '@/hooks/useDeviceTier';
 import { useMenuNavigation } from '@/hooks/useMenuNavigation';
+import { GAMEPAD, pollGamepad } from '@/engine/input/gamepad';
 import { useMenuScreenActions, useMenuVisualToggles } from '@/store/selectors';
 import { UI_LAYERS } from '@/shared/constants/uiLayers';
 
@@ -142,6 +143,14 @@ function MenuScreenPanelInner() {
   const cancelNewGameActionRef = useRef<HTMLButtonElement>(null);
   const newGameMenuActionRef = useRef<HTMLButtonElement>(null);
   const restoreNewGameFocusOnExitRef = useRef(false);
+  const modalGamepadButtonsRef = useRef<{ index: number | null; a: boolean; b: boolean }>({
+    index: null,
+    a: false,
+    b: false,
+  });
+  const modalSelectionRef = useRef(newGameDialogSelectedIndex);
+  modalSelectionRef.current = newGameDialogSelectedIndex;
+
 
   useEffect(() => {
     markMenuVisited();
@@ -182,19 +191,13 @@ function MenuScreenPanelInner() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && showNewGameDialog) {
-        restoreNewGameFocusOnExitRef.current = true;
-        setShowNewGameDialog(false);
-        safePlayMenuSfx(audioEngine.playSfx.bind(audioEngine), 'ui_close');
-        return;
-      }
       if (event.key !== 'Escape') return;
       if (menu.showAbout) menu.closeAbout();
       else if (menu.showSettings) menu.closeSettings();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [menu.showAbout, menu.showSettings, menu.closeAbout, menu.closeSettings, showNewGameDialog]);
+  }, [menu.showAbout, menu.showSettings, menu.closeAbout, menu.closeSettings]);
 
   const contentMotion = fx.contentMotion && !reducedMotion;
 
@@ -240,8 +243,47 @@ function MenuScreenPanelInner() {
     setSelectedIndex: setNewGameDialogSelectedIndex,
     onSelect: handleNewGameDialogSelect,
     enabled: showNewGameDialog,
-    onGamepadBack: handleDialogClose,
+    gamepadSelectEnabled: false,
   });
+
+  // Keep the modal's A/B edge detector local to this focus scope. The global
+  // gameplay gamepad loop also polls A; a separate edge detector prevents the
+  // menu action from being swallowed by that unrelated interaction channel.
+  useEffect(() => {
+    if (!showNewGameDialog) {
+      modalGamepadButtonsRef.current = { index: null, a: false, b: false };
+      return;
+    }
+
+    let frameId = 0;
+    const tick = () => {
+      const frame = pollGamepad();
+      if (!frame.connected) {
+        modalGamepadButtonsRef.current = { index: null, a: false, b: false };
+      } else {
+        const a = Boolean(frame.buttons[GAMEPAD.A]);
+        const b = Boolean(frame.buttons[GAMEPAD.B]);
+        const previous = modalGamepadButtonsRef.current;
+
+        // Seed the current state on controller attach / modal open. In
+        // particular, do not replay the A press that opened this dialog.
+        if (previous.index !== frame.index) {
+          modalGamepadButtonsRef.current = { index: frame.index, a, b };
+        } else {
+          if (a && !previous.a) {
+            const selected = NEW_GAME_DIALOG_ITEMS[modalSelectionRef.current];
+            if (selected) handleNewGameDialogSelect(selected.id);
+          }
+          if (b && !previous.b) handleDialogClose();
+          modalGamepadButtonsRef.current = { index: frame.index, a, b };
+        }
+      }
+      frameId = window.requestAnimationFrame(tick);
+    };
+
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [showNewGameDialog, handleNewGameDialogSelect, handleDialogClose]);
 
   useEffect(() => {
     if (!showNewGameDialog) return;
@@ -380,6 +422,12 @@ function MenuScreenPanelInner() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
             onClick={handleDialogClose}
+            onKeyDownCapture={(event) => {
+              if (event.key !== 'Escape') return;
+              event.preventDefault();
+              event.stopPropagation();
+              handleDialogClose();
+            }}
           >
             <motion.div
               key="new-game-dialog"
