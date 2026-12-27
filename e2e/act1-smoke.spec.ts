@@ -41,12 +41,6 @@ async function expectAct1FreeExploration(page: import('@playwright/test').Page) 
 
 /** The corridor must become playable through its authored entry beat — no hub promotion fallback. */
 async function expectCorridorFreeExploration(page: import('@playwright/test').Page) {
-  // The authored Solnysh entry beat must actually play and finish.
-  // Merely landing in the corridor is not enough to pass this Act I check.
-  const solnyshBeat = page.getByText(/Алина · Солныш/i).first();
-  await expect(solnyshBeat).toBeVisible({ timeout: 20_000 });
-  await expect(solnyshBeat).not.toBeVisible({ timeout: 15_000 });
-
   const gameHud = page.getByTestId('game-hud');
   await expect(gameHud).toBeVisible({ timeout: 60_000 });
   await expect(gameHud).toContainText(/Коридор коммуналки/i, { timeout: 60_000 });
@@ -227,6 +221,13 @@ async function enterCorridorViaPhysicalDoor(page: import('@playwright/test').Pag
   // Interact through the same KeyE path used by a player. No bridge trigger,
   // position setter, forced story node, or forced scene/hub promotion.
   await page.keyboard.press('e');
+
+  // Capture the authored entry title before waiting for the destination HUD.
+  // On a slow renderer the HUD can take 10–12s to mount, while this cinematic
+  // title is intentionally brief; checking it after the HUD races past the beat.
+  const solnyshBeat = page.getByText(/Алина · Солныш/i).first();
+  await expect(solnyshBeat).toBeVisible({ timeout: 20_000 });
+  await expect(solnyshBeat).not.toBeVisible({ timeout: 15_000 });
 
   const gameHud = page.getByTestId('game-hud');
   await expect(gameHud).toContainText(/Коридор коммуналки/i, { timeout: 60_000 });
