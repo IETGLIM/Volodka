@@ -9,6 +9,12 @@
 import { useRef, useMemo, useEffect } from 'react';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import {
+  STREET_LAMP_DUST_COLOR,
+  STREET_LAMP_RAY_COLOR,
+  STREET_LAMP_SHAFT_HEIGHT,
+  STREET_LAMP_SHAFT_POSITION,
+} from '@/engine/graphics/streetLampLighting';
+import {
   finitePositive,
   sanitizeBufferGeometryPositions,
   sanitizePositionArray,
@@ -135,18 +141,20 @@ export const GODRAY_PRESETS: Record<string, GodRayConfig[]> = {
   street_night: [
     {
       ...DEFAULT_RAY,
-      position: [4, 6, -3],
-      topRadius: 0.05,
-      bottomRadius: 0.6,
-      height: 6,
-      color: '#6666ff',
-      opacity: 0.03,
-      pulseSpeed: 0.1,
-      rotationSpeed: 0.01,
+      // The cone begins at the authored sodium lamp head and widens to the wet road.
+      position: STREET_LAMP_SHAFT_POSITION,
+      topRadius: 0.06,
+      bottomRadius: 1.15,
+      height: STREET_LAMP_SHAFT_HEIGHT,
+      color: STREET_LAMP_RAY_COLOR,
+      opacity: 0.045,
+      pulseSpeed: 0.14,
+      pulseAmp: 0.32,
+      rotationSpeed: 0.003,
       dustMotes: true,
-      dustCount: 25,
-      dustColor: '#8888ff',
-      initialRotation: 0.5,
+      dustCount: 20,
+      dustColor: STREET_LAMP_DUST_COLOR,
+      initialRotation: 0.18,
     },
   ],
   street_winter: [

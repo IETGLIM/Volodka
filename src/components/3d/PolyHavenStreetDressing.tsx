@@ -22,6 +22,7 @@ import { disposeClonedScene, createSourceSkipSet } from '@/engine/three/disposeT
 import { useGltfPropPlacement } from '@/hooks/useGltfPropPlacement';
 import { UniqueStreetFacades } from './UniqueStreetFacades';
 import { InstancedProp, type InstancedPropTransform } from '@/engine/graphics/InstancedProp';
+import { STREET_LAMP_BASE_POSITION } from '@/engine/graphics/streetLampLighting';
 
 const extendLoader = extendGltfLoader as unknown as NonNullable<Parameters<typeof useGLTF>[3]>;
 
@@ -265,7 +266,7 @@ function StreetPropDressing({ sceneId }: { sceneId: SceneId }) {
       <Suspense fallback={null}>
         {/* FIX v4.36.0: натив street_lamp_02 — 1.68 м (minY −0.395); ×1.0 давал
             1.28 м над землёй — фонарь ниже игрока. ×2.6 + groundAnchor → ≈4.37 м. */}
-        <GltfProp url={POLYHAVEN_MODELS.streetLampAlt} position={[5.8, 0, 2.8]} rotationY={Math.PI / 5} scale={2.6} castShadow={castShadow} groundAnchor />
+        <GltfProp url={POLYHAVEN_MODELS.streetLampAlt} position={STREET_LAMP_BASE_POSITION} rotationY={Math.PI / 5} scale={2.6} castShadow={castShadow} groundAnchor />
       </Suspense>
       <Suspense fallback={null}>
         {/* Подвесной светильник — origin = точка крепления — БЕЗ groundAnchor. */}

@@ -39,6 +39,35 @@ import { ProceduralAaaHybridOverlay } from '@/proceduralAaa/ProceduralAaaHybridO
 import { allowsHeavyGfxFeature } from '@/engine/graphics/qualityFeatureGates';
 import { disposeEphemeralGpuResources } from '@/engine/three/disposeThreeResources';
 import { useIsMobileVisual } from '@/hooks/use-mobile';
+import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
+import {
+  getStreetLampIntensity,
+  STREET_LAMP_HEAD_POSITION,
+  STREET_LAMP_PRACTICAL_COLOR,
+  STREET_LAMP_PRACTICAL_INTENSITY,
+} from '@/engine/graphics/streetLampLighting';
+
+function StreetLampPractical({ reducedMotion }: { reducedMotion: boolean }) {
+  const lightRef = useRef<PointLight>(null);
+
+  useFrameTick('weather', ({ state }) => {
+    if (!lightRef.current) return;
+    lightRef.current.intensity = reducedMotion
+      ? STREET_LAMP_PRACTICAL_INTENSITY
+      : getStreetLampIntensity(state.clock.elapsedTime);
+  });
+
+  return (
+    <pointLight
+      ref={lightRef}
+      position={STREET_LAMP_HEAD_POSITION}
+      color={STREET_LAMP_PRACTICAL_COLOR}
+      intensity={STREET_LAMP_PRACTICAL_INTENSITY}
+      distance={10}
+      decay={2}
+    />
+  );
+}
 
 interface StreetVisualProps {
   sceneId?: SceneId;
@@ -53,6 +82,7 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
   const { preset, selectedPreset } = useGraphicsQuality();
   const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const coarsePointer = useIsMobileVisual();
+  const reducedMotion = useEffectiveReducedMotion();
   // Authored GLTF dressing replaces benches/lamps — NeonSigns + drip/broken-window stay always.
   const usePhysicalPuddles =
     !isWinter
@@ -88,6 +118,9 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
         ? <StreetNightSkyDome />
         : null}
       <WetStreetGround sceneId={sceneId} isWinter={isWinter} rainIntensity={rainIntensity} />
+      {sceneId === 'street_night' && (
+        <StreetLampPractical reducedMotion={reducedMotion} />
+      )}
 
       {/* ── Sidewalk ── */}
       <StreetSidewalk isWinter={isWinter} rainIntensity={rainIntensity} />

@@ -11,6 +11,7 @@ import type { MusicIntensityLayer } from '@/engine/audio/musicIntensityLayers';
 import { VolodkaRoomVisual } from '@/components/3d/VolodkaRoomVisual';
 import { VolodkaCorridorVisual } from '@/components/3d/VolodkaCorridorVisual';
 import { StreetVisual } from '@/components/3d/StreetVisual';
+import { GodRays } from '@/components/3d/GodRays';
 import { CesiumPlayerModel } from '@/components/3d/CesiumPlayerModel';
 import { CHAIR_FACING_DESK_YAW, CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
 import { PrologueFilmNarrationDirector } from './PrologueNarrationDirectors';
@@ -552,6 +553,7 @@ function CityShot({ event, reducedMotion }: { event: FilmBeat; reducedMotion: bo
       <color attach="background" args={['#111d29']} />
       <fog attach="fog" args={['#1b2b3a', isEmptyStreet ? 6 : 8, isEmptyStreet ? 24 : 29]} />
       <StreetVisual sceneId="street_night" />
+      {!reducedMotion && <GodRays sceneId="street_night" liteMode />}
       <CityGridWindows event={event} reducedMotion={reducedMotion} />
       {highlightWindow && <CityWindowSignal reducedMotion={reducedMotion} />}
       <RainStreaks />
