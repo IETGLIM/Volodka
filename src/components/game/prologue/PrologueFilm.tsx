@@ -1066,7 +1066,7 @@ function TerminalAnomaly({ event, reducedMotion }: { event: TerminalAnomalyEvent
     const tex = new CanvasTexture(canvas);
     tex.colorSpace = SRGBColorSpace;
     return tex;
-  }, [copy]);
+  }, [copy, event]);
   useEffect(() => () => texture.dispose(), [texture]);
 
   useFrameTick('misc', ({ state }) => {
