@@ -212,12 +212,13 @@ function WetStreetGroundPbr({
   useReflectorCleanup(reflectorMatRef);
 
   return (
-    <mesh
-      rotation-x={-Math.PI / 2}
-      receiveShadow
-      position-y={0.0025}
-      geometry={getSharedPlaneGeometry(size, size)}
-    >
+    <>
+      <mesh
+        rotation-x={-Math.PI / 2}
+        receiveShadow
+        position-y={0.0025}
+        geometry={getSharedPlaneGeometry(size, size)}
+      >
       {usePlanarReflector ? (
         <MeshReflectorMaterial
           ref={reflectorMatRef}
@@ -269,6 +270,7 @@ function WetStreetGroundPbr({
         animate={!reducedMotion}
       />
     )}
+    </>
   );
 }
 
