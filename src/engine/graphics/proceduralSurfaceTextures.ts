@@ -16,6 +16,11 @@ export interface SurfaceDetailMaps {
   roughnessMap: DataTexture;
   /** Optional per-pixel metallic response; currently authored for wet asphalt puddles. */
   metalnessMap?: DataTexture;
+  /** Water coverage mask used by the PBR puddle overlay. White = pooled water. */
+  puddleMaskMap?: DataTexture;
+  /** Two seamless ripple layers: one tangent-space normal, one bump-height field. */
+  rippleNormalMap?: DataTexture;
+  rippleHeightMap?: DataTexture;
   /** Suggested tile repeat for a ~10m surface. */
   repeat: number;
 }
@@ -130,6 +135,9 @@ function buildAsphalt(size: number): SurfaceDetailMaps {
   const height = alloc(size);
   const rough = alloc(size);
   const metal = alloc(size);
+  const puddleMask = alloc(size);
+  const rippleNormalHeight = alloc(size);
+  const rippleBumpHeight = alloc(size);
   writeNoise(height, size, 51001, 90, 128);
 
   for (let y = 0; y < size; y++) {
@@ -170,6 +178,32 @@ function buildAsphalt(size: number): SurfaceDetailMaps {
       rough[i + 2] = roughness;
       rough[i + 3] = 255;
 
+      // White mask drives the separate clear-coated puddle layer on the real
+      // Poly Haven PBR ground. It shares the same world tiling as the asphalt.
+      const puddleByte = Math.round(puddle * 255);
+      puddleMask[i] = puddleByte;
+      puddleMask[i + 1] = puddleByte;
+      puddleMask[i + 2] = puddleByte;
+      puddleMask[i + 3] = 255;
+
+      // Two seamless wave fields are authored at different spatial scales.
+      // Their UVs scroll independently at runtime to create cross-moving ripples.
+      const tau = Math.PI * 2;
+      const rippleA =
+        Math.sin(tau * (u * 11 + v * 3))
+        + 0.48 * Math.sin(tau * (u * 5 - v * 13));
+      const rippleB =
+        0.68 * Math.sin(tau * (u * 23 - v * 7))
+        + 0.32 * Math.sin(tau * (u * 17 + v * 19));
+      const normalHeight = Math.round(128 + puddle * rippleA * 10);
+      const bumpHeight = Math.round(128 + puddle * rippleB * 15);
+      for (let channel = 0; channel < 3; channel += 1) {
+        rippleNormalHeight[i + channel] = normalHeight;
+        rippleBumpHeight[i + channel] = bumpHeight;
+      }
+      rippleNormalHeight[i + 3] = 255;
+      rippleBumpHeight[i + 3] = 255;
+
       // Wet pockets catch more environment reflection than coarse asphalt.
       const metalness = Math.round(22 + puddle * 208);
       metal[i] = metalness;
@@ -190,6 +224,13 @@ function buildAsphalt(size: number): SurfaceDetailMaps {
     normalMap: makeDataTexture(heightToNormal(height, size, 0.55), size, NoColorSpace),
     roughnessMap: makeDataTexture(rough, size, NoColorSpace),
     metalnessMap: makeDataTexture(metal, size, NoColorSpace),
+    puddleMaskMap: makeDataTexture(puddleMask, size, NoColorSpace),
+    rippleNormalMap: makeDataTexture(
+      heightToNormal(rippleNormalHeight, size, 1.8),
+      size,
+      NoColorSpace,
+    ),
+    rippleHeightMap: makeDataTexture(rippleBumpHeight, size, NoColorSpace),
     repeat: 8,
   };
 }
@@ -389,6 +430,9 @@ export function clearSurfaceDetailCache(): void {
     maps.normalMap.dispose();
     maps.roughnessMap.dispose();
     maps.metalnessMap?.dispose();
+    maps.puddleMaskMap?.dispose();
+    maps.rippleNormalMap?.dispose();
+    maps.rippleHeightMap?.dispose();
   }
   cache.clear();
 }

@@ -81,7 +81,7 @@
 Источник: docs/art-target/PLAN.md + эталон street_night_target_2560.png.
 Порядок итераций и подробности — в PLAN.md; здесь — реестр задач.
 - [x] ART.A1 Puddle-маски на WetStreetGround: бесшовный multi-scale noise управляет albedo, roughness, normal relief и metalness (2026-12-27).
-- [ ] ART.A2 Ripple-нормали живой воды во время дождя.
+- [x] ART.A2 Ripple-нормали живой воды: два бесшовных слоя на прозрачном PBR-слое луж, независимый UV drift (2026-12-27).
 - [x] ART.A3 Спрайт-кольца брызг на лужах — бюджет 300→420 (v4.59.0, частично: плотность).
 - [x] ART.B1 Мигающая лампа подъезда — EntrywayLampFixture ×2 в street_night (v4.59.0).
 - [ ] ART.B2 Сгущённый конус фонаря (аддитивный меш-конус с шумом).

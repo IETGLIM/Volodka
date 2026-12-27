@@ -28,6 +28,26 @@ describe('proceduralSurfaceTextures', () => {
     expect(a.normalMap).toBeInstanceOf(THREE.DataTexture);
     expect(a.roughnessMap).toBeInstanceOf(THREE.DataTexture);
     expect(a.metalnessMap).toBeInstanceOf(THREE.DataTexture);
+    expect(a.puddleMaskMap).toBeInstanceOf(THREE.DataTexture);
+    expect(a.rippleNormalMap).toBeInstanceOf(THREE.DataTexture);
+    expect(a.rippleHeightMap).toBeInstanceOf(THREE.DataTexture);
+
+    const puddleMask = a.puddleMaskMap!.image.data as Uint8Array;
+    const rippleHeight = a.rippleHeightMap!.image.data as Uint8Array;
+    let minPuddle = 255;
+    let maxPuddle = 0;
+    let minRipple = 255;
+    let maxRipple = 0;
+    for (let index = 0; index < puddleMask.length; index += 4) {
+      minPuddle = Math.min(minPuddle, puddleMask[index]!);
+      maxPuddle = Math.max(maxPuddle, puddleMask[index]!);
+      minRipple = Math.min(minRipple, rippleHeight[index]!);
+      maxRipple = Math.max(maxRipple, rippleHeight[index]!);
+    }
+    expect(minPuddle).toBe(0);
+    expect(maxPuddle).toBeGreaterThan(180);
+    expect(minRipple).toBeLessThan(120);
+    expect(maxRipple).toBeGreaterThan(135);
 
     const roughness = a.roughnessMap.image.data as Uint8Array;
     const metalness = a.metalnessMap!.image.data as Uint8Array;
@@ -80,6 +100,8 @@ describe('proceduralSurfaceTextures', () => {
     const asphalt = getCachedSurfaceDetailMaps('asphalt', 0.25);
     expect(asphalt.roughnessMap.wrapS).toBe(THREE.RepeatWrapping);
     expect(asphalt.roughnessMap.wrapT).toBe(THREE.RepeatWrapping);
+    expect(asphalt.puddleMaskMap?.wrapS).toBe(THREE.RepeatWrapping);
+    expect(asphalt.rippleNormalMap?.wrapT).toBe(THREE.RepeatWrapping);
   });
 
   it('builds sidewalk tile maps', () => {

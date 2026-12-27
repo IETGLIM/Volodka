@@ -3,6 +3,7 @@
 import { Suspense, useRef, useLayoutEffect, type ComponentRef } from 'react';
 import { MeshReflectorMaterial } from '@react-three/drei';
 import { useWetSurfaceMaterial } from '@/hooks/useWetSurfaceMaterial';
+import { getCachedSurfaceDetailMaps } from '@/engine/graphics/proceduralSurfaceTextures';
 import { registerFrameTick, unregisterFrameTick } from '@/engine/frame/FrameBudgetRegistry';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
 import { getTextureAnisotropy, isRuntimeQualityPressureActive } from '@/engine/graphics/qualityPresets';
@@ -24,7 +25,7 @@ import { applySurfaceDetailMaps } from '@/engine/graphics/proceduralSurfaceTextu
 import { getSharedPlaneGeometry } from '@/engine/three/moduleGeometryRegistry';
 import { usePolyHavenPbr } from '@/hooks/usePolyHavenPbr';
 import type { SceneId } from '@/shared/types/game';
-import { Vector2 } from 'three';
+import { RepeatWrapping, Vector2 } from 'three';
 
 export type WetStreetGroundProps = {
   sceneId: SceneId;
@@ -33,6 +34,95 @@ export type WetStreetGroundProps = {
   size?: number;
   groundColor?: string;
 };
+
+/**
+ * Clear-coated water pockets rendered above the Poly Haven asphalt.
+ *
+ * The procedural albedo/roughness/metalness masks also power the lightweight
+ * fallback material, but the normal production path uses Poly Haven PBR maps.
+ * This thin, alpha-masked physical layer makes those same authored puddles
+ * visible on that path without replacing the source asphalt textures.
+ */
+function PuddleRippleOverlay({
+  size,
+  textureScale,
+  pbrRepeat,
+  rainIntensity,
+  animate,
+}: {
+  size: number;
+  textureScale: 0.25 | 0.5 | 1;
+  pbrRepeat: Vector2;
+  rainIntensity: number;
+  animate: boolean;
+}) {
+  const rippleTextures = useMemo(() => {
+    const details = getCachedSurfaceDetailMaps('asphalt', textureScale);
+    if (!details.puddleMaskMap || !details.rippleNormalMap || !details.rippleHeightMap) {
+      return null;
+    }
+    const mask = details.puddleMaskMap.clone();
+    const normal = details.rippleNormalMap.clone();
+    const bump = details.rippleHeightMap.clone();
+    for (const texture of [mask, normal, bump]) {
+      texture.wrapS = RepeatWrapping;
+      texture.wrapT = RepeatWrapping;
+      texture.repeat.copy(pbrRepeat);
+      texture.offset.set(0, 0);
+      texture.needsUpdate = true;
+    }
+    return { mask, normal, bump };
+  }, [textureScale, pbrRepeat.x, pbrRepeat.y]);
+
+  useEffect(() => () => {
+    rippleTextures?.mask.dispose();
+    rippleTextures?.normal.dispose();
+    rippleTextures?.bump.dispose();
+  }, [rippleTextures]);
+
+  useLayoutEffect(() => {
+    if (!rippleTextures || !animate || rainIntensity <= 0.06) return;
+    const tickId = registerFrameTick('weather', ({ delta }) => {
+      // Two independent UV velocities keep the ripple interference alive:
+      // broad wave normals travel slowly; the finer bump layer crosses them.
+      rippleTextures.normal.offset.x = (rippleTextures.normal.offset.x + delta * 0.012) % 1;
+      rippleTextures.normal.offset.y = (rippleTextures.normal.offset.y - delta * 0.006) % 1;
+      rippleTextures.bump.offset.x = (rippleTextures.bump.offset.x - delta * 0.021 + 1) % 1;
+      rippleTextures.bump.offset.y = (rippleTextures.bump.offset.y + delta * 0.014) % 1;
+    });
+    return () => unregisterFrameTick(tickId);
+  }, [rippleTextures, animate, rainIntensity]);
+
+  if (!rippleTextures || rainIntensity <= 0.06) return null;
+
+  return (
+    <mesh
+      rotation-x={-Math.PI / 2}
+      position-y={0.0038}
+      geometry={getSharedPlaneGeometry(size, size)}
+      renderOrder={2}
+    >
+      <meshPhysicalMaterial
+        color="#263f4a"
+        alphaMap={rippleTextures.mask}
+        normalMap={rippleTextures.normal}
+        normalScale={new Vector2(0.18, 0.18)}
+        bumpMap={rippleTextures.bump}
+        bumpScale={0.009 + rainIntensity * 0.008}
+        roughness={0.11}
+        metalness={0.24}
+        clearcoat={0.92}
+        clearcoatRoughness={0.07}
+        transparent
+        opacity={Math.min(0.42, 0.12 + rainIntensity * 0.28)}
+        depthWrite={false}
+        polygonOffset
+        polygonOffsetFactor={-1}
+        polygonOffsetUnits={-1}
+      />
+    </mesh>
+  );
+}
 
 function WetStreetGroundPbr({
   sceneId,
@@ -171,6 +261,15 @@ function WetStreetGroundPbr({
         />
       )}
     </mesh>
+    {!isWinter && !underRuntimePressure && rainIntensity > 0.06 && (
+      <PuddleRippleOverlay
+        size={size}
+        textureScale={preset.proceduralTextureScale}
+        pbrRepeat={maps.map.repeat}
+        rainIntensity={rainIntensity}
+        animate={!reducedMotion}
+      />
+    )}
   );
 }
 
