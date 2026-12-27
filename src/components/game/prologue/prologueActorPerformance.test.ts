@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { getWorkstationActorPose } from './prologueActorPerformance';
+import {
+  getImpossibleDoublePose,
+  getWorkstationActorPose,
+} from './prologueActorPerformance';
 
 describe('getWorkstationActorPose', () => {
   it('lets the monitor wake pull the hero toward the workstation, then settles', () => {
@@ -34,6 +37,36 @@ describe('getWorkstationActorPose', () => {
 
   it('holds a genuinely still pose on the hero_still insert', () => {
     const pose = getWorkstationActorPose('hero_still', 2, false);
+    expect(pose).toEqual({ head: [0.035, 0, 0], torso: null });
+  });
+
+  it('directs the duplicate from its first downward tilt into a controlled still hold', () => {
+    const reveal = getImpossibleDoublePose('dream_figure', 1.1, false);
+    const holdEarly = getImpossibleDoublePose('double_hold', 0.1, false);
+    const holdLate = getImpossibleDoublePose('double_hold', 4.5, false);
+
+    expect(reveal.head[0]).toBeGreaterThan(0.08);
+    expect(reveal.head[1]).toBeLessThan(0);
+    expect(reveal.torso?.[0]).toBeLessThan(0);
+    expect(holdEarly).toEqual(holdLate);
+    expect(holdEarly.torso).toBeNull();
+  });
+
+  it('lets the duplicate follow the camera and react to the same three-knock envelope', () => {
+    const beforeFollow = getImpossibleDoublePose('camera_motion', 0.1, false);
+    const afterFollow = getImpossibleDoublePose('camera_motion', 1.6, false);
+    const beforeKnock = getImpossibleDoublePose('final_knock', 0.2, false);
+    const firstHit = getImpossibleDoublePose('final_knock', 0.5, false);
+    const finalHit = getImpossibleDoublePose('final_knock', 1.05, false);
+
+    expect(afterFollow.head[1]).toBeLessThan(beforeFollow.head[1]);
+    expect(beforeKnock.torso).toBeNull();
+    expect(firstHit.torso?.[0]).toBeGreaterThan(0);
+    expect(finalHit.torso?.[0]).toBeGreaterThan(firstHit.torso?.[0] ?? 0);
+  });
+
+  it('keeps the duplicate neutral under reduced motion', () => {
+    const pose = getImpossibleDoublePose('final_knock', 1.05, true);
     expect(pose).toEqual({ head: [0.035, 0, 0], torso: null });
   });
 

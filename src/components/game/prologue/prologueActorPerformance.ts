@@ -107,3 +107,88 @@ export function getWorkstationActorPose(
     torso: null,
   };
 }
+
+/**
+ * Directed acting for the impossible duplicate. It begins with a slight,
+ * downward head angle, freezes during the two-figure hold, then tracks the
+ * camera and reacts to the same knock envelope as sound and the seated hero.
+ */
+export function getImpossibleDoublePose(
+  event: string,
+  elapsedSeconds: number,
+  reducedMotion: boolean,
+): WorkstationActorPose {
+  const elapsed = Math.max(0, Number.isFinite(elapsedSeconds) ? elapsedSeconds : 0);
+  if (reducedMotion) return { head: [BASE_HEAD_PITCH, 0, 0], torso: null };
+
+  const breath = Math.sin(elapsed * 1.25) * 0.0025;
+  const stillHead: [number, number, number] = [0.082, -0.105, -0.052];
+
+  if (event === 'dream_figure') {
+    const reveal = smoothstep(elapsed, 0.15, 1.25);
+    return {
+      head: [
+        BASE_HEAD_PITCH + reveal * 0.075 + breath,
+        -reveal * 0.055,
+        -reveal * 0.045,
+      ],
+      torso: reveal > 0.02
+        ? [-reveal * 0.024, -reveal * 0.014, reveal * 0.008]
+        : null,
+    };
+  }
+
+  if (event === 'double_reveal') {
+    const settle = smoothstep(elapsed, 0.08, 0.8);
+    return {
+      head: [
+        0.078 + breath,
+        -0.065 - settle * 0.04,
+        -0.046,
+      ],
+      torso: [-0.022 * settle, -0.018 * settle, 0.006 * settle],
+    };
+  }
+
+  if (event === 'camera_motion') {
+    const follow = smoothstep(elapsed, 0.2, 1.5);
+    return {
+      head: [
+        stillHead[0] + follow * 0.018 + breath,
+        stillHead[1] - follow * 0.085,
+        stillHead[2] - follow * 0.012,
+      ],
+      torso: follow > 0.02
+        ? [-follow * 0.012, -follow * 0.018, follow * 0.004]
+        : null,
+    };
+  }
+
+  if (event === 'final_knock') {
+    const pulse = getPrologueFinalKnockPulse(elapsed * 1000);
+    return {
+      head: [
+        stillHead[0] + pulse * 0.18,
+        stillHead[1] - pulse * 0.035,
+        stillHead[2] + pulse * 0.035,
+      ],
+      torso: pulse > 0.001
+        ? [pulse * 0.11, pulse * 0.035, -pulse * 0.045]
+        : null,
+    };
+  }
+
+  if (
+    event === 'double_hold'
+    || event === 'hero_still'
+    || event === 'warning'
+    || event === 'final_aftershock'
+  ) {
+    return { head: stillHead, torso: null };
+  }
+
+  return {
+    head: [stillHead[0] + breath, stillHead[1], stillHead[2]],
+    torso: null,
+  };
+}

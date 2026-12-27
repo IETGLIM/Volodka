@@ -15,7 +15,10 @@ import { GodRays } from '@/components/3d/GodRays';
 import { CesiumPlayerModel } from '@/components/3d/CesiumPlayerModel';
 import { CHAIR_FACING_DESK_YAW, CHAIR_POSITION } from '@/engine/wakeup/wakeUpCinematic';
 import { PrologueFilmNarrationDirector } from './PrologueNarrationDirectors';
-import { getWorkstationActorPose } from './prologueActorPerformance';
+import {
+  getImpossibleDoublePose,
+  getWorkstationActorPose,
+} from './prologueActorPerformance';
 import { getTerminalAnomalyCopy, type TerminalAnomalyEvent } from './terminalAnomalyCopy';
 import {
   getPrologueFinalKnockPulse,
@@ -757,30 +760,65 @@ function CinematicBedroomLightRig({ signalActivity = false, scene }: { signalAct
   );
 }
 
-function ImpossibleDouble({ visible }: { visible: boolean }) {
+function ImpossibleDouble({
+  visible,
+  event,
+  reducedMotion,
+}: {
+  visible: boolean;
+  event: FilmBeat;
+  reducedMotion: boolean;
+}) {
   const currentAnimRef = useRef('idle');
   const currentHSpeedRef = useRef(0);
   const rotationRef = useRef(CHAIR_FACING_DESK_YAW);
   const revealGroupRef = useRef<Group>(null);
   const revealLightRef = useRef<PointLight>(null);
   const revealStartedAt = useRef<number | null>(null);
+  const eventStartedAt = useRef<number | null>(null);
+  const headRotationRef = useRef<[number, number, number]>([0.035, 0, 0]);
+  const torsoRotationRef = useRef<[number, number, number] | null>(null);
+
+  useEffect(() => {
+    eventStartedAt.current = null;
+  }, [event]);
 
   // The duplicate is the same canonical skinned hero rig, not a cheap proxy.
-  // It emerges over 1.4 seconds instead of popping into the room on a hard cut.
-  // Keep the frame hook unconditional; visibility is presentation state, not hook order.
+  // Its scale reveal, head acting and knock recoil all stay in the shared frame budget.
   useFrameTick('misc', ({ state }) => {
     if (!visible) {
       revealStartedAt.current = null;
+      eventStartedAt.current = null;
       revealGroupRef.current?.scale.setScalar(0.88);
       if (revealLightRef.current) revealLightRef.current.intensity = 0;
+      headRotationRef.current = [0.035, 0, 0];
+      torsoRotationRef.current = null;
       return;
     }
     if (revealStartedAt.current === null) revealStartedAt.current = state.clock.elapsedTime;
-    const elapsed = Math.max(0, state.clock.elapsedTime - revealStartedAt.current);
-    const t = Math.min(1, elapsed / 1.4);
-    const eased = t * t * (3 - 2 * t);
-    revealGroupRef.current?.scale.setScalar(0.88 + eased * 0.12);
-    if (revealLightRef.current) revealLightRef.current.intensity = 0.52 * eased;
+    if (eventStartedAt.current === null) eventStartedAt.current = state.clock.elapsedTime;
+
+    const revealElapsed = Math.max(0, state.clock.elapsedTime - revealStartedAt.current);
+    const reveal = Math.min(1, revealElapsed / 1.4);
+    const easedReveal = reveal * reveal * (3 - 2 * reveal);
+    revealGroupRef.current?.scale.setScalar(0.88 + easedReveal * 0.12);
+    if (revealLightRef.current) revealLightRef.current.intensity = 0.52 * easedReveal;
+
+    const eventElapsed = Math.max(0, state.clock.elapsedTime - eventStartedAt.current);
+    const pose = getImpossibleDoublePose(event, eventElapsed, reducedMotion);
+    const head = headRotationRef.current;
+    head[0] = pose.head[0];
+    head[1] = pose.head[1];
+    head[2] = pose.head[2];
+    if (pose.torso) {
+      if (!torsoRotationRef.current) torsoRotationRef.current = [0, 0, 0];
+      const torso = torsoRotationRef.current;
+      torso[0] = pose.torso[0];
+      torso[1] = pose.torso[1];
+      torso[2] = pose.torso[2];
+    } else {
+      torsoRotationRef.current = null;
+    }
   });
 
   if (!visible) return null;
@@ -794,6 +832,8 @@ function ImpossibleDouble({ visible }: { visible: boolean }) {
         currentAnimRef={currentAnimRef}
         currentHSpeedRef={currentHSpeedRef}
         rotationRef={rotationRef}
+        headRotationRef={headRotationRef}
+        torsoRotationRef={torsoRotationRef}
         hideProceduralFallback
       />
       <pointLight ref={revealLightRef} position={[0, 1.45, -0.22]} color="#a82f5a" intensity={0} distance={2.2} decay={2} />
@@ -952,16 +992,20 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
           hideProceduralFallback
         />
       </group>
-      <ImpossibleDouble visible={[
-        'dream_figure',
-        'double_reveal',
-        'double_hold',
-        'hero_still',
-        'camera_motion',
-        'warning',
-        'final_knock',
-        'final_aftershock',
-      ].includes(scene.event)} />
+      <ImpossibleDouble
+        visible={[
+          'dream_figure',
+          'double_reveal',
+          'double_hold',
+          'hero_still',
+          'camera_motion',
+          'warning',
+          'final_knock',
+          'final_aftershock',
+        ].includes(scene.event)}
+        event={scene.event}
+        reducedMotion={reducedMotion}
+      />
       {(['monitor_wake', 'identity_packet', 'identity_proof', 'future_date', 'dream_entry', 'dream_glitch', 'warning'] as FilmBeat[]).includes(scene.event) && (
         <TerminalAnomaly
           event={scene.event as TerminalAnomalyEvent}
