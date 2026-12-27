@@ -259,6 +259,7 @@ function WetStreetGroundPbr({
           polygonOffsetFactor={1}
           polygonOffsetUnits={1}
         />
+      )}
     </mesh>
     {!isWinter && !underRuntimePressure && rainIntensity > 0.06 && (
       <PuddleRippleOverlay
