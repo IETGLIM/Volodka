@@ -153,13 +153,10 @@ export function useGamepadInput({
         }
 
         if (consumeButtonPress(padIdx, GAMEPAD.B, frame.buttons[GAMEPAD.B] ?? false, previousButtonsRef)) {
-          const cancelScope = document.querySelector<HTMLElement>('[data-gamepad-cancel-scope]');
-          cancelScope?.dispatchEvent(new KeyboardEvent('keydown', {
-            key: 'Escape',
-            code: 'Escape',
-            bubbles: true,
-            cancelable: true,
-          }));
+          // Reuse the actual modal cancel action so focus restoration, sound
+          // and animation all follow the same UI path as a pointer press.
+          const cancelAction = document.querySelector<HTMLButtonElement>('[data-gamepad-cancel]');
+          if (cancelAction?.isConnected && !cancelAction.disabled) cancelAction.click();
         }
 
         if (consumeButtonPress(padIdx, GAMEPAD.START, frame.buttons[GAMEPAD.START] ?? false, previousButtonsRef)) {
