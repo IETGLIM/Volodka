@@ -1021,6 +1021,8 @@ function RoomShot({ sceneIndex, reducedMotion, onReady }: { sceneIndex: number; 
 function TerminalAnomaly({ event, reducedMotion }: { event: TerminalAnomalyEvent; reducedMotion: boolean }) {
   const sweepRef = useRef<Mesh>(null);
   const materialRef = useRef<MeshBasicMaterial>(null);
+  const surveillanceCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const lastSurveillanceRefreshRef = useRef(0);
   const copy = useMemo(() => getTerminalAnomalyCopy(event), [event]);
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
@@ -1030,7 +1032,8 @@ function TerminalAnomaly({ event, reducedMotion }: { event: TerminalAnomalyEvent
     if (!ctx) throw new Error('Unable to create the prologue monitor texture.');
 
     if (isPrologueSurveillanceFeedEvent(event)) {
-      drawPrologueSurveillanceFeed(ctx, event, copy);
+      surveillanceCanvasRef.current = canvas;
+      drawPrologueSurveillanceFeed(ctx, event, copy, 0);
     } else {
       ctx.fillStyle = 'rgba(1, 7, 12, 0.94)';
       ctx.fillRect(0, 0, 512, 288);
@@ -1071,6 +1074,19 @@ function TerminalAnomaly({ event, reducedMotion }: { event: TerminalAnomalyEvent
 
   useFrameTick('misc', ({ state }) => {
     const elapsed = state.clock.elapsedTime;
+    if (
+      !reducedMotion
+      && isPrologueSurveillanceFeedEvent(event)
+      && elapsed - lastSurveillanceRefreshRef.current >= 0.125
+    ) {
+      const feedCanvas = surveillanceCanvasRef.current;
+      const feedContext = feedCanvas?.getContext('2d');
+      if (feedContext) {
+        drawPrologueSurveillanceFeed(feedContext, event, copy, elapsed);
+        texture.needsUpdate = true;
+        lastSurveillanceRefreshRef.current = elapsed;
+      }
+    }
     if (materialRef.current) {
       materialRef.current.opacity = reducedMotion ? 1 : 0.9 + 0.1 * Math.sin(elapsed * 24);
     }
