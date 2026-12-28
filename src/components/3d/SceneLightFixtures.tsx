@@ -35,10 +35,8 @@ interface FixtureConfig {
 
 const SCENE_FIXTURES: Partial<Record<SceneId, FixtureConfig[]>> = {
   street_night: [
-    // Neon signs along the street — matching accent light positions
-    { type: 'neon', position: [-6, 3, -2], color: '#d88a9c', intensity: 0.5, distance: 6, width: 0.6, height: 0.25, rotation: [0, 0.3, 0], animated: 'neon_flicker', seed: 1 },
-    { type: 'neon', position: [5, 3, -3], color: '#8fb8b8', intensity: 0.5, distance: 6, width: 0.5, height: 0.2, rotation: [0, -0.5, 0], animated: 'neon_flicker', seed: 2 },
-    { type: 'neon', position: [-8, 3, 5], color: '#cf8f96', intensity: 0.4, distance: 5, width: 0.55, height: 0.22, rotation: [0, 1.2, 0], animated: 'neon_flicker', seed: 3 },
+    // Physical street lamps and warm entryway practicals only; no neon emitters.
+    // The main sodium lamp has its own shared model/light/shaft source of truth.
     // Street lamps
     { type: 'street_lamp', position: [2, 2.5, 1], color: '#ffaa66', intensity: 1.2, distance: 8, seed: 10 },
     { type: 'street_lamp', position: [7, 2.8, 0], color: '#ffcc88', intensity: 1.0, distance: 8, seed: 11 },

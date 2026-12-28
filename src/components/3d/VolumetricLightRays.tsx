@@ -31,11 +31,6 @@ interface VolumetricRayConfig {
 
 /** Per-scene volumetric ray presets. Positions align with accent lights. */
 const SCENE_VOLUMETRIC_RAYS: Partial<Record<SceneId, VolumetricRayConfig[]>> = {
-  street_night: [
-    { position: [-6, 3, -2], direction: [0, -1, 0], color: '#d88a9c', length: 5, radiusTop: 0.15, radiusBottom: 1.2, opacity: 0.06 },
-    { position: [5, 3, -3], direction: [0, -1, 0], color: '#8fb8b8', length: 4.5, radiusTop: 0.12, radiusBottom: 1.0, opacity: 0.05 },
-    { position: [7, 2.8, 0], direction: [0, -1, 0.1], color: '#8da8d8', length: 4, radiusTop: 0.1, radiusBottom: 0.9, opacity: 0.05 },
-  ],
   city_square: [
     { position: [0, 4.2, 0], direction: [0, -1, 0], color: '#aaccff', length: 6, radiusTop: 0.2, radiusBottom: 1.8, opacity: 0.05 },
     { position: [-8, 3.4, -6], direction: [0.2, -1, 0.1], color: '#55e8dd', length: 5, radiusTop: 0.15, radiusBottom: 1.4, opacity: 0.06 },

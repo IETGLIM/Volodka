@@ -95,43 +95,13 @@ const SCENE_ENV_ANIMATIONS: Partial<Record<SceneId, EnvAnimation[]>> = {
     },
   ],
 
-  // ─── Street Night: neon pulses + drip from awning + neon flicker ───
+  // ─── Street Night: awning water drip; the sodium practical owns the light ───
   street_night: [
-    {
-      id: 'bar_neon_1',
-      type: 'neon_pulse',
-      position: [-4, 3.0, -6],
-      config: { colorR: 0.27, colorG: 0.53, colorB: 1.0, speed: 1.5, minEmissive: 0.4, maxEmissive: 1.0 },
-    },
-    {
-      id: 'bar_neon_2',
-      type: 'neon_pulse',
-      position: [3, 3.0, -6],
-      config: { colorR: 1.0, colorG: 0.2, colorB: 0.4, speed: 2.0, minEmissive: 0.3, maxEmissive: 0.8 },
-    },
     {
       id: 'awning_drip',
       type: 'drip',
       position: [0, 3.0, 2.0],
       config: { interval: 2.5, splashDuration: 0.4 },
-    },
-    {
-      id: 'sign_neon',
-      type: 'neon_pulse',
-      position: [0, 4.0, -8],
-      config: { colorR: 0.0, colorG: 1.0, colorB: 0.6, speed: 1.0, minEmissive: 0.5, maxEmissive: 1.0 },
-    },
-    {
-      id: 'cafe_neon_flicker',
-      type: 'neon_flicker',
-      position: [8, 4.0, -8],
-      config: { colorR: 0.1, colorG: 0.29, colorB: 1.0, onProbability: 0.95, flickerSpeed: 8, onEmissive: 1.5, offEmissive: 0.05 },
-    },
-    {
-      id: 'red_bar_flicker',
-      type: 'neon_flicker',
-      position: [-12, 8.0, -12],
-      config: { colorR: 1.0, colorG: 0.1, colorB: 0.23, onProbability: 0.92, flickerSpeed: 10, onEmissive: 1.2, offEmissive: 0.03 },
     },
   ],
 

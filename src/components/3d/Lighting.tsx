@@ -447,14 +447,9 @@ interface AccentLight {
 }
 
 const SCENE_ACCENT_LIGHTS: Record<string, AccentLight[]> = {
-  street_night: [
-    { position: [-6, 3, -2], color: '#d88a9c', intensity: 0.95, distance: 10, animated: 'neon_cycle' },
-    { position: [5, 3, -3], color: '#8fb8b8', intensity: 0.9, distance: 9, animated: 'neon_cycle' },
-    { position: [2, 2.5, 1], color: '#ffaa66', intensity: 1.15, distance: 8, shadowCaster: true },
-    { position: [-3, 3.5, -5], color: '#9b86bc', intensity: 0.72, distance: 12, animated: 'neon_cycle' },
-    { position: [7, 2.8, 0], color: '#8da8d8', intensity: 0.95, distance: 8, shadowCaster: true },
-    { position: [-8, 3, 5], color: '#cf8f96', intensity: 0.82, distance: 10, animated: 'neon_cycle' },
-  ],
+  // StreetVisual + SceneLightFixtures own the physical sodium and entryway lights.
+  // Empty accent list avoids duplicate neon-colored point sources on the rainy street.
+  street_night: [],
   city_square: [
     { position: [-8, 3.4, -6], color: '#55e8dd', intensity: 0.95, distance: 14, animated: 'neon_cycle' },
     { position: [8, 3.2, 7], color: '#ff6688', intensity: 0.9, distance: 13, animated: 'neon_cycle' },
