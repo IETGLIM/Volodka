@@ -302,8 +302,8 @@ function MenuScreenPanelInner() {
 
   return (
     <div
-      className="game-critical-motion fixed inset-0 h-[100dvh] min-h-[100dvh] w-full bg-black overflow-hidden overscroll-none"
-      style={{ zIndex: UI_LAYERS.LOADING }}
+      className="game-critical-motion fixed inset-0 h-[100dvh] min-h-[100dvh] w-full overflow-hidden overscroll-none"
+      style={{ zIndex: UI_LAYERS.LOADING, backgroundColor: 'rgba(3, 5, 8, 0.14)' }}
       data-testid="menu-screen"
     >
       <MenuBackgroundEffects fx={fx} tier={deviceTier} matrixRainEnabled={matrixRainEnabled} contentMotion={contentMotion} />
