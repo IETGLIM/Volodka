@@ -143,10 +143,9 @@ function MenuScreenPanelInner() {
   const cancelNewGameActionRef = useRef<HTMLButtonElement>(null);
   const newGameMenuActionRef = useRef<HTMLButtonElement>(null);
   const restoreNewGameFocusOnExitRef = useRef(false);
-  const modalGamepadButtonsRef = useRef<{ index: number | null; a: boolean; b: boolean }>({
+  const modalGamepadButtonsRef = useRef<{ index: number | null; a: boolean }>({
     index: null,
     a: false,
-    b: false,
   });
   const modalSelectionRef = useRef(newGameDialogSelectedIndex);
   modalSelectionRef.current = newGameDialogSelectedIndex;
@@ -251,7 +250,7 @@ function MenuScreenPanelInner() {
   // menu action from being swallowed by that unrelated interaction channel.
   useEffect(() => {
     if (!showNewGameDialog) {
-      modalGamepadButtonsRef.current = { index: null, a: false, b: false };
+      modalGamepadButtonsRef.current = { index: null, a: false };
       return;
     }
 
@@ -259,23 +258,21 @@ function MenuScreenPanelInner() {
     const tick = () => {
       const frame = pollGamepad();
       if (!frame.connected) {
-        modalGamepadButtonsRef.current = { index: null, a: false, b: false };
+        modalGamepadButtonsRef.current = { index: null, a: false };
       } else {
         const a = Boolean(frame.buttons[GAMEPAD.A]);
-        const b = Boolean(frame.buttons[GAMEPAD.B]);
         const previous = modalGamepadButtonsRef.current;
 
         // Seed the current state on controller attach / modal open. In
         // particular, do not replay the A press that opened this dialog.
         if (previous.index !== frame.index) {
-          modalGamepadButtonsRef.current = { index: frame.index, a, b };
+          modalGamepadButtonsRef.current = { index: frame.index, a };
         } else {
           if (a && !previous.a) {
             const selected = NEW_GAME_DIALOG_ITEMS[modalSelectionRef.current];
             if (selected) handleNewGameDialogSelect(selected.id);
           }
-          if (b && !previous.b) handleDialogClose();
-          modalGamepadButtonsRef.current = { index: frame.index, a, b };
+          modalGamepadButtonsRef.current = { index: frame.index, a };
         }
       }
       frameId = window.requestAnimationFrame(tick);
@@ -422,6 +419,7 @@ function MenuScreenPanelInner() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
             onClick={handleDialogClose}
+            data-gamepad-cancel-scope
             onKeyDownCapture={(event) => {
               if (event.key !== 'Escape') return;
               event.preventDefault();
