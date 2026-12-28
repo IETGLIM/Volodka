@@ -152,6 +152,16 @@ export function useGamepadInput({
           fireInteractPress('gamepad');
         }
 
+        if (consumeButtonPress(padIdx, GAMEPAD.B, frame.buttons[GAMEPAD.B] ?? false, previousButtonsRef)) {
+          const cancelScope = document.querySelector<HTMLElement>('[data-gamepad-cancel-scope]');
+          cancelScope?.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Escape',
+            code: 'Escape',
+            bubbles: true,
+            cancelable: true,
+          }));
+        }
+
         if (consumeButtonPress(padIdx, GAMEPAD.START, frame.buttons[GAMEPAD.START] ?? false, previousButtonsRef)) {
           if (skipCutsceneRef.current()) {
             /* cutscene handled */
