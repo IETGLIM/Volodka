@@ -143,12 +143,17 @@ function MenuScreenPanelInner() {
   const cancelNewGameActionRef = useRef<HTMLButtonElement>(null);
   const newGameMenuActionRef = useRef<HTMLButtonElement>(null);
   const restoreNewGameFocusOnExitRef = useRef(false);
-  const modalGamepadButtonsRef = useRef<{ index: number | null; a: boolean }>({
+  const modalGamepadButtonsRef = useRef<{ index: number | null; a: boolean; b: boolean }>({
     index: null,
     a: false,
+    b: false,
   });
+  const showNewGameDialogRef = useRef(showNewGameDialog);
+  showNewGameDialogRef.current = showNewGameDialog;
   const modalSelectionRef = useRef(newGameDialogSelectedIndex);
   modalSelectionRef.current = newGameDialogSelectedIndex;
+  const dialogSelectRef = useRef<(id: string) => void>(() => undefined);
+  const dialogCancelRef = useRef<() => void>(() => undefined);
 
 
   useEffect(() => {
@@ -245,34 +250,37 @@ function MenuScreenPanelInner() {
     gamepadSelectEnabled: false,
   });
 
-  // Keep the modal's A/B edge detector local to this focus scope. The global
-  // gameplay gamepad loop also polls A; a separate edge detector prevents the
-  // menu action from being swallowed by that unrelated interaction channel.
-  useEffect(() => {
-    if (!showNewGameDialog) {
-      modalGamepadButtonsRef.current = { index: null, a: false };
-      return;
-    }
+  dialogSelectRef.current = handleNewGameDialogSelect;
+  dialogCancelRef.current = handleDialogClose;
 
+  // This menu-owned loop starts on mount, before a player can open the modal.
+  // It therefore always has a clean button edge state and cannot miss a quick
+  // B press while the gameplay orchestrator is attaching its own inputs.
+  useEffect(() => {
     let frameId = 0;
     const tick = () => {
       const frame = pollGamepad();
       if (!frame.connected) {
-        modalGamepadButtonsRef.current = { index: null, a: false };
+        modalGamepadButtonsRef.current = { index: null, a: false, b: false };
       } else {
         const a = Boolean(frame.buttons[GAMEPAD.A]);
+        const b = Boolean(frame.buttons[GAMEPAD.B]);
         const previous = modalGamepadButtonsRef.current;
 
-        // Seed the current state on controller attach / modal open. In
-        // particular, do not replay the A press that opened this dialog.
         if (previous.index !== frame.index) {
-          modalGamepadButtonsRef.current = { index: frame.index, a };
+          // Do not replay a held A that opened the dialog or a held B from
+          // reconnecting the controller while the dialog was already open.
+          modalGamepadButtonsRef.current = { index: frame.index, a, b };
         } else {
-          if (a && !previous.a) {
-            const selected = NEW_GAME_DIALOG_ITEMS[modalSelectionRef.current];
-            if (selected) handleNewGameDialogSelect(selected.id);
+          if (showNewGameDialogRef.current) {
+            if (a && !previous.a) {
+              const selected = NEW_GAME_DIALOG_ITEMS[modalSelectionRef.current];
+              if (selected) dialogSelectRef.current(selected.id);
+            } else if (b && !previous.b) {
+              dialogCancelRef.current();
+            }
           }
-          modalGamepadButtonsRef.current = { index: frame.index, a };
+          modalGamepadButtonsRef.current = { index: frame.index, a, b };
         }
       }
       frameId = window.requestAnimationFrame(tick);
@@ -280,7 +288,7 @@ function MenuScreenPanelInner() {
 
     frameId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frameId);
-  }, [showNewGameDialog, handleNewGameDialogSelect, handleDialogClose]);
+  }, []);
 
   useEffect(() => {
     if (!showNewGameDialog) return;
@@ -456,7 +464,7 @@ function MenuScreenPanelInner() {
                     <button ref={skipPrologueActionRef} type="button" data-testid="menu-skip-prologue" onClick={handleDialogSkipPrologue} className="rounded-[10px] border border-white/10 hover:border-white/20 hover:bg-white/[0.04] py-3 px-4 text-[13px] tracking-[0.14em] transition-all duration-300" style={{ color: 'rgba(169,166,152,0.85)' }}>
                       Пропустить пролог
                     </button>
-                    <button ref={cancelNewGameActionRef} type="button" data-testid="menu-new-game-cancel" data-gamepad-cancel onClick={handleDialogClose} className="rounded-[10px] border border-transparent hover:border-white/10 py-2.5 px-4 text-[12px] tracking-[0.16em] transition-all duration-300 mt-1" style={{ color: 'rgba(130,128,118,0.75)' }}>
+                    <button ref={cancelNewGameActionRef} type="button" data-testid="menu-new-game-cancel" onClick={handleDialogClose} className="rounded-[10px] border border-transparent hover:border-white/10 py-2.5 px-4 text-[12px] tracking-[0.16em] transition-all duration-300 mt-1" style={{ color: 'rgba(130,128,118,0.75)' }}>
                       Отмена
                     </button>
                   </div>
