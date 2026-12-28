@@ -6,24 +6,31 @@ import {
 } from '@/engine/graphics/scenePostFxProfiles';
 import { resolveProceduralLutKind } from '@/engine/graphics/proceduralLutTextures';
 import { SCENE_VISIBILITY } from '@/shared/constants/sceneVisibility';
+import {
+  STREET_LAMP_HEAD_POSITION,
+  STREET_LAMP_PRACTICAL_COLOR,
+} from '@/engine/graphics/streetLampLighting';
 import type { SceneId } from '@/shared/types/game';
 
 describe('resolveScenePostFxProfile (этап 98)', () => {
   it('отдаёт точные значения прямых табличных ключей (street_night)', () => {
     const p = resolveScenePostFxProfile('street_night');
     expect(p.bloom).toEqual({ intensity: 0.62, threshold: 0.52, smoothing: 0.48 });
-    expect(p.vignette).toEqual({ offset: 0.4, darkness: 0.3 });
-    expect(p.colorGrade).toEqual({ hue: 0.04, saturation: 0.12, brightness: 0.02, contrast: 0.28 });
+    expect(p.vignette).toEqual({ offset: 0.42, darkness: 0.28 });
+    expect(p.colorGrade).toEqual({ hue: 0.02, saturation: 0.06, brightness: 0.02, contrast: 0.28 });
     expect(p.chromatic).toEqual({ baseAmount: 0.25, stressMax: 0.8 });
     expect(p.bloomEmissiveBoost).toBe(0.14);
-    expect(p.aoColor).toBe('#0a0a14');
+    expect(p.aoColor).toBe('#07110f');
     // street_night отсутствует в SCENE_TONE_EXPOSURE → глобальный фолбэк
     expect(p.toneExposure).toBe(SCENE_VISIBILITY.toneExposure);
     expect(p.wantsNoise).toBe(true);
     expect(p.wantsScanlines).toBe(false);
     expect(p.isHeroPostFx).toBe(true);
-    expect(p.lutKind).toBe('synthwave_neon');
-    expect(p.godRaysSun).toEqual({ position: [-6, 3, -2], color: '#d88a9c' });
+    expect(p.lutKind).toBe('cyber_noir');
+    expect(p.godRaysSun).toEqual({
+      position: STREET_LAMP_HEAD_POSITION,
+      color: STREET_LAMP_PRACTICAL_COLOR,
+    });
   });
 
   it('боевая сцена: тёмный блум, без зерна/LUT/godrays, пер-сценная экспозиция', () => {

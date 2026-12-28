@@ -4,9 +4,10 @@ const LUT_SIZE = 16;
 
 export type ProceduralLutKind = 'synthwave_neon' | 'warm_interior' | 'gothic_dust' | 'cyber_noir' | 'cold_noir';
 
-/** Scenes that receive a procedural 3D LUT pass (neon / mood grade). */
+/** Per-scene 3D LUTs: restrained nocturnal grade, dream/fantasy neon, and warm interiors. */
 export const PROCEDURAL_LUT_SCENES: Record<string, ProceduralLutKind> = {
-  street_night: 'synthwave_neon',
+  // Sodium practicals stay amber; rain shadows shift gently toward teal.
+  street_night: 'cyber_noir',
   cafe_evening: 'synthwave_neon',
   sleep_dream: 'synthwave_neon',
   home_evening: 'warm_interior',

@@ -13,8 +13,8 @@ describe('proceduralLutTextures', () => {
     disposeProceduralLutCache();
   });
 
-  it('maps neon scenes to synthwave LUT kind', () => {
-    expect(resolveProceduralLutKind('street_night')).toBe('synthwave_neon');
+  it('keeps the rainy street restrained while dream and neon scenes stay saturated', () => {
+    expect(resolveProceduralLutKind('street_night')).toBe('cyber_noir');
     expect(resolveProceduralLutKind('cafe_evening')).toBe('synthwave_neon');
     expect(resolveProceduralLutKind('sleep_dream')).toBe('synthwave_neon');
     expect(resolveProceduralLutKind('home_evening')).toBe('warm_interior');

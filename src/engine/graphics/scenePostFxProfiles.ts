@@ -18,6 +18,10 @@ import { resolveDerivedSceneId } from '@/config/sceneInheritance';
 import type { SceneId } from '@/shared/types/game';
 import { SCENE_VISIBILITY } from '@/shared/constants/sceneVisibility';
 import { resolveProceduralLutKind, type ProceduralLutKind } from '@/engine/graphics/proceduralLutTextures';
+import {
+  STREET_LAMP_HEAD_POSITION,
+  STREET_LAMP_PRACTICAL_COLOR,
+} from '@/engine/graphics/streetLampLighting';
 
 /** Per-scene chromatic aberration tuning — cinematic lens character varies by mood. **/
 const SCENE_CHROMATIC: Record<string, { baseAmount: number; stressMax: number }> = {
@@ -181,7 +185,7 @@ const HERO_POSTFX_SCENES = new Set<SceneId>([
  *  a hue-matched AO reads as physically absorbed light — the single biggest
  *  "deplasticizer" lever. Default falls back to black (stock behaviour). */
 const SCENE_AO_COLOR: Record<string, string> = {
-  street_night:       '#0a0a14', // cool blue-black neon shadow
+  street_night:       '#07110f', // restrained teal-black rain shadow
   city_square:        '#0c0e16', // cool plaza shadow
   home_evening:       '#140d08', // warm amber lamp shadow
   volodka_room:       '#0c0a14', // monitor-lit blue-black
@@ -241,9 +245,9 @@ const GODRAYS_SUN_CONFIG: Partial<Record<SceneId, GodRaysSunConfig>> = {
   // Positions mirror SCENE_ACCENT_LIGHTS in Lighting.tsx so the sun mesh
   // sits exactly on the visible practical light bulb.
   street_night: {
-    // Pink neon streetlamp on the left side of the plaza.
-    position: [-6, 3, -2],
-    color: '#d88a9c',
+    // Screen-space rays share the exact bulb transform and amber tint of the authored sodium practical.
+    position: STREET_LAMP_HEAD_POSITION,
+    color: STREET_LAMP_PRACTICAL_COLOR,
   },
   city_square: {
     // Central plaza lamp (shadowCaster) — cool blue-white halo.
