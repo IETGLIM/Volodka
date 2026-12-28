@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { getTerminalAnomalyCopy } from './terminalAnomalyCopy';
-import { isPrologueSurveillanceFeedEvent } from './prologueSurveillanceFeed';
+import {
+  getSurveillanceRecordLightOpacity,
+  getSurveillanceScanlineY,
+  isPrologueSurveillanceFeedEvent,
+} from './prologueSurveillanceFeed';
 
 describe('getTerminalAnomalyCopy', () => {
   it('switches the two time-anomaly beats to a rendered surveillance scene', () => {
@@ -8,6 +12,22 @@ describe('getTerminalAnomalyCopy', () => {
     expect(isPrologueSurveillanceFeedEvent('dream_glitch')).toBe(true);
     expect(isPrologueSurveillanceFeedEvent('monitor_wake')).toBe(false);
     expect(isPrologueSurveillanceFeedEvent('warning')).toBe(false);
+  });
+
+  it('animates the CCTV scan within the visible camera image', () => {
+    expect(getSurveillanceScanlineY(0)).toBe(48);
+    expect(getSurveillanceScanlineY(1.6)).toBe(121);
+    expect(getSurveillanceScanlineY(3.2)).toBe(48);
+    expect(getSurveillanceScanlineY(-1)).toBeGreaterThanOrEqual(48);
+    expect(getSurveillanceScanlineY(-1)).toBeLessThanOrEqual(194);
+  });
+
+  it('keeps the record indicator softly pulsing without disappearing', () => {
+    for (const phase of [0, 0.2, 0.8, 1.6, 3.2, 9.7]) {
+      const opacity = getSurveillanceRecordLightOpacity(phase);
+      expect(opacity).toBeGreaterThanOrEqual(0.55);
+      expect(opacity).toBeLessThanOrEqual(0.9);
+    }
   });
 
   it('puts the first signal on the actual monitor, not only in the subtitle', () => {
