@@ -152,13 +152,6 @@ export function useGamepadInput({
           fireInteractPress('gamepad');
         }
 
-        if (consumeButtonPress(padIdx, GAMEPAD.B, frame.buttons[GAMEPAD.B] ?? false, previousButtonsRef)) {
-          // Reuse the actual modal cancel action so focus restoration, sound
-          // and animation all follow the same UI path as a pointer press.
-          const cancelAction = document.querySelector<HTMLButtonElement>('[data-gamepad-cancel]');
-          if (cancelAction?.isConnected && !cancelAction.disabled) cancelAction.click();
-        }
-
         if (consumeButtonPress(padIdx, GAMEPAD.START, frame.buttons[GAMEPAD.START] ?? false, previousButtonsRef)) {
           if (skipCutsceneRef.current()) {
             /* cutscene handled */
