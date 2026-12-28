@@ -112,7 +112,7 @@ const SCENE_VIGNETTE: Record<string, { offset: number; darkness: number }> = {
   volodka_room:       { offset: 0.32, darkness: 0.42 },
   volodka_corridor:   { offset: 0.28, darkness: 0.40 },
   home_evening:       { offset: 0.4,  darkness: 0.35 },
-  street_night:       { offset: 0.42, darkness: 0.28 }, 
+  street_night:       { offset: 0.42, darkness: 0.28 },
   procedural_aaa:     { offset: 0.36, darkness: 0.34 },
   cafe_evening:       { offset: 0.34, darkness: 0.36 },
   sleep_dream:        { offset: 0.25, darkness: 0.42 },
