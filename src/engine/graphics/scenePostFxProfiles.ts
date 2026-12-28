@@ -46,7 +46,7 @@ const DEFAULT_CHROMATIC = { baseAmount: 0.18, stressMax: 0.5 };
 /** Per-scene bloom emissive bias — scenes with neon/emissive need lower threshold to bloom those sources **/
 const SCENE_BLOOM_EMISSIVE_BOOST: Record<string, number> = {
   volodka_room: 0.08,       // Monitor glow — lower threshold catches CRT emissive
-  street_night: 0.14,       // Neon signs — strong emissive boost for wet noir
+  street_night: 0.14,       // Sodium practical + wet asphalt reflections
   cafe_evening: 0.10,       // Blue neon bar
   factory_basement: 0.10,   // Zarya-M core glow
   underground_bunker: 0.08, // CRT green glow
@@ -64,7 +64,7 @@ const SCENE_COLOR_GRADE: Record<string, { hue: number; saturation: number; brigh
   volodka_room:       { hue: -0.05, saturation: 0.08, brightness: 0.01, contrast: 0.22 }, // CRT room — filmic, not candy
   volodka_corridor:   { hue: -0.04, saturation: -0.18, brightness: 0.0, contrast: 0.24 }, // oppressive noir
   home_evening:       { hue: 0.05,  saturation: 0.12, brightness: 0.015, contrast: 0.13 }, // warm amber mood
-  street_night:       { hue: 0.04,  saturation: 0.12, brightness: 0.02, contrast: 0.28 }, // wet noir — not candy neon
+  street_night:       { hue: 0.02,  saturation: 0.06, brightness: 0.02, contrast: 0.28 }, // cool rain shadows, amber practicals
   procedural_aaa:     { hue: 0.03,  saturation: 0.11, brightness: 0.02, contrast: 0.26 },
   street_winter:      { hue: -0.02, saturation: -0.12, brightness: 0.12, contrast: 0.08  },
   cafe_evening:       { hue: 0.06,  saturation: 0.20, brightness: 0.02, contrast: 0.16 }, // hazy blue-neon café
@@ -112,7 +112,7 @@ const SCENE_VIGNETTE: Record<string, { offset: number; darkness: number }> = {
   volodka_room:       { offset: 0.32, darkness: 0.42 },
   volodka_corridor:   { offset: 0.28, darkness: 0.40 },
   home_evening:       { offset: 0.4,  darkness: 0.35 },
-  street_night:       { offset: 0.4,  darkness: 0.3 },
+  street_night:       { offset: 0.42, darkness: 0.28 }, 
   procedural_aaa:     { offset: 0.36, darkness: 0.34 },
   cafe_evening:       { offset: 0.34, darkness: 0.36 },
   sleep_dream:        { offset: 0.25, darkness: 0.42 },
@@ -145,7 +145,7 @@ const SCENE_BLOOM: Record<string, { intensity: number; threshold: number; smooth
   volodka_room:       { intensity: 0.5, threshold: 0.66, smoothing: 0.5 }, // preserve monitor glow without blooming white room surfaces
   volodka_corridor:   { intensity: 0.35, threshold: 0.72, smoothing: 0.55 }, // dim corridor haze
   home_evening:       { intensity: 0.48, threshold: 0.66, smoothing: 0.48 },  // warm lamp bloom
-  street_night:       { intensity: 0.62, threshold: 0.52, smoothing: 0.48 }, // wet neon — restrained
+  street_night:       { intensity: 0.62, threshold: 0.52, smoothing: 0.48 }, // sodium lamp + reflection bloom
   procedural_aaa:     { intensity: 0.58, threshold: 0.5, smoothing: 0.5 },
   cafe_evening:       { intensity: 0.58, threshold: 0.52, smoothing: 0.46 }, // blue neon bar glow
   office_day:         { intensity: 0.28, threshold: 0.82, smoothing: 0.58 }, // fluorescent spill
