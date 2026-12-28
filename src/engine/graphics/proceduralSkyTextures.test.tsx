@@ -38,11 +38,11 @@ describe('proceduralSkyTextures', () => {
   });
 
   it('clearSkyTextureCache disposes cached textures', () => {
-    const tex = createStreetNightSynthwaveSkyTexture();
+    const tex = createStreetNightOvercastSkyTexture();
     const disposeSpy = vi.spyOn(tex, 'dispose');
     clearSkyTextureCache();
     expect(disposeSpy).toHaveBeenCalledTimes(1);
-    const rebuilt = createStreetNightSynthwaveSkyTexture();
+    const rebuilt = createStreetNightOvercastSkyTexture();
     expect(rebuilt).not.toBe(tex);
     rebuilt.dispose();
   });
@@ -96,7 +96,7 @@ describe('proceduralSkyTextures', () => {
   });
 
   it('creates street night overcast sky with clamp wrapping', () => {
-    const tex = createStreetNightSynthwaveSkyTexture();
+    const tex = createStreetNightOvercastSkyTexture();
     expect(tex.image).toBeInstanceOf(HTMLCanvasElement);
     expect(tex.wrapS).toBe(THREE.ClampToEdgeWrapping);
     tex.dispose();
