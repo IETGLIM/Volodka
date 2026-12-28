@@ -257,37 +257,41 @@ function MenuScreenPanelInner() {
   // It therefore always has a clean button edge state and cannot miss a quick
   // B press while the gameplay orchestrator is attaching its own inputs.
   useEffect(() => {
-    let frameId = 0;
-    const tick = () => {
+    const pollController = () => {
       const frame = pollGamepad();
       if (!frame.connected) {
         modalGamepadButtonsRef.current = { index: null, a: false, b: false };
-      } else {
-        const a = Boolean(frame.buttons[GAMEPAD.A]);
-        const b = Boolean(frame.buttons[GAMEPAD.B]);
-        const previous = modalGamepadButtonsRef.current;
+        return;
+      }
 
-        if (previous.index !== frame.index) {
-          // Do not replay a held A that opened the dialog or a held B from
-          // reconnecting the controller while the dialog was already open.
-          modalGamepadButtonsRef.current = { index: frame.index, a, b };
-        } else {
-          if (showNewGameDialogRef.current) {
-            if (a && !previous.a) {
-              const selected = NEW_GAME_DIALOG_ITEMS[modalSelectionRef.current];
-              if (selected) dialogSelectRef.current(selected.id);
-            } else if (b && !previous.b) {
-              dialogCancelRef.current();
-            }
-          }
-          modalGamepadButtonsRef.current = { index: frame.index, a, b };
+      const a = Boolean(frame.buttons[GAMEPAD.A]);
+      const b = Boolean(frame.buttons[GAMEPAD.B]);
+      const previous = modalGamepadButtonsRef.current;
+
+      if (previous.index !== frame.index) {
+        // Do not replay a held A that opened the dialog or a held B from
+        // reconnecting the controller while the dialog was already open.
+        modalGamepadButtonsRef.current = { index: frame.index, a, b };
+        return;
+      }
+
+      if (showNewGameDialogRef.current) {
+        if (a && !previous.a) {
+          const selected = NEW_GAME_DIALOG_ITEMS[modalSelectionRef.current];
+          if (selected) dialogSelectRef.current(selected.id);
+        } else if (b && !previous.b) {
+          dialogCancelRef.current();
         }
       }
-      frameId = window.requestAnimationFrame(tick);
+      modalGamepadButtonsRef.current = { index: frame.index, a, b };
     };
 
-    frameId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frameId);
+    // The modal's cancel action must not depend on the 3D render loop being
+    // healthy or on a fresh animation frame. A short interval keeps menu input
+    // responsive even while WebGL is busy compiling/loading scene assets.
+    pollController();
+    const pollTimer = window.setInterval(pollController, 50);
+    return () => window.clearInterval(pollTimer);
   }, []);
 
   useEffect(() => {
