@@ -2,7 +2,7 @@ import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState,
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useFrameTick } from '@/engine/frame/useFrameTick';
 import { PerspectiveCamera as DreiPerspectiveCamera } from '@react-three/drei';
-import { ACESFilmicToneMapping, Camera, CanvasTexture, MathUtils, MeshBasicMaterial, PerspectiveCamera, SRGBColorSpace, Vector3, type BufferGeometry, type Group, type Mesh, type PointLight } from 'three';
+import { ACESFilmicToneMapping, Camera, CanvasTexture, MathUtils, MeshBasicMaterial, PerspectiveCamera, SRGBColorSpace, Vector3, type BufferGeometry, type Group, type Mesh, type PointLight, type WebGLRenderer } from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '@/engine/AudioEngine';
 import { ambientEngine } from '@/engine/audio/AmbientEngine';
@@ -1210,47 +1210,47 @@ function FilmWorld({ sceneIndex, reducedMotion, sceneReady, onReady }: { sceneIn
  * is written from the R3F frame loop, not from React mount, so browser smoke
  * tests can distinguish a live rendered shot from an empty canvas element.
  */
-function PrologueFrameReadyMarker({ sceneIndex, ready }: { sceneIndex: number; ready: boolean }) {
+function PrologueFrameReadyMarker({
+  sceneIndex,
+  ready,
+  onFrameReady,
+}: {
+  sceneIndex: number;
+  ready: boolean;
+  onFrameReady: (index: number) => void;
+}) {
   const markedSceneRef = useRef(-1);
-  const readyFrameRef = useRef<number | null>(null);
-  const readySceneRef = useRef(-1);
-  // WebGLRenderer.info.render.frame is renderer telemetry, not a monotonic
-  // frame counter: Three.js resets it by default on every render call.
-  // Keep our own frame ID in a ref so this never causes React re-renders.
-  const renderedFrameCountRef = useRef(0);
+  const handleAfterRender = useCallback((renderer: WebGLRenderer) => {
+    if (!ready || markedSceneRef.current === sceneIndex) return;
 
-  useFrame(({ gl }) => {
-    const renderedFrame = ++renderedFrameCountRef.current;
-    if (!ready) {
-      readySceneRef.current = -1;
-      readyFrameRef.current = null;
-      return;
-    }
-    if (markedSceneRef.current === sceneIndex) return;
-
-    // useFrame runs before the current draw. Wait for one further frame tick:
-    // the previous tick's ready scene has now completed an actual WebGL draw.
-    if (readySceneRef.current !== sceneIndex || readyFrameRef.current === null) {
-      readySceneRef.current = sceneIndex;
-      readyFrameRef.current = renderedFrame;
-      return;
-    }
-    if (renderedFrame <= readyFrameRef.current) return;
-
-    gl.domElement.dataset.prologueReadyScene = String(sceneIndex);
-    // Preserve the first successful frame: E2E and diagnostics must not miss
-    // it just because the 25-shot edit advances while a slow runner is polling.
-    if (gl.domElement.dataset.prologueFirstReadyScene === undefined) {
-      gl.domElement.dataset.prologueFirstReadyScene = String(sceneIndex);
+    const canvas = renderer.domElement;
+    canvas.dataset.prologueReadyScene = String(sceneIndex);
+    if (canvas.dataset.prologueFirstReadyScene === undefined) {
+      canvas.dataset.prologueFirstReadyScene = String(sceneIndex);
     }
     markedSceneRef.current = sceneIndex;
-  });
-  return null;
+    onFrameReady(sceneIndex);
+  }, [onFrameReady, ready, sceneIndex]);
+
+  // A no-color-write marker still participates in the real render queue. Its
+  // onAfterRender callback runs only after WebGL has submitted this shot.
+  return (
+    <mesh
+      visible={ready}
+      frustumCulled={false}
+      renderOrder={1_000_000}
+      onAfterRender={handleAfterRender}
+    >
+      <boxGeometry args={[0.001, 0.001, 0.001]} />
+      <meshBasicMaterial colorWrite={false} depthTest={false} depthWrite={false} />
+    </mesh>
+  );
 }
 
 export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }: { onComplete: () => void; reducedMotion: boolean; captureMode?: boolean }) {
   const [sceneIndex, setSceneIndex] = useState(0);
   const [readySceneIndex, setReadySceneIndex] = useState(-1);
+  const [frameReadySceneIndex, setFrameReadySceneIndex] = useState(-1);
   const [failedSceneIndex, setFailedSceneIndex] = useState(-1);
   const [cutPhase, setCutPhase] = useState<'clear' | 'closing' | 'opening'>('clear');
   const [isLocationCut, setIsLocationCut] = useState(false);
@@ -1260,6 +1260,7 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scene = SCENES[sceneIndex];
   const handleSceneReady = useCallback((index: number) => setReadySceneIndex(index), []);
+  const handleFrameReady = useCallback((index: number) => setFrameReadySceneIndex(index), []);
   const handleSceneError = useCallback((index: number, error: Error) => {
     console.error(`[PrologueFilm] Scene ${index} failed to load; continuing with 3D fallback.`, error);
     setFailedSceneIndex(index);
@@ -1370,8 +1371,9 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
       return () => clearTimeout(timer);
     }
 
-    // Full cinematic timing begins only when the authored 3D shot is mounted.
-    if (readySceneIndex !== sceneIndex) return;
+    // Do not spend a shot's authored duration while assets are merely mounted.
+    // The clock starts only after the scene has completed a real WebGL draw.
+    if (readySceneIndex !== sceneIndex || frameReadySceneIndex !== sceneIndex) return;
 
     const nextLocation = sceneIndex < SCENES.length - 1
       ? SCENES[sceneIndex + 1].location
@@ -1386,7 +1388,7 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
       clearTimeout(closeTimer);
       clearTimeout(advanceTimer);
     };
-  }, [sceneIndex, readySceneIndex, scene.durationMs, reducedMotion, advanceScene]);
+  }, [sceneIndex, readySceneIndex, frameReadySceneIndex, scene.durationMs, reducedMotion, advanceScene]);
 
   useEffect(() => {
     if (cutPhase !== 'opening') return;
@@ -1414,6 +1416,7 @@ export function PrologueFilm({ onComplete, reducedMotion, captureMode = false }:
         <PrologueFrameReadyMarker
           sceneIndex={sceneIndex}
           ready={readySceneIndex === sceneIndex || failedSceneIndex === sceneIndex}
+          onFrameReady={handleFrameReady}
         />
         <FilmSceneErrorBoundary
           key={scene.location}
