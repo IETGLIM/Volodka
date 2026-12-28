@@ -8,6 +8,23 @@ export function isPrologueSurveillanceFeedEvent(
   return event === 'dream_entry' || event === 'dream_glitch';
 }
 
+const SURVEILLANCE_FEED_TOP = 48;
+const SURVEILLANCE_FEED_BOTTOM = 194;
+const SURVEILLANCE_SCAN_PERIOD_SECONDS = 3.2;
+
+/** Stable scan position for a given film clock; deterministic and easy to test. */
+export function getSurveillanceScanlineY(phaseSeconds: number): number {
+  const phase = ((phaseSeconds % SURVEILLANCE_SCAN_PERIOD_SECONDS) + SURVEILLANCE_SCAN_PERIOD_SECONDS)
+    % SURVEILLANCE_SCAN_PERIOD_SECONDS;
+  return SURVEILLANCE_FEED_TOP
+    + (phase / SURVEILLANCE_SCAN_PERIOD_SECONDS) * (SURVEILLANCE_FEED_BOTTOM - SURVEILLANCE_FEED_TOP);
+}
+
+/** Slightly irregular record-light pulse, distinct from the scanline movement. */
+export function getSurveillanceRecordLightOpacity(phaseSeconds: number): number {
+  return 0.55 + 0.35 * ((Math.sin(phaseSeconds * 5.4) + 1) / 2);
+}
+
 function drawSilhouette(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -77,6 +94,7 @@ export function drawPrologueSurveillanceFeed(
   ctx: CanvasRenderingContext2D,
   event: PrologueSurveillanceEvent,
   copy: TerminalAnomalyCopy,
+  phaseSeconds = 0,
 ): void {
   const glitch = event === 'dream_glitch';
   const width = 512;
@@ -91,8 +109,17 @@ export function drawPrologueSurveillanceFeed(
   ctx.textAlign = 'right';
   ctx.font = '10px monospace';
   ctx.fillStyle = 'rgba(159, 222, 209, 0.82)';
-  ctx.fillText('CAM-02  ● REC', 490, 28);
+  ctx.fillText('CAM-02', 490, 28);
   ctx.textAlign = 'left';
+  ctx.fillStyle = glitch ? 'rgba(255, 104, 173, 0.9)' : 'rgba(117, 244, 191, 0.92)';
+  ctx.globalAlpha = getSurveillanceRecordLightOpacity(phaseSeconds);
+  ctx.beginPath();
+  ctx.arc(454, 24, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = copy.ink;
+  ctx.font = 'bold 9px monospace';
+  ctx.fillText('REC', 462, 28);
 
   const feedX = 16;
   const feedY = 43;
@@ -213,13 +240,23 @@ export function drawPrologueSurveillanceFeed(
     ctx.fillRect(17, y, 478, 1);
   }
 
+  // A slow rolling scan bar and its soft phosphor tail make the feed feel live.
+  const scanY = getSurveillanceScanlineY(phaseSeconds);
+  const scanGradient = ctx.createLinearGradient(0, scanY - 5, 0, scanY + 5);
+  scanGradient.addColorStop(0, 'rgba(104, 234, 199, 0)');
+  scanGradient.addColorStop(0.5, glitch ? 'rgba(236, 112, 195, 0.22)' : 'rgba(104, 234, 199, 0.2)');
+  scanGradient.addColorStop(1, 'rgba(104, 234, 199, 0)');
+  ctx.fillStyle = scanGradient;
+  ctx.fillRect(feedX + 1, scanY - 5, feedW - 2, 10);
+
   if (glitch) {
     // Split the present and future into displaced horizontal slices.
+    const glitchDrift = Math.sin(phaseSeconds * 8.5) * 5;
     const bands = [
-      { y: 76, h: 5, x: 8, color: 'rgba(255, 88, 174, 0.30)' },
-      { y: 111, h: 8, x: -6, color: 'rgba(71, 233, 220, 0.25)' },
-      { y: 153, h: 4, x: 12, color: 'rgba(255, 88, 174, 0.38)' },
-      { y: 182, h: 7, x: -10, color: 'rgba(71, 233, 220, 0.24)' },
+      { y: 76 + glitchDrift, h: 5, x: 8, color: 'rgba(255, 88, 174, 0.30)' },
+      { y: 111 - glitchDrift * 0.7, h: 8, x: -6, color: 'rgba(71, 233, 220, 0.25)' },
+      { y: 153 + glitchDrift * 0.45, h: 4, x: 12, color: 'rgba(255, 88, 174, 0.38)' },
+      { y: 182 - glitchDrift * 0.6, h: 7, x: -10, color: 'rgba(71, 233, 220, 0.24)' },
     ];
     for (const band of bands) {
       ctx.fillStyle = band.color;
