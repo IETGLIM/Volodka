@@ -419,7 +419,6 @@ function MenuScreenPanelInner() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
             onClick={handleDialogClose}
-            data-gamepad-cancel-scope
             onKeyDownCapture={(event) => {
               if (event.key !== 'Escape') return;
               event.preventDefault();
@@ -457,7 +456,7 @@ function MenuScreenPanelInner() {
                     <button ref={skipPrologueActionRef} type="button" data-testid="menu-skip-prologue" onClick={handleDialogSkipPrologue} className="rounded-[10px] border border-white/10 hover:border-white/20 hover:bg-white/[0.04] py-3 px-4 text-[13px] tracking-[0.14em] transition-all duration-300" style={{ color: 'rgba(169,166,152,0.85)' }}>
                       Пропустить пролог
                     </button>
-                    <button ref={cancelNewGameActionRef} type="button" data-testid="menu-new-game-cancel" onClick={handleDialogClose} className="rounded-[10px] border border-transparent hover:border-white/10 py-2.5 px-4 text-[12px] tracking-[0.16em] transition-all duration-300 mt-1" style={{ color: 'rgba(130,128,118,0.75)' }}>
+                    <button ref={cancelNewGameActionRef} type="button" data-testid="menu-new-game-cancel" data-gamepad-cancel onClick={handleDialogClose} className="rounded-[10px] border border-transparent hover:border-white/10 py-2.5 px-4 text-[12px] tracking-[0.16em] transition-all duration-300 mt-1" style={{ color: 'rgba(130,128,118,0.75)' }}>
                       Отмена
                     </button>
                   </div>
