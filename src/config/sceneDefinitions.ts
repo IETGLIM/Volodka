@@ -97,7 +97,7 @@ export const volodka_room_def: SceneDefinition = {
   entryText: 'Монитор мерцает. Тишина и код.',
 };
 
-/** Street at night — outdoor scene with buildings, neon, fog */
+/** Street at night — rain-wet residential facades, practical lights, and fog. */
 export const street_night_def: SceneDefinition = {
   id: 'street_night',
   name: 'Улица — ночь',
@@ -201,20 +201,11 @@ export const street_night_def: SceneDefinition = {
   ],
   ceilings: [],
   visualComponent: 'StreetVisual',
-  lights: [
-    // FIX (v4.56): 0.6–1.8 → 18–45 кд. В физических единицах three 0.172
-    // лампа 1.8 кд на высоте 8 м даёт ~0.03 люкс — улица была чёрной.
-    // Теперь это честные фонари: ночь читается, неон и витрины работают.
-    { position: [0, 8, 2], intensity: 45, color: '#8899cc', distance: 40 },
-    { position: [-5, 5, -6], intensity: 30, color: '#6688aa', distance: 28 },
-    { position: [6, 5, 8], intensity: 30, color: '#6688aa', distance: 28 },
-    { position: [0, 3, -10], intensity: 22, color: '#556688', distance: 22 },
-    { position: [0, 6, 0], intensity: 16, color: '#ccbbaa', distance: 30 },
-  ],
-  ambientColor: '#3a3a58',
-  // FIX (v4.56): 0.68 → 0.9 — ночное небо подсвечивает силуэты.
-  ambientIntensity: 0.9,
-  groundColor: '#28283e',
+  // StreetLampPractical owns the sodium point source; warm entrance fixtures remain local practicals.
+  lights: [],
+  ambientColor: '#65747b',
+  ambientIntensity: 0.72,
+  groundColor: '#303a3d',
   fogEnabled: true,
   fog: { near: 12, far: 52, fogColor: '#080c16' },
   transitionStyle: 'flash',

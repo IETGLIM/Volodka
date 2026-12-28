@@ -1,8 +1,8 @@
 
-/* ─── Volodka RPG – Neon Rain Reflections ───
- *  Colored ground reflections for the street_night scene.
- *  Simulates neon lights reflecting off wet pavement using
- *  animated additive-blend circles at ground level.
+/* ─── Volodka RPG – Colored Rain Reflections ───
+ *  Additive reflections for authored neon plazas and warm pier scenes.
+ *  street_night is intentionally excluded: WetStreetGround owns its
+ *  sodium/window/sky reflections without synthetic colored pools.
  */
 
 import { useRef, useMemo, useEffect } from 'react';
@@ -26,21 +26,6 @@ interface NeonReflectionConfig {
 }
 
 const NEON_CONFIGS: Record<string, NeonReflectionConfig> = {
-  street_night: {
-    count: 80,
-    pools: [
-      // Left neon sign — magenta
-      { position: [-6, 0.02, -2], color: '#ff22aa', radius: 3.5, intensity: 0.35, pulseSpeed: 0.4, pulsePhase: 0 },
-      // Right neon sign — cyan
-      { position: [5, 0.02, -3], color: '#22ffdd', radius: 3.0, intensity: 0.30, pulseSpeed: 0.35, pulsePhase: 1.2 },
-      // Bar window — amber
-      { position: [2, 0.02, 1], color: '#ffaa22', radius: 2.5, intensity: 0.25, pulseSpeed: 0.5, pulsePhase: 2.4 },
-      // Distant billboard — purple
-      { position: [-3, 0.02, -5], color: '#aa44ff', radius: 4.0, intensity: 0.20, pulseSpeed: 0.25, pulsePhase: 0.8 },
-      // Shop sign — electric blue
-      { position: [7, 0.02, 0], color: '#4488ff', radius: 2.8, intensity: 0.28, pulseSpeed: 0.45, pulsePhase: 3.6 },
-    ],
-  },
   city_square: {
     count: 64,
     pools: [

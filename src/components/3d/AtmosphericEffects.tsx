@@ -60,7 +60,7 @@ const EMBER_SCENES = new Set([
   // AAA Phase A: pier fire embers + river reflections
   'river_pier', 'pier_evening',
 ]);
-const NEON_REFLECTION_SCENES = new Set(['street_night', 'city_square', 'river_pier', 'pier_evening']);
+const NEON_REFLECTION_SCENES = new Set(['city_square', 'river_pier', 'pier_evening']);
 const MIST_SCENES = new Set([
   'guild_mainframe',
   // Cron-tick 9: resistance bunker gets CRT mist

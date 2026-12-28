@@ -70,15 +70,6 @@ export const PROXIMITY_EFFECTS: ProximityEffect[] = [
   },
 
   /* ─────────────── STREET NIGHT ─────────────── */
-  // Neon signs flicker more when near
-  {
-    id: 'street_neon_flicker',
-    sceneId: 'street_night',
-    position: [-4, 3, -8],
-    radius: 5,
-    type: 'visual_disturb',
-    config: { intensity: 0.5, speed: 4 },
-  },
   // Street lamp hum gets louder near player
   {
     id: 'street_lamp_hum',

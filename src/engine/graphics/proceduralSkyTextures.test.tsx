@@ -11,7 +11,7 @@ import {
   createParkHazySkyTexture,
   createRooftopHorizonStarGeometry,
   createRooftopSunsetGalaxySkyTexture,
-  createStreetNightSynthwaveSkyTexture,
+  createStreetNightOvercastSkyTexture,
   createStreetWinterColdSkyTexture,
   createVolodkaCorridorRainySkyTexture,
   createVolodkaRoomNightSkyTexture,
@@ -95,7 +95,7 @@ describe('proceduralSkyTextures', () => {
     tex.dispose();
   });
 
-  it('creates street night synthwave sky with clamp wrapping', () => {
+  it('creates street night overcast sky with clamp wrapping', () => {
     const tex = createStreetNightSynthwaveSkyTexture();
     expect(tex.image).toBeInstanceOf(HTMLCanvasElement);
     expect(tex.wrapS).toBe(THREE.ClampToEdgeWrapping);

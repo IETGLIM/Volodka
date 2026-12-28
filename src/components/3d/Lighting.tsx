@@ -428,7 +428,7 @@ function TimeOfDayAdjuster({
 
 /* ─── Scene-specific accent lights ───
  *  Dramatic, per-scene accent point lights for atmosphere:
- *  - Neon color-cycling lights for street_night
+ *  - A single sodium practical and warm entryway lights for street_night
  *  - Warm candlelight flicker for home_evening
  *  - Cold blue backlight for guild_mainframe
  *  - Orange industrial light for abandoned_factory
@@ -448,7 +448,7 @@ interface AccentLight {
 
 const SCENE_ACCENT_LIGHTS: Record<string, AccentLight[]> = {
   // StreetVisual + SceneLightFixtures own the physical sodium and entryway lights.
-  // Empty accent list avoids duplicate neon-colored point sources on the rainy street.
+  // Empty accent list keeps the rainy street free of duplicate motivated sources.
   street_night: [],
   city_square: [
     { position: [-8, 3.4, -6], color: '#55e8dd', intensity: 0.95, distance: 14, animated: 'neon_cycle' },

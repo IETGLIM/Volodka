@@ -2,14 +2,10 @@ import { useEffect, useMemo, useRef } from 'react';
 import {
   CanvasTexture,
   Color,
-  Group,
   InstancedMesh,
   Object3D,
-  PointLight,
   SRGBColorSpace,
 } from 'three';
-import { useFrameTick } from '@/engine/frame/useFrameTick';
-import { useEffectiveReducedMotion } from '@/hooks/useEffectiveReducedMotion';
 
 type TowerWindow = {
   position: [number, number, number];
@@ -28,7 +24,7 @@ function buildTowerWindows(): TowerWindow[] {
       if ((seed * 7) % 11 < 3) continue;
       // CylinderGeometry's octagonal face normals are offset by half a segment.
       const angle = -Math.PI * 3 / 8 + side * Math.PI / 4;
-      const warm = (seed * 13) % 9 === 0;
+      const warm = (seed * 13) % 7 === 0;
       windows.push({
         position: [
           Math.sin(angle) * radius,
@@ -36,7 +32,7 @@ function buildTowerWindows(): TowerWindow[] {
           Math.cos(angle) * radius,
         ],
         rotationY: angle,
-        tint: new Color(warm ? '#ffc88b' : '#8be8f6'),
+        tint: new Color(warm ? '#d9aa7b' : '#26343a'),
       });
     }
   }
@@ -51,31 +47,28 @@ function createGuildSignTexture(): CanvasTexture {
   if (!ctx) throw new Error('Не удалось создать текстуру вывески IT-гильдии');
 
   const panel = ctx.createLinearGradient(0, 0, 512, 192);
-  panel.addColorStop(0, '#071321');
-  panel.addColorStop(0.52, '#10283b');
-  panel.addColorStop(1, '#07121e');
+  panel.addColorStop(0, '#1a2226');
+  panel.addColorStop(0.52, '#252c2e');
+  panel.addColorStop(1, '#171e22');
   ctx.fillStyle = panel;
   ctx.fillRect(0, 0, 512, 192);
 
-  ctx.strokeStyle = 'rgba(83,224,244,0.9)';
-  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(183, 145, 104, 0.42)';
+  ctx.lineWidth = 3;
   ctx.strokeRect(9, 9, 494, 174);
-  ctx.strokeStyle = 'rgba(83,224,244,0.24)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(183, 145, 104, 0.18)';
+  ctx.lineWidth = 1;
   ctx.strokeRect(19, 19, 474, 154);
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.shadowColor = '#40dff5';
-  ctx.shadowBlur = 18;
-  ctx.fillStyle = '#d7fbff';
+  ctx.fillStyle = '#b89a79';
   ctx.font = 'bold 72px sans-serif';
   ctx.fillText('IT', 256, 73);
-  ctx.shadowBlur = 8;
+  ctx.fillStyle = '#9b8a76';
   ctx.font = 'bold 29px sans-serif';
   ctx.fillText('ГИЛЬДИЯ', 256, 139);
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = 'rgba(255,188,128,0.85)';
+  ctx.fillStyle = 'rgba(198, 157, 111, 0.52)';
   ctx.fillRect(44, 160, 424, 2);
 
   const texture = new CanvasTexture(canvas);
@@ -85,13 +78,9 @@ function createGuildSignTexture(): CanvasTexture {
   return texture;
 }
 
-/** Distinctive, animated Guild landmark shared by the street and apartment skyline. */
+/** Distant Guild tower silhouette with sparse warm windows and unlit service signage. */
 export function GuildTowerLandmark() {
-  const reducedMotion = useEffectiveReducedMotion();
   const windowsRef = useRef<InstancedMesh>(null);
-  const upperRingRef = useRef<Group>(null);
-  const lowerRingRef = useRef<Group>(null);
-  const beaconRef = useRef<PointLight>(null);
   const windowLayout = useMemo(buildTowerWindows, []);
   const signTexture = useMemo(createGuildSignTexture, []);
 
@@ -112,16 +101,6 @@ export function GuildTowerLandmark() {
   }, [windowLayout]);
 
   useEffect(() => () => signTexture.dispose(), [signTexture]);
-
-  useFrameTick('misc', ({ delta, state }) => {
-    if (reducedMotion) return;
-    if (upperRingRef.current) upperRingRef.current.rotation.y += delta * 0.16;
-    if (lowerRingRef.current) lowerRingRef.current.rotation.y -= delta * 0.105;
-    if (beaconRef.current) {
-      beaconRef.current.intensity =
-        1.35 + (0.5 + 0.5 * Math.sin(state.clock.elapsedTime * 2.2)) * 1.25;
-    }
-  });
 
   return (
     <group name="it-guild-tower" position={[-8.4, 0, -32]}>
@@ -151,8 +130,8 @@ export function GuildTowerLandmark() {
         <boxGeometry args={[0.52, 0.76, 0.055]} />
         <meshStandardMaterial
           color="#ffffff"
-          emissive="#48c9e8"
-          emissiveIntensity={1.05}
+          emissive="#d9aa7b"
+          emissiveIntensity={0.18}
           metalness={0.22}
           roughness={0.42}
         />
@@ -168,27 +147,22 @@ export function GuildTowerLandmark() {
         <mesh key={index} position={position} rotation={rotation}>
           <boxGeometry args={[0.075, 11.6, 0.085]} />
           <meshStandardMaterial
-            color="#4adcf2"
-            emissive="#18c6ec"
-            emissiveIntensity={0.9}
-            metalness={0.36}
-            roughness={0.3}
+            color="#344249"
+            metalness={0.48}
+            roughness={0.62}
           />
         </mesh>
       ))}
 
-      <group ref={lowerRingRef} position={[0, 17.8, 0]}>
-        <mesh>
-          <torusGeometry args={[3.04, 0.095, 8, 40]} />
-          <meshStandardMaterial color="#5be4f3" emissive="#1acbe9" emissiveIntensity={1.45} metalness={0.48} roughness={0.26} />
-        </mesh>
-      </group>
-      <group ref={upperRingRef} position={[0, 25.0, 0]}>
-        <mesh>
-          <torusGeometry args={[2.8, 0.12, 8, 40]} />
-          <meshStandardMaterial color="#8ceefa" emissive="#38d9f3" emissiveIntensity={1.7} metalness={0.5} roughness={0.2} />
-        </mesh>
-      </group>
+      {/* Dark service collars read as construction detail, not illuminated sci-fi rings. */}
+      <mesh position={[0, 17.8, 0]}>
+        <torusGeometry args={[3.04, 0.095, 8, 40]} />
+        <meshStandardMaterial color="#3a484d" metalness={0.42} roughness={0.72} />
+      </mesh>
+      <mesh position={[0, 25.0, 0]}>
+        <torusGeometry args={[2.8, 0.12, 8, 40]} />
+        <meshStandardMaterial color="#39484d" metalness={0.44} roughness={0.7} />
+      </mesh>
 
       <mesh position={[0, 11.6, 3.31]}>
         <boxGeometry args={[2.82, 1.18, 0.08]} />
@@ -196,7 +170,7 @@ export function GuildTowerLandmark() {
       </mesh>
       <mesh position={[0, 11.6, 3.37]}>
         <planeGeometry args={[2.6, 0.98]} />
-        <meshBasicMaterial map={signTexture} toneMapped={false} />
+        <meshStandardMaterial map={signTexture} roughness={0.82} metalness={0.08} />
       </mesh>
 
       <mesh position={[0, 29.0, 0]}>
@@ -204,14 +178,13 @@ export function GuildTowerLandmark() {
         <meshStandardMaterial color="#88a9b5" metalness={0.82} roughness={0.3} />
       </mesh>
       <mesh position={[0, 31.65, 0]}>
-        <sphereGeometry args={[0.15, 12, 8]} />
-        <meshBasicMaterial color="#ff5268" toneMapped={false} />
+        <sphereGeometry args={[0.11, 12, 8]} />
+        <meshStandardMaterial color="#6f5c49" metalness={0.32} roughness={0.7} />
       </mesh>
-      <pointLight ref={beaconRef} position={[0, 31.65, 0]} color="#ff5268" intensity={1.35} distance={16} decay={2} />
 
       <mesh position={[0, 1.2, 4.43]}>
         <boxGeometry args={[2.1, 1.3, 0.035]} />
-        <meshStandardMaterial color="#07121d" emissive="#1b9fb9" emissiveIntensity={0.62} roughness={0.5} />
+        <meshStandardMaterial color="#20292d" metalness={0.18} roughness={0.82} />
       </mesh>
     </group>
   );

@@ -32,7 +32,7 @@ const SCENE_FOG_COLORS: Record<string, string> = {
   cafe_evening:       '#0c1020', // deep blue-black — hazy café with blue neon
 
   // ─── CyberPunk2077 ───
-  street_night:       '#323448', // gray rainy night haze
+  street_night:       '#35434a', // cool slate overcast and rain haze
   city_square:        '#2c3348', // cool plaza neon haze
   procedural_aaa:     '#2a3048',
 
@@ -75,7 +75,7 @@ const SCENE_BG_COLORS: Record<string, string> = {
   volodka_corridor:   '#060a14',  // near-black
   home_evening:       '#120c04',  // dark amber
   cafe_evening:       '#080c18',  // dark blue-black
-  street_night:       '#1a1a2c',  // gray rainy night sky
+  street_night:       '#141d23',  // deep slate cloud dome
   city_square:        '#141824',  // cool plaza night void
   procedural_aaa:     '#121820',
   park_day:           '#101810',
@@ -114,7 +114,7 @@ const SCENE_FOG_ANIM: Record<string, FogAnimConfig> = {
   volodka_room:       { pulseFreq: 0.08, nearAmplitude: 0.05, farAmplitude: 0.03, altFogColor: '#0a1015', colorShiftAmp: 0.15 },
   volodka_corridor:   { pulseFreq: 0.06, nearAmplitude: 0.1, farAmplitude: 0.06, altFogColor: '#101828', colorShiftAmp: 0.22 },
   home_evening:       { pulseFreq: 0.06, nearAmplitude: 0.04, farAmplitude: 0.02, colorShiftAmp: 0 },
-  street_night:       { pulseFreq: 0.05, nearAmplitude: 0.06, farAmplitude: 0.04, altFogColor: '#404458', colorShiftAmp: 0.18 },
+  street_night:       { pulseFreq: 0.05, nearAmplitude: 0.06, farAmplitude: 0.04, altFogColor: '#4b575d', colorShiftAmp: 0.08 },
   city_square:        { pulseFreq: 0.05, nearAmplitude: 0.05, farAmplitude: 0.04, altFogColor: '#3a4458', colorShiftAmp: 0.16 },
   cafe_evening:       { pulseFreq: 0.07, nearAmplitude: 0.05, farAmplitude: 0.03, altFogColor: '#0d0818', colorShiftAmp: 0.15 },
   office_day:         { pulseFreq: 0.03, nearAmplitude: 0.02, farAmplitude: 0.01, altFogColor: '#b8c8dc', colorShiftAmp: 0.08 },

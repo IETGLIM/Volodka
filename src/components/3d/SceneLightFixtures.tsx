@@ -35,11 +35,7 @@ interface FixtureConfig {
 
 const SCENE_FIXTURES: Partial<Record<SceneId, FixtureConfig[]>> = {
   street_night: [
-    // Physical street lamps and warm entryway practicals only; no neon emitters.
-    // The main sodium lamp has its own shared model/light/shaft source of truth.
-    // Street lamps
-    { type: 'street_lamp', position: [2, 2.5, 1], color: '#ffaa66', intensity: 1.2, distance: 8, seed: 10 },
-    { type: 'street_lamp', position: [7, 2.8, 0], color: '#ffcc88', intensity: 1.0, distance: 8, seed: 11 },
+    // StreetLampPractical owns the single sodium source; only warm entryway practicals are added here.
     // Entryway lamps (v4.59.0, арт-план B1) — тёплые лампы над подъездами
     // панелек с редким фликером умирающей люминесцентки. У входов уличных
     // фасадов; на medium режутся срезом slice(0,3)? — нет: entryway стоят

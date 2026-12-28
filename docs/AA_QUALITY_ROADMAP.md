@@ -1096,7 +1096,7 @@ From `config/performanceBudgets.json` + build gate:
 
 | Library window cool fill + bloom/AO; denser winter FogExp2 + fog anim | Uneven hub lighting/fog coherence |
 
-| `street_night` selective MeshPhysical shop glass + neon fascia (`streetShopWindow`) | Wet parity free-stack vs plaza/café |
+| `street_night` selective MeshPhysical shop glass + dark unlit weathered fascia | Wet parity free-stack vs plaza/café; no emissive sign surface |
 
 
 
@@ -1420,7 +1420,7 @@ From `config/performanceBudgets.json` + build gate:
 | `volodka_room`: always keep procedural door + city-glow windows; wardrobe still yields to Authored cabinet on High | **Bug fix:** `!useGltfFurniture` hid openings while AuthoredVolodkaRoomDressing had no door/windows; deferred kenney openings left blank doorway/walls |
 | Removed volodka_room `kenney_door` / `kenney_window` from ScenePropDressing | Avoid z-fight with always-on procedural openings |
 | `city_square`: AuthoredPlazaDressing benches 5→7 (±9 side seats) | **Bug fix:** High hid full 7-bench procedural ring but authored only covered 5 |
-| `street_night`: always mount NeonSigns on High/Ultra | **Bug fix:** High hid café/КАФЕ/bar neon; authored facades have no tube replace |
+| `street_night`: always mount NeonSigns on High/Ultra | **Superseded 2026-12-28:** ART target requires zero neon; the scene now uses one sodium beam and warm entrance/window practicals |
 | `river_pier` / `chk_forest_zorge`: prune prop barrel/crate/table at exact procedural fire/wine/guitar anchors | Clear coplanar doubles from Tick 36 keep-procedural fix |
 | Regression tests: no kenney openings in room dressing; pier/forest no anchor stacks | Lock empty-opening / z-fight regressions |
 

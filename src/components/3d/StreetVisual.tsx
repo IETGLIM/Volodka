@@ -17,7 +17,7 @@ import type { SceneId } from '@/shared/types/game';
 import { getEnvironmentLodProfile } from '@/engine/lod/distanceLod';
 import { EnvironmentDetail, PropDistanceGate } from './lod/PropDistanceGate';
 import { useCachedCanvasTexture } from '@/hooks/useCachedCanvasTexture';
-import { createStreetNightSynthwaveSkyTexture } from '@/engine/graphics/proceduralSkyTextures';
+import { createStreetNightOvercastSkyTexture } from '@/engine/graphics/proceduralSkyTextures';
 import { AmbientParticles } from './AmbientParticles';
 import { WetStreetGround } from './WetStreetGround';
 import { useGraphicsQuality } from '@/engine/graphics/useGraphicsQuality';
@@ -74,7 +74,7 @@ interface StreetVisualProps {
   livePlayerPositionRef?: React.MutableRefObject<Vector3>;
 }
 
-/** Street scene with buildings, neon, fog, lamps, and weather */
+/** Rainy residential street: wet facades, practical lights, fog, and weather. */
 export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }: StreetVisualProps) {
   const isWinter = sceneId === 'street_winter';
   const rainIntensity = useGameStore((s) => s.rainIntensity);
@@ -83,7 +83,7 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
   const underRuntimePressure = isRuntimeQualityPressureActive(preset);
   const coarsePointer = useIsMobileVisual();
   const reducedMotion = useEffectiveReducedMotion();
-  // Authored GLTF dressing replaces benches/lamps — NeonSigns + drip/broken-window stay always.
+  // Authored GLTF dressing replaces benches/lamps; drip pipe and broken-window remain procedural.
   const usePhysicalPuddles =
     !isWinter
     && !underRuntimePressure
@@ -98,7 +98,6 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
     [rainIntensity],
   );
   const wetShopGlass = useMemo(() => getWetGlassPhysicalParams('streetShopWindow'), []);
-  const wetNeonFascia = useMemo(() => getWetGlassPhysicalParams('neonFascia'), []);
 
   // High/ultra (or ?proceduralAaa=1) — hybrid: Poly Haven grounds/facades + procedural atmosphere/landmarks
   // Debug quality overrides reveal the hybrid art path, but cannot bypass
@@ -125,12 +124,11 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
       {/* ── Sidewalk ── */}
       <StreetSidewalk isWinter={isWinter} rainIntensity={rainIntensity} />
 
-      {/* ── Bevelled panel buildings + neon fascia (hero silhouette) ── */}
+      {/* ── Bevelled panel buildings and weathered, unlit fascia ── */}
       <EnvironmentDetail minLod="standard" position={[0, 0, -10]}>
         <HeroStreetFacadesWithAssets sceneId={sceneId} />
-        {/* Neon storytelling stays — authored facades/props have no café/КАФЕ/bar tubes.
-            High previously hid NeonSigns and left dead facade strips. */}
-        <NeonSigns isWinter={isWinter} />
+        {/* The winter variant retains its authored signs; the rainy street is practical-lit only. */}
+        {isWinter ? <NeonSigns isWinter /> : null}
       </EnvironmentDetail>
 
       {sceneId === 'street_night' ? <GuildTowerLandmark /> : null}
@@ -217,7 +215,7 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
 
       <StreetRainRipples rainIntensity={rainIntensity} isWinter={isWinter} />
 
-      {/* Selective wet shop glass + neon fascia (high/ultra) — plaza/café parity */}
+      {/* Selective rain-wet shop glass + unlit weathered fascia (high/ultra). */}
       {usePhysicalWetGlass ? (
         <EnvironmentDetail minLod="standard" position={[0, 0, 0]}>
           <mesh position={[6.2, 1.55, -9.15]} geometry={getSharedBoxGeometry(1.8, 1.35, 0.04)}>
@@ -234,19 +232,16 @@ export function StreetVisual({ sceneId = 'street_night', livePlayerPositionRef }
               depthWrite={false}
             />
           </mesh>
+          {/* Weathered fascia remains visible as a dark, rain-wet surface; it is not an emissive sign. */}
           <mesh position={[-5.8, 4.85, -9.85]} geometry={getSharedBoxGeometry(2.15, 0.12, 0.06)}>
             <meshPhysicalMaterial
-              color="#201018"
-              roughness={wetNeonFascia.roughness}
-              metalness={wetNeonFascia.metalness}
-              transmission={wetNeonFascia.transmission}
-              thickness={wetNeonFascia.thickness}
-              clearcoat={wetNeonFascia.clearcoat}
-              clearcoatRoughness={wetNeonFascia.clearcoatRoughness}
+              color="#202729"
+              roughness={0.58}
+              metalness={0.28}
+              clearcoat={0.18}
+              clearcoatRoughness={0.68}
               transparent
-              opacity={wetNeonFascia.opacity}
-              emissive="#ff4488"
-              emissiveIntensity={0.35}
+              opacity={0.9}
               depthWrite={false}
             />
           </mesh>
@@ -711,17 +706,17 @@ function NeonSigns({ isWinter }: { isWinter: boolean }) {
         </mesh>
       </group>
 
-      {/* ── Street ambient particles (neon green cyberpunk atmosphere) ── */}
-      <AmbientParticles count={100} boundsX={[-15, 15]} boundsY={[0, 5]} boundsZ={[-15, 15]} color="#6ee7b7" opacity={0.15} sizeMax={0.03} driftSpeed={0.08} />
+      {/* Fine cool mist motes: low contrast, never a colored neon haze. */}
+      <AmbientParticles count={72} boundsX={[-15, 15]} boundsY={[0, 5]} boundsZ={[-15, 15]} color="#9eacb2" opacity={0.07} sizeMax={0.025} driftSpeed={0.055} />
     </group>
   );
 }
 
-/** Rainy synthwave sky dome — fog-exempt horizon depth for street_night. */
+/** Cool overcast sky dome — fog-exempt depth behind the rainy residential street. */
 function StreetNightSkyDome() {
   const skyTexture = useCachedCanvasTexture(
-    'street_night:synthwave-sky',
-    createStreetNightSynthwaveSkyTexture,
+    'street_night:overcast-sky',
+    createStreetNightOvercastSkyTexture,
   );
 
   return (

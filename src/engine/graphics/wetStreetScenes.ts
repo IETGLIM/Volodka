@@ -116,7 +116,7 @@ export type WetGlassPhysicalParams = {
   opacity: number;
 };
 
-/** Selective wet glass / neon fascia params — few meshes per hub. */
+/** Selective wet glass and weathered facade params — few meshes per hub. */
 export function getWetGlassPhysicalParams(kind: WetGlassPhysicalKind): WetGlassPhysicalParams {
   if (kind === 'cafePane') {
     return {
@@ -448,9 +448,9 @@ export interface ReflectorMaterialSettings {
  * после самого рендера. Мокрый вид на medium/high теперь даёт envmap-фейк:
  * та же plain MeshStandard-дорожка, что и low/winter (roughness 0.28 +
  * metalness 0.35 под дождём), с поднятым envMapIntensity — отражения неона
- * по-прежнему читаются через NeonRainReflections (аддитивные пятна) и
- * scene.environment. Ultra SSR (1024 RT) сохранён без изменений — он был
- * явным пользовательским запросом.
+ * теперь читаются через puddle-маски, холодный sky environment и отражения
+ * единого натриевого практического источника. Ultra SSR (1024 RT) сохранён
+ * без изменений — он был явным пользовательским запросом.
  *
  * Флаг оставлен экспортным: один переключатель, чтобы вернуть прежний
  * вид если envmap-фейк не устроит по скриншотам.

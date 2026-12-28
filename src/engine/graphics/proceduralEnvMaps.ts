@@ -5,7 +5,7 @@
 
 import { AmbientLight, BoxGeometry, Color, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PMREMGenerator, PlaneGeometry, PointLight, Scene, Texture, WebGLRenderer } from 'three';
 
-export type HeroEnvKind = 'neon_night' | 'warm_apartment' | 'cool_lobby';
+export type HeroEnvKind = 'neon_night' | 'rainy_sodium_night' | 'warm_apartment' | 'cool_lobby';
 
 const cache = new Map<string, Texture>();
 
@@ -43,6 +43,35 @@ function buildBakeScene(kind: HeroEnvKind): Scene {
         color: '#12121c',
         roughness: 0.25,
         metalness: 0.55,
+      }),
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -1.5;
+    scene.add(ground);
+    return scene;
+  }
+
+  if (kind === 'rainy_sodium_night') {
+    scene.background = new Color('#151f25');
+    scene.add(new AmbientLight('#667680', 0.3));
+    scene.add(new HemisphereLight('#8998a0', '#151b20', 0.62));
+
+    // One warm practical bounce, aligned with the authored sodium lamp.
+    const sodium = new PointLight('#e5ad76', 2.0, 19, 2);
+    sodium.position.set(5.8, 4.2, 2.8);
+    scene.add(sodium);
+
+    // Rare apartment windows contribute low warm reflections, not a second beam.
+    const windowBounce = new PointLight('#d2a27a', 0.52, 12, 2);
+    windowBounce.position.set(-4.5, 2.4, -5.8);
+    scene.add(windowBounce);
+
+    const ground = new Mesh(
+      new PlaneGeometry(24, 24),
+      new MeshStandardMaterial({
+        color: '#20282b',
+        roughness: 0.62,
+        metalness: 0.24,
       }),
     );
     ground.rotation.x = -Math.PI / 2;
@@ -126,6 +155,7 @@ export function clearHeroEnvMapCache(): void {
 export function resolveHeroEnvKind(sceneId: string): HeroEnvKind | null {
   switch (sceneId) {
     case 'street_night':
+      return 'rainy_sodium_night';
     case 'city_square':
     case 'cafe_evening':
       return 'neon_night';
