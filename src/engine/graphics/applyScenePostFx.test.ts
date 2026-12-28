@@ -109,30 +109,30 @@ describe('computeBloomRuntime', () => {
 });
 
 describe('computeVignetteRuntime', () => {
-  const profile = resolveScenePostFxProfile('street_night'); // {0.4, 0.3}
+  const profile = resolveScenePostFxProfile('street_night'); // {0.42, 0.28}
 
   it('full: стресс>60 и низкая энергия затемняют края порогово', () => {
     const r = computeVignetteRuntime(profile, {
       noirMode: false, stress: 100, energy: 25, poemBoost: NO_BOOST,
     });
-    // effective = min(0.3 * vignetteDarknessScale, 0.75); stressThreshold = 1; energyFactor = 0.75
+    // effective = min(0.28 * vignetteDarknessScale, 0.75); stressThreshold = 1; energyFactor = 0.75
     expect(r.darkness).toBeCloseTo(
-      Math.min(0.3 * SCENE_VISIBILITY.vignetteDarknessScale + 0.18 + 0.06, 0.75),
+      Math.min(0.28 * SCENE_VISIBILITY.vignetteDarknessScale + 0.18 + 0.06, 0.75),
       10,
     );
-    expect(r.offset).toBeCloseTo(Math.max(0.4 - 0.2 - 0.06, 0.1), 10);
+    expect(r.offset).toBeCloseTo(Math.max(0.42 - 0.2 - 0.06, 0.1), 10);
   });
 
   it('full: noire-модификатор затемняет и ограничивается 0.95 до масштаба', () => {
     const r = computeVignetteRuntime(profile, {
       noirMode: true, stress: 0, energy: 100, poemBoost: NO_BOOST,
     });
-    // effective = min(min(0.3+0.15, 0.95) * vignetteDarknessScale, 0.75)
+    // effective = min(min(0.28+0.15, 0.95) * vignetteDarknessScale, 0.75)
     expect(r.darkness).toBeCloseTo(
-      Math.min(0.45 * SCENE_VISIBILITY.vignetteDarknessScale, 0.75),
+      Math.min(0.43 * SCENE_VISIBILITY.vignetteDarknessScale, 0.75),
       10,
     );
-    expect(r.offset).toBeCloseTo(0.4, 10);
+    expect(r.offset).toBeCloseTo(0.42, 10);
   });
 
   it('lite: фиксированная форма + поэм-буст, без стресс/энергии', () => {
@@ -175,8 +175,8 @@ describe('computeGradeRuntime', () => {
   it('noir: приглушает насыщенность, усиливает контраст, вычитает глобальную редукцию', () => {
     const profile = resolveScenePostFxProfile('street_night');
     const r = computeGradeRuntime(profile, { noirMode: true, userBrightnessOffset: -0.03 });
-    expect(r.hue).toBe(0.04);
-    expect(r.saturation).toBeCloseTo(Math.min(0.12 - 0.35, 0), 10);
+    expect(r.hue).toBe(0.02);
+    expect(r.saturation).toBeCloseTo(Math.min(0.06 - 0.35, 0), 10);
     expect(r.contrast).toBeCloseTo(
       Math.max(0, (0.28 + 0.15) - SCENE_VISIBILITY.postFxContrastReduction),
       10,
@@ -203,13 +203,13 @@ describe('applyScenePostFx', () => {
     // hero×ultra → eskil
     expect(t.vignette.eskil).toBe(true);
     expect(t.vignette.darkness).toBeCloseTo(
-      Math.min(0.3 * SCENE_VISIBILITY.vignetteDarknessScale, 0.75),
+      Math.min(0.28 * SCENE_VISIBILITY.vignetteDarknessScale, 0.75),
       10,
     );
-    expect(t.vignette.offset).toBeCloseTo(0.4, 10);
+    expect(t.vignette.offset).toBeCloseTo(0.42, 10);
 
-    expect(t.hueSaturation.hue).toBe(0.04);
-    expect(t.hueSaturation.saturation).toBeCloseTo(0.12, 10);
+    expect(t.hueSaturation.hue).toBe(0.02);
+    expect(t.hueSaturation.saturation).toBeCloseTo(0.06, 10);
     expect(t.brightnessContrast.contrast).toBeCloseTo(
       Math.max(0, 0.28 - SCENE_VISIBILITY.postFxContrastReduction),
       10,
@@ -220,7 +220,7 @@ describe('applyScenePostFx', () => {
     expect(t.n8ao.enabled).toBe(true);
     expect(t.n8ao.configuration.aoRadius).toBe(0.55);
     expect(t.n8ao.configuration.intensity).toBe(3.1);
-    expect(t.n8ao.configuration.color).toBe('#0a0a14');
+    expect(t.n8ao.configuration.color).toBe('#07110f');
 
     // хроматика: база без рампы
     const offset = t.chromatic.uniforms.get('offset')!.value as { x: number; y: number };

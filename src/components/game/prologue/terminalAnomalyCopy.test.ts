@@ -16,7 +16,7 @@ describe('getTerminalAnomalyCopy', () => {
 
   it('animates the CCTV scan within the visible camera image', () => {
     expect(getSurveillanceScanlineY(0)).toBe(48);
-    expect(getSurveillanceScanlineY(1.6)).toBe(121);
+    expect(getSurveillanceScanlineY(1.6)).toBeCloseTo(121, 10);
     expect(getSurveillanceScanlineY(3.2)).toBe(48);
     expect(getSurveillanceScanlineY(-1)).toBeGreaterThanOrEqual(48);
     expect(getSurveillanceScanlineY(-1)).toBeLessThanOrEqual(194);
