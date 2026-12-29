@@ -47,7 +47,7 @@ export type ReachabilityClass = 'core' | 'external' | 'unreachable';
 export interface ExternalEntry {
   /** Delivery channel id, e.g. `zone:room_mirror_zone`, `hub:explore_mode#0`. */
   readonly channelId: string;
-  readonly kind: 'hub' | 'zone' | 'quest' | 'exploration';
+  readonly kind: 'hub' | 'zone' | 'quest' | 'dialogue' | 'exploration';
   readonly targetNodeId: string;
 }
 
@@ -111,11 +111,29 @@ export function collectExternalEntries(
     entries.push({ channelId, kind, targetNodeId: resolved });
   };
 
-  // 1. Trigger zones — examination zones wired to story nodes.
+  // 1. Trigger zones — both story and dialogue nodes are live entry points.
   const zones = [...TRIGGER_ZONES, ...NARRATIVE_EXPANSION_TRIGGER_ZONES];
   for (const zone of zones) {
-    const linked = (zone as { linkedStoryNodeId?: string }).linkedStoryNodeId;
-    if (linked) pushEntry(`zone:${zone.id}`, 'zone', linked);
+    const linkedStory = zone.linkedStoryNodeId;
+    if (linkedStory) pushEntry(`zone:${zone.id}`, 'zone', linkedStory);
+
+    const linkedDialogue = zone.linkedDialogueNodeId;
+    if (linkedDialogue) {
+      if (dialogueNodeIds.has(linkedDialogue)) {
+        entries.push({
+          channelId: `zone:${zone.id}`,
+          kind: 'dialogue',
+          targetNodeId: linkedDialogue,
+        });
+      } else {
+        broken.push({
+          channelId: `zone:${zone.id}`,
+          kind: 'zone',
+          fromId: zone.id,
+          target: linkedDialogue,
+        });
+      }
+    }
   }
 
   // 2. Quests — linked story nodes.
@@ -229,6 +247,7 @@ export function computeStoryReachability(
 
   for (const [id, node] of Object.entries(storyNodes)) {
     const edges = ensureList(id);
+    pushVisitEdges(id, node.effects, edges, pushEdge);
     for (const choice of node.choices) {
       if (choice.next !== null) {
         pushEdge(id, choice.next, 'story-choice');
@@ -239,6 +258,7 @@ export function computeStoryReachability(
 
   for (const [id, node] of Object.entries(dialogueNodes)) {
     const edges = ensureList(id);
+    pushVisitEdges(id, node.effects, edges, pushEdge);
     for (const choice of node.choices) {
       if (choice.next !== null) {
         pushEdge(id, choice.next, 'dialogue-choice');
@@ -265,8 +285,8 @@ export function computeStoryReachability(
     });
   }
   for (const entry of entries) {
-    // Exploration dialogues seed the DIALOGUE graph, not the story graph.
-    if (entry.kind === 'exploration') {
+    // Dialogue entry channels seed the DIALOGUE graph, not the story graph.
+    if (entry.kind === 'dialogue' || entry.kind === 'exploration') {
       if (dialogueIds.has(entry.targetNodeId)) {
         adjacency.set(entry.targetNodeId, adjacency.get(entry.targetNodeId) ?? []);
         seeds.push(entry.targetNodeId);

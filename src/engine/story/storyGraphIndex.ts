@@ -39,7 +39,14 @@ type StoryGraphIndexMutable = {
   questSpineIndex: Map<string, number>;
 };
 
-type StoryNodeLike = { choices?: { next?: string | null }[] };
+type StoryGraphEffectLike = { type?: string; nodeId?: string };
+type StoryNodeLike = {
+  choices?: {
+    next?: string | null;
+    effects?: readonly StoryGraphEffectLike[];
+  }[];
+  effects?: readonly StoryGraphEffectLike[];
+};
 
 let cachedIndex: StoryGraphIndexMutable | null = null;
 /** Node ids already merged into cachedIndex (subset of getStoryNodes() keys). */
@@ -92,10 +99,21 @@ function ingestNodeEdges(
 ): void {
   if (!children.has(nodeId)) children.set(nodeId, []);
 
+  const ingestVisitEffects = (effects: readonly StoryGraphEffectLike[] | undefined): void => {
+    for (const effect of effects ?? []) {
+      if (effect.type !== 'visitStoryNode' || !effect.nodeId) continue;
+      if (!isStoryGraphEdge(nodeId, effect.nodeId)) continue;
+      addStoryGraphEdge(nodeId, effect.nodeId, parents, children);
+    }
+  };
+
+  ingestVisitEffects(node.effects);
   for (const choice of node.choices ?? []) {
     const next = choice.next;
-    if (!next || !isStoryGraphEdge(nodeId, next)) continue;
-    addStoryGraphEdge(nodeId, next, parents, children);
+    if (next && isStoryGraphEdge(nodeId, next)) {
+      addStoryGraphEdge(nodeId, next, parents, children);
+    }
+    ingestVisitEffects(choice.effects);
   }
 }
 
@@ -307,7 +325,7 @@ export function syncStoryGraphIndexAfterNarrativeChange(): void {
 /** Lazily built once per session; extended incrementally as acts load. */
 export function getStoryGraphIndex(): StoryGraphIndex {
   if (!cachedIndex) cachedIndex = buildStoryGraphIndex();
-  else syncNewStoryNodesIntoIndex();
+  else syncChangedStoryNodesIntoIndex();
   return cachedIndex;
 }
 
@@ -319,7 +337,7 @@ export function invalidateStoryGraphIndex(): void {
   invalidateGuidedStoryPathConfig();
 }
 
-/** Direct parent node ids for a story node (built from choice graph — no manual cache). */
+/** Direct parents from choice transitions and visitStoryNode handoffs. */
 export function getStoryNodeParents(nodeId: string): readonly string[] {
   return getStoryGraphIndex().parents.get(nodeId) ?? [];
 }

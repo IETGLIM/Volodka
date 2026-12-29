@@ -149,8 +149,20 @@ export const STORY_NODE_SOURCES: readonly StoryNodeSource[] = [
   { name: 'act34CaseExpansions', nodes: ACT34_CASE_EXPANSION_STORY_NODES },
 ];
 
+function stableNodeValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stableNodeValue);
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([key, nested]) => [key, stableNodeValue(nested)]),
+    );
+  }
+  return value;
+}
+
 function stableNodeJson(node: StoryNode): string {
-  return JSON.stringify(node, Object.keys(node).sort());
+  return JSON.stringify(stableNodeValue(node));
 }
 
 /**
