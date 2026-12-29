@@ -21,6 +21,10 @@ export function applyEffects(
     shouldActivateQuest?: (questId: string) => boolean;
   },
 ) {
+  // Scene entry handlers run synchronously. Apply every state/narrative effect
+  // first so they see the final node, flags and quest state for this choice.
+  const pendingSceneTransitions: SceneId[] = [];
+
   for (const fx of effects) {
     switch (fx.type) {
       case 'addSkill':
@@ -114,9 +118,7 @@ export function applyEffects(
         }
         break;
       case 'transitionScene':
-        if (fx.sceneId) {
-          requestSceneTransitionFromBridge(fx.sceneId as SceneId);
-        }
+        if (fx.sceneId) pendingSceneTransitions.push(fx.sceneId as SceneId);
         break;
       case 'visitStoryNode':
         if (fx.nodeId) {
@@ -170,5 +172,10 @@ export function applyEffects(
         break;
       }
     }
+  }
+
+  // Commit scene changes only after the complete effect list has been applied.
+  for (const sceneId of pendingSceneTransitions) {
+    requestSceneTransitionFromBridge(sceneId);
   }
 }

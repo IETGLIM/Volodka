@@ -314,6 +314,12 @@ export function triggerSceneEntryStoryIfNeeded(
   if (!hubDef || hubDef.entryNodeIds.length === 0) return;
 
   const currentNodeId = snapshot.currentNodeId;
+
+  // A transition effect may explicitly publish the destination hub before
+  // requesting the scene change. That is a deliberate free-exploration handoff,
+  // not a request to auto-play the first unvisited entry beat in that scene.
+  if (currentNodeId === hubDef.hubId) return;
+
   const currentStorySceneId =
     currentNodeId != null ? getStoryNodeSceneId(currentNodeId) : undefined;
   if (
