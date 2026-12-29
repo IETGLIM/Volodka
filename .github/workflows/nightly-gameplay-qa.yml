@@ -1,0 +1,81 @@
+name: Nightly Gameplay QA
+
+on:
+  schedule:
+    # Ночной контроль игрового среза (UTC); расписание GitHub может задерживаться при нагрузке.
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: nightly-gameplay-qa
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  gameplay-qa:
+    if: github.repository == 'IETGLIM/Volodka'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Protect authored content
+        run: npm run validate:protected
+
+      - name: Validate narrative content
+        run: npm run validate:content
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser smoke tests
+        run: npm run test:e2e:smoke -- --reporter=github,html
+
+      - name: First playable vertical slice
+        run: npm run test:e2e:vertical-slice -- --reporter=github,html
+
+      - name: Upload browser evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-gameplay-qa-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Run summary
+        if: always()
+        run: |
+          {
+            echo "## Nightly Gameplay QA"
+            echo ""
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Trigger: \`${GITHUB_EVENT_NAME}\`"
+            echo "- Workflow run: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo ""
+            echo "This workflow validates the existing automated first-act smoke and vertical-slice checks."
+            echo "It does not certify a complete human playthrough."
+          } >> "$GITHUB_STEP_SUMMARY"
