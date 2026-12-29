@@ -43,7 +43,7 @@ type StoryNodeLike = { choices?: { next?: string | null }[] };
 
 let cachedIndex: StoryGraphIndexMutable | null = null;
 /** Node ids already merged into cachedIndex (subset of getStoryNodes() keys). */
-let indexedStoryNodeIds = new Set<string>();
+let indexedStoryNodes = new Map<string, StoryNodeLike>();
 /** Outgoing edges — maintained for incremental descendant updates. */
 let childrenByNode = new Map<string, readonly string[]>();
 
@@ -68,6 +68,20 @@ function addStoryGraphEdge(
   parents.set(childId, appendUnique(parents.get(childId), parentId));
   children.set(parentId, appendUnique(children.get(parentId), childId));
   if (!children.has(childId)) children.set(childId, []);
+}
+
+/** Remove the outgoing edges of a node before applying its newer definition. */
+function removeOutgoingStoryGraphEdges(
+  nodeId: string,
+  parents: Map<string, readonly string[]>,
+  children: Map<string, readonly string[]>,
+): void {
+  for (const childId of children.get(nodeId) ?? []) {
+    const remainingParents = (parents.get(childId) ?? []).filter((parentId) => parentId !== nodeId);
+    if (remainingParents.length > 0) parents.set(childId, remainingParents);
+    else parents.delete(childId);
+  }
+  children.set(nodeId, []);
 }
 
 function ingestNodeEdges(
@@ -105,15 +119,26 @@ function computeDescendantsForNode(
   children: ReadonlyMap<string, readonly string[]>,
 ): ReadonlySet<string> {
   const reachable = new Set<string>();
-  const queue = [...(children.get(startId) ?? [])];
-  let head = 0;
+  const visited = new Set<string>([startId]);
+  const queue: { nodeId: string; depth: number }[] = [];
 
-  while (head < queue.length && reachable.size < STORY_GRAPH_TRAVERSAL_MAX_HOPS) {
+  for (const childId of children.get(startId) ?? []) {
+    if (visited.has(childId)) continue;
+    visited.add(childId);
+    queue.push({ nodeId: childId, depth: 1 });
+  }
+
+  let head = 0;
+  while (head < queue.length) {
     const current = queue[head++]!;
-    if (current === startId || reachable.has(current)) continue;
-    reachable.add(current);
-    const nextChildren = children.get(current);
-    if (nextChildren) queue.push(...nextChildren);
+    reachable.add(current.nodeId);
+    if (current.depth >= STORY_GRAPH_TRAVERSAL_MAX_HOPS) continue;
+
+    for (const childId of children.get(current.nodeId) ?? []) {
+      if (visited.has(childId)) continue;
+      visited.add(childId);
+      queue.push({ nodeId: childId, depth: current.depth + 1 });
+    }
   }
 
   return reachable;
@@ -213,7 +238,10 @@ function buildStoryGraphIndex(): StoryGraphIndexMutable {
   const descendants = buildDescendantsIndex(nodeIds, children);
   const questIndices = buildQuestIndices();
 
-  indexedStoryNodeIds = new Set(nodeIds);
+  indexedStoryNodes = new Map<string, StoryNodeLike>();
+  for (const [nodeId, node] of Object.entries(storyNodes)) {
+    indexedStoryNodes.set(nodeId, node);
+  }
   childrenByNode = children;
 
   const storySpineIndex = new Map(buildStorySpineIndex(getResolvedStorySpine()));
@@ -226,32 +254,40 @@ function buildStoryGraphIndex(): StoryGraphIndexMutable {
   };
 }
 
-function syncNewStoryNodesIntoIndex(): void {
+function syncChangedStoryNodesIntoIndex(): void {
   if (!cachedIndex) return;
 
   const storyNodes = getStoryNodes();
-  const newNodeIds: string[] = [];
-  for (const nodeId of Object.keys(storyNodes)) {
-    if (!indexedStoryNodeIds.has(nodeId)) newNodeIds.push(nodeId);
-  }
+  const changedNodes = Object.entries(storyNodes).filter(
+    ([nodeId, node]) => indexedStoryNodes.get(nodeId) !== node,
+  );
 
-  if (newNodeIds.length === 0) {
+  if (changedNodes.length === 0) {
     refreshSpineIndices(cachedIndex);
     return;
   }
 
+  const changedNodeIds = changedNodes.map(([nodeId]) => nodeId);
   const { parents, descendants } = cachedIndex;
 
-  for (const nodeId of newNodeIds) {
-    indexedStoryNodeIds.add(nodeId);
-    const node = storyNodes[nodeId];
-    if (node) ingestNodeEdges(nodeId, node, parents, childrenByNode);
+  // Keep old ancestors too: replacing an edge may disconnect a former parent
+  // from the changed node, but its descendant set still needs recomputing.
+  const previouslyAffectedAncestors = collectAncestors(changedNodeIds, parents);
+
+  for (const nodeId of changedNodeIds) {
+    removeOutgoingStoryGraphEdges(nodeId, parents, childrenByNode);
   }
 
-  const affected = new Set<string>(newNodeIds);
-  for (const ancestor of collectAncestors(newNodeIds, parents)) {
-    affected.add(ancestor);
+  for (const [nodeId, node] of changedNodes) {
+    ingestNodeEdges(nodeId, node, parents, childrenByNode);
+    indexedStoryNodes.set(nodeId, node);
   }
+
+  const affected = new Set<string>([
+    ...changedNodeIds,
+    ...previouslyAffectedAncestors,
+    ...collectAncestors(changedNodeIds, parents),
+  ]);
 
   for (const startId of affected) {
     descendants.set(startId, computeDescendantsForNode(startId, childrenByNode));
@@ -261,11 +297,11 @@ function syncNewStoryNodesIntoIndex(): void {
 }
 
 /**
- * Called when narrative packs merge new story nodes — extends the cached index in place
- * instead of discarding it. No-op until the first {@link getStoryGraphIndex} build.
+ * Called when narrative packs merge or replace story nodes — reconciles the cached
+ * index in place. No-op until the first {@link getStoryGraphIndex} build.
  */
 export function syncStoryGraphIndexAfterNarrativeChange(): void {
-  syncNewStoryNodesIntoIndex();
+  syncChangedStoryNodesIntoIndex();
 }
 
 /** Lazily built once per session; extended incrementally as acts load. */
@@ -278,7 +314,7 @@ export function getStoryGraphIndex(): StoryGraphIndex {
 /** Full reset — HMR, session reset, or tests. Quest indices rebuilt on next access. */
 export function invalidateStoryGraphIndex(): void {
   cachedIndex = null;
-  indexedStoryNodeIds = new Set();
+  indexedStoryNodes = new Map();
   childrenByNode = new Map();
   invalidateGuidedStoryPathConfig();
 }
